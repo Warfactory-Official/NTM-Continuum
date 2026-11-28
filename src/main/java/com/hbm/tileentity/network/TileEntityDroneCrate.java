@@ -93,8 +93,9 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
 
         if (tank.setType(inventory, SLOT_FLUID_ID, SLOT_FLUID_ID)) setChanged();
 
-        // 1.7 sets up input ports only: a crate unloading drones never offers its tank to the network
+        // port: 1.7 sets up input ports only, so a receiving crate can never be emptied; 1.12.2 sends its tank out
         this.setupFluidInPorts(this.getAllTanks(), getPorts()[0]);
+        this.setupFluidOutPorts(this.getAllTanks(), getPorts()[0]);
         this.updatePortPIFIFO();
 
         if (next != null) {

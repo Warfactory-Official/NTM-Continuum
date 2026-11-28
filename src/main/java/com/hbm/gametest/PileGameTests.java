@@ -39,9 +39,9 @@ public final class PileGameTests {
     private PileGameTests() {}
 
     /** The clicked cell that becomes the core: centre of the box's north face. */
-    private static final BlockPos CORE = new BlockPos(4, 3, 2);
+    static final BlockPos CORE = new BlockPos(4, 3, 2);
     /** Mouth of the fuel channel drilled south through the box. */
-    private static final BlockPos FUEL_MOUTH = new BlockPos(5, 3, 2);
+    static final BlockPos FUEL_MOUTH = new BlockPos(5, 3, 2);
     /** Mouth of the control channel drilled down through the box. */
     private static final BlockPos CONTROL_MOUTH = new BlockPos(4, 5, 4);
     /** Mouth of the ventilation channel drilled west through the box. */
@@ -261,7 +261,7 @@ public final class PileGameTests {
     // --- helpers ---
 
     /** Builds the 5x5x5 graphite box and drills its core out of the centre of the north face. */
-    private static TileEntityPileCore assemble(GameTestHelper helper) {
+    static TileEntityPileCore assemble(GameTestHelper helper) {
         BlockState brick = ModPileBlocks.pile_brick.get().defaultBlockState();
         for (int x = 2; x <= 6; x++) {
             for (int y = 1; y <= 5; y++) {
@@ -283,7 +283,7 @@ public final class PileGameTests {
         return core;
     }
 
-    private static void drill(GameTestHelper helper, Player player, BlockPos relative, Direction side) {
+    static void drill(GameTestHelper helper, Player player, BlockPos relative, Direction side) {
         boolean handled = ModPileBlocks.pile_block.get().onScrew(helper.getLevel(), player,
                 helper.absolutePos(relative), side, Vec3.ZERO, InteractionHand.MAIN_HAND,
                 IToolable.ToolType.HAND_DRILL);

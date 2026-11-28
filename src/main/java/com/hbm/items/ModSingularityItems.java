@@ -10,6 +10,11 @@ import com.hbm.creativetabs.ModTabs;
 import com.hbm.items.special.ItemSingularity;
 import com.hbm.items.special.ItemCell;
 import com.hbm.items.special.ItemAntimatterPellet;
+import com.hbm.inventory.fluid.FluidType;
+import com.hbm.inventory.fluid.Fluids;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
 
@@ -54,7 +59,19 @@ public final class ModSingularityItems {
 
     static {
         ModTabs.addTo(HbmTab.CONTROL, cell);
+        ModTabs.displayStacks(HbmTab.CONTROL, cell, ModSingularityItems::cellStacks);
         ModTabs.addTo(HbmTab.CONTROL, pellet_antimatter);
+    }
+
+    /** 1.7 registers one item per cell in this order: empty, uf6, puf6, deuterium, tritium, sas3, antimatter, anti-schrabidium. */
+    private static List<ItemStack> cellStacks() {
+        List<ItemStack> stacks = new ArrayList<>();
+        stacks.add(new ItemStack(cell.get()));
+        for (FluidType fluid : new FluidType[]{Fluids.UF6, Fluids.PUF6, Fluids.DEUTERIUM, Fluids.TRITIUM, Fluids.SAS3,
+                Fluids.AMAT, Fluids.ASCHRAB}) {
+            stacks.add(ItemCell.getFullCell(fluid));
+        }
+        return stacks;
     }
 
     private static RegistryObject<ItemSingularity> register(String name, ItemSingularity.Kind kind) {

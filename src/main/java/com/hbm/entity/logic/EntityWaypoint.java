@@ -10,8 +10,8 @@ import com.hbm.config.MobConfig;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.data.CompatEntity;
 import com.hbm.entity.mob.glyphid.EntityGlyphid;
-import dev.golem.core.world.Compat;
-import net.minecraft.core.particles.DustParticleOptions;
+import com.hbm.particle.helper.HbmEffectNT;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -124,7 +124,13 @@ public class EntityWaypoint extends CompatEntity {
             double y = bb.minY + random.nextDouble() * (bb.maxY - bb.minY);
             double z = bb.minZ + (random.nextDouble() - 0.5) * (bb.maxZ - bb.minZ);
 
-            level().addParticle(Compat.dust(getColor(), 1.0F), x, y, z, 0D, 0D, 0D);
+            CompoundTag fx = new CompoundTag();
+            fx.putFloat("lift", 0.5F);
+            fx.putFloat("base", 0.75F);
+            fx.putFloat("max", 2F);
+            fx.putInt("life", 50 + level().getRandom().nextInt(10));
+            fx.putInt("color", getColor());
+            HbmEffectNT.Tower.summonParticle(level(), x, y, z, fx);
         }
     }
 

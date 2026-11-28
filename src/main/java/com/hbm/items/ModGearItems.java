@@ -8,6 +8,7 @@ import com.hbm.creativetabs.HbmTab;
 import com.hbm.creativetabs.ModTabs;
 import com.hbm.handler.ArmorUtil;
 import com.hbm.handler.HazmatRegistry;
+import com.hbm.items.armor.ArmorHazmatMask;
 import com.hbm.items.armor.ItemGasMask;
 import com.hbm.items.machine.ItemGear;
 import com.hbm.util.ArmorRegistry;
@@ -56,17 +57,17 @@ public final class ModGearItems {
     }
 
     // Hazmat suits (yellow / red / grey)
-    public static final RegistryObject<Item> hazmat_helmet = armor("hazmat_helmet", () -> HbmArmorMaterials.HAZMAT, ArmorSlot.HELMET);
+    public static final RegistryObject<ArmorHazmatMask> hazmat_helmet = hood("hazmat_helmet", () -> HbmArmorMaterials.HAZMAT);
     public static final RegistryObject<Item> hazmat_plate = armor("hazmat_plate", () -> HbmArmorMaterials.HAZMAT, ArmorSlot.CHESTPLATE);
     public static final RegistryObject<Item> hazmat_legs = armor("hazmat_legs", () -> HbmArmorMaterials.HAZMAT, ArmorSlot.LEGGINGS);
     public static final RegistryObject<Item> hazmat_boots = armor("hazmat_boots", () -> HbmArmorMaterials.HAZMAT, ArmorSlot.BOOTS);
 
-    public static final RegistryObject<Item> hazmat_helmet_red = armor("hazmat_helmet_red", () -> HbmArmorMaterials.HAZMAT_RED_HOOD, ArmorSlot.HELMET);
+    public static final RegistryObject<ArmorHazmatMask> hazmat_helmet_red = hood("hazmat_helmet_red", () -> HbmArmorMaterials.HAZMAT_RED_HOOD);
     public static final RegistryObject<Item> hazmat_plate_red = armor("hazmat_plate_red", () -> HbmArmorMaterials.HAZMAT_RED, ArmorSlot.CHESTPLATE);
     public static final RegistryObject<Item> hazmat_legs_red = armor("hazmat_legs_red", () -> HbmArmorMaterials.HAZMAT_RED, ArmorSlot.LEGGINGS);
     public static final RegistryObject<Item> hazmat_boots_red = armor("hazmat_boots_red", () -> HbmArmorMaterials.HAZMAT_RED, ArmorSlot.BOOTS);
 
-    public static final RegistryObject<Item> hazmat_helmet_grey = armor("hazmat_helmet_grey", () -> HbmArmorMaterials.HAZMAT_GREY_HOOD, ArmorSlot.HELMET);
+    public static final RegistryObject<ArmorHazmatMask> hazmat_helmet_grey = hood("hazmat_helmet_grey", () -> HbmArmorMaterials.HAZMAT_GREY_HOOD);
     public static final RegistryObject<Item> hazmat_plate_grey = armor("hazmat_plate_grey", () -> HbmArmorMaterials.HAZMAT_GREY, ArmorSlot.CHESTPLATE);
     public static final RegistryObject<Item> hazmat_legs_grey = armor("hazmat_legs_grey", () -> HbmArmorMaterials.HAZMAT_GREY, ArmorSlot.LEGGINGS);
     public static final RegistryObject<Item> hazmat_boots_grey = armor("hazmat_boots_grey", () -> HbmArmorMaterials.HAZMAT_GREY, ArmorSlot.BOOTS);
@@ -86,6 +87,14 @@ public final class ModGearItems {
     private static RegistryObject<Item> armor(String name, Supplier<GolemArmorMaterial> material, ArmorSlot slot) {
         RegistryObject<Item> ro = REG.<Item>item(name, p -> new CompatArmorItem(material.get(), slot, p), p -> p)
                 .transform(Presets.sprite());
+        ModTabs.addTo(HbmTab.CONSUMABLES, ro);
+        return ro;
+    }
+
+    /** 1.7 {@code ArmorHazmatMask}: the hood takes a gas-mask filter. */
+    private static RegistryObject<ArmorHazmatMask> hood(String name, Supplier<GolemArmorMaterial> material) {
+        RegistryObject<ArmorHazmatMask> ro = REG.item(name,
+                p -> new ArmorHazmatMask(material.get(), ArmorSlot.HELMET, p), p -> p).transform(Presets.sprite());
         ModTabs.addTo(HbmTab.CONSUMABLES, ro);
         return ro;
     }

@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.util.LiquidBlocks;
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
 import com.hbm.api.redstoneoverradio.IRORInteractive;
@@ -566,16 +567,18 @@ public class TileEntityMachineExcavator extends TileEntityMachineBase
 
                 BlockPos p = new BlockPos(x, y, z);
                 BlockState b = level.getBlockState(p);
+                boolean liquid = LiquidBlocks.isLiquid(b);
 
                 if (x == xCoord - ring || x == xCoord + ring || z == zCoord - ring || z == zCoord + ring) {
 
-                    if (b.canBeReplaced() && (wallEverything || b.liquid())
+                    // a 1.7 liquid is always replaceable; kelp is not to vanilla
+                    if ((liquid || b.canBeReplaced()) && (wallEverything || liquid)
                             && Protection.mayAlter(level, p, Owners.source(this), Protection.Cause.PLACEMENT)) {
                         level.setBlock(p, ModSecurityBlocks.barricade.get().defaultBlockState(), 3);
                     }
                 } else {
 
-                    if (b.liquid() && Protection.mayAlter(level, p, Owners.source(this), Protection.Cause.TERRAFORM)) {
+                    if (liquid && Protection.mayAlter(level, p, Owners.source(this), Protection.Cause.TERRAFORM)) {
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                     }
                 }
@@ -762,7 +765,7 @@ public class TileEntityMachineExcavator extends TileEntityMachineBase
 
     public boolean shouldIgnoreBlock(BlockState block, BlockPos pos) {
         return block.isAir() || block.getBlock() instanceof BlockGasBase || block.getDestroySpeed(level, pos) < 0
-                || block.liquid() || block.is(Blocks.BEDROCK)
+                || LiquidBlocks.isLiquid(block) || block.is(Blocks.BEDROCK)
                 || !Protection.mayAlter(level, pos, Owners.source(this), Protection.Cause.TERRAFORM);
     }
 

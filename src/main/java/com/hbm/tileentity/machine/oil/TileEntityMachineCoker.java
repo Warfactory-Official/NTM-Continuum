@@ -12,12 +12,13 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.inventory.recipes.CokerRecipes;
 import com.hbm.items.machine.IItemFluidId;
+import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.TickPhase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
@@ -42,8 +43,7 @@ import com.hbm.tileentity.TilePortShapes;
  *
  * <p>Soot: 1.7's {@code SOOT_PER_SECOND * 5} every fifth tick while burning.
  *
- * <p>The tall {@code HbmEffectNT.Tower} smoke is a vanilla {@code CAMPFIRE_COSY_SMOKE} stand-in at y+22;
- * IFluidCopiable is not ported.
+ * <p>IFluidCopiable is not ported.
  */
 public class TileEntityMachineCoker extends TileEntityMachineBase
         implements MenuProvider, IFluidStandardTransceiverMK2, WorldlyContainer {
@@ -111,7 +111,13 @@ public class TileEntityMachineCoker extends TileEntityMachineBase
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileEntityMachineCoker te) {
         if (te.wasOn && TickPhase.every(level, pos, 2)) {
-            level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 22, pos.getZ() + 0.5, 0.0, 0.05, 0.0);
+            CompoundTag fx = new CompoundTag();
+            fx.putFloat("lift", 10F);
+            fx.putFloat("base", 0.75F);
+            fx.putFloat("max", 3F);
+            fx.putInt("life", 200 + level.getRandom().nextInt(50));
+            fx.putInt("color", 0x404040);
+            HbmEffectNT.Tower.summonParticle(level, pos.getX() + 0.5, pos.getY() + 22, pos.getZ() + 0.5, fx);
         }
     }
 

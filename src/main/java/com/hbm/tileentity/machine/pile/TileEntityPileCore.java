@@ -94,8 +94,9 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
                             fragment.getY() - 0.125D, fragment.getZ(), FlameCreator.META_FIRE);
                 })
                 .setOnImpact((bullet, hit) -> {
+                    // 1.7 newExplosion(bullet, x, y, z, 5F, true, false): sets fire, breaks no block
                     Explosions.explode(bullet.level(), bullet, bullet.getX(), bullet.getY(), bullet.getZ(), 5F,
-                            Level.ExplosionInteraction.TNT);
+                            true, Level.ExplosionInteraction.NONE);
                     bullet.discard();
                 }));
     }
@@ -373,11 +374,10 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
 
         if (pile_debris == null) return;
         for (int i = 0; i < 15; i++) {
-            EntityBulletBaseMK4 fragment = new EntityBulletBaseMK4(level, pile_debris, 100F, 0.35F, 0F,
-                    (float) (Math.PI / 2D));
-            fragment.setPos(avgX, worldPosition.getY() + up + 1, avgZ);
-            fragment.setDeltaMovement(0D, level.getRandom().nextDouble() * 0.5D + 1D, 0D);
-            level.addFreshEntity(fragment);
+            // the heading is normalised before the 0.35 scatter, so mY only picks "up"
+            double mY = level.getRandom().nextDouble() * 0.5D + 1D;
+            level.addFreshEntity(new EntityBulletBaseMK4(level, null, pile_debris, 100F, 0.35F,
+                    avgX, worldPosition.getY() + up + 1, avgZ, 0D, mY, 0D));
         }
     }
 

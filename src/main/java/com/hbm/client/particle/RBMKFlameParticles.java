@@ -95,7 +95,7 @@ public final class RBMKFlameParticles {
             PoseStack pose = new PoseStack();
             pose.translate(x - camera.pos.x, y - camera.pos.y, z - camera.pos.z);
             pose.mulPose(Axis.YP.rotationDegrees(-camera.yRot));
-            WorldEffects.submit(pose, CompatRenderTypes.energySwirl(TEXTURE, 0F, 0F), 1, (drawPose, buffer) -> {
+            WorldEffects.submit(pose, CompatRenderTypes.flare(TEXTURE), 1, (drawPose, buffer) -> {
                 vertex(buffer, drawPose, -scale - 1F, -scale * 2F, u1, 1F, faded);
                 vertex(buffer, drawPose, -scale - 1F, scale * 2F, u1, 0F, faded);
                 vertex(buffer, drawPose, scale - 1F, scale * 2F, u0, 0F, faded);
@@ -103,9 +103,9 @@ public final class RBMKFlameParticles {
             });
         }
 
-        /** The sheet is opaque on black and 1.7 blends SRC_ALPHA, ONE, so the fade goes on RGB under energySwirl. */
+        /** 1.7 blends SRC_ALPHA, ONE with the depth mask off, so the quad hides nothing drawn behind it. */
         private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, float x, float y, float u, float v, float alpha) {
-            Vertexes.vertex(buffer, pose, x, y, 0F, alpha, alpha, alpha, 1F, u, v,
+            Vertexes.vertex(buffer, pose, x, y, 0F, 1F, 1F, 1F, alpha, u, v,
                     OverlayTexture.NO_OVERLAY, 0x00F000F0, 0F, 1F, 0F);
         }
     }

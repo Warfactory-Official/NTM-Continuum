@@ -2,10 +2,12 @@ package com.hbm.tileentity.machine;
 
 import dev.golem.core.world.Compat;
 import dev.golem.core.data.CompatBlockEntity;
+import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.util.ContaminationUtil;
 import com.hbm.util.TickPhase;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -54,6 +56,10 @@ public class TileEntityZirnoxDestroyed extends CompatBlockEntity {
                 }
             }
             if (TickPhase.every(level, pos, 50L)) {
+                CompoundTag data = new CompoundTag();
+                data.putInt("maxAge", 90);
+                HbmEffectNT.RBMKFlame.send(level, pos.getX() + 0.25D + level.getRandom().nextDouble() * 0.5D, pos.getY() + 1.75D,
+                        pos.getZ() + 0.25D + level.getRandom().nextDouble() * 0.5D, data, 75D);
                 level.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                         SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 1.0F + level.getRandom().nextFloat(),
                         0.3F + level.getRandom().nextFloat() * 0.7F);
@@ -63,10 +69,6 @@ public class TileEntityZirnoxDestroyed extends CompatBlockEntity {
         if (wreck.onFire && level.getRandom().nextInt(5_000) == 0) {
             wreck.extinguish();
         }
-    }
-
-    public static void clientTick(Level level, BlockPos pos, BlockState state, TileEntityZirnoxDestroyed wreck) {
-        // The renderer owns the legacy additive flame quads; no vanilla particle approximation here.
     }
 
     @Override

@@ -26,7 +26,7 @@ public final class Gh162GameTests {
             if (type == Fluids.NONE) continue;
             FluidIcons.Amount amount = FluidIcons.fluidOf(ItemFluidIcon.make(new FluidStack(type, 250)));
             helper.assertTrue(amount != null, type.getName() + "'s icon stands for no fluid");
-            helper.assertTrue(amount.fluid() == type.getFluid() && Fluids.fromVanillaExact(amount.fluid()) == type,
+            helper.assertTrue(amount.fluid() == Fluids.toOtherMods(type) && Fluids.fromOtherMods(amount.fluid()) == type,
                     type.getName() + "'s icon stands for " + amount.fluid());
             helper.assertTrue(amount.milliBuckets() == 250, type.getName() + "'s icon lost its amount: " + amount);
             checked++;

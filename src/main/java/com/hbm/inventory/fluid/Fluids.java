@@ -990,12 +990,14 @@ public class Fluids {
     private record Alias(Supplier<? extends Fluid> resource, Supplier<FluidType> kind) {}
     private static final List<Alias> ALIASES = new ArrayList<>();
     private static volatile Map<Fluid, FluidType> aliasKinds;
+    private static volatile Map<FluidType, Fluid> placedFluids;
     private static volatile Map<FluidType, FluidType[]> equivalentCache;
 
     /** Declares a placed fluid's processing kind without evaluating registry handles before registration. */
     public static synchronized void registerAlias(Supplier<? extends Fluid> resource, Supplier<FluidType> kind) {
         ALIASES.add(new Alias(resource, kind));
         aliasKinds = null;
+        placedFluids = null;
         equivalentCache = null;
         catalogChanged();
     }
@@ -1008,6 +1010,7 @@ public class Fluids {
     private static synchronized Map<Fluid, FluidType> resolveAliases() {
         if (aliasKinds != null) return aliasKinds;
         var result = new IdentityHashMap<Fluid, FluidType>();
+        var placed = new IdentityHashMap<FluidType, Fluid>();
         for (var alias : ALIASES) {
             var resource = fromVanillaExact(alias.resource().get());
             var kind = alias.kind().get();
@@ -1018,9 +1021,26 @@ public class Fluids {
             if (result.putIfAbsent(exact, kind) != null) {
                 throw new IllegalStateException("world fluid alias registered twice: " + resource.getRegistryName());
             }
+            placed.putIfAbsent(kind, exact);
         }
+        placedFluids = Collections.unmodifiableMap(placed);
         aliasKinds = Collections.unmodifiableMap(result);
         return aliasKinds;
+    }
+
+    /**
+     * The vanilla fluid another mod is given for {@code fluid}: the placed fluid whose bucket holds it, where 1.7's
+     * container registry linked one, so a bucket and a machine's output are one fluid in other mods' storage.
+     */
+    public static Fluid toOtherMods(FluidType fluid) {
+        aliases();
+        var placed = placedFluids.get(fluid);
+        return placed != null ? placed : toVanilla(fluid);
+    }
+
+    /** What a fluid from another mod is in HBM's tanks, recipes and machines: a placed fluid counts as its kind. */
+    public static FluidType fromOtherMods(Fluid fluid) {
+        return inTanks(fromVanillaExact(fluid));
     }
 
     /** Read-only cached resource array, canonical kind first; rebuilt after declarations or bound tags change. */

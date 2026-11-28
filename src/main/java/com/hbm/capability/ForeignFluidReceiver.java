@@ -50,12 +50,12 @@ public final class ForeignFluidReceiver implements IFluidReceiverMK2 {
     @Override
     public long transferFluid(FluidType type, int pressure, long amount) {
         if (pressure != 0 || amount <= 0L) return amount;
-        return amount - view.insert(Fluids.toVanilla(type), amount, false);
+        return amount - view.insert(Fluids.toOtherMods(type), amount, false);
     }
 
     @Override
     public long getDemand(FluidType type, int pressure) {
-        return pressure == 0 ? view.insert(Fluids.toVanilla(type), PROBE, true) : 0L;
+        return pressure == 0 ? view.insert(Fluids.toOtherMods(type), PROBE, true) : 0L;
     }
 
     @Override

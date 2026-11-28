@@ -277,6 +277,15 @@ public class ArmorUtil {
         return filter;
     }
 
+    /** 1.7 {@code isWearingEmptyMask}: a worn gas mask, or a helmet's gas-mask module, holds no filter. */
+    public static boolean isWearingEmptyMask(LivingEntity entity) {
+        ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
+        if (helmet.isEmpty()) return false;
+        if (helmet.getItem() instanceof IGasMask mask) return mask.getFilter(helmet).isEmpty();
+        ItemStack mod = ArmorModHandler.pryMod(helmet, ArmorModHandler.helmet_only);
+        return mod.getItem() instanceof IGasMask modMask && modMask.getFilter(mod).isEmpty();
+    }
+
     /** Damages the installed filter of a filterable helmet, removing it once exhausted. */
     public static void damageGasMaskFilter(LivingEntity entity, int damage) {
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);

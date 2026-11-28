@@ -10,6 +10,7 @@ import com.hbm.items.armor.ArmorHEV;
 import com.hbm.items.armor.ArmorTrenchmaster;
 import com.hbm.items.armor.ArmorFSB;
 import com.hbm.items.armor.ArmorFSBPowered;
+import com.hbm.client.render.RenderInfoSystem;
 import com.hbm.packet.KeybindPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.golem.core.Ids;
@@ -20,10 +21,12 @@ import dev.golem.core.gui.GuiDraw;
 import dev.golem.core.harness.HarnessQueryRegistry;
 import dev.golem.core.net.GolemNetwork;
 import dev.golem.core.world.StepHeight;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -40,6 +43,8 @@ public final class ArmorSetClient {
     private ArmorSetClient() {}
 
     private static final Identifier MISC = Ids.of("hbm", "textures/misc/overlay_misc.png");
+    /** 1.7 {@code ServerProxy.ID_FILTER}. */
+    private static final int ID_FILTER = 1;
 
     public static KeyMappings.Mapping dashKey;
     private static boolean lastDash;
@@ -115,6 +120,10 @@ public final class ArmorSetClient {
         if (player == null || mc.level == null) {
             lastDash = false;
             return;
+        }
+        if (ArmorUtil.isWearingEmptyMask(player)) {
+            RenderInfoSystem.displayTooltip(Component.literal("Your mask has no filter!").withStyle(ChatFormatting.RED),
+                    1000, ID_FILTER);
         }
         // isHeld polls the physical key: on 1.20.1 vanilla gives a key to one mapping only, and the default
         // shares left Shift with sneaking, exactly as upstream did.

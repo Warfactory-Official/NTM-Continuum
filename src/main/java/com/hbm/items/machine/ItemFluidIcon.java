@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.material.Fluid;
 
 import java.util.List;
 
@@ -76,7 +77,10 @@ public class ItemFluidIcon extends CompatItem {
 
     /** The fluid a recipe viewer files the icon under, so the fluid's own entry finds the recipe. */
     public static FluidIcons.Amount viewerFluid(ItemStack icon) {
-        return new FluidIcons.Amount(getFluid(icon).getFluid(), ModDataComponents.fluidAmount(icon));
+        FluidType type = getFluid(icon);
+        Fluid shown = Fluids.toOtherMods(type);
+        Fluid own = Fluids.toVanilla(type);
+        return new FluidIcons.Amount(shown, ModDataComponents.fluidAmount(icon), own == shown ? List.of() : List.of(own));
     }
 
     @Override

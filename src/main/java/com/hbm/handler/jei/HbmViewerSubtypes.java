@@ -7,6 +7,7 @@ import com.hbm.items.ModEntityItems;
 import com.hbm.items.ModFluidItems;
 import com.hbm.items.ModJetpackDependencyItems;
 import com.hbm.items.ModMachineItems;
+import com.hbm.items.ModSingularityItems;
 import com.hbm.items.ModUtilityToolItems;
 import com.hbm.items.machine.ItemRBMKPellet;
 import dev.golem.core.viewer.Subtypes;
@@ -41,6 +42,8 @@ public final class HbmViewerSubtypes {
         // 1.7 crafted it with a wildcard-metadata output, so every fluid's identifier finds that recipe.
         reg.listed(ModUtilityToolItems.fluid_identifier_multi.get(),
                 ModDataComponents.FLUID_IDENTIFIER);
+        reg.components(ModSingularityItems.cell.get(),
+                ModDataComponents.FLUID, ModDataComponents.FLUID_AMOUNT);
         reg.components(ModFluidItems.fluid_bucket.get(),
                 ModDataComponents.FLUID);
         reg.components(ModEntityItems.disperser_canister.get(), ModDataComponents.FLUID);

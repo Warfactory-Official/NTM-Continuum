@@ -432,7 +432,7 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<TileEntityZirnoxDestroyed>> ZIRNOX_DESTROYED =
             REG.blockEntity("zirnox_destroyed",
-                    () -> BlockEntities.ticking(TileEntityZirnoxDestroyed::new, TileEntityZirnoxDestroyed::clientTick, TileEntityZirnoxDestroyed::serverTick, ModMachineBlocks.zirnox_destroyed.get()));
+                    () -> BlockEntities.serverTicking(TileEntityZirnoxDestroyed::new, TileEntityZirnoxDestroyed::serverTick, ModMachineBlocks.zirnox_destroyed.get()));
 
     public static final RegistryObject<BlockEntityType<TileEntityWasteDrum>> MACHINE_WASTE_DRUM =
             REG.blockEntity("machine_waste_drum",

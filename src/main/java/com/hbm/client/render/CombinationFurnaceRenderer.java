@@ -51,7 +51,7 @@ public final class CombinationFurnaceRenderer extends GemBER<TileEntityFurnaceCo
     @Override
     protected void submitUndeclared(CombinationFurnaceRenderState state, PoseStack poseStack, SubmitSink collector, CameraInfo camera) {
         if (!state.burning) return;
-        collector.order(1).submitCustomGeometry(poseStack, CompatRenderTypes.energySwirl(FLAME_TEXTURE, 0F, 0F),
+        collector.order(1).submitCustomGeometry(poseStack, CompatRenderTypes.plasmaGlow(FLAME_TEXTURE),
                 (pose, buffer) -> {
                     Poses.translate(pose, 0.5F, 1.75F, 0.5F);
                     Poses.rotate(pose, Axis.YP.rotationDegrees(-camera.yRot));
@@ -67,6 +67,7 @@ public final class CombinationFurnaceRenderer extends GemBER<TileEntityFurnaceCo
                 });
     }
 
+    /** 1.7 blends SRC_ALPHA, ONE with the depth mask off and fog on: the flame hides nothing behind it. */
     private static void flameVertex(VertexConsumer buffer, PoseStack.Pose pose,
                                     float x, float y, float z, float u, float v) {
         Vertexes.vertex(buffer, pose, x, y, z, 1F, 1F, 1F, 1F, u, v,
