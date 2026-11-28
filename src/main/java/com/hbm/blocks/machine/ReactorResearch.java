@@ -3,10 +3,10 @@ package com.hbm.blocks.machine;
 import com.hbm.blocks.multiblock.BlockMultiblockMachine;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.handler.BossSpawnHandler;
+import dev.golem.core.fluid.WorldFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldlyContainer;
@@ -54,7 +54,7 @@ public final class ReactorResearch extends BlockMultiblockMachine implements Wor
 
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos side = pos.relative(dir);
-            if (!level.getFluidState(side).is(FluidTags.WATER)) continue;
+            if (!WorldFluids.isWater(level.getFluidState(side))) continue;
 
             double ix = pos.getX() + 0.5F + dir.getStepX() + rand.nextDouble() - 0.5D;
             double iy = pos.getY() + 0.5F + dir.getStepY() + rand.nextDouble() - 0.5D;

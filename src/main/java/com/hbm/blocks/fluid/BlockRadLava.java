@@ -7,10 +7,10 @@ import com.hbm.blocks.generic.BlockSellafieldSlaked;
 import com.hbm.util.ContaminationUtil;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
+import dev.golem.core.fluid.WorldFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,7 +69,7 @@ public class BlockRadLava extends BlockVolcanicLava {
     @Override
     protected @Nullable BlockState getReaction(Level level, BlockPos pos) {
         BlockState b = level.getBlockState(pos);
-        if (b.liquid() && b.getFluidState().is(FluidTags.WATER)) return Blocks.STONE.defaultBlockState(); // 1.7 Material.water
+        if (b.liquid() && WorldFluids.isWater(b.getFluidState())) return Blocks.STONE.defaultBlockState(); // 1.7 Material.water
         if (b.is(BlockTags.LOGS)) return ModFalloutBlocks.waste_log.get().defaultBlockState();
         if (b.is(BlockTags.PLANKS)) return ModBlocks.waste_planks.get().defaultBlockState();
         if (b.is(BlockTags.LEAVES)) return Blocks.FIRE.defaultBlockState();

@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import dev.golem.core.fluid.WorldFluids;
 import dev.golem.core.world.Explosions;
 import com.hbm.api.data.MachineDataMaps;
 import com.hbm.config.MobConfig;
@@ -27,7 +28,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -168,7 +168,7 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
     }
 
     private boolean isWater(BlockPos pos) {
-        return level.getFluidState(pos).is(FluidTags.WATER);
+        return WorldFluids.isWater(level.getFluidState(pos));
     }
 
     public byte getWater() {
@@ -198,7 +198,7 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
         Block b = state.getBlock();
         FluidState fluid = level.getFluidState(pos);
 
-        if (fluid.is(FluidTags.WATER) && fluid.isSource()) return true;
+        if (WorldFluids.isWater(fluid) && fluid.isSource()) return true;
 
         if (b == ModHazardBlocks.block_lead.get() || b == ModBlocks.block_desh.get()
                 || b == ModNuclearMiscBlocks.REACTOR_RESEARCH.get() || b == ModNuclearMiscBlocks.MACHINE_REACTOR_BREEDING.get()) return true;

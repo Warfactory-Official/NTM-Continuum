@@ -2,13 +2,13 @@ package com.hbm.items.special;
 
 import com.hbm.items.ModFinalConsumableItems;
 import com.hbm.items.ModItems;
+import dev.golem.core.fluid.WorldFluids;
 import dev.golem.core.hook.Hook;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,7 +38,7 @@ public class ItemRag extends CompatItem {
         if (!stack.is(ModFinalConsumableItems.rag.get())) return;
         Level level = entity.level();
         BlockPos pos = BlockPos.containing(Mth.floor(entity.getX()), Mth.floor(entity.getY()), Mth.floor(entity.getZ()));
-        if (level.getFluidState(pos).is(FluidTags.WATER)) {
+        if (WorldFluids.isWater(level.getFluidState(pos))) {
             entity.setItem(new ItemStack(ModItems.rag_damp.get(), stack.getCount()));
         }
     }

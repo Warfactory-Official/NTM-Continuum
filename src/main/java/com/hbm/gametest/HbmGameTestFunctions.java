@@ -1555,6 +1555,8 @@ public final class HbmGameTestFunctions {
     // World fluid flow (implementations in FlowingFluidGameTests)
     public static final GameTests.Function FLUID_WATER_TAG_MEMBERS =
             TESTS.function("fluid_water_tag_members", 20, () -> FlowingFluidGameTests::waterTagMembers);
+    public static final GameTests.Function FLUID_SULFURIC_MEETS_LAVA =
+            TESTS.function("fluid_sulfuric_meets_lava", 40, 14, () -> FlowingFluidGameTests::sulfuricMeetsLava);
     public static final GameTests.Function FLUID_MUD_REACH =
             TESTS.function("fluid_mud_reach", 400, 14, () -> FlowingFluidGameTests::mudReach);
     public static final GameTests.Function FLUID_TOXIC_REACH =

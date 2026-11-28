@@ -293,25 +293,56 @@ public final class FlowingFluidGameTests {
         });
     }
 
-    /** Only 1.7's {@code Material.water} fluids join {@code minecraft:water}: vanilla water and the sulfuric acid block. */
+    /**
+     * Other mods take {@code minecraft:water} for real water, so HBM's fluids join it only where Core needs the vanilla
+     * tag to move entities, and then only 1.7's {@code Material.water} sulfuric acid.
+     */
     public static void waterTagMembers(GameTestHelper helper) {
-        Set<String> allowed = Set.of("minecraft:water", "minecraft:flowing_water", "hbm:sulfuric_acid_fluid", "hbm:flowing_sulfuric_acid_fluid");
-        List<String> extra = new ArrayList<>();
+        Set<String> water = Set.of("hbm:sulfuric_acid_fluid", "hbm:flowing_sulfuric_acid_fluid");
+        List<String> wrong = new ArrayList<>();
         for (Fluid fluid : BuiltInRegistries.FLUID) {
             String id = String.valueOf(BuiltInRegistries.FLUID.getKey(fluid));
-            if (id.startsWith("minecraft:") || id.startsWith("hbm:")) {
-                if (fluid.defaultFluidState().is(FluidTags.WATER) && !allowed.contains(id)) extra.add(id);
-            }
+            if (!id.startsWith("hbm:")) continue;
+            boolean tagged = fluid.defaultFluidState().is(FluidTags.WATER);
+            if (tagged != (WorldFluids.VANILLA_WATER_TAG && water.contains(id))) wrong.add(id + (tagged ? " is" : " is not") + " in it");
         }
-        helper.assertTrue(extra.isEmpty(), "fluids in minecraft:water that 1.7 did not make water: " + extra);
+        helper.assertTrue(wrong.isEmpty(), "minecraft:water members (vanilla tag in use: " + WorldFluids.VANILLA_WATER_TAG + "): " + wrong);
         helper.succeed();
+    }
+
+    /**
+     * Sulfuric acid is 1.7 {@code Material.water} to vanilla lava without the water tag: a lava source beside it sets
+     * into obsidian, flowing lava into cobblestone, and lava above turns the acid into stone.
+     */
+    public static void sulfuricMeetsLava(GameTestHelper helper) {
+        floor(helper, Blocks.STONE);
+        BlockState acid = ModFluidNetBlocks.sulfuric_acid_block.get().defaultBlockState();
+        BlockPos beside = SOURCE.west(4);
+        BlockPos flowing = SOURCE.north(4);
+        BlockPos below = SOURCE.east(4);
+        helper.setBlock(beside, acid);
+        helper.setBlock(beside.east(), Blocks.LAVA.defaultBlockState());
+        helper.setBlock(flowing, acid);
+        helper.setBlock(flowing.south(), Blocks.LAVA.defaultBlockState().setValue(LiquidBlock.LEVEL, 2));
+        helper.setBlock(below, acid);
+        helper.setBlock(below.above(), Blocks.LAVA.defaultBlockState());
+        helper.runAfterDelay(1, () -> {
+            BlockState obsidian = helper.getBlockState(beside.east());
+            BlockState cobble = helper.getBlockState(flowing.south());
+            BlockState stone = helper.getBlockState(below);
+            clear(helper, FLOOR);
+            helper.assertTrue(obsidian.is(Blocks.OBSIDIAN), "a lava source beside sulfuric acid must set into obsidian, is " + obsidian);
+            helper.assertTrue(cobble.is(Blocks.COBBLESTONE), "flowing lava beside sulfuric acid must set into cobblestone, is " + cobble);
+            helper.assertTrue(stone.is(Blocks.STONE), "sulfuric acid under lava must turn into stone, is " + stone);
+            helper.succeed();
+        });
     }
 
     private static void check(GameTestHelper helper, WorldFluids.Handle fluid, boolean water, boolean lava) {
         FluidState source = fluid.source().defaultFluidState();
         String id = fluid.namespace() + ":" + fluid.spec().path();
-        helper.assertTrue(source.is(FluidTags.WATER) == water && source.is(FluidTags.LAVA) == lava,
-                id + " must be in minecraft:water " + water + " / minecraft:lava " + lava + " (its 1.7 material)");
+        helper.assertTrue(WorldFluids.isWater(source) == water && source.is(FluidTags.LAVA) == lava,
+                id + " must be water " + water + " / in minecraft:lava " + lava + " (its 1.7 material)");
         helper.assertTrue(fluid.block().defaultBlockState().getFluidState().isSource(),
                 id + ": the block's default state must be the source, so worldgen and old saves place sources");
         helper.assertTrue(fluid.source().defaultFluidState().createLegacyBlock().is(fluid.block()),
