@@ -26,6 +26,8 @@ issue 212).
   244).
 - The ZIRNOX depleted rod conversions show in JEI, REI and EMI (GitHub issue 231).
 - The control tab lists 1.7's eight filled cells, and recipe viewers tell cells apart by fluid (GitHub issue 253).
+- The FM radio receiver plays vanilla's newer note block instruments as numbers 5 to 21 (1.7's 0 to 4 are unchanged);
+  the mob heads play untuned, as on a note block (pull request 230, sushio4).
 
 ### Changed
 - Fluids HBM hands to other mods are the same fluid as its buckets, so AE2 and others no longer see bucket and machine

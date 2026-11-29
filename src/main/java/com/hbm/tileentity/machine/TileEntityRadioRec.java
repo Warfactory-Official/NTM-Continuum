@@ -21,8 +21,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 1.7 {@code TileEntityRadioRec}: tuned to an RTTY channel and switched on, it plays every note of a beat the
- * channel carried last tick as a note block would (harp, bass drum, snare, hat or bass, volume 3, the note's
- * pitch over two octaves). The GUI sends the channel and the on switch; only a player within 16 blocks may.
+ * channel carried last tick as a note block would (volume 3, the note's pitch over two octaves). The GUI sends the
+ * channel and the on switch; only a player within 16 blocks may.
+ * port: 1.7 had only harp, bass drum, snare, hat and bass; vanilla's later instruments follow them.
  */
 public class TileEntityRadioRec extends TileEntityLoadedBase implements IControlReceiver {
 
@@ -45,26 +46,26 @@ public class TileEntityRadioRec extends TileEntityLoadedBase implements IControl
                         case SNARE -> SoundEvents.NOTE_BLOCK_SNARE;
                         case CLICKS -> SoundEvents.NOTE_BLOCK_HAT;
                         case BASSGUITAR -> SoundEvents.NOTE_BLOCK_BASS;
-			            case BELL -> SoundEvents.NOTE_BLOCK_BELL;
-			            case CHIME -> SoundEvents.NOTE_BLOCK_CHIME;
-			            case FLUTE -> SoundEvents.NOTE_BLOCK_FLUTE;
-			            case GUITAR -> SoundEvents.NOTE_BLOCK_GUITAR;
-			            case PLING -> SoundEvents.NOTE_BLOCK_PLING;
-			            case XYLO -> SoundEvents.NOTE_BLOCK_XYLOPHONE;
-			            case IRONXYLO -> SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE;
-			            case COWBELL -> SoundEvents.NOTE_BLOCK_COW_BELL;
-			            case DIDGERIDOO -> SoundEvents.NOTE_BLOCK_DIDGERIDOO;
-			            case BIT -> SoundEvents.NOTE_BLOCK_BIT;
-			            case BANJO -> SoundEvents.NOTE_BLOCK_BANJO;
-			            case ZOMBIE -> SoundEvents.NOTE_BLOCK_IMITATE_ZOMBIE;
-			            case SKELETON -> SoundEvents.NOTE_BLOCK_IMITATE_SKELETON;
-			            case CREEPER -> SoundEvents.NOTE_BLOCK_IMITATE_CREEPER;
-			            case DRAGON -> SoundEvents.NOTE_BLOCK_IMITATE_ENDER_DRAGON;
-			            case WITHER -> SoundEvents.NOTE_BLOCK_IMITATE_WITHER_SKELETON;
-			            case PIGLIN -> SoundEvents.NOTE_BLOCK_IMITATE_PIGLIN;
+                        case BELL -> SoundEvents.NOTE_BLOCK_BELL;
+                        case CHIME -> SoundEvents.NOTE_BLOCK_CHIME;
+                        case FLUTE -> SoundEvents.NOTE_BLOCK_FLUTE;
+                        case GUITAR -> SoundEvents.NOTE_BLOCK_GUITAR;
+                        case PLING -> SoundEvents.NOTE_BLOCK_PLING;
+                        case XYLO -> SoundEvents.NOTE_BLOCK_XYLOPHONE;
+                        case IRONXYLO -> SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE;
+                        case COWBELL -> SoundEvents.NOTE_BLOCK_COW_BELL;
+                        case DIDGERIDOO -> SoundEvents.NOTE_BLOCK_DIDGERIDOO;
+                        case BIT -> SoundEvents.NOTE_BLOCK_BIT;
+                        case BANJO -> SoundEvents.NOTE_BLOCK_BANJO;
+                        case ZOMBIE -> SoundEvents.NOTE_BLOCK_IMITATE_ZOMBIE;
+                        case SKELETON -> SoundEvents.NOTE_BLOCK_IMITATE_SKELETON;
+                        case CREEPER -> SoundEvents.NOTE_BLOCK_IMITATE_CREEPER;
+                        case DRAGON -> SoundEvents.NOTE_BLOCK_IMITATE_ENDER_DRAGON;
+                        case WITHER -> SoundEvents.NOTE_BLOCK_IMITATE_WITHER_SKELETON;
+                        case PIGLIN -> SoundEvents.NOTE_BLOCK_IMITATE_PIGLIN;
                         default -> SoundEvents.NOTE_BLOCK_HARP;
                     };
-                    float f = (float) Math.pow(2.0D, (double) (noteId - 12) / 12.0D);
+                    float f = note.instrument().tuned() ? (float) Math.pow(2.0D, (double) (noteId - 12) / 12.0D) : 1F;
                     level.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, s.value(),
                             SoundSource.RECORDS, 3.0F, f);
                 }

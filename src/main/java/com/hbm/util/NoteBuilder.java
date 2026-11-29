@@ -25,29 +25,16 @@ public class NoteBuilder {
             return new Hit[0];
         }
     }
+    /** 0-4 are 1.7's; the rest are vanilla's later note block sounds, the mob heads last. */
     public enum Instrument {
-        PIANO,
-        BASSDRUM,
-        SNARE,
-	    CLICKS, 
-	    BASSGUITAR, 
-	    BELL, 
-	    CHIME, 
-	    FLUTE, 
-	    GUITAR, 
-	    PLING, 
-	    XYLO, 
-	    IRONXYLO, 
-	    COWBELL, 
-	    DIDGERIDOO, 
-	    BIT, 
-	    BANJO, 
-	    ZOMBIE, 
-	    SKELETON, 
-	    DRAGON, 
-	    CREEPER, 
-	    WITHER,
-	    PIGLIN 
+        PIANO, BASSDRUM, SNARE, CLICKS, BASSGUITAR,
+        BELL, CHIME, FLUTE, GUITAR, PLING, XYLO, IRONXYLO, COWBELL, DIDGERIDOO, BIT, BANJO,
+        ZOMBIE, SKELETON, DRAGON, CREEPER, WITHER, PIGLIN;
+
+        /** Mob heads play at one pitch, as on a note block. */
+        public boolean tuned() {
+            return ordinal() < ZOMBIE.ordinal();
+        }
     }
     public enum Note { F_SHARP, G, G_SHARP, A, A_SHARP, B, C, C_SHARP, D, D_SHARP, E, F }
     public enum Octave { LOW, MID, HIGH }
