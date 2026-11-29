@@ -66,6 +66,8 @@ public final class Ctx implements StackContext {
     public final List<CompoundTag> loot = new ArrayList<>();
     /** What an older importer put in a level for an airship at the airship's place in its plot: {dim, pos, cells or conductor}. */
     public final List<CompoundTag> stale = new ArrayList<>();
+    /** Unstamped chunks holding DE ids convert, and converted chunks are marked; off for imports an older importer began. */
+    public volatile boolean unstampedChunks;
 
     private final Map<String, Map<Long, String>> ductFluids = new ConcurrentHashMap<>();
     private final Map<String, Map<Long, long[]>> wires = new ConcurrentHashMap<>();

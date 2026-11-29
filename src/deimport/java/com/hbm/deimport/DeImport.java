@@ -56,6 +56,8 @@ public final class DeImport {
     private static final long LIVE_BUDGET_NANOS = 25_000_000L;
     /** State keys: DE addons the import began with, those it left in DE's shape, and those of them converting until done. */
     private static final String ADDONS = "addons", DEFERRED = "deferred_addons", CONVERTING = "converting_addons";
+    /** State key: this import converts the chunks DE saved without its stamp (see {@link Ctx#unstampedChunks}). */
+    private static final String UNSTAMPED = "unstamped_chunks";
     private static @Nullable Run run;
     private static @Nullable String announcement;
 
@@ -132,6 +134,7 @@ public final class DeImport {
                 List<String> addons = Signature.addons(world, DeAddons.KNOWN.keySet());
                 state.put(ADDONS, String.join(",", addons.stream().filter(DeAddons::has).toList()));
                 state.put(DEFERRED, String.join(",", addons.stream().filter(id -> !DeAddons.has(id)).toList()));
+                state.put(UNSTAMPED, "true");
                 state.save();
             } else if ("declined".equals(state.status())) {
                 return;
@@ -154,6 +157,7 @@ public final class DeImport {
                 }
             }
             Ctx ctx = new Ctx(world, new ContinuumTarget(server), new Parking(world), new Report(), new Journal(world));
+            ctx.unstampedChunks = state.get(UNSTAMPED) != null;
             deferred(state, ctx);
             Pipeline pipeline = new Pipeline(Steps.all(), id -> ModList.get().isLoaded(id));
             pipeline.run(Step.Phase.FILES, state, ctx, server);

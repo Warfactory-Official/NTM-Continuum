@@ -31,6 +31,8 @@ public final class ChunkConverter {
     private static final int CHEST_SLOTS = 27;
     /** DE's chunk keys before it stamped chunks, which DE reads as data version 0; no other mod writes it. */
     public static final String OLD_INDEX = "hbm_core_index_22";
+    /** On a chunk this import converted, so a rerun after a crash passes it over once its stamp is gone. */
+    public static final String CONVERTED = "hbm_de_converted";
     /** Block-state flags DE keeps on the block and Continuum on its block entity: DE block, property, block-entity key. */
     private static final Map<String, Map<String, String>> STATE_TO_ENTITY = Map.of(
             "hbm:machine_fluidtank", Map.of("damaged", "exploded"),
@@ -112,11 +114,14 @@ public final class ChunkConverter {
      * this importer knows is parked and left as it is too.
      */
     public @Nullable CompoundTag convert(CompoundTag chunk) {
-        if (!plot && !late && !chunk.contains(STAMP) && !chunk.contains(OLD_INDEX)) return null;
+        boolean unstamped = !plot && !late && !chunk.contains(STAMP) && !chunk.contains(OLD_INDEX);
+        // DE writes its stamp from a chunk-save hook that some servers skip, so a current DE chunk can lack it
+        if (unstamped && (!ctx.unstampedChunks || chunk.getBoolean(CONVERTED) || !namesSource(chunk))) return null;
         int cx = chunk.getInt("xPos"), cz = chunk.getInt("zPos");
         String where = dim + " chunk " + cx + "," + cz;
         refunds.clear();
-        int version = chunk.getInt(STAMP);
+        if (unstamped) ctx.report.count("chunks DE saved without its stamp");
+        int version = unstamped ? NEWEST : chunk.getInt(STAMP);
         if (!plot && version > NEWEST) {
             ctx.parking.park("chunk", where, "data version " + version, chunk.copy());
             ctx.report.line(where + " was saved by a newer DE (data version " + version + "); left as it is");
@@ -252,12 +257,24 @@ public final class ChunkConverter {
         if (chunk.contains("hbm_pending_fallers")) ctx.parking.park("pending_fallers", where, "hbm_pending_fallers", chunk.get("hbm_pending_fallers"));
         for (String key : List.of(STAMP, "hbm_core_index", "hbm_core_index_22", "hbm_duct_fluids", "hbm_rad", "hbm_pending_fallers"))
             chunk.remove(key);
+        if (!plot && !late && ctx.unstampedChunks) chunk.putBoolean(CONVERTED, true);
         chunkAttachments(chunk, where);
         ctx.report.count("chunks converted");
         return chunk;
     }
 
     /** DE keeps a pylon's wires in its power graph; Continuum on the pylon as {@code conCount} and {@code con<i>}. */
+    /** Any string in the chunk is an id this converter takes: a block, a block entity, a stack or a structure. */
+    private boolean namesSource(Tag tag) {
+        if (tag instanceof StringTag s) return source.test(s.getAsString());
+        if (tag instanceof CompoundTag c) {
+            for (String key : c.getAllKeys()) if (namesSource(c.get(key))) return true;
+        } else if (tag instanceof ListTag l) {
+            for (Tag t : l) if (namesSource(t)) return true;
+        }
+        return false;
+    }
+
     private void wires(CompoundTag be, BlockPos pos) {
         long[] links = ctx.wires(dim).get(pos.asLong());
         if (links == null || be.contains("conCount")) return;

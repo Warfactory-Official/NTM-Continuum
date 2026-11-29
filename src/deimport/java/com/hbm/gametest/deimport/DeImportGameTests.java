@@ -114,6 +114,7 @@ public final class DeImportGameTests {
         TESTS.function("deimport_airship_plot", 20, () -> DeImportGameTests::airshipPlot);
         TESTS.function("deimport_nothing_lost_silently", 20, () -> DeImportGameTests::nothingLostSilently);
         TESTS.function("deimport_beta14_shapes", 20, () -> DeImportGameTests::beta14Shapes);
+        TESTS.function("deimport_unstamped_chunks", 20, () -> DeImportGameTests::unstampedChunks);
         TESTS.function("deimport_audited_mappings", 20, () -> DeImportGameTests::auditedMappings);
         TESTS.function("deimport_loot_and_references", 20, () -> DeImportGameTests::lootAndReferences);
         TESTS.function("deimport_satellites_and_pack_recipes", 20, () -> DeImportGameTests::satellitesAndPackRecipes);
@@ -1312,6 +1313,44 @@ public final class DeImportGameTests {
             helper.assertTrue(!out.contains("create_motor"), "no motor stays in the chunk: " + out);
             helper.assertTrue(out.contains("\"hbm:unstable_timer\":42"), "the fuse's tick count stays: " + out);
             helper.assertTrue(!out.contains("unstable_at"), "the old deadline converts: " + out);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        } finally {
+            delete(world);
+        }
+        helper.succeed();
+    }
+
+    /** DE chunks saved without DE's stamp convert once; unstamped vanilla chunks and imports an older importer began do not. */
+    private static void unstampedChunks(GameTestHelper helper) {
+        Path world = tempWorld();
+        try {
+            BlockPos motor = new BlockPos(2, 70, 2);
+            CompoundTag de = DeFixtures.emptyChunk(0, 0);
+            de.remove(ChunkConverter.STAMP);
+            DeFixtures.setBlock(de, motor, DeFixtures.block("hbm:create_motor", "facing", "north"));
+            DeFixtures.addBlockEntity(de, DeFixtures.blockEntity("hbm:create_motor", motor));
+            CompoundTag vanilla = DeFixtures.emptyChunk(1, 0);
+            vanilla.remove(ChunkConverter.STAMP);
+            DeFixtures.setBlock(vanilla, new BlockPos(18, 70, 2), DeFixtures.block("minecraft:stone"));
+
+            Ctx older = ctx(world, helper.getLevel().getServer());
+            helper.assertTrue(new ChunkConverter(older, "minecraft:overworld").convert(de.copy()) == null,
+                    "an import an older importer began keeps skipping unstamped chunks");
+
+            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            ctx.unstampedChunks = true;
+            ChunkConverter converter = new ChunkConverter(ctx, "minecraft:overworld");
+            helper.assertTrue(converter.convert(vanilla) == null, "an unstamped chunk without DE ids is left as it is");
+            CompoundTag out = converter.convert(de);
+            helper.assertTrue(out != null, "an unstamped DE chunk converts");
+            helper.assertTrue(!out.toString().contains("create_motor"), "its DE-only block left the chunk: " + out);
+            helper.assertTrue(out.getBoolean(ChunkConverter.CONVERTED), "the converted chunk is marked");
+            helper.assertTrue(ctx.report.get("chunks DE saved without its stamp") == 1, "the report counts it");
+            helper.assertTrue(converter.convert(out) == null, "a rerun passes the marked chunk over");
+
+            CompoundTag stamped = DeFixtures.emptyChunk(2, 0);
+            helper.assertTrue(converter.convert(stamped).getBoolean(ChunkConverter.CONVERTED), "stamped chunks are marked too");
         } catch (IOException e) {
             throw new IllegalStateException(e);
         } finally {
