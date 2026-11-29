@@ -31,7 +31,7 @@ public final class NCRPAArmorRenderer extends ArmorRenderer {
         WavefrontObj model = WavefrontObj.load(OBJ);
 
         piece(declaration, ArmorSlot.HELMET, model, "Helmet", HELMET, Pivot.HEAD);
-        piece(declaration, ArmorSlot.HELMET, model, "Eyes", EYES, Pivot.HEAD)
+        rigidPiece(declaration, ArmorSlot.HELMET, model, "Eyes", EYES, Pivot.HEAD)
                 .light(state -> 0xF000F0);
 
         piece(declaration, ArmorSlot.CHESTPLATE, model, "LeftArm", ARM, Pivot.LEFT_ARM);

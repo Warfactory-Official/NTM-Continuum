@@ -117,6 +117,7 @@ public final class HbmGameTestSuites {
             list.add(EnvironmentGameTests.TESTS);
             list.add(ScriptHookGameTests.TESTS);
             list.add(AddonContentGameTests.TESTS);
+            list.add(AddonHookGameTests.TESTS);
             list.add(GenericRecipeTableGameTests.TESTS);
             list.add(ItemProcessingTableGameTests.TESTS);
             list.add(LootTableGameTests.TESTS);
@@ -265,6 +266,7 @@ public final class HbmGameTestSuites {
         EnvironmentGameTests.init();
         ScriptHookGameTests.init();
         AddonContentGameTests.init();
+        AddonHookGameTests.init();
         GenericRecipeTableGameTests.init();
         ItemProcessingTableGameTests.init();
         LootTableGameTests.init();

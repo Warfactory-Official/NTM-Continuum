@@ -40,9 +40,9 @@ public final class RPAArmorRenderer extends ArmorRenderer {
         piece(declaration, ArmorSlot.CHESTPLATE, model, "LeftArm", ARM, Pivot.LEFT_ARM);
         piece(declaration, ArmorSlot.CHESTPLATE, model, "RightArm", ARM, Pivot.RIGHT_ARM);
         piece(declaration, ArmorSlot.CHESTPLATE, model, "Body", CHEST, Pivot.BODY);
-        piece(declaration, ArmorSlot.CHESTPLATE, model, "Glow", GLOW, Pivot.BODY)
+        rigidPiece(declaration, ArmorSlot.CHESTPLATE, model, "Glow", GLOW, Pivot.BODY)
                 .light(state -> 0xF000F0);
-        piece(declaration, ArmorSlot.CHESTPLATE, model, "Fan", CHEST, Pivot.BODY)
+        rigidPiece(declaration, ArmorSlot.CHESTPLATE, model, "Fan", CHEST, Pivot.BODY)
                 .spin(Gem.Axes.Z, 0F, 4.875F, 0F, state -> (float) (-System.currentTimeMillis() / 2D % 360D));
 
         piece(declaration, ArmorSlot.LEGGINGS, model, "LeftLeg", LEG, Pivot.LEFT_LEG);

@@ -16,6 +16,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The part of Forge 1.7.10's {@code net.minecraftforge.common.config.Configuration} that 1.7 HBM used for
@@ -37,6 +38,8 @@ public final class Configuration {
             "#--------------------------------------------------------------------------------------------------------#";
     private static final String NL = System.lineSeparator();
 
+    private static final Map<String, Forced> OVERRIDES = new ConcurrentHashMap<>();
+
     private final Path file;
     private final Map<String, Category> categories = new TreeMap<>();
 
@@ -46,6 +49,41 @@ public final class Configuration {
 
     public Path file() {
         return file;
+    }
+
+    private record Forced(Type type, String value, String[] values) {}
+
+    /**
+     * Another mod's value for an {@code hbm.cfg} key, read in place of the file's on every load and never written to
+     * it. State it in {@code ModEntry.substitute()}, which runs before HBM reads its configuration.
+     */
+    public static void override(String category, String key, boolean value) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.BOOLEAN, Boolean.toString(value), null));
+    }
+
+    public static void override(String category, String key, int value) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.INTEGER, Integer.toString(value), null));
+    }
+
+    public static void override(String category, String key, double value) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.DOUBLE, Double.toString(value), null));
+    }
+
+    public static void override(String category, String key, String value) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.STRING, value, null));
+    }
+
+    public static void override(String category, String key, int[] values) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.INTEGER, null,
+                Arrays.stream(values).mapToObj(Integer::toString).toArray(String[]::new)));
+    }
+
+    public static void override(String category, String key, String[] values) {
+        OVERRIDES.put(category + '/' + key, new Forced(Type.STRING, null, values.clone()));
+    }
+
+    public static void clearOverride(String category, String key) {
+        OVERRIDES.remove(category + '/' + key);
     }
 
     // properties
@@ -76,6 +114,7 @@ public final class Configuration {
         final boolean isList;
         /** As in Forge, the comment is a public field the 1.7 code assigns directly. */
         public String comment;
+        private Forced override;
 
         Property(String name, String value, Type type) {
             this.name = name;
@@ -100,11 +139,11 @@ public final class Configuration {
         }
 
         public String getString() {
-            return value;
+            return override != null ? override.value : value;
         }
 
         public String[] getStringList() {
-            return values;
+            return override != null ? override.values.clone() : values;
         }
 
         public int getInt() {
@@ -112,7 +151,7 @@ public final class Configuration {
         }
 
         public int getInt(int def) {
-            return parseIntOr(value, def);
+            return parseIntOr(getString(), def);
         }
 
         public boolean getBoolean() {
@@ -120,7 +159,8 @@ public final class Configuration {
         }
 
         public boolean getBoolean(boolean def) {
-            return isBooleanValue(value) ? Boolean.parseBoolean(value) : def;
+            String v = getString();
+            return isBooleanValue(v) ? Boolean.parseBoolean(v) : def;
         }
 
         public double getDouble() {
@@ -128,13 +168,14 @@ public final class Configuration {
         }
 
         public double getDouble(double def) {
-            return parseDoubleOr(value, def);
+            return parseDoubleOr(getString(), def);
         }
 
         /** Forge returns the default list when any entry is not an integer; the value was reset to it on {@code get}. */
         public int[] getIntList() {
-            int[] out = new int[values.length];
-            for (int i = 0; i < values.length; i++) out[i] = Integer.parseInt(values[i].trim());
+            String[] list = getStringList();
+            int[] out = new int[list.length];
+            for (int i = 0; i < list.length; i++) out[i] = Integer.parseInt(list[i].trim());
             return out;
         }
 
@@ -202,6 +243,7 @@ public final class Configuration {
         }
         prop.defaultValue = def;
         if (comment != null) prop.comment = comment;
+        prop.override = override(category, key, type, false);
         return prop;
     }
 
@@ -217,7 +259,17 @@ public final class Configuration {
         }
         prop.defaultValues = def.clone();
         if (comment != null) prop.comment = comment;
+        prop.override = override(category, key, type, true);
         return prop;
+    }
+
+    private static Forced override(String category, String key, Type type, boolean list) {
+        Forced o = OVERRIDES.get(category + '/' + key);
+        if (o != null && (o.type != type || (o.values != null) != list)) {
+            throw new IllegalStateException("hbm.cfg " + category + "/" + key + " is overridden with a "
+                    + (o.values != null ? "list of " : "") + o.type + " but read as a " + (list ? "list of " : "") + type);
+        }
+        return o;
     }
 
     public Property get(String category, String key, int def) {

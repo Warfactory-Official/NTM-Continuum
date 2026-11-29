@@ -33,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.hook.Hook;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.world.phys.AABB;
@@ -62,6 +63,21 @@ import java.util.UUID;
  * tracked for those future hooks but otherwise unused.
  */
 public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carrier {
+
+    @FunctionalInterface
+    public interface RayFactory {
+        /** Another mod's crater ray for this blast, or null to leave it to the next listener or HBM's own. */
+        @Nullable IExplosionRay create(Level level, int x, int y, int z, int strength, int radius);
+    }
+
+    /** The first non-null ray wins; with none, {@link ExplosionNukeRayBatched} runs. */
+    public static final Hook<RayFactory> RAY = Hook.of(listeners -> (level, x, y, z, strength, radius) -> {
+        for (RayFactory listener : listeners) {
+            IExplosionRay ray = listener.create(level, x, y, z, strength, radius);
+            if (ray != null) return ray;
+        }
+        return null;
+    });
 
     private int strength;
     private int radius;
@@ -180,7 +196,9 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
 
         // Create the crater raytracer once.
         if (!initialized) {
-            explosion = new ExplosionNukeRayBatched(level(), (int) getX(), (int) getY(), (int) getZ(), strength, radius);
+            int x = (int) getX(), y = (int) getY(), z = (int) getZ();
+            IExplosionRay custom = RAY.isEmpty() ? null : RAY.invoker().create(level(), x, y, z, strength, radius);
+            explosion = custom != null ? custom : new ExplosionNukeRayBatched(level(), x, y, z, strength, radius);
             explosion.setDetonator(detonator);
             SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
                     SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());

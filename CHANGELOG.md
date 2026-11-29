@@ -28,6 +28,12 @@ issue 212).
 - The control tab lists 1.7's eight filled cells, and recipe viewers tell cells apart by fluid (GitHub issue 253).
 - The FM radio receiver plays vanilla's newer note block instruments as numbers 5 to 21 (1.7's 0 to 4 are unchanged);
   the mob heads play untuned, as on a note block (pull request 230, sushio4).
+- Addon hooks: `EntityNukeExplosionMK5.RAY` (another mod's crater ray for a nuclear blast), `ExplosionCreator.INTERCEPT`
+  (another mod draws the small, standard and large explosion effects) and `Configuration.override` (another mod's value
+  for any `hbm.cfg` key, never written to the file). Suggested by pull request 235.
+- Modelled suits follow limbs that a body animation mod bends through Golem Core's `BodyAnimations.BENDS`: arms, legs
+  and the chest are cut at the elbow, knee and waist only while such a mod is installed. `ArmorRenderLayer.submitSleeves`
+  draws a chestplate's sleeves on a first-person view's own arms.
 
 ### Changed
 - Fluids HBM hands to other mods are the same fluid as its buckets, so AE2 and others no longer see bucket and machine

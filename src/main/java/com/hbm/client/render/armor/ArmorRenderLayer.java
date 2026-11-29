@@ -54,6 +54,19 @@ public class ArmorRenderLayer extends CompatHumanoidLayer {
         pose.popPose();
     }
 
+    /**
+     * For a mod whose first-person view draws its own arms: draws a modelled chestplate's sleeves on them.
+     * Returns false for a chestplate without a worn model.
+     */
+    public static boolean submitSleeves(ItemStack chest, PoseStack pose, SubmitSink sink, int light,
+            ArmorRenderer.ArmFrames arms) {
+        if (!(chest.getItem() instanceof ArmorFSB piece) || piece.slot != ArmorSlot.CHESTPLATE) return false;
+        ArmorRenderer renderer = renderer(piece, chest);
+        if (renderer == null) return false;
+        renderer.submitSleeves(pose, sink, light, arms);
+        return true;
+    }
+
     /** The worn model of a suit piece, or null for a piece drawn as a flat armour layer. */
     static ArmorRenderer renderer(ArmorFSB piece, ItemStack stack) {
         String modelName = piece.armorModel();

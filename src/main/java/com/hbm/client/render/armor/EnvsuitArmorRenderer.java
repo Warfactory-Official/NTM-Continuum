@@ -31,7 +31,7 @@ public final class EnvsuitArmorRenderer extends ArmorRenderer {
         WavefrontObj model = WavefrontObj.load(OBJ);
 
         piece(declaration, ArmorSlot.HELMET, model, "Helmet", HELMET, Pivot.HEAD);
-        piece(declaration, ArmorSlot.HELMET, model, "Lamps", LAMPS, Pivot.HEAD)
+        rigidPiece(declaration, ArmorSlot.HELMET, model, "Lamps", LAMPS, Pivot.HEAD)
                 .tint(state -> 0xFFFFFFCC)
                 .light(state -> 0xF000F0);
 
