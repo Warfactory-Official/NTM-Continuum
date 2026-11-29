@@ -4,6 +4,7 @@ import com.hbm.Constants;
 import com.hbm.blocks.ModProductionBlocks;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
+import com.hbm.tileentity.machine.TileEntityRadSensor;
 import dev.golem.core.computer.Computers;
 import dev.golem.core.dejson.BlockStates;
 import dev.golem.core.gametest.GameTestHelpers;
@@ -28,6 +29,8 @@ public final class OpenComputersGameTests {
             "oc_cable_geiger", 60, () -> OpenComputersGameTests::cableGeiger);
     public static final GameTests.Function CABLE_MICROWAVE = TESTS.function(
             "oc_cable_microwave", 60, () -> OpenComputersGameTests::cableMicrowave);
+    public static final GameTests.Function CABLE_RAD_SENSOR = TESTS.function(
+            "oc_cable_rad_sensor", 60, () -> OpenComputersGameTests::cableRadSensor);
     public static final GameTests.Function ADAPTER_GEIGER = TESTS.function(
             "oc_adapter_geiger", 60, () -> OpenComputersGameTests::adapterGeiger);
 
@@ -61,6 +64,23 @@ public final class OpenComputersGameTests {
                 helper.assertTrue("bad argument #1 (number expected, got string)".equals(e.getMessage()),
                         "bad argument message " + e.getMessage());
             }
+            helper.succeed();
+        });
+    }
+
+    private static void cableRadSensor(GameTestHelper helper) {
+        helper.setBlock(MACHINE, ModMachineBlocks.radsensor.get().defaultBlockState());
+        helper.setBlock(NEXT, oc("cable").defaultBlockState());
+        TileEntityRadSensor be = GameTestHelpers.blockEntity(helper, MACHINE, TileEntityRadSensor.class);
+        be.recievedDose = 100;
+        helper.runAfterDelay(10, () -> {
+            expectReached(helper, "radsensor");
+            double dose = PeripheralTestSupport.number(helper, call(helper, "radsensor", "getDose"), 0);
+            helper.assertTrue(dose >= 100, "getDose " + dose + ", expected at least 100");
+            Object[] rads = call(helper, "radsensor", "getRads");
+            helper.assertTrue(PeripheralTestSupport.number(helper, rads, 0) >= 0.0D, "getRads " + Arrays.toString(rads));
+            call(helper, "radsensor", "resetDose");
+            helper.assertTrue(be.recievedDose == 0, "resetDose left " + be.recievedDose);
             helper.succeed();
         });
     }

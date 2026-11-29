@@ -11,10 +11,16 @@ import com.hbm.tileentity.machine.TileEntityMachineRadGen;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
 import dev.golem.core.gametest.GameTestHelpers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.GameType;
 import com.hbm.tileentity.TilePort.PortDef;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Focused contracts for the RTGs, radiation sensor, and supported RadGen fuels. */
 public final class RadiationMachineGameTests {
@@ -55,6 +61,13 @@ public final class RadiationMachineGameTests {
         helper.assertTrue(sensor.getComparatorOutput() == 2, "Sensor comparator must output 2 at 8 RAD");
         sensor.recievedDose = 65_536D;
         helper.assertTrue(sensor.getComparatorOutput() == 15, "Sensor comparator must output 15 at 65,536 RAD");
+
+        List<Component> tooltip = new ArrayList<>();
+        ItemStack stack = new ItemStack(ModMachineBlocks.radsensor.get());
+        ModMachineBlocks.radsensor.get().appendBlockTooltip(stack, tooltip, TooltipFlag.NORMAL);
+        helper.assertTrue(tooltip.stream().anyMatch(line -> line.getContents() instanceof TranslatableContents t
+                        && t.getKey().equals("block.hbm.radsensor.desc")),
+                "Sensor item must show the dose reset line, got " + tooltip);
         helper.succeed();
     }
 

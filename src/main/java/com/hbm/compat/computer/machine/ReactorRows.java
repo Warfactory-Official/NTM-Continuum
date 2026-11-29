@@ -10,6 +10,7 @@ import com.hbm.tileentity.machine.TileEntityMachineReactorBreeding;
 import com.hbm.tileentity.machine.TileEntityMachineSatLink;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.machine.TileEntityPWRController;
+import com.hbm.tileentity.machine.TileEntityRadSensor;
 import com.hbm.tileentity.machine.TileEntityReactorControl;
 import com.hbm.tileentity.machine.TileEntityReactorResearch;
 import com.hbm.tileentity.machine.TileEntityReactorZirnox;
@@ -26,6 +27,7 @@ public final class ReactorRows {
 
     public static final List<Peripherals.Row<?>> ROWS = List.of(
             Peripherals.row(TileEntityGeiger.class, GeigerPeripheral::new, Reach.BLOCK),
+            Peripherals.row(TileEntityRadSensor.class, RadSensorPeripheral::new, Reach.BLOCK),
             Peripherals.row(TileEntityMicrowave.class, MicrowavePeripheral::new, Reach.BLOCK),
             // 1.7 makeExtra cells: TileEntityProxyCombo(true, true, true)
             Peripherals.row(TileEntityReactorZirnox.class, ZirnoxPeripheral::new, Reach.CELLS),

@@ -3318,6 +3318,7 @@
   "block.hbm.machine_minirtg": "Mini RTG",
   "block.hbm.rtg_polonium": "Polonium RTG",
   "block.hbm.radsensor": "Radiation Sensor",
+  "block.hbm.radsensor.desc": "Power with redstone from below to reset dose counter",
   "container.radGen": "Radiation-Powered Engine",
   "trait.flammable": "Flammable",
   "trait.flammable.desc": "Provides %sTU per bucket",

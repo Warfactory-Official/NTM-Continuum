@@ -19,6 +19,7 @@ import com.hbm.compat.computer.machine.MicrowavePeripheral;
 import com.hbm.compat.computer.machine.PWRControllerPeripheral;
 import com.hbm.compat.computer.machine.PileControlPeripheral;
 import com.hbm.compat.computer.machine.PileLoaderPeripheral;
+import com.hbm.compat.computer.machine.RadSensorPeripheral;
 import com.hbm.compat.computer.machine.RadarPeripheral;
 import com.hbm.compat.computer.machine.ReactorControlPeripheral;
 import com.hbm.compat.computer.machine.ResearchReactorPeripheral;
@@ -39,6 +40,7 @@ import com.hbm.tileentity.machine.TileEntityICF;
 import com.hbm.tileentity.machine.TileEntityMachineRadarLarge;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
+import com.hbm.tileentity.machine.TileEntityRadSensor;
 import com.hbm.tileentity.machine.TileEntityPWRController;
 import com.hbm.tileentity.machine.TileEntityReactorControl;
 import com.hbm.tileentity.machine.TileEntityReactorResearch;
@@ -68,6 +70,8 @@ public final class ReactorPeripheralGameTests {
 
     public static final GameTests.Function GEIGER = TESTS.function(
             "cc_geiger", 40, () -> ReactorPeripheralGameTests::geiger);
+    public static final GameTests.Function RAD_SENSOR = TESTS.function(
+            "cc_rad_sensor", 40, () -> ReactorPeripheralGameTests::radSensor);
     public static final GameTests.Function MICROWAVE = TESTS.function(
             "cc_microwave", 40, () -> ReactorPeripheralGameTests::microwave);
     public static final GameTests.Function ZIRNOX = TESTS.function(
@@ -103,6 +107,25 @@ public final class ReactorPeripheralGameTests {
         double rads = PeripheralTestSupport.number(helper, geiger.getRads(), 0);
         helper.assertTrue(rads >= 0.0D, "negative rads " + rads);
         helper.succeed();
+    }
+
+    private static void radSensor(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModMachineBlocks.radsensor.get().defaultBlockState());
+        RadSensorPeripheral sensor = PeripheralTestSupport.expect(helper, pos, Direction.NORTH,
+                RadSensorPeripheral.class, "radsensor");
+        TileEntityRadSensor be = GameTestHelpers.blockEntity(helper, pos, TileEntityRadSensor.class);
+        be.recievedDose = 100;
+        // the computer-thread getters read the snapshot taken after the next server tick
+        helper.runAfterDelay(2, () -> {
+            double dose = PeripheralTestSupport.number(helper, sensor.getDose(), 0);
+            helper.assertTrue(dose >= 100, "getDose " + dose + ", expected at least 100");
+            double rads = PeripheralTestSupport.number(helper, sensor.getRads(), 0);
+            helper.assertTrue(rads >= 0, "negative rads " + rads);
+            sensor.resetDose();
+            helper.assertTrue(be.recievedDose == 0, "resetDose left " + be.recievedDose);
+            helper.succeed();
+        });
     }
 
     private static void microwave(GameTestHelper helper) {

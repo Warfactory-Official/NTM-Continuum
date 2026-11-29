@@ -4,6 +4,7 @@ import com.hbm.sound.ModSounds;
 import dev.golem.core.registry.TickingBlock;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
+import dev.golem.core.world.BlockTooltip;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -22,8 +25,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 /** Radiation sensor with the legacy dose reset, redstone ladder, and comparator ladder. */
-public class RadSensor extends CompatBlock implements TickingBlock {
+public class RadSensor extends CompatBlock implements TickingBlock, BlockTooltip {
 
     public RadSensor(Properties properties) {
         super(properties);
@@ -81,4 +86,8 @@ public class RadSensor extends CompatBlock implements TickingBlock {
         return level.getBlockEntity(pos) instanceof TileEntityRadSensor sensor ? sensor.comparatorOutput : 0;
     }
 
+    @Override
+    public void appendBlockTooltip(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable(getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
+    }
 }
