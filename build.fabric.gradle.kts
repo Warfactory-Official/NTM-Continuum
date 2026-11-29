@@ -481,6 +481,7 @@ tasks.processResources {
         "mod_credits" to prop("mod.credits"),
         "mod_description" to prop("mod.description").replace("\n", "\\n"),
         "minecraft_range" to prop("deps.minecraft_range"),
+        "golemcore_version" to prop("deps.golemcore"),
         "fabric_loader" to prop("deps.fabric_loader"),
         "java_version" to javaVersion.toString(),
         "mixin_compatibility" to if (javaVersion <= 17) "JAVA_17" else "JAVA_21",

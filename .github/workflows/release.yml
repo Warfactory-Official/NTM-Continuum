@@ -9,6 +9,9 @@
 # The changelog is the "## <version>" section of CHANGELOG.md, else the tag message. Or run it from the
 # Actions tab (workflow_dispatch).
 #
+# It builds against Golem Core's newest release and requires that version (deps.golemcore) in the jars. After a
+# release (not a dry run) main gets the next mod.version, its last number raised by one.
+#
 # Repository secrets: MODRINTH_TOKEN, CURSEFORGE_TOKEN (and GOLEM_CORE_TOKEN while Golem Core is private).
 name: Release
 
@@ -27,8 +30,8 @@ on:
         description: Changelog (blank uses this version's section of CHANGELOG.md)
         default: ''
       golem_ref:
-        description: Golem Core branch, tag or commit to build against
-        default: main
+        description: Golem Core branch, tag or commit to build against (blank uses its newest release)
+        default: ''
       dry_run:
         description: Dry run (build and log the uploads, upload nothing)
         type: boolean
@@ -58,10 +61,27 @@ jobs:
         with:
           path: NTM-Continuum
 
+      # Build against the newest Golem Core release (not main, whose mod.version is the next, unreleased one), so
+      # the requirements written into the jars are versions players can install. golem_ref overrides it.
+      - name: Upstream versions
+        id: refs
+        env:
+          GH_TOKEN: ${{ secrets.GOLEM_CORE_TOKEN || github.token }}
+          INPUT_GOLEM_REF: ${{ inputs.golem_ref }}
+        run: |
+          # GitHub releases newest first, without the pre-release workflow's v<version>-build.<n> ones.
+          latest() {
+            gh release list --repo "$1" --exclude-drafts --limit 50 --json tagName \
+              -q '[.[].tagName | select(contains("-build.") | not)][0] // ""'
+          }
+          golem="${INPUT_GOLEM_REF:-$(latest Warfactory-Official/Golem-Core)}"
+          echo "golem=${golem:-main}" >> "$GITHUB_OUTPUT"
+          echo "Golem Core ref: ${golem:-main}"
+
       - uses: actions/checkout@v4
         with:
           repository: Warfactory-Official/Golem-Core
-          ref: ${{ inputs.golem_ref || 'main' }}
+          ref: ${{ steps.refs.outputs.golem }}
           path: Golem-Core
           token: ${{ secrets.GOLEM_CORE_TOKEN || github.token }}
 
@@ -114,6 +134,9 @@ jobs:
           fi
           # Blank: let the Gradle script fall back to its placeholder.
           if [ -z "$(tr -d '[:space:]' < "$changelog")" ]; then changelog=""; fi
+
+          # The jars require the Golem Core they are built against.
+          sed -i -E "s/^deps\.golemcore=.*/deps.golemcore=$golem_version/" NTM-Continuum/gradle.properties
 
           # Players get Golem Core from the sites, so the version HBM is built against should be released already.
           golem_mr=$(prop Golem-Core golem.build.publish.modrinthProject)
@@ -170,3 +193,28 @@ jobs:
           body_path: ${{ steps.cfg.outputs.changelog || '' }}
           generate_release_notes: ${{ steps.cfg.outputs.changelog == '' }}
           files: dist/*.jar
+
+      # The next release's version goes onto main once this one is out: mod.version gets its last number raised,
+      # unless someone already changed it there. The requirements on main follow the pre-release builds, which
+      # build against the upstream main branches. Pushes made with the workflow token start no workflow.
+      - name: Bump version on main
+        if: steps.cfg.outputs.dry != 'true'
+        working-directory: NTM-Continuum
+        env:
+          RELEASED: ${{ steps.cfg.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898182+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin +refs/heads/main:refs/remotes/origin/main
+            git checkout -f -B main origin/main
+            current=$(grep -E '^mod.version=' gradle.properties | cut -d= -f2- | tr -d '[:space:]')
+            if [ "$current" != "$RELEASED" ] || ! printf '%s' "$current" | grep -qE '^[0-9]+(\.[0-9]+)*$'; then
+              echo "main has mod.version $current, not $RELEASED: left alone"; exit 0
+            fi
+            next=$(printf '%s' "$current" | awk -F. -v OFS=. '{ $NF = $NF + 1; print }')
+            sed -i -E "s/^mod\.version=.*/mod.version=$next/" gradle.properties
+            git commit -q -am "Bump version to $next after the $RELEASED release"
+            if git push origin main; then echo "main is now $next"; exit 0; fi
+          done
+          echo "::warning::Could not push the version bump to main"

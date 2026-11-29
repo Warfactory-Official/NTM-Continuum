@@ -478,6 +478,7 @@ val resourceProps = mapOf(
     "mod_credits" to prop("mod.credits"),
     "mod_description" to prop("mod.description"),
     "minecraft_range" to prop("deps.minecraft_range"),
+    "golemcore_version" to prop("deps.golemcore"),
     "neoforge_version" to neoforgeFloor,
     "neoforge_loader_range" to prop("deps.neoforge_loader_range"),
     "java_version" to javaVersion.toString(),

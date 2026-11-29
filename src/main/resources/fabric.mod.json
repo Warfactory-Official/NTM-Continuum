@@ -47,7 +47,7 @@
     "depends": {
         "fabricloader": ">=${fabric_loader}",
         "fabric-api": "*",
-        "golemcore": ">=1.0.7",
+        "golemcore": ">=${golemcore_version}",
         "minecraft": "${minecraft_range}",
         "java": ">=${java_version}"
     },

@@ -269,6 +269,7 @@ tasks.processResources {
         "mod_credits" to prop("mod.credits"),
         "mod_description" to prop("mod.description"),
         "minecraft_range" to prop("deps.minecraft_range"),
+        "golemcore_version" to prop("deps.golemcore"),
         "forge_loader_range" to prop("deps.forge_loader_range"),
         "java_version" to javaVersion.toString(),
         "mixin_compatibility" to if (javaVersion <= 17) "JAVA_17" else "JAVA_21",
