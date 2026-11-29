@@ -5670,6 +5670,8 @@
   "block.hbm.floodlight": "Zasilany reflektor",
   "block.hbm.floodlight_beam": "Wiązka reflektora",
   "block.hbm.lamp_demon": "Lampa Diabelskiego Rdzenia",
+  "block.hbm.spinny_light": "Kręcące Światło",
+  "desc.spinnylight": "Zmień kolor klikając prawym przyciskiem myszy na barwnik",
   "block.hbm.lantern": "Latarnia",
   "block.hbm.deco_toaster_iron": "Zepsuty toster",
   "block.hbm.deco_toaster_steel": "Zepsuty toster",

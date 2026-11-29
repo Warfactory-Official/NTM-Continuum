@@ -5835,6 +5835,8 @@
   "block.hbm.floodlight": "電動投光照明",
   "block.hbm.floodlight_beam": "Floodlight Beam",
   "block.hbm.lamp_demon": "デーモンコアランプ",
+  "block.hbm.spinny_light": "パトランプ",
+  "desc.spinnylight": "染料を右クリックして色を変更します",
   "block.hbm.lantern": "ランタン",
   "block.hbm.deco_toaster_iron": "壊れたトースター",
   "block.hbm.deco_toaster_steel": "壊れたトースター",

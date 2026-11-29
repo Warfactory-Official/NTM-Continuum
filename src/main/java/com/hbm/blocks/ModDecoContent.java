@@ -61,6 +61,7 @@ import com.hbm.blocks.generic.TritiumLamp;
 import com.hbm.blocks.machine.DemonLamp;
 import com.hbm.blocks.machine.Floodlight;
 import com.hbm.blocks.machine.FloodlightBeam;
+import com.hbm.blocks.machine.BlockSpinnyLight;
 import com.hbm.blocks.machine.Spotlight;
 import com.hbm.blocks.machine.SpotlightBeam;
 import com.hbm.blocks.machine.SpotlightModular;
@@ -276,6 +277,17 @@ public final class ModDecoContent {
                     ModDecoContent::beamProperties)
             .transform(Presets.rendered(Variants.simple()))
             .loot(Loot.nothing());
+
+    /** 1.12.2's spinny light (Material.IRON, 5/5): renderer-drawn, light 5 while powered. */
+    public static final RegistryObject<BlockSpinnyLight> spinny_light = plain("spinny_light", BlockSpinnyLight::new,
+            p -> p.strength(5.0F, 3.0F).sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()
+                    .lightLevel(s -> s.getValue(BlockSpinnyLight.POWERED) ? 5 : 0)
+                    .isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos) -> false), HbmTab.BLOCKS,
+            () -> Component.translatable("desc.spinnylight"))
+            .transform(Presets.rendered(Variants.product(Variants.uniform("facing", "down", "up", "north", "south", "west", "east"),
+                    Variants.uniform("powered", "false", "true"))))
+            .loot(Loot.self())
+            .tag(BlockTag.PICKAXE);
 
     private static BlockBehaviour.Properties beamProperties(BlockBehaviour.Properties p) {
         return p.strength(-1.0F, 600_000.0F).lightLevel(s -> 15).noCollision().noOcclusion().replaceable()

@@ -3,6 +3,7 @@ package com.hbm.tileentity;
 import com.hbm.registration.Reg;
 import com.hbm.Constants;
 import com.hbm.tileentity.deco.TileEntityLantern;
+import com.hbm.tileentity.deco.TileEntitySpinnyLight;
 import dev.golem.core.registry.BlockEntities;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
@@ -34,6 +35,9 @@ public final class ModDecoBlockEntities {
     public static final RegistryObject<BlockEntityType<FloodlightBeam.TileEntityFloodlightBeam>> FLOODLIGHT_BEAM =
             REG.blockEntity("floodlight_beam", () -> BlockEntities.serverTicking(FloodlightBeam.TileEntityFloodlightBeam::new,
                     (level, pos, state, be) -> be.serverTick(), ModDecoContent.floodlight_beam.get()));
+
+    public static final RegistryObject<BlockEntityType<TileEntitySpinnyLight>> SPINNY_LIGHT =
+            REG.blockEntity("spinny_light", () -> BlockEntities.type(TileEntitySpinnyLight::new, ModDecoContent.spinny_light.get()));
 
     public static final RegistryObject<BlockEntityType<DemonLamp.TileEntityDemonLamp>> DEMON_LAMP =
             REG.blockEntity("lamp_demon", () -> BlockEntities.serverTicking(DemonLamp.TileEntityDemonLamp::new,

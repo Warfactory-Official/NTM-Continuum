@@ -5790,6 +5790,8 @@
   "block.hbm.floodlight": "电力泛光灯",
   "block.hbm.floodlight_beam": "泛光灯光束",
   "block.hbm.lamp_demon": "恶魔核心灯",
+  "block.hbm.spinny_light": "旋转警示灯",
+  "desc.spinnylight": "右键染料更改颜色",
   "block.hbm.lantern": "路灯",
   "block.hbm.deco_toaster_iron": "坏掉的烤面包机",
   "block.hbm.deco_toaster_steel": "坏掉的烤面包机",

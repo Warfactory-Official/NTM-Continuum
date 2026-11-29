@@ -1463,6 +1463,9 @@ public final class ModShapedRecipes {
                 "P", TagIds.plates_steel, "I", TagIds.ingots_steel);
         shaped(NS, "spikes", ItemIds.spikes, 4, rows("BBB", "BBB", "TTT"),
                 "B", TagIds.bolts_steel, "T", TagIds.ingots_steel);
+        // port: 1.12.2's spinny light has no recipe; the spotlight column with a filament per beam and redstone to turn it
+        shaped(NS, "spinny_light", ItemIds.spinny_light, 4, rows(" G ", "TRT", " S "),
+                "G", TagIds.glass_panes, "T", TagIds.wires_tungsten, "R", TagIds.dusts_redstone, "S", TagIds.plates_steel);
         shaped(NS, "spotlight_fluoro", ItemIds.spotlight_fluoro, 8, rows("G", "M", "A"),
                 "G", TagIds.glass_panes, "M", ItemIds.nugget_mercury, "A", TagIds.plates_aluminium);
         shaped(NS, "spotlight_halogen", ItemIds.spotlight_halogen, 8, rows("G", "B", "S"),

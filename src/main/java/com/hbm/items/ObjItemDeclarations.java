@@ -678,6 +678,10 @@ public final class ObjItemDeclarations {
                 .definition(MachineObjModel.of("hbm:models/blocks/demon_lamp.obj", "hbm:textures/models/machines/demon_lamp.png")
                         .scale(1.0).ty(0.0).yaw(0.0).guiScale(8.0).rawLegacyTransform().noCull()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -3.0, 0.0)).oversizedInGui().register();
+        Dejson.item(NS, "spinny_light")
+                // 1.12.2 RenderSpinnyLight item: renderAll, centred like a block
+                .definition(MachineObjModel.of("hbm:models/lights/spinny_light.obj", "hbm:textures/blocks/spinnylight.png")
+                        .scale(1.2).guiScale(2.0).ty(0.0).yaw(0.0).frame("block").noCull()).register();
         Dejson.item(NS, "large_vehicle_door")
                 .definition(MachineObjModel.of("hbm:models/pheodoors/vehicle_door.obj", "hbm:textures/models/pheodoors/vehicle_door.png")
                         .scale(1.0).ty(0.0).yaw(90.0).guiScale(1.8).rawLegacyTransform().noCull().animation("door_skins/large_vehicle_door")

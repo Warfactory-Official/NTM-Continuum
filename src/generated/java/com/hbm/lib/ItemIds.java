@@ -3888,6 +3888,7 @@ public final class ItemIds {
     public static final String sphere_steel = "hbm:sphere_steel";
     public static final String spider_milk = "hbm:spider_milk";
     public static final String spikes = "hbm:spikes";
+    public static final String spinny_light = "hbm:spinny_light";
     public static final String spongebob_macaroni = "hbm:spongebob_macaroni";
     public static final String spotlight_fluoro = "hbm:spotlight_fluoro";
     public static final String spotlight_fluoro_off = "hbm:spotlight_fluoro_off";

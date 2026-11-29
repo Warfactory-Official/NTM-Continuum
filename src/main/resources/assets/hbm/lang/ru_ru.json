@@ -5805,6 +5805,8 @@
   "block.hbm.floodlight": "Электрический прожектор",
   "block.hbm.floodlight_beam": "Луч заливного света",
   "block.hbm.lamp_demon": "Лампа из заряда-демона",
+  "block.hbm.spinny_light": "Проблесковый маячок",
+  "desc.spinnylight": "Нажмите ПКМ с красителем в руке, чтобы поменять цвет",
   "block.hbm.lantern": "Светильник",
   "block.hbm.deco_toaster_iron": "Сломанный тостер",
   "block.hbm.deco_toaster_steel": "Сломанный тостер",

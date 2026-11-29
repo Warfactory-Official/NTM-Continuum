@@ -59,6 +59,7 @@ public final class HbmGameTestSuites {
             list.add(DcDyeGameTests.TESTS);
             list.add(Gh248GameTests.TESTS);
             list.add(Gh253GameTests.TESTS);
+            list.add(Gh255GameTests.TESTS);
             list.add(Gh249To252GameTests.TESTS);
             list.add(Gh225GameTests.TESTS);
             list.add(Gh244GameTests.TESTS);
@@ -206,6 +207,7 @@ public final class HbmGameTestSuites {
         DcDyeGameTests.init();
         Gh248GameTests.init();
         Gh253GameTests.init();
+        Gh255GameTests.init();
         Gh249To252GameTests.init();
         Gh225GameTests.init();
         Gh244GameTests.init();

@@ -5789,6 +5789,8 @@
   "block.hbm.floodlight": "Потужний прожектор",
   "block.hbm.floodlight_beam": "Промінь потужного прожектора",
   "block.hbm.lamp_demon": "Ядро-демон лампа",
+  "block.hbm.spinny_light": "Круте світло",
+  "desc.spinnylight": "Змініть колір, клацнувши правою кнопкою миші з барвником",
   "block.hbm.lantern": "Ліхтар",
   "block.hbm.deco_toaster_iron": "Зламаний тостер",
   "block.hbm.deco_toaster_steel": "Зламаний тостер",

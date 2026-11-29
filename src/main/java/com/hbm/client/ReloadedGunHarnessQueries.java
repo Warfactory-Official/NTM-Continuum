@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.hbm.client.gun.GluonGunClient;
 import com.hbm.client.gun.JadeShotgunClient;
 import com.hbm.client.particle.GluonParticles;
+import com.hbm.client.render.SpinnyLightRenderer;
 import com.hbm.client.render.item.ItemRenderJShotgun;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
@@ -25,6 +26,7 @@ public final class ReloadedGunHarnessQueries {
     public static void register() {
         HarnessQueryRegistry.register("hbm_reloaded_guns", ReloadedGunHarnessQueries::query);
         HarnessQueryRegistry.register("hbm_lamp_lights", (mc, params) -> LampLights.query(params));
+        HarnessQueryRegistry.register("hbm_spinny_lights", (mc, params) -> SpinnyLightRenderer.query());
     }
 
     private static JsonObject query(Minecraft mc, JsonObject params) {

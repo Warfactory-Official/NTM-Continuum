@@ -22,6 +22,7 @@ import com.hbm.client.particle.DisintegrationParticles;
 import com.hbm.client.render.ConveyorPreviewRenderer;
 import com.hbm.client.render.HbmBlockColors;
 import com.hbm.client.render.HbmBlockEntityRenderers;
+import com.hbm.client.render.SpinnyLightRenderer;
 import com.hbm.client.render.HbmEntityRenderers;
 import com.hbm.blocks.machine.rbmk.RBMKGauge;
 import com.hbm.client.render.MultiblockOutline;
@@ -613,6 +614,7 @@ public final class HbmClientRegistrations {
         StandardInfo.setShiftHeldPoll(CanneryClient::shiftHeld);
         GunRecoil.register();
         LampLights.register();
+        SpinnyLightRenderer.registerLights();
         GrenadeUniversalClient.register(); // 1.7 ItemGrenadeUniversal.onUpdate's client half (arm swing)
         CraneKeybindHandler.register();
         UtilityToolClientRegistrations.installKeybinds();

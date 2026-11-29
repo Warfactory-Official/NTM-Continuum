@@ -5621,6 +5621,8 @@
   "block.hbm.floodlight": "Faro Alimentato",
   "block.hbm.floodlight_beam": "Fascio del Faro",
   "block.hbm.lamp_demon": "Lampada del Nucleo Demoniaco",
+  "block.hbm.spinny_light": "Spinny Light",
+  "desc.spinnylight": "Cambia colore facendo clic con il tasto destro del mouse su colorante",
   "block.hbm.lantern": "Lanterna",
   "block.hbm.deco_toaster_iron": "Tostapane Rotto",
   "block.hbm.deco_toaster_steel": "Tostapane Rotto",
