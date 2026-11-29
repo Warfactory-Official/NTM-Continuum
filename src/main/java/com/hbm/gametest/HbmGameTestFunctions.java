@@ -230,6 +230,14 @@ public final class HbmGameTestFunctions {
             TESTS.function("advanced_oil_refueler_gate", 40, 8, () -> AdvancedOilParityGameTests::refuelerIdleGate);
     public static final GameTests.Function ADVANCED_OIL_REFUELER_TRANSFER =
             TESTS.function("advanced_oil_refueler_transfer", 40, 8, () -> AdvancedOilParityGameTests::refuelerFillsAcrossTicks);
+    public static final GameTests.Function GH254_REFUELER_BARREL_BEHIND = TESTS.function("gh254_refueler_barrel_behind", 100, 8,
+            () -> h -> AdvancedOilParityGameTests.refuelerTakesFuelFromBehind(h, 0, true, Fluids.KEROSENE));
+    public static final GameTests.Function GH254_REFUELER_DUCT_LINE = TESTS.function("gh254_refueler_duct_line", 100, 8,
+            () -> h -> AdvancedOilParityGameTests.refuelerTakesFuelFromBehind(h, 3, false, Fluids.KEROSENE));
+    public static final GameTests.Function GH254_REFUELER_DIESEL_IDENTIFIED = TESTS.function("gh254_refueler_diesel_identified", 100, 8,
+            () -> h -> AdvancedOilParityGameTests.refuelerTakesFuelFromBehind(h, 0, false, Fluids.DIESEL));
+    public static final GameTests.Function GH254_REFUELER_WORN_MODS_ONLY =
+            TESTS.function("gh254_refueler_worn_mods_only", 40, 8, () -> AdvancedOilParityGameTests::refuelerFillsWornModsOnly);
     public static final GameTests.Function FLUID_TANK_EXTRACTION =
             TESTS.function("fluid_tank_extraction", 40, 8, () -> FluidTankGameTests::extractionUsesOutputBay);
     public static final GameTests.Function FLUID_TANK_INVALID_FLUID =

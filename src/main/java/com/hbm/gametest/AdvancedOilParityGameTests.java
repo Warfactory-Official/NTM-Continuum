@@ -1,10 +1,15 @@
 package com.hbm.gametest;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.ModFluidNetBlocks;
+import com.hbm.blocks.machine.BlockRefueler;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.blocks.multiblock.MultiblockHandlerXR;
 import com.hbm.inventory.FluidContainerRegistry;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.handler.ArmorModHandler;
+import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModFuelItems;
 import com.hbm.items.ModGunItems;
 import com.hbm.items.ModItems;
@@ -15,11 +20,14 @@ import com.hbm.tileentity.machine.TileEntityMachineCombustionEngine;
 import com.hbm.tileentity.machine.TileEntityRefueler;
 import com.hbm.tileentity.machine.oil.TileEntityMachineOilWell;
 import com.hbm.tileentity.machine.oil.TileEntityMachinePyroOven;
+import com.hbm.tileentity.machine.storage.TileEntityBarrel;
+import com.hbm.tileentity.network.TileEntityFluidDuctNT;
 import dev.golem.core.gametest.GameTestHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -91,6 +99,68 @@ public final class AdvancedOilParityGameTests {
             helper.assertTrue(!refueler.isOperating && refueler.tank.getFill() == refueler.tank.getMaxFill(),
                     "Refueler changed state without a player to fill");
             helper.succeed();
+        });
+    }
+
+    /** A sending barrel behind the refueler, touching it or through ducts, fills it; other fuels are identified later. */
+    public static void refuelerTakesFuelFromBehind(GameTestHelper helper, int ducts, boolean barrelFirst, FluidType fuel) {
+        BlockPos relative = new BlockPos(3, 1, 3);
+        BlockPos barrelAt = relative.south(ducts + 1);
+        if (!barrelFirst) placeRefueler(helper, relative);
+        for (int i = 1; i <= ducts; i++) {
+            helper.setBlock(relative.south(i), ModFluidNetBlocks.fluid_duct_neo.get().defaultBlockState());
+            GameTestHelpers.blockEntity(helper, relative.south(i), TileEntityFluidDuctNT.class).setFluidType(fuel);
+        }
+        helper.setBlock(barrelAt, ModFluidNetBlocks.barrel_steel.get().defaultBlockState());
+        TileEntityBarrel barrel = GameTestHelpers.blockEntity(helper, barrelAt, TileEntityBarrel.class);
+        barrel.mode = TileEntityBarrel.MODE_SEND;
+        if (barrelFirst) helper.runAfterDelay(5, () -> placeRefueler(helper, relative));
+        helper.runAfterDelay(10, () -> {
+            barrel.tank.setTankType(fuel);
+            barrel.tank.setFill(16_000);
+        });
+        if (fuel != Fluids.KEROSENE) helper.runAfterDelay(15, () ->
+                GameTestHelpers.blockEntity(helper, relative, TileEntityRefueler.class).setTankType(fuel));
+
+        helper.succeedWhen(() -> {
+            TileEntityRefueler refueler = GameTestHelpers.blockEntity(helper, relative, TileEntityRefueler.class);
+            helper.assertTrue(refueler != null && refueler.tank.getTankType() == fuel
+                            && refueler.tank.getFill() == refueler.tank.getMaxFill(),
+                    "refueler tank holds no " + fuel.getName() + " from the sending barrel behind it");
+        });
+    }
+
+    private static void placeRefueler(GameTestHelper helper, BlockPos at) {
+        helper.setBlock(at, ModMachineBlocks.refueler.get().defaultBlockState().setValue(BlockRefueler.FACING, Direction.NORTH));
+    }
+
+    /** 1.7 fills the held item and the worn armor with its mods; a fillable item elsewhere in the inventory stays empty. */
+    public static void refuelerFillsWornModsOnly(GameTestHelper helper) {
+        BlockPos relative = new BlockPos(3, 1, 3);
+        helper.setBlock(relative.below(), Blocks.STONE);
+        placeRefueler(helper, relative);
+        TileEntityRefueler refueler = GameTestHelpers.blockEntity(helper, relative, TileEntityRefueler.class);
+        refueler.tank.setFill(refueler.tank.getMaxFill());
+
+        var player = GameTestHelpers.mockServerPlayerInLevel(helper);
+        ItemStack chest = new ItemStack(Items.CHAINMAIL_CHESTPLATE);
+        ArmorModHandler.applyMod(chest, new ItemStack(ModArmorItems.jetpack_fly.get()));
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        ItemStack carried = new ItemStack(ModArmorItems.jetpack_fly.get());
+        player.getInventory().setItem(9, carried);
+        BlockPos at = helper.absolutePos(relative);
+        player.setPos(at.getX() + 0.5D, at.getY(), at.getZ() + 0.25D);
+
+        helper.runAfterDelay(2, () -> {
+            try {
+                ItemStack mod = ArmorModHandler.pryMods(player.getItemBySlot(EquipmentSlot.CHEST))[ArmorModHandler.plate_only];
+                helper.assertTrue(ModArmorItems.jetpack_fly.get().getFill(mod) > 0, "the worn chestplate's jetpack mod took no kerosene");
+                helper.assertTrue(ModArmorItems.jetpack_fly.get().getFill(player.getInventory().getItem(9)) == 0,
+                        "a jetpack carried in the inventory was filled");
+                helper.succeed();
+            } finally {
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
         });
     }
 

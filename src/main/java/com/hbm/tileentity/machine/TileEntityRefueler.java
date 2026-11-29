@@ -30,12 +30,14 @@ import java.util.List;
 import com.hbm.tileentity.TilePort.PortDef;
 
 /**
- * Refueler: 1:1 port of the 1.12.2 {@code TileEntityRefueler}: a single-block fuel pad with a
- * {@code KEROSENE 100} tank. Each tick it fills any {@link IFillableItem} in the inventory of players
- * standing on it (AABB expanded ±0.5), playing the extinguish sound every 20 op-ticks. Fluid enters via
- * a pipe on the side opposite the facing.
+ * Refueler: the 1.7 {@code TileEntityRefueler}, a single-block fuel pad with a {@code KEROSENE 100} tank. Each tick
+ * it fills the held item, the worn armor and their armor mods of players standing in it, playing the extinguish
+ * sound every 20 op-ticks. Fluid enters only through the face opposite the facing.
  */
 public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidStandardReceiverMK2 {
+
+    private static final EquipmentSlot[] FILLED_SLOTS = {
+            EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     public double fillLevel;
     public double prevFillLevel;
@@ -78,23 +80,8 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
         List<Player> players = level.getEntitiesOfClass(Player.class, box);
 
         for (Player player : players) {
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (stack.isEmpty()) continue;
-                te.isOperating |= te.fillFillable(stack);
-                if (ArmorModHandler.hasMods(stack)) {
-                    for (ItemStack mod : ArmorModHandler.pryMods(stack)) {
-                        if (mod.isEmpty() || !te.fillFillable(mod)) continue;
-                        ArmorModHandler.applyMod(stack, mod);
-                        te.isOperating = true;
-                    }
-                }
-            }
-
-            // Armor inventory is separate from Inventory's 36 carried slots on modern Minecraft.
-            for (EquipmentSlot slot : new EquipmentSlot[] {
-                    EquipmentSlot.HEAD, EquipmentSlot.CHEST,
-                    EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            // 1.7 getEquipmentInSlot(0..4): the held item and the worn armor, not the rest of the inventory
+            for (EquipmentSlot slot : FILLED_SLOTS) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (stack.isEmpty()) continue;
                 te.isOperating |= te.fillFillable(stack);

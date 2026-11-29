@@ -21,6 +21,11 @@ import net.minecraft.world.phys.Vec3;
 /** Refueler: the static body, and the fuel level glowing inside it. */
 public class RefuelerRenderer extends GemBER<TileEntityRefueler, RefuelerRenderState> {
 
+    /** The "Fluid" part's y range in refueler.obj. */
+    private static final double FLUID_BOTTOM = 0.12D;
+    private static final double FLUID_TOP = 0.821132D;
+    private static final double CLIP_Y = 0.125D;
+
     private final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/refueler.obj"));
     private final Surface surface = Surface.cutout(
@@ -67,7 +72,17 @@ public class RefuelerRenderer extends GemBER<TileEntityRefueler, RefuelerRenderS
         poseStack.pushPose();
         poseStack.translate(0.5F, 0F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw));
-        poseStack.translate(0F, (float) ((1D - state.fillLevel) * -0.625D), 0F);
+        // 1.7 lowers the column and clips it at y 0.125; the column is a vertical prism, so squeezing its
+        // y range to the clipped span draws the same shape
+        double top = FLUID_TOP - (1D - state.fillLevel) * 0.625D;
+        double bottom = Math.max(CLIP_Y, FLUID_BOTTOM - (1D - state.fillLevel) * 0.625D);
+        if (top <= bottom) {
+            poseStack.popPose();
+            return;
+        }
+        float scale = (float) ((top - bottom) / (FLUID_TOP - FLUID_BOTTOM));
+        poseStack.translate(0F, (float) (bottom - FLUID_BOTTOM * scale), 0F);
+        poseStack.scale(1F, scale, 1F);
         int argb = 0xBF000000 | (state.fluidColor & 0xFFFFFF);
         collector.submitCustomGeometry(poseStack, fluidType,
                 (pose, buffer) -> model.renderPartColor("Fluid", pose, buffer, argb));
