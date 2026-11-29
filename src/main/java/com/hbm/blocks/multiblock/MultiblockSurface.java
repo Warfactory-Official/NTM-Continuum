@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -110,7 +112,17 @@ public final class MultiblockSurface {
                 && Math.abs(a.getZ() - b.getZ()) <= REGION_REACH;
     }
 
+    /**
+     * Whether {@code level} holds the chunk at {@code pos}. A world-generation region holds only the chunks around the
+     * one being built and throws on any other, so a shape or support check asked there must not read past it.
+     */
+    public static boolean canRead(BlockGetter level, BlockPos pos) {
+        return !(level instanceof LevelReader reader)
+                || reader.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+    }
+
     private static boolean claimsSafely(BlockGetter level, BlockPos core, BlockPos cell, boolean mayBeOutOfRange) {
+        if (!canRead(level, core)) return false;
         if (!mayBeOutOfRange) return coreClaims(level, core, cell);
         try {
             return coreClaims(level, core, cell);

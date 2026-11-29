@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.blocks.multiblock.MultiblockSurface;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +56,10 @@ public class BlockStalagmite extends CompatBlock {
     @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos support = pos.relative(anchor);
-        return level.getBlockState(support).isFaceSturdy(level, support, anchor.getOpposite());
+        BlockState held = level.getBlockState(support);
+        // 1.7 isSideSolid is isNormalCube for a BlockDummyable, which never is one: no spike hangs from a machine
+        if (MultiblockSurface.isFoldedCell(held) || MultiblockSurface.foldedCore(held) != null) return false;
+        return held.isFaceSturdy(level, support, anchor.getOpposite());
     }
 
     @Override

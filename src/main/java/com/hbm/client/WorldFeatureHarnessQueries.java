@@ -3,6 +3,8 @@ package com.hbm.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hbm.Constants;
+import com.hbm.blocks.ModOreBlocks;
+import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.config.WorldConfig;
 import com.hbm.entity.projectile.EntityMeteor;
 import com.hbm.handler.BossSpawnHandler;
@@ -11,6 +13,7 @@ import com.hbm.world.gen.LegacyDungeonBlocks;
 import com.hbm.world.gen.LegacyDungeonWorld;
 import com.hbm.world.gen.ScatteredStructure;
 import dev.golem.core.Ids;
+import dev.golem.core.gametest.GameTestHelpers;
 import dev.golem.core.harness.HarnessQueryRegistry;
 import dev.golem.core.world.RegistryLookups;
 import java.util.ArrayList;
@@ -33,6 +36,7 @@ import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -53,7 +57,8 @@ import java.util.concurrent.TimeUnit;
  *       {@code WorldConfig.meteorStrikeChance}), {@code shower} (sets the shower ticks), {@code strike=true} (one
  *       strike roll's charm check + meteor on the player); returns the settings and the falling meteors;</li>
  *   <li>{@code mode=scattered}, {@code feature}, {@code radius} in chunks: every candidate of that {@link ScatteredStructure}
- *       in its biomes, per water depth of the column: {@code offered}, {@code buildable}, and the nearest water sites.</li>
+ *       in its biomes, per water depth of the column: {@code offered}, {@code buildable}, and the nearest water sites;</li>
+ *   <li>{@code mode=region_cell}: see {@link #regionCell}.</li>
  * </ul>
  */
 public final class WorldFeatureHarnessQueries {
@@ -78,6 +83,29 @@ public final class WorldFeatureHarnessQueries {
         } catch (Exception e) {
             json.addProperty("error", e.toString());
             return json;
+        }
+    }
+
+    /**
+     * A multiblock cell at {@code x y z} asked, as a cave feature asks, through a feature region around chunk
+     * {@code chunkX chunkZ}: its core there, whether its shape is a full cube, whether a sulfur stalactite would hang
+     * under it, or the exception the read threw.
+     */
+    private static void regionCell(ServerLevel level, JsonObject p, JsonObject json) {
+        BlockPos cell = new BlockPos(i(p, "x", 0), i(p, "y", 0), i(p, "z", 0));
+        BlockPos indexed = MultiblockSurface.coreOfCell(level, cell);
+        json.addProperty("core", indexed == null ? "" : indexed.toShortString());
+        BlockState spike = ModOreBlocks.stalactite_sulfur.get().defaultBlockState();
+        try {
+            GameTestHelpers.featureRegion(level, i(p, "chunkX", cell.getX() >> 4), i(p, "chunkZ", cell.getZ() >> 4), region -> {
+                BlockPos core = MultiblockSurface.coreOfCell(region, cell);
+                json.addProperty("region_core", core == null ? "" : core.toShortString());
+                json.addProperty("full_cube", region.getBlockState(cell).getShape(region, cell) == Shapes.block());
+                json.addProperty("spike", spike.canSurvive(region, cell.below()));
+            });
+        } catch (RuntimeException outsideRegion) {
+            // the fault under test: a read past the region throws, and the scenario reads it from here
+            json.addProperty("error", outsideRegion.toString());
         }
     }
 
@@ -161,6 +189,7 @@ public final class WorldFeatureHarnessQueries {
                 }
                 json.add("steps", steps);
             }
+            case "region_cell" -> regionCell(level, p, json);
             case "biome" -> json.addProperty("biome", level.getBiome(new BlockPos(i(p, "x", 0), i(p, "y", 64), i(p, "z", 0)))
                     .unwrapKey().map(k -> Ids.keyId(k).toString()).orElse("?"));
             case "meteor" -> {

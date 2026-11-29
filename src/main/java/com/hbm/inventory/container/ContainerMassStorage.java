@@ -64,6 +64,12 @@ public class ContainerMassStorage extends CompatContainerMenu {
                 return true;
             }
 
+            // 1.7 SlotPattern.canTakeStack: vanilla's double-click collect would take the type's copy as a real item
+            @Override
+            public boolean mayPickup(Player player) {
+                return false;
+            }
+
             @Override
             public void set(ItemStack stack) {
                 super.set(stack.isEmpty() ? ItemStack.EMPTY : ItemStacks.copyWithCount(stack, 1));

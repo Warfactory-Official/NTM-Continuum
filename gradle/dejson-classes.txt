@@ -19,6 +19,7 @@ com.hbm.inventory.recipes.ModContainerRecipes
 com.hbm.compat.computer.ComputerCraftRecipes
 com.hbm.inventory.recipes.RestoredCraftingRecipes
 com.hbm.inventory.recipes.ConfigCraftingRecipes
+com.hbm.inventory.recipes.OreDyeRecipes
 com.hbm.inventory.recipes.gen.CraftingRecipesGenerated
 com.hbm.blocks.ModSecurityBlocks
 com.hbm.items.ModSecurityItems

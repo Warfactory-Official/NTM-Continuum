@@ -119,6 +119,7 @@ public class BlockCargoElevator extends BlockMultiblockMachine {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 probe.setWithOffset(cell, dx, 0, dz);
+                if (!MultiblockSurface.canRead(level, probe)) continue;
                 var state = level.getBlockState(probe);
                 while (state.is(this) && state.getValue(CELL) && probe.getY() > floor) {
                     probe.move(Direction.DOWN);

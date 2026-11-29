@@ -8,6 +8,8 @@ import com.hbm.tileentity.machine.storage.MassStorageType;
 import com.hbm.tileentity.machine.storage.MassStorageItemData;
 import com.hbm.tileentity.machine.storage.TileEntityMassStorage;
 import dev.golem.core.gametest.GameTestHelpers;
+import dev.golem.core.gui.CompatContainerMenu.ClickAction;
+import dev.golem.core.gui.Menus;
 import dev.golem.core.net.GolemBuffers;
 import dev.golem.core.world.ItemStacks;
 import io.netty.buffer.Unpooled;
@@ -144,6 +146,40 @@ public final class MassStorageGameTests {
                 "mass-storage provide button changed");
         helper.assertTrue(menu.clickMenuButton(player, 2) && storage.output,
                 "mass-storage output toggle changed");
+        helper.succeed();
+    }
+
+    /** 1.7 {@code SlotPattern.canTakeStack} is false: collect-all, shift-click, swap and throw never take the type. */
+    public static void typeSlotNeverTaken(GameTestHelper helper) {
+        TileEntityMassStorage storage = place(helper, MassStorageType.DESH, new BlockPos(2, 1, 2));
+        var player = GameTestHelpers.mockPlayer(helper, GameType.SURVIVAL);
+        ContainerMassStorage menu = new ContainerMassStorage(1, player.getInventory(), storage,
+                ModMenus.MASS_STORAGE::get);
+        int firstPlayerSlot = ContainerMassStorage.MACHINE_SLOTS;
+
+        ItemStack crates = new ItemStack(ModStorageBlocks.crate_desh.get(), 3);
+        menu.setCarried(crates.copy());
+        Menus.click(menu, TileEntityMassStorage.FILTER_SLOT, 0, ClickAction.PICKUP, player);
+        Menus.click(menu, TileEntityMassStorage.INPUT_SLOT, 0, ClickAction.PICKUP, player);
+        Menus.click(menu, TileEntityMassStorage.INPUT_SLOT, 0, ClickAction.PICKUP_ALL, player);
+        helper.assertTrue(menu.getCarried().getCount() == 3 && storage.getItem(TileEntityMassStorage.INPUT_SLOT).isEmpty(),
+                "a refused crate set as the type was collected from the type slot: " + menu.getCarried());
+        helper.assertTrue(ItemStacks.sameItemAndData(storage.getFilterType(), crates),
+                "collect-all cleared the type slot");
+
+        storage.setFilter(ItemStack.EMPTY);
+        menu.setCarried(new ItemStack(Items.DIAMOND, 10));
+        Menus.click(menu, TileEntityMassStorage.FILTER_SLOT, 0, ClickAction.PICKUP, player);
+        storage.setStockpile(64);
+        Menus.click(menu, firstPlayerSlot, 0, ClickAction.PICKUP_ALL, player);
+        Menus.click(menu, TileEntityMassStorage.FILTER_SLOT, 0, ClickAction.QUICK_MOVE, player);
+        Menus.click(menu, TileEntityMassStorage.FILTER_SLOT, 0, ClickAction.SWAP, player);
+        tick(storage, helper);
+        int inInventory = player.getInventory().countItem(Items.DIAMOND);
+        helper.assertTrue(menu.getCarried().getCount() == 10 && inInventory == 0 && storage.getStockpile() == 64
+                        && storage.getFilterType().is(Items.DIAMOND),
+                "a stocked unit lost its type or stock: carried " + menu.getCarried() + ", inventory " + inInventory
+                        + ", stockpile " + storage.getStockpile());
         helper.succeed();
     }
 

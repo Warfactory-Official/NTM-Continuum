@@ -212,6 +212,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("mass_storage_output_sync", 40, () -> MassStorageGameTests::manualOutputAndSync);
     public static final GameTests.Function MASS_STORAGE_MENU =
             TESTS.function("mass_storage_menu", 40, () -> MassStorageGameTests::menuAndControls);
+    public static final GameTests.Function MASS_STORAGE_TYPE_SLOT =
+            TESTS.function("mass_storage_type_slot_never_taken", 20, () -> MassStorageGameTests::typeSlotNeverTaken);
     public static final GameTests.Function MASS_STORAGE_ASSETS =
             TESTS.function("mass_storage_assets", 20, () -> MassStorageGameTests::assets);
     public static final GameTests.Function MASS_STORAGE_FACING =
@@ -947,6 +949,9 @@ public final class HbmGameTestFunctions {
             TESTS.function("door_blast_door_leaf", 200, 8, () -> DoorGameTests::blastDoorLeaf);
     public static final GameTests.Function DOOR_WATER_DOOR_HOLDS_WATER =
             TESTS.function("door_water_door_holds_water", 400, 12, () -> DoorGameTests::waterDoorHoldsWater);
+    public static final GameTests.Function DOOR_CELL_IN_FEATURE_REGION =
+            TESTS.function("dc_door_cell_in_feature_region", 40, DoorGameTests.REGION_PADDING,
+                    () -> DoorGameTests::cellInFeatureRegion);
 
     public static final GameTests.Function ELECTROLYSER_CONSTRUCTION =
             TESTS.function("electrolyser_construction", 40, () -> ElectrolyserGameTests::constructionRecipe);

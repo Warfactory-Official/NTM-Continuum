@@ -4,6 +4,10 @@ import com.hbm.blocks.multiblock.MultiblockHandlerXR;
 import com.hbm.blocks.generic.BlockDoorGeneric;
 import com.hbm.tileentity.DoorDecl;
 import com.hbm.blocks.ModDoorBlocks;
+import com.hbm.blocks.ModOreBlocks;
+import com.hbm.blocks.multiblock.MultiblockSurface;
+import dev.golem.core.gametest.GameTestHelpers;
+import dev.golem.core.gametest.GameTests;
 import com.hbm.tileentity.TileEntityDoorGeneric;
 import com.hbm.tileentity.machine.TileEntityBlastDoor;
 import com.hbm.lib.ForgeDirection;
@@ -13,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
 
 /**
  * The generic door's server-side contract: an assembled door toggles through OPENING to OPEN in
@@ -137,5 +142,38 @@ public final class DoorGameTests {
                     "the top leaf block must stay");
             helper.succeed();
         });
+    }
+
+    public static final int REGION_PADDING = 24;
+
+    /**
+     * A silo hatch cell asked for its shape or for cave-spike support while chunks generate reads its core only where
+     * the generation region holds it (eight chunks out): past the edge it is a full cube and holds no spike, never a
+     * crash. The first region leaves the core as the remembered hint, which the second must not read.
+     */
+    public static void cellInFeatureRegion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockDoorGeneric block = ModDoorBlocks.SILO_HATCH_LARGE.get();
+        BlockPos base = helper.absolutePos(GameTests.paddedCentre(REGION_PADDING, 4));
+        BlockPos core = new BlockPos((base.getX() + 15) & ~15, base.getY(), base.getZ());
+        MultiblockHandlerXR.placeAssembled(level, core, block, Direction.NORTH);
+        BlockPos cell = core.west();
+        BlockState state = level.getBlockState(cell);
+        helper.assertTrue(state.is(block) && state.getValue(BlockDoorGeneric.CELL), "no hatch cell west of the core");
+        BlockPos stone = core.offset(-16, 0, 0);
+        level.setBlock(stone, Blocks.STONE.defaultBlockState(), 3);
+        BlockState spike = ModOreBlocks.stalactite_sulfur.get().defaultBlockState();
+        int chunkX = core.getX() >> 4, chunkZ = core.getZ() >> 4;
+        GameTestHelpers.featureRegion(level, chunkX - 1, chunkZ, region -> helper.assertTrue(
+                core.equals(MultiblockSurface.coreOfCell(region, cell)), "the region holding both chunks did not resolve the core"));
+        GameTestHelpers.featureRegion(level, chunkX - 9, chunkZ, region -> {
+            helper.assertTrue(MultiblockSurface.coreOfCell(region, cell) == null, "a core outside the generation region was resolved");
+            helper.assertTrue(state.getShape(region, cell).equals(Shapes.block()), "a cell whose core is outside the region is not a full cube");
+            helper.assertFalse(spike.canSurvive(region, cell.below()), "a cave spike hangs from a door cell (1.7: never)");
+            helper.assertTrue(spike.canSurvive(region, stone.below()), "a cave spike does not hang from stone");
+        });
+        GameTestHelpers.featureRegion(level, chunkX - 1, chunkZ, region -> helper.assertFalse(
+                spike.canSurvive(region, cell.below()), "a cave spike hangs from a door cell (1.7: never)"));
+        helper.succeed();
     }
 }
