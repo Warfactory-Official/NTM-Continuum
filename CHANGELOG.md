@@ -3,6 +3,82 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.7
+
+Requires Golem Core 1.0.7. Use GemRender 0.1.22; older versions are refused. Fabric needs Fabric Loader 0.20.1, and on
+1.20.1 Fabric the client needs Indium (with Sodium), or cables, poles, barrels and painted blocks are invisible (GitHub
+issue 212).
+
+### Added
+- The Spinny Light from 1.12.2: a rotating warning light that mounts on any face, turns while powered and takes its
+  colour from a dye. With GemRender it casts real spot lights; without GemRender or under a shader pack it draws 1.12.2's
+  light cones. Crafted from a glass pane, tungsten wire, redstone and a steel plate (GitHub issue 255).
+- The radiation sensor has 1.12.2's tooltip and its computer component `radsensor` (`getRads`, `getDose`, `resetDose`)
+  for CC: Tweaked and OpenComputers (GitHub issue 220).
+- HBM structures generate in superflat worlds and can be found there with `/locate` (GitHub issue 215).
+- 1.7's smelting bonuses: 1 in 64 iron ingots taken from a furnace gives a lodestone, 1 in 64 uranium ingots plutonium
+  quartz (GitHub issue 224).
+- HBM dusts, tars, dyes and crayons dye wool, terracotta, glass and books and mix into other dyes on every version, as
+  in 1.7 (only 26.1 NeoForge accepted them before). Wood tar counts as brown dye; wood ash is light grey as in 1.7.
+- `hbm.cfg` `1.94_mobSetBonuses` (off by default): mobs wearing a full armour set get its effects and damage protection
+  (GitHub issue 225).
+- The yellow, red and grey hazmat hoods take gas mask filters again and warn "Your mask has no filter!" (GitHub issue
+  244).
+- The ZIRNOX depleted rod conversions show in JEI, REI and EMI (GitHub issue 231).
+- The control tab lists 1.7's eight filled cells, and recipe viewers tell cells apart by fluid (GitHub issue 253).
+
+### Changed
+- Fluids HBM hands to other mods are the same fluid as its buckets, so AE2 and others no longer see bucket and machine
+  sulfuric acid (and WATZ mud, schrabidic acid) as two fluids (GitHub issue 242).
+- AE2 patterns encoded from JEI or REI with fluids drive HBM machines such as the chemical plant; re-encode older patterns
+  (GitHub issue 241, through Golem Core 1.0.7).
+- Sulfuric acid and other HBM fluids are no longer in `#minecraft:water`, which other mods read as real water; they still
+  behave as water in the world (GitHub issue 237, through Golem Core 1.0.7).
+- The vampire ability goes through normal damage, so invulnerability from other mods and vanilla applies, and heals only
+  when the hit lands (GitHub issue 239).
+- The heliostat mirror tool links with a plain click, reaches up to 100 blocks and reports reach and angle errors, as
+  in 1.7 (GitHub issue 229).
+- The RoR controller attaches to anything RoR can control, such as the RoR terminal, control rods, the Chicago pile's
+  rods and turrets (GitHub issues 223, 252).
+- The coker emits 1.7's tower smoke (GitHub issue 245).
+- The mining laser walls off water plants such as kelp and seagrass, and roofs its pit under water, as in 1.7 (GitHub
+  issue 249).
+- A Chicago pile meltdown scatters its debris and leaves a fire field as in 1.7 (GitHub issue 250).
+- The RoR gauge screen clicks like the other RoR panels and takes 15-character channels (GitHub issue 251).
+- A receiving drone crate can send its fluid out again, as in 1.12.2 (GitHub issue 248).
+- The refueling station fills the held item and worn armour (with armour mods) only, as in 1.7, so items in the
+  inventory no longer take the fuel meant for a worn jetpack (GitHub issue 254).
+- Moss blocks turn to sellafite and moss carpets burn away in fallout (GitHub issue 219).
+- DE world import follows NTM: DE 1.0.0-beta.15 and DE: Space 0.1.0-beta.5.
+
+### Fixed
+- Coal dust, asbestos dust, chlorine, carbon monoxide, radon and meltdown gas drift and dissipate at 1.7's speed again:
+  coal dust is gone in seconds instead of lingering for many minutes (GitHub issue 256). Meltdown gas seeds dense radon
+  and irradiates open-sky chunks as in 1.7. Flammable and explosive gas pockets stay in place until a fire source
+  reaches them and then burn cell by cell as in 1.7; explosive gas no longer breaks blocks (1.7's blast only sets fire).
+- A dedicated server could crash with "peel/forward recursion did not terminate" in the power network (GitHub issue
+  218).
+- DE world import converts chunks that DE saved without its data stamp (seen on some servers before DE beta.15); their
+  DE blocks and items were left unconverted.
+- Pre-generating a world (Chunky) could crash or stop the server near missile silo hatches (Discord report).
+- Double-clicking items in a mass storage unit duplicated the type slot's item and could wipe the stored stock
+  (Discord report).
+- The arc furnace's pour stream came out of the wrong side (GitHub issue 217).
+- U-238m2 and other ticking items were refused by the plasma forge, PUREX and assembler (GitHub issue 221).
+- A niobium capacitor or battery in a buffer socket gained no charge from FE fed into its face (GitHub issue 228).
+- Armour mods' extra health was lost on rejoin (GitHub issue 226).
+- Water broke the water door and most other generic doors and the cargo elevator (GitHub issue 233).
+- The CO2-Desh crystal recipe showed an empty tank in recipe viewers (GitHub issue 234).
+- Disassembling an RBMK rod lost the empty rod (GitHub issue 238).
+- Broken lanterns, fallen meteorites, surface glyphid hives and pink trees ignored their `hbm.cfg` switches with mods
+  such as Streams Reflowing (GitHub issue 232).
+- Cooling tower steam, chimney and crucible smoke were invisible under Iris and Oculus shader packs (GitHub issue 240).
+- ZIRNOX rods could not be crafted on 1.20.1 (GitHub issue 243).
+- The ZIRNOX wreck fire and the combination furnace flame cut a rectangle out of water, clouds and smoke behind them
+  (GitHub issue 247).
+- The refueling station drew its fuel column below the glass (GitHub issue 254).
+- GLFW logged "Invalid key -1" on every tick for an unbound key (through Golem Core 1.0.7).
+
 ## 1.0.6
 
 ### HUGE Performance gains for people using shaders, anywhre from 5x to 10x.

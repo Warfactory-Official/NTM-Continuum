@@ -43,26 +43,33 @@ public class BlockGasRadon extends BlockGasBase {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected Direction firstDirection(RandomSource random) {
+        return random.nextInt(5) == 0 ? Direction.UP : Direction.DOWN;
+    }
+
+    /** 1.7 {@code BlockGasRadon} and {@code BlockGasRadonDense.updateTick}. */
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!GeneralConfig.enableRadon) {
             level.removeBlock(pos, false);
             return;
         }
-        if (dense && random.nextInt(10) == 0 && level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
-                && Protection.mayAlter(level, pos.below(), Protection.Source.NONE, Protection.Cause.RADIATION_BLOCK_CONVERSION)) {
-            level.setBlock(pos.below(), ModFalloutBlocks.waste_earth.get().defaultBlockState(), 2);
-        }
-        if (random.nextInt(Math.max(1, GeneralConfig.radonDecayChance)) == 0) {
-            BlockState fallout = ModFalloutBlocks.fallout.get().defaultBlockState();
-            if (dense && GeneralConfig.denseRadonFallout && fallout.canSurvive(level, pos)) {
-                level.setBlock(pos, fallout, 2);
-            } else {
-                level.removeBlock(pos, false);
+        if (dense) {
+            if (random.nextInt(20) == 0 && level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
+                    && Protection.mayAlter(level, pos.below(), Protection.Source.NONE, Protection.Cause.RADIATION_BLOCK_CONVERSION)) {
+                level.setBlock(pos.below(), ModFalloutBlocks.waste_earth.get().defaultBlockState(), 3);
             }
+            if (random.nextInt(30) == 0) {
+                level.removeBlock(pos, false);
+                BlockState fallout = ModFalloutBlocks.fallout.get().defaultBlockState();
+                if (fallout.canSurvive(level, pos)) level.setBlock(pos, fallout, 3);
+                return;
+            }
+        } else if (random.nextInt(50) == 0) {
+            level.removeBlock(pos, false);
             return;
         }
-        Direction primary = random.nextInt(5) == 0 ? Direction.UP : Direction.DOWN;
-        drift(level, state, pos, random, primary, randomHorizontal(random));
+        super.tick(state, level, pos, random);
     }
 
     @Override

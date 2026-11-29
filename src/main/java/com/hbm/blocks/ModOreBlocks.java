@@ -314,8 +314,9 @@ public final class ModOreBlocks {
     }
 
     /** Old {@code BlockGasBase}: hardness 0, no collision, no occlusion, replaceable, random-ticked. */
+    /** No random ticks: a generated pocket waits for a fire source, as 1.7's metadata-1 cells did. */
     private static BlockBehaviour.Properties gasProps(BlockBehaviour.Properties p) {
-        return p.strength(0.0F, 0.0F).noOcclusion().noCollision().replaceable().randomTicks().noLootTable();
+        return p.strength(0.0F, 0.0F).noOcclusion().noCollision().replaceable().noLootTable();
     }
 
     static {

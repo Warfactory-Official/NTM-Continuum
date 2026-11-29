@@ -104,12 +104,6 @@ public final class GeneralConfig {
      */
     public static double foreignExportReserve = 0D;
 
-    /** One-in-N random ticks before radon dissipates; dense radon deposits fallout when it expires. */
-    public static int radonDecayChance = 20;
-
-    /** Allows dense radon to leave a fallout layer when it dissipates. */
-    public static boolean denseRadonFallout = true;
-
     // Worldgen switches (see WorldConfig)
 
     /**

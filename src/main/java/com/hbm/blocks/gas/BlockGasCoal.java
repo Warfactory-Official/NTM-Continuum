@@ -42,12 +42,16 @@ public class BlockGasCoal extends BlockGasBase {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected Direction firstDirection(RandomSource random) {
+        return random.nextInt(5) == 0 ? Direction.DOWN : Direction.getRandom(random);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(20) == 0) {
             level.removeBlock(pos, false);
             return;
         }
-        Direction first = random.nextInt(5) == 0 ? Direction.DOWN : Direction.getRandom(random);
-        drift(level, state, pos, random, first, randomHorizontal(random));
+        super.tick(state, level, pos, random);
     }
 }

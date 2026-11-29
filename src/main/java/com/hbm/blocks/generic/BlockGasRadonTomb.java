@@ -39,7 +39,12 @@ public class BlockGasRadonTomb extends BlockGasBase {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected Direction firstDirection(RandomSource random) {
+        return random.nextInt(3) == 0 ? Direction.UP : Direction.DOWN;
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!GeneralConfig.enableRadon) {
             level.removeBlock(pos, false);
             return;
@@ -62,8 +67,6 @@ public class BlockGasRadonTomb extends BlockGasBase {
             level.removeBlock(pos, false);
             return;
         }
-
-        Direction first = random.nextInt(3) == 0 ? Direction.UP : Direction.DOWN;
-        drift(level, state, pos, random, first, randomHorizontal(random));
+        super.tick(state, level, pos, random);
     }
 }

@@ -28,9 +28,6 @@ import java.util.function.Supplier;
 /** Shared invisible-cell behaviour for the old {@code BlockGasBase} family. */
 public abstract class BlockGasBase extends CompatBlock {
 
-    /** 1.7 {@code BlockGasFlammable}'s {@code super(0.8F, 0.8F, 0.2F)}; the port's flammable gas is no BlockGasBase. */
-    public static final float[] FLAMMABLE_COLOR = {0.8F, 0.8F, 0.2F};
-
     /**
      * The local player on a client (1.7 {@code MainRegistry.proxy.me()}), installed by the client init; null on a
      * server, where no display tick runs anyway.
@@ -66,7 +63,6 @@ public abstract class BlockGasBase extends CompatBlock {
     /** The 1.7 ash-glasses cloud colour of a gas block, or null for a block that shows none. */
     public static float @Nullable [] cloudColor(Block block) {
         if (block instanceof BlockGasBase gas) return new float[] {gas.red, gas.green, gas.blue};
-        if (block instanceof BlockGasFlammable) return FLAMMABLE_COLOR.clone();
         return null;
     }
 
@@ -114,24 +110,53 @@ public abstract class BlockGasBase extends CompatBlock {
         return Direction.Plane.HORIZONTAL.getRandomDirection(random);
     }
 
-    /** Old gas drift moved only into literal air, not into another gas cell. */
-    protected static boolean tryMove(ServerLevel level, BlockState state, BlockPos pos, Direction direction) {
+    /** 1.7 {@code onBlockAdded}: a new cell first moves 10 ticks later. */
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (!level.isClientSide()) level.scheduleTick(pos, this, 10);
+    }
+
+    /** Starts the cycle of a cell saved without one: worldgen runs no {@link #onPlace}. */
+    @Override
+    public final void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!level.getBlockTicks().hasScheduledTick(pos, this)) level.scheduleTick(pos, this, 10);
+    }
+
+    /**
+     * 1.7 {@code BlockGasBase.updateTick}: move one way, else the other, else wait {@link #delay} ticks. A subclass rolls
+     * its dissipation first and calls this last, as in 1.7.
+     */
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!tryMove(level, state, pos, firstDirection(random)) && !tryMove(level, state, pos, secondDirection(random))) {
+            level.scheduleTick(pos, this, delay(random));
+        }
+    }
+
+    /** 1.7 {@code getDelay}. A moved cell still waits 10: its placement scheduled first and a second schedule is dropped. */
+    protected int delay(RandomSource random) {
+        return 2;
+    }
+
+    protected abstract Direction firstDirection(RandomSource random);
+
+    protected Direction secondDirection(RandomSource random) {
+        return randomHorizontal(random);
+    }
+
+    /** 1.7 {@code tryMove}: gas moves only into literal air, not into another gas cell. */
+    protected boolean tryMove(ServerLevel level, BlockState state, BlockPos pos, Direction direction) {
         BlockPos target = pos.relative(direction);
         if (!level.isLoaded(target) || !level.getBlockState(target).is(Blocks.AIR)) return false;
         level.removeBlock(pos, false);
-        level.setBlock(target, state, 2);
+        level.setBlock(target, state, 3);
+        level.scheduleTick(target, this, delay(level.getRandom()));
         return true;
     }
 
     /** Vanilla does not expose a block-level isAir override, so the outgas meaning is kept locally. */
     protected static boolean isAirLike(BlockState state) {
         return state.isAir() || state.getBlock() instanceof BlockGasBase;
-    }
-
-    protected static void drift(ServerLevel level, BlockState state, BlockPos pos, RandomSource random,
-                                Direction first, Direction second) {
-        if (random.nextInt(2) == 0 && !tryMove(level, state, pos, first)) {
-            tryMove(level, state, pos, second);
-        }
     }
 }

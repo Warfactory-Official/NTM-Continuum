@@ -33,11 +33,16 @@ public class BlockGasMonoxide extends BlockGasBase {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected Direction firstDirection(RandomSource random) {
+        return Direction.DOWN;
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!GeneralConfig.enableCarbonMonoxide || random.nextInt(100) == 0) {
             level.removeBlock(pos, false);
             return;
         }
-        drift(level, state, pos, random, Direction.DOWN, randomHorizontal(random));
+        super.tick(state, level, pos, random);
     }
 }
