@@ -57,7 +57,7 @@ jobs:
       CI: "false"
     steps:
       # settings.gradle.kts includes ../Golem-Core as a composite build: check both out side by side.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: NTM-Continuum
 
@@ -78,14 +78,14 @@ jobs:
           echo "golem=${golem:-main}" >> "$GITHUB_OUTPUT"
           echo "Golem Core ref: ${golem:-main}"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Warfactory-Official/Golem-Core
           ref: ${{ steps.refs.outputs.golem }}
           path: Golem-Core
           token: ${{ secrets.GOLEM_CORE_TOKEN || github.token }}
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
@@ -93,7 +93,7 @@ jobs:
             21
             25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       - name: Release settings
         id: cfg
@@ -184,7 +184,7 @@ jobs:
 
       - name: GitHub release
         if: steps.cfg.outputs.dry != 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.cfg.outputs.tag }}
           target_commitish: ${{ github.sha }}

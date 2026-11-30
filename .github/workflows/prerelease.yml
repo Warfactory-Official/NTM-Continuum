@@ -38,11 +38,11 @@ jobs:
     steps:
       # settings.gradle.kts includes ../Golem-Core as a composite build, so the two repos are checked
       # out side by side exactly as in the development layout.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: NTM-Continuum
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: Warfactory-Official/Golem-Core
           ref: ${{ inputs.golem_ref || 'main' }}
@@ -65,7 +65,7 @@ jobs:
 
       # Each node compiles on its own toolchain (1.20.1 -> 17, 1.21.1 -> 21, 26.1 -> 25). The last
       # one listed becomes JAVA_HOME, which runs Gradle itself.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
@@ -73,7 +73,7 @@ jobs:
             21
             25
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
 
       # Golem Core first: the obfuscated Fabric nodes resolve its jar at configuration time and refuse
       # one older than its sources (checkCompositeJarFreshness), so it must be on disk before HBM configures.
@@ -140,7 +140,7 @@ jobs:
           echo "golem=$(git -C Golem-Core rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Create pre-release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           repository: ${{ github.repository }}
           tag_name: ${{ steps.jars.outputs.tag }}
