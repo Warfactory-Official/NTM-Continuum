@@ -1,9 +1,9 @@
 package com.hbm.inventory.container;
 
 import com.hbm.inventory.ModMenus;
-import com.hbm.items.machine.IItemFluidId;
-import com.hbm.lib.Library;
+import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.tileentity.machine.oil.TileEntityMachineSolidifier;
+import com.hbm.util.InventoryUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Menu for the solidifier, the 1.12.2 {@code ContainerSolidifier}: output (71,45, take-only), battery
+ * Menu for the solidifier, the 1.7 {@code ContainerSolidifier}: output (71,45, take-only), battery
  * (134,72), upgrades (98,36)/(98,54), fluid identifier (71,72); 176x204, player inventory at 122/180.
  */
 public class ContainerSolidifier extends AbstractContainerMenu {
@@ -34,7 +34,7 @@ public class ContainerSolidifier extends AbstractContainerMenu {
         this.solidifier = solidifier;
         this.machine = solidifier != null ? solidifier : new SimpleContainer(MACHINE_SLOTS);
 
-        this.addSlot(takeOnly(0, 71, 45));    // output
+        this.addSlot(new SlotCraftingOutput(playerInventory.player, this.machine, 0, 71, 45));
         this.addSlot(validated(1, 134, 72));  // battery
         this.addSlot(validated(2, 98, 36));   // upgrades
         this.addSlot(validated(3, 98, 54));
@@ -47,12 +47,6 @@ public class ContainerSolidifier extends AbstractContainerMenu {
     private Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerSolidifier.this.machine.canPlaceItem(getContainerSlot(), stack); }
-        };
-    }
-
-    private Slot takeOnly(int index, int x, int y) {
-        return new Slot(this.machine, index, x, y) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
@@ -75,17 +69,12 @@ public class ContainerSolidifier extends AbstractContainerMenu {
             result = stack.copy();
             int invStart = MACHINE_SLOTS, invEnd = MACHINE_SLOTS + 36;
             if (index < invStart) {
-                if (!this.moveItemStackTo(stack, invStart, invEnd, true)) return ItemStack.EMPTY;
-            } else if (Library.isMachineUpgrade(stack)) {
-                if (!this.moveItemStackTo(stack, 2, 4, false)) return ItemStack.EMPTY;
-            } else if (Library.isBattery(stack)) {
-                if (!this.moveItemStackTo(stack, 1, 2, false)) return ItemStack.EMPTY;
-            } else if (stack.getItem() instanceof IItemFluidId) {
-                if (!this.moveItemStackTo(stack, 4, 5, false)) return ItemStack.EMPTY;
-            } else {
+                if (!InventoryUtil.mergeItemStack(this.slots, stack, invStart, invEnd, true)) return ItemStack.EMPTY;
+            } else if (!InventoryUtil.mergeItemStack(this.slots, stack, 0, invStart, false)) {
                 return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
+            slot.onTake(player, stack);
         }
         return result;
     }

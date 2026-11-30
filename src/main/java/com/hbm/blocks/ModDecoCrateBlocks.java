@@ -202,15 +202,15 @@ public final class ModDecoCrateBlocks {
             .tag(BlockTag.PICKAXE);
 
     // Simple blocks
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_alloy = coil("hadron_coil_alloy", 10);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_gold = coil("hadron_coil_gold", 25);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_neodymium = coil("hadron_coil_neodymium", 50);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_magtung = coil("hadron_coil_magtung", 100);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_schrabidium = coil("hadron_coil_schrabidium", 250);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_schrabidate = coil("hadron_coil_schrabidate", 500);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_starmetal = coil("hadron_coil_starmetal", 1000);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_chlorophyte = coil("hadron_coil_chlorophyte", 2500);
-    public static final RegistryObject<BlockHadronCoil> hadron_coil_mese = coil("hadron_coil_mese", 10000);
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_alloy = coil("hadron_coil_alloy");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_gold = coil("hadron_coil_gold");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_neodymium = coil("hadron_coil_neodymium");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_magtung = coil("hadron_coil_magtung");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_schrabidium = coil("hadron_coil_schrabidium");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_schrabidate = coil("hadron_coil_schrabidate");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_starmetal = coil("hadron_coil_starmetal");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_chlorophyte = coil("hadron_coil_chlorophyte");
+    public static final RegistryObject<BlockHadronCoil> hadron_coil_mese = coil("hadron_coil_mese");
 
     public static final Map<BlockCap.EnumCapBlock, RegistryObject<BlockCap>> CAP_BLOCKS = new EnumMap<>(BlockCap.EnumCapBlock.class);
 
@@ -373,14 +373,7 @@ public final class ModDecoCrateBlocks {
         for (RegistryObject<BlockHadronCoil> coil : new RegistryObject[]{hadron_coil_alloy, hadron_coil_gold,
                 hadron_coil_neodymium, hadron_coil_magtung, hadron_coil_schrabidium, hadron_coil_schrabidate,
                 hadron_coil_starmetal, hadron_coil_chlorophyte, hadron_coil_mese}) {
-            String id = ((Reg.Handle<?>) coil).path();
-            RegistryObject<ItemBlockDecoVariant> item = REG.item(id,
-                    p -> new ItemBlockDecoVariant(coil.get(), p, 0, i -> Component.translatable("block.hbm." + id), i -> {
-                        List<Component> list = new ArrayList<>();
-                        BlockHadronCoil.addInformation(coil.get().factor, list);
-                        return list;
-                    }), Compat::blockDescription);
-            ModTabs.addTo(HbmTab.MACHINES, item);
+            plain(((Reg.Handle<?>) coil).path(), coil, HbmTab.MACHINES);
         }
         for (RegistryObject<BlockCap> cap : CAP_BLOCKS.values()) plain(((Reg.Handle<?>) cap).path(), cap, HbmTab.BLOCKS);
         plain("pink_log", pink_log, null);
@@ -407,8 +400,8 @@ public final class ModDecoCrateBlocks {
     }
 
     /** A dense coil: one texture all round, its item showing the block model; drops itself, pickaxe. */
-    private static Reg.Handle<BlockHadronCoil> coil(String id, int factor) {
-        return REG.block(id, p -> new BlockHadronCoil(p, factor), iron(5.0F, 6.0F))
+    private static Reg.Handle<BlockHadronCoil> coil(String id) {
+        return REG.block(id, BlockHadronCoil::new, iron(5.0F, 6.0F))
                 .transform(Presets.cubeAll().noItem())
                 .transform(Presets.shares("hbm:block/" + id))
                 .loot(Loot.self())

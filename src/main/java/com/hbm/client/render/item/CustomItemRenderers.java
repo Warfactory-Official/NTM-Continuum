@@ -45,6 +45,7 @@ public final class CustomItemRenderers {
             Map.entry("deco_block", ItemRenderDecoBlock::new),
             Map.entry("bobblehead", ItemRenderBobble::new),
             Map.entry("plushie", ItemRenderPlushie::new),
+            Map.entry("jetpack_modular", ItemRenderJetpackModular::new),
             Map.entry("hot", ItemRendererHot::new),
             Map.entry("meteorite_sword", ItemRendererMeteorSword::new)));
 

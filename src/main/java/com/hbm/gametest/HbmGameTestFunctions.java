@@ -293,6 +293,14 @@ public final class HbmGameTestFunctions {
             TESTS.function("satellite_assets", 20, () -> SatelliteGameTests::assets);
     public static final GameTests.Function SATELLITE_PERSISTENCE =
             TESTS.function("satellite_persistence", 20, () -> SatelliteGameTests::persistence);
+    public static final GameTests.Function SATELLITE_ASAT =
+            TESTS.function("satellite_asat", 20, () -> AntiSatelliteGameTests::asat);
+    public static final GameTests.Function SATELLITE_POSITIONS =
+            TESTS.function("satellite_positions", 20, () -> AntiSatelliteGameTests::positions);
+    public static final GameTests.Function SATELLITE_TRACKING_RADAR =
+            TESTS.function("satellite_tracking_radar", 20, () -> AntiSatelliteGameTests::trackingRadar);
+    public static final GameTests.Function RADIO_RELAY_EXPRESSION =
+            TESTS.function("radio_relay_expression", 20, () -> AntiSatelliteGameTests::relay);
     public static final GameTests.Function SATELLITE_WEAPONS =
             TESTS.function("satellite_weapons", 100, 4, () -> SatelliteGameTests::weapons);
     public static final GameTests.Function SATELLITE_SURVEY =
@@ -664,15 +672,19 @@ public final class HbmGameTestFunctions {
     public static final GameTests.Function SILEX_MODE_RESET =
             TESTS.function("silex_mode_reset", 100, () -> SilexGameTests::silexModeReset);
 
+    // 1.7 X5894 content (implementations in X5894ContentGameTests)
+    public static final GameTests.Function X5894_SINGULARITIES =
+            TESTS.function("x5894_singularities", 20, () -> X5894ContentGameTests::singularities);
+    public static final GameTests.Function X5894_BOG_DIRT_ANTHRAX =
+            TESTS.function("x5894_bog_dirt_anthrax", 40, () -> X5894ContentGameTests::bogDirtAndAnthrax);
+    public static final GameTests.Function X5894_ALTAR_PEDESTAL =
+            TESTS.function("x5894_altar_pedestal_hydrotreating", 20, () -> X5894ContentGameTests::altarAndPedestal);
+
     // Ingredient items (implementations in IngredientGameTests)
     public static final GameTests.Function INGREDIENT_REGISTRY =
             TESTS.function("ingredient_registry", 20, () -> IngredientGameTests::registry);
-    public static final GameTests.Function INGREDIENT_PLATE_FUEL =
-            TESTS.function("ingredient_plate_fuel", 20, () -> IngredientGameTests::plateFuelBehavior);
     public static final GameTests.Function INGREDIENT_TAGS_RECIPES =
             TESTS.function("ingredient_tags_recipes", 20, () -> IngredientGameTests::tagsAndRecipes);
-    public static final GameTests.Function INGREDIENT_ANVIL =
-            TESTS.function("ingredient_anvil", 20, () -> IngredientGameTests::plateFuelAnvilRecipes);
 
     // Material catalogue and integration
     public static final GameTests.Function MATERIAL_CATALOGUE_COMPLETE =
@@ -802,10 +814,6 @@ public final class HbmGameTestFunctions {
             TESTS.function("nuclear_misc_recipes", 20, () -> NuclearMiscGameTests::recipes);
     public static final GameTests.Function NUCLEAR_MISC_RADIOLYSIS =
             TESTS.function("nuclear_misc_radiolysis_cracking", 60, 8, () -> NuclearMiscGameTests::radiolysisCracking);
-    public static final GameTests.Function NUCLEAR_MISC_RESEARCH_BREEDER =
-            TESTS.function("nuclear_misc_research_feeds_breeder", 60, 8, () -> NuclearMiscGameTests::researchReactorFeedsBreeder);
-    public static final GameTests.Function NUCLEAR_MISC_CONTROLLER =
-            TESTS.function("nuclear_misc_controller_links", 40, 8, () -> NuclearMiscGameTests::controllerLinks);
     public static final GameTests.Function NUCLEAR_MISC_PILE_INSERT =
             TESTS.function("nuclear_misc_pile_insert", 40, () -> NuclearMiscGameTests::pileInsert);
     public static final GameTests.Function NUCLEAR_MISC_MENUS =
@@ -883,10 +891,6 @@ public final class HbmGameTestFunctions {
             TESTS.function("rc_nuke2_watz_cooling", 200, 8, () -> RcNuke2GameTests::watzCoolingAndIdle);
     public static final GameTests.Function RC_NUKE2_PWR_RUN =
             TESTS.function("rc_nuke2_pwr_run", 100, 8, () -> RcNuke2GameTests::pwrFuelRun);
-    public static final GameTests.Function RC_NUKE2_RESEARCH =
-            TESTS.function("rc_nuke2_research_reactor", 400, 8, () -> RcNuke2GameTests::researchReactorRun);
-    public static final GameTests.Function RC_NUKE2_REACTOR_BREEDER =
-            TESTS.function("rc_nuke2_reactor_breeder", 600, 8, () -> RcNuke2GameTests::reactorBreederRun);
     public static final GameTests.Function RC_NUKE2_WASTE_DRUM =
             TESTS.function("rc_nuke2_waste_drum", 1000, RcNuke2GameTests.WASTE_PADDING, () -> RcNuke2GameTests::wasteDrumCooling);
     public static final GameTests.Function RC_NUKE2_WASTE_ITEMS =
@@ -1851,6 +1855,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("structure_bundled_build", 20, () -> StructureWandGameTests::bundledStructure);
     public static final GameTests.Function STRUCTURE_SAVE_LOAD =
             TESTS.function("structure_save_load", 20, () -> StructureWandGameTests::saveAndLoad);
+    public static final GameTests.Function STRUCTURE_WANDS_CREATIVE_ONLY =
+            TESTS.function("structure_wands_creative_only", 20, () -> StructureWandGameTests::wandsAreCreativeOnly);
     // --- NBT structure world generation (implementations live in NTMStructureGameTests) ---
     public static final GameTests.Function NTM_STRUCTURE_REGION_PICK =
             TESTS.function("ntm_structure_region_pick", 20, () -> NTMStructureGameTests::regionPick);
@@ -2863,9 +2869,10 @@ public final class HbmGameTestFunctions {
         recipes.registerRecipes();
         // 20 base recipes; +12 ICF parts (plsm.icf*) and plsm.schrabhammer make 33 of
         // the original's 34; plsm.gerald (the construction satellite) completes them; the 35th is
-        // ass.fensusan (the REDD); the nine expensive-mode parts and the CMB tubes make 45.
-        helper.assertTrue(recipes.recipeOrderedList.size() == 45,
-                "Expected 45 plasma-forge recipes, found " + recipes.recipeOrderedList.size());
+        // ass.fensusan (the REDD); the nine expensive-mode parts and the CMB tubes make 45;
+        // plsm.bhole and plsm.sparksing (the singularities) make 47.
+        helper.assertTrue(recipes.recipeOrderedList.size() == 47,
+                "Expected 47 plasma-forge recipes, found " + recipes.recipeOrderedList.size());
         helper.assertTrue(recipes.autoSwitchGroups.getOrDefault("autoswitch.weldPlates", List.of()).size() == 11,
                 "Expected 11 welded-plate variants in the auto-switch group");
 

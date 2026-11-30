@@ -48,6 +48,7 @@ public final class WeaponTableFrames {
         put(m, "gun_light_revolver_dani", 5, 90, 0, 1.5, 0); // ItemRenderDANI
         put(m, "gun_henry", 7.5, 90, 0, 0, 0); // ItemRenderHenry
         put(m, "gun_henry_lincoln", 7.5, 90, 0, 0, 0); // ItemRenderHenry
+        put(m, "gun_henry_counter", 7.5, 90, 0, 0, 0); // ItemRenderHenry
         put(m, "gun_greasegun", 7.5, 90, 0, 2, 0); // ItemRenderGreasegun
         put(m, "gun_maresleg", 8.75, 90, 0, 0, 0); // ItemRenderMaresleg
         put(m, "gun_maresleg_akimbo", 12.5, 90, 0, -0.5, 1); // ItemRenderMareslegAkimbo
@@ -87,8 +88,10 @@ public final class WeaponTableFrames {
         put(m, "gun_fliegerfaust", 8.5, 90, 0, 0, 0); // ItemRenderFliegerfaust
         put(m, "gun_minigun", 6.25, 90, 0, 0, 0); // ItemRenderMinigun
         put(m, "gun_minigun_lacunae", 6.25, 90, 0, 0, 0); // ItemRenderMinigun
+        put(m, "gun_minigun_hell", 6.25, 90, 0, 0, 0); // ItemRenderMinigun
         put(m, "gun_minigun_dual", 6.25, 90, 0, 0, 0); // ItemRenderMinigunDual
         put(m, "gun_missile_launcher", 10, 90, 0, -1, 0); // ItemRenderMissileLauncher
+        put(m, "gun_missile_launcher_laser", 10, 90, 0, -1, 0); // ItemRenderMissileLauncher
         put(m, "gun_tesla_cannon", 8.75, 90, 0, 0.5, 0); // ItemRenderTeslaCannon
         put(m, "gun_laser_pistol", 10, 90, 0, -0.5, 0); // ItemRenderLaserPistol
         put(m, "gun_laser_pistol_pew_pew", 10, 90, 0, -0.5, 0); // ItemRenderLaserPistol

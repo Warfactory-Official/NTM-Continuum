@@ -1,12 +1,14 @@
 package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.items.ModAmmoItems;
+import com.hbm.items.ModGunItems;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.BulletConfigs;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.particle.helper.CasingRegistry;
 import com.hbm.tileentity.machine.storage.TileEntityBatterySocket;
 import java.util.function.BiConsumer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -71,6 +73,16 @@ public class GunFactory {
         initialized = true;
     }
 
+    /** Hands out one unlocked CORRUPTED gun, or drops it when the inventory is full. */
+    public static void grantCorruptedItem(Player player) {
+        // port: 1.7 chooses by its per-install Identity value, which the port has no counterpart for.
+        int id = player.getRandom().nextInt(3);
+        ItemStack stack = new ItemStack(id == 0 ? ModGunItems.gun_henry_counter.get()
+                : id == 2 ? ModGunItems.gun_minigun_hell.get() : ModGunItems.gun_missile_launcher_laser.get());
+        ItemGunBaseNT.setCorruptedUnlocked(stack);
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
+    }
+
     /** The source debug gun has two independently fired receivers on one stack. */
     public static final BiConsumer<ItemStack,
             ItemGunBaseNT.LambdaContext> LAMBDA_DEBUG_DECIDER = (stack, ctx) -> {
@@ -113,7 +125,8 @@ public class GunFactory {
         R762_HE, BMG50_HE, G10_EXPLOSIVE,
         P45_SP, P45_FMJ, P45_JHP, P45_AP, P45_DU,
         CT_HOOK, CT_MORTAR, CT_MORTAR_CHARGE, NUKE_BALEFIRE, BMG50_SM,
-        ROCKET_MICRO;
+        ROCKET_MICRO,
+        G12_ANTHRAX;
         public static final EnumAmmo[] VALUES = values();
         /** Creative/reload presentation order from 1.7; omitted secret and unsupported entries stay registered. */
         public static final EnumAmmo[] order = {
@@ -127,7 +140,7 @@ public class GunFactory {
             BMG50_SP, BMG50_FMJ, BMG50_JHP, BMG50_AP, BMG50_DU, BMG50_SM, BMG50_HE,
             B75, B75_INC, B75_EXP,
             G12_BP, G12_BP_MAGNUM, G12_BP_SLUG, G12, G12_SLUG, G12_FLECHETTE,
-            G12_MAGNUM, G12_EXPLOSIVE, G12_PHOSPHORUS,
+            G12_MAGNUM, G12_EXPLOSIVE, G12_PHOSPHORUS, G12_ANTHRAX,
             G10, G10_SHRAPNEL, G10_DU, G10_SLUG, G10_EXPLOSIVE,
             G26_FLARE, G26_FLARE_SUPPLY, G26_FLARE_WEAPON,
             G40_HE, G40_HEAT, G40_DEMO, G40_INC, G40_PHOSPHORUS,

@@ -83,7 +83,7 @@ public final class ModTagDeclarations {
         // 1.7 TileEntityMachinePumpBase.validBlocks: the ground a groundwater pump draws from (HbmBlockTags.PUMP_GROUND)
         Tags.block("hbm", "pump_ground",
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:sand", "minecraft:mycelium", "hbm:waste_earth",
-                "hbm:dirt_dead", "hbm:dirt_oily", "hbm:sand_dirty", "hbm:sand_dirty_red");
+                "hbm:dirt_dead", "hbm:dirt_oily", "hbm:dirt_swamp", "hbm:sand_dirty", "hbm:sand_dirty_red");
         // OreVeinPlacer.STONE and the bubble's sand: the default hosts of the configurable world features
         Tags.block("hbm", "legacy_stone",
                 "minecraft:stone", "minecraft:granite", "minecraft:diorite", "minecraft:andesite", "minecraft:deepslate",
@@ -105,7 +105,7 @@ public final class ModTagDeclarations {
                 "hbm:scrap_plastic_cpu_cache", "hbm:scrap_plastic_cpu_ext", "hbm:scrap_plastic_cpu_socket",
                 "hbm:scrap_plastic_mem_socket", "hbm:scrap_plastic_mem_16k_a", "hbm:scrap_plastic_mem_16k_b",
                 "hbm:scrap_plastic_mem_16k_c", "hbm:scrap_plastic_mem_16k_d", "hbm:scrap_plastic_card_board",
-                "hbm:scrap_plastic_card_processor");
+                "hbm:scrap_plastic_card_processor", "hbm:scrap_plastic_graphical_card");
         // 1.7 crafting turns a bare Block ingredient into ItemStack(block, 1, WILDCARD_VALUE): every metadata of
         // the block is accepted. These are the port's items for those metadata (exactly 1.7's, no later variants).
         // steel_scaffold meta 0..3 (23 1.7 crafting recipes)

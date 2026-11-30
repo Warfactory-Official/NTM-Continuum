@@ -1,6 +1,7 @@
 package com.hbm.recipes.tables;
 
 import static com.hbm.inventory.OreDictManager.SBD;
+import static com.hbm.inventory.OreDictManager.U238;
 
 import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
@@ -12,6 +13,7 @@ import com.hbm.items.ModFoodItems;
 import com.hbm.items.ModIntermediateItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModRBMKItems;
+import com.hbm.items.ModSingularityItems;
 import dev.golem.core.world.RecipeSource;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -83,6 +85,13 @@ public final class ParticleAcceleratorTable extends RecipeSource<Row> {
                 12_500,
                 new ItemStack(ModItems.particle_sparkticle.get()),
                 new ItemStack(ModItems.dust.get())
+                ));
+        add(new ParticleAcceleratorRecipe(
+                new ComparableStack(ModItems.particle_copper.get()),
+                U238.billet(),
+                10_000,
+                new ItemStack(ModSingularityItems.singularity_proto.get()),
+                new ItemStack(ModItems.nuclear_waste_tiny.get())
                 ));
         add(new ParticleAcceleratorRecipe(
                 new ComparableStack(ModItems.particle_sparkticle.get()),

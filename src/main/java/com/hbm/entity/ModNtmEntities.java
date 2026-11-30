@@ -74,6 +74,7 @@ import com.hbm.entity.mob.EntityRADBeast;
 import com.hbm.entity.mob.EntityTaintCrab;
 import com.hbm.entity.mob.EntityTeslaCrab;
 import com.hbm.entity.mob.EntityUFO;
+import com.hbm.entity.mob.EntityMass;
 import com.hbm.entity.mob.EntityUndeadSoldier;
 import com.hbm.entity.mob.botprime.EntityBOTPrimeBody;
 import com.hbm.entity.mob.botprime.EntityBOTPrimeHead;
@@ -291,6 +292,9 @@ public final class ModNtmEntities {
     public static final RegistryObject<EntityType<EntityBOTPrimeBody>> BALLS_O_TRON_SEG =
             REG.entity("entity_balls_o_tron_seg", key -> Entities.build(
                     Entities.eyeHeight(Entities.noLoot(EntityType.Builder.<EntityBOTPrimeBody>of(EntityBOTPrimeBody::new, MobCategory.MONSTER)).fireImmune().sized(2.0F, 2.0F), 1.0F).clientTrackingRange(63).updateInterval(1), key));
+    public static final RegistryObject<EntityType<EntityMass>> MASS =
+            REG.entity("entity_mass", key -> Entities.build(
+                    Entities.eyeHeight(Entities.noLoot(EntityType.Builder.<EntityMass>of(EntityMass::new, MobCategory.MONSTER)).sized(3.0F, 3.0F), 1.5F).clientTrackingRange(63).updateInterval(1), key));
     public static final RegistryObject<EntityType<EntityHunterChopper>> HUNTER_CHOPPER =
             REG.entity("entity_mob_hunter_chopper", key -> Entities.build(
                     Entities.noLoot(EntityType.Builder.<EntityHunterChopper>of(EntityHunterChopper::new, MobCategory.MONSTER)).fireImmune().sized(8.25F, 3.0F).clientTrackingRange(5).updateInterval(3), key));
@@ -467,6 +471,7 @@ public final class ModNtmEntities {
         LivingAttributes.register(MASK_MAN, EntityMaskMan::createAttributes);
         LivingAttributes.register(UFO, EntityUFO::createAttributes);
         LivingAttributes.register(BALLS_O_TRON, EntityBOTPrimeHead::createAttributes);
+        LivingAttributes.register(MASS, EntityMass::createAttributes);
         LivingAttributes.register(BALLS_O_TRON_SEG, EntityBOTPrimeBody::createAttributes);
         LivingAttributes.register(HUNTER_CHOPPER, EntityHunterChopper::createAttributes);
     }

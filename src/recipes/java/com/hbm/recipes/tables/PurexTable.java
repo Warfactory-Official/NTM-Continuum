@@ -13,7 +13,6 @@ import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.RecipeIngredients;
 import com.hbm.items.ModFuelItems;
 import com.hbm.items.ModItems;
-import com.hbm.items.ModNuclearMiscItems;
 import com.hbm.items.ModPwrItems;
 import com.hbm.items.ModWatzItems;
 import com.hbm.items.ModZirnoxItems;
@@ -47,7 +46,6 @@ public final class PurexTable extends GenericTableSource<GenericRecipe> {
 
         long pilePower = 100;
         long zirnoxPower = 1_000;
-        long platePower = 1_500;
         long pwrPower = 2_500;
         long watzPower = 10_000;
         long vitrification = 1_000;
@@ -165,64 +163,6 @@ public final class PurexTable extends GenericTableSource<GenericRecipe> {
                         new ItemStack(ModItems.nugget_technetium.get(), 1),
                         new ItemStack(ModItems.nugget_pu_mix.get(), 1),
                         new ItemStack(ModItems.nuclear_waste_tiny.get(), 1))));
-
-        // Plate Fuel
-        String autoPlate = "autoswitch.plate";
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.platemox").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_MOX.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.powder_sr90_tiny.get(), 1),
-                        new ItemStack(ModItems.nugget_pu_mix.get(), 3),
-                        new ItemStack(ModItems.powder_cs137_tiny.get(), 1),
-                        new ItemStack(ModItems.nuclear_waste_tiny.get(), 4))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.platepu238be").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_PU238BE.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_beryllium.get(), 1),
-                        new ItemStack(ModItems.nugget_pu238.get(), 1),
-                        new ItemStack(ModFuelItems.powder_coal_tiny.get(), 2),
-                        new ItemStack(ModItems.nugget_lead.get(), 2))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.platepu239").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_PU239.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_pu240.get(), 2),
-                        new ItemStack(ModItems.nugget_technetium.get(), 1),
-                        new ItemStack(ModItems.powder_cs137_tiny.get(), 1),
-                        new ItemStack(ModItems.nuclear_waste_tiny.get(), 5))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.platera226be").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_RA226BE.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_beryllium.get(), 2),
-                        new ItemStack(ModItems.nugget_polonium.get(), 2),
-                        new ItemStack(ModFuelItems.powder_coal_tiny.get(), 1),
-                        new ItemStack(ModItems.nugget_lead.get(), 1))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.platesa326").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_SA326.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_solinium.get(), 1),
-                        new ItemStack(ModItems.powder_neodymium_tiny.get(), 1),
-                        new ItemStack(ModItems.nugget_tantalium.get(), 1),
-                        new ItemStack(ModItems.nuclear_waste_tiny.get(), 6))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.plateu233").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_U233.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_u235.get(), 1),
-                        new ItemStack(ModItems.powder_i131_tiny.get(), 1),
-                        new ItemStack(ModItems.powder_sr90_tiny.get(), 1),
-                        new ItemStack(ModItems.nuclear_waste_tiny.get(), 6))));
-
-        this.register(setIconToFirstIngredient(new GenericRecipe("purex.plateu235").setup(100, platePower).setNameWrapper("purex.recycle").setGroup(autoPlate, this)
-                .inputItems(cold(ModNuclearMiscItems.WASTE_PLATE_U235.get()))
-                .inputFluids(new FluidStack(Fluids.KEROSENE, 500), new FluidStack(Fluids.NITRIC_ACID, 250))
-                .outputItems(new ItemStack(ModItems.nugget_neptunium.get(), 1),
-                        new ItemStack(ModItems.nugget_pu238.get(), 1),
-                        new ItemStack(ModItems.nugget_technetium.get(), 1),
-                        new ItemStack(ModItems.nuclear_waste_tiny.get(), 6))));
 
         // PWR
         String autoPWR = "autoswitch.pwr";

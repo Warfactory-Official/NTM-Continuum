@@ -43,6 +43,9 @@ public class EntityHbmProps {
     public int balefire = 0;
     /** 1.7 HbmLivingProps.blackFire (saved as "blackfire"): the 358.00 BL black flame. */
     public int blackFire = 0;
+    /** 1.7 anthrax: ticks left in which the entity cannot regenerate, and its health when the clamp last moved. */
+    public int anthraxTimer = 0;
+    public float anthraxLastHealth = 0F;
     /** 1.7 HbmPlayerProps.grenadeDeployment: the universal grenade's pin state, kept out of every persistence path. */
     public int grenadeDeployment = 0;
     private final List<ContaminationEffect> contamination = new ArrayList<>();
@@ -58,6 +61,8 @@ public class EntityHbmProps {
     public int lastDamage = 0;
     /** 1.7 HbmPlayerProps.reputation: the dungeon karma, -25..25 (old lanterns repaired / destroyed). Persisted, synced, kept on death. */
     public int reputation = 0;
+    /** 1.7 HbmPlayerProps.globsCollected: secret gun globs picked up. Persisted. */
+    public int globsCollected = 0;
     /** 1.7 HbmPlayerProps.enableMagnet (G-C): whether magnet armour modules pull items. Persisted, synced, kept on death. */
     public boolean enableMagnet = true;
     /** 1.7 HbmPlayerProps.maskManTimer: seconds the mask man's conditions held. Persisted, reset on death (1.7 did not copy it). */
@@ -154,11 +159,14 @@ public class EntityHbmProps {
         out.putInt("phosphorus", phosphorus);
         out.putInt("balefire", balefire);
         out.putInt("blackfire", blackFire);
+        out.putInt("anthrax", anthraxTimer);
+        out.putFloat("anthraxLast", anthraxLastHealth);
         out.putBoolean("enableBackpack", enableBackpack);
         out.putBoolean("enableHUD", enableHUD);
         out.putFloat("shield", shield);
         out.putFloat("maxShield", maxShield);
         out.putInt("reputation", reputation);
+        out.putInt("globsCollected", globsCollected);
         out.putBoolean("enableMagnet", enableMagnet);
         out.putInt("maskManTimer", maskManTimer);
         out.putLong("fbiMark", fbiMark);
@@ -182,11 +190,14 @@ public class EntityHbmProps {
         this.phosphorus = in.getIntOr("phosphorus", 0);
         this.balefire = in.getIntOr("balefire", 0);
         this.blackFire = in.getIntOr("blackfire", 0);
+        this.anthraxTimer = in.getIntOr("anthrax", 0);
+        this.anthraxLastHealth = in.getFloatOr("anthraxLast", 0F);
         this.enableBackpack = in.getBooleanOr("enableBackpack", true);
         this.enableHUD = in.getBooleanOr("enableHUD", true);
         this.shield = in.getFloatOr("shield", 0F);
         this.maxShield = in.getFloatOr("maxShield", 0F);
         this.reputation = in.getIntOr("reputation", 0);
+        this.globsCollected = in.getIntOr("globsCollected", 0);
         this.enableMagnet = in.getBooleanOr("enableMagnet", true);
         this.maskManTimer = in.getIntOr("maskManTimer", 0);
         this.fbiMark = in.getLongOr("fbiMark", 0L);

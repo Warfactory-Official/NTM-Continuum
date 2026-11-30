@@ -89,6 +89,8 @@ public final class WeaponRenderers {
                 new Sedna44WeaponRenderer(Sedna44WeaponRenderer.Variant.HENRY));
         register("henry_lincoln", ModGunItems.gun_henry_lincoln::get,
                 new Sedna44WeaponRenderer(Sedna44WeaponRenderer.Variant.HENRY_LINCOLN));
+        register("henry_counter", ModGunItems.gun_henry_counter::get,
+                new Sedna44WeaponRenderer(Sedna44WeaponRenderer.Variant.HENRY_COUNTER));
         register("heavy_revolver", ModGunItems.gun_heavy_revolver::get,
                 new Sedna44WeaponRenderer(Sedna44WeaponRenderer.Variant.HEAVY_REVOLVER));
         register("heavy_revolver_lilmac", ModGunItems.gun_heavy_revolver_lilmac::get,

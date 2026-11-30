@@ -606,16 +606,13 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
                 Satellite sat = SatelliteSavedData.get(server)
                         .getSatFromFreq(ISatChip.getFreqS(link));
 
-                if (Tags.contains(data, "launchPosX")) {
+                if (sat != null && Tags.contains(data, "launchPosX")) {
                     int x = Tags.getIntOr(data, "launchPosX", 0);
                     int z = Tags.getIntOr(data, "launchPosZ", 0);
                     int y = 60; // 1.7: "one day I will make radars transmit Y coordinate as well"
                     bleep(player);
-                    // 1.7 dereferenced sat unguarded (a server crash on an empty frequency); guarded here
-                    if (sat != null) {
-                        sat.onCoordAction(server, player, x, y, z);
-                        SatelliteSavedData.get(server).setDirty();
-                    }
+                    sat.onCoordAction(server, player, x, y, z);
+                    SatelliteSavedData.get(server).setDirty();
                 }
             }
             if (!link.isEmpty() && link.getItem() == ModRadarUtilityItems.radar_linker.get()) {

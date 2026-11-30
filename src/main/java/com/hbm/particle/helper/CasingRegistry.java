@@ -36,6 +36,8 @@ public final class CasingRegistry {
                 SpentCasing.COLOR_CASE_EQUESTRIAN, 1F, 0.5D, 60, 20);
         register("m44_equestrian_mn7", "m44equestrianMn7", CasingType.STRAIGHT, 1F, 1F, 1F,
                 SpentCasing.COLOR_CASE_EQUESTRIAN, 1F, 0.5D, 60, 20);
+        register("rebar", "rebar", CasingType.STRAIGHT, 1F, 1F, 1F, SpentCasing.COLOR_CASE_BRASS,
+                1F, 0.5D, 60, 20);
 
         registerSmallStraight("p9_sp", "p9", 1F, 1F, 0.75F, SpentCasing.COLOR_CASE_BRASS);
         registerSmallStraight("p9_fmj", "p9fmj", 1F, 1F, 0.75F, SpentCasing.COLOR_CASE_BRASS);
@@ -70,6 +72,7 @@ public final class CasingRegistry {
         register("r762_ap", "r762ap", CasingType.BOTTLENECK, 1F, 1F, 1F, SpentCasing.COLOR_CASE_44);
         register("r762_du", "r762du", CasingType.BOTTLENECK, 1F, 1F, 1F, SpentCasing.COLOR_CASE_44);
         register("r762_he", "r762he", CasingType.BOTTLENECK, 1F, 1F, 1F, SpentCasing.COLOR_CASE_44);
+        register("hell_pellet", "r762hell", CasingType.BOTTLENECK, 1F, 1F, 1F, SpentCasing.COLOR_CASE_44);
 
         register("bmg50_sp", "bmg50", CasingType.BOTTLENECK, 1.5F, 1.5F, 1.5F,
                 SpentCasing.COLOR_CASE_BRASS);
@@ -101,6 +104,7 @@ public final class CasingRegistry {
         registerShotgun("g12_magnum", "12GA_MAGNUM", 0x278400, SpentCasing.COLOR_CASE_12GA);
         registerShotgun("g12_explosive", "12GA_EXPLOSIVE", 0xDA4127, SpentCasing.COLOR_CASE_12GA);
         registerShotgun("g12_phosphorus", "12GA_PHOSPHORUS", 0x910001, SpentCasing.COLOR_CASE_12GA);
+        registerShotgun("g12_anthrax", "12GA_ANTHRAX", 0x749300, SpentCasing.COLOR_CASE_12GA);
         registerShotgun("g12_equestrian_bj", "12gaEquestrianBJ", 0xB52B2B,
                 SpentCasing.COLOR_CASE_EQUESTRIAN);
         registerShotgun("g12_equestrian_tkr", "12gaEquestrianTKR", 0xB52B2B,
@@ -111,12 +115,14 @@ public final class CasingRegistry {
         alias("g12_sub_magnum", "g12_magnum");
         alias("g12_sub_explosive", "g12_explosive");
         alias("g12_sub_phosphorus", "g12_phosphorus");
+        alias("g12_sub_anthrax", "g12_anthrax");
         alias("g12_shredder", "g12");
         alias("g12_shredder_slug", "g12_slug");
         alias("g12_shredder_flechette", "g12_flechette");
         alias("g12_shredder_magnum", "g12_magnum");
         alias("g12_shredder_explosive", "g12_explosive");
         alias("g12_shredder_phosphorus", "g12_phosphorus");
+        alias("g12_shredder_anthrax", "g12_anthrax");
 
         register("g26_flare", "g26Flare", CasingType.STRAIGHT, 2F, 2F, 2F, 0x9E1616);
         register("g26_flare_supply", "g26FlareSupply", CasingType.STRAIGHT, 2F, 2F, 2F, 0x3C80F0);

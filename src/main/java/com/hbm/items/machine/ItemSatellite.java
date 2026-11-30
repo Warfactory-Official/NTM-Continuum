@@ -38,7 +38,9 @@ public class ItemSatellite extends ItemEnumMulti implements ISatChip {
         RAY_SCAN,
         SCIENCE,
         SCIENCE_ASSEMBLER,
-        SCIENCE_SENSOR;
+        SCIENCE_SENSOR,
+        ASAT,
+        ASAT_AMMO;
 
         public static final EnumSatType[] VALUES = values();
     }

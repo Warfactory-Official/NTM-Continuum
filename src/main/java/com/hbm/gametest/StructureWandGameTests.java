@@ -1,5 +1,6 @@
 package com.hbm.gametest;
 
+import com.hbm.blocks.ModDungeonBlocks;
 import com.hbm.blocks.generic.BlockWandJigsaw;
 import com.hbm.blocks.generic.ModStructureWandBlocks;
 import com.hbm.world.gen.nbt.LegacyStructurePalette;
@@ -12,6 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -128,6 +133,36 @@ public final class StructureWandGameTests {
         helper.assertTrue(helper.getBlockState(new BlockPos(1, 1, 4)).equals(stairs), "stairs kept their facing: " + helper.getBlockState(new BlockPos(1, 1, 4)));
         helper.assertTrue(helper.getBlockState(new BlockPos(2, 1, 4)).is(Blocks.GOLD_BLOCK), "jigsaw built as its replacement");
         helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, 4)).isAir(), "wand_air saved as air and cleared the stone");
+        helper.succeed();
+    }
+
+    /** 1.7 X5894: only a creative player within 15 blocks edits a wand, and wands cannot be mined or dropped. */
+    public static void wandsAreCreativeOnly(GameTestHelper helper) {
+        BlockPos rel = new BlockPos(1, 1, 1);
+        helper.setBlock(rel, ModStructureWandBlocks.wand_jigsaw.get().defaultBlockState());
+        BlockWandJigsaw.TileEntityWandJigsaw jigsaw = GameTestHelpers.blockEntity(helper, rel,
+                BlockWandJigsaw.TileEntityWandJigsaw.class);
+        Player survival = GameTestHelpers.mockPlayer(helper, GameType.SURVIVAL);
+        Player creative = GameTestHelpers.mockPlayer(helper, GameType.CREATIVE);
+        BlockPos abs = helper.absolutePos(rel);
+        survival.setPos(abs.getX() + 2.5D, abs.getY(), abs.getZ() + 0.5D);
+        creative.setPos(abs.getX() + 2.5D, abs.getY(), abs.getZ() + 0.5D);
+        helper.assertFalse(jigsaw.hasPermission(survival), "a survival player edits a jigsaw wand");
+        helper.assertTrue(jigsaw.hasPermission(creative), "a creative player cannot edit a jigsaw wand");
+        creative.setPos(abs.getX() + 20.5D, abs.getY(), abs.getZ() + 0.5D);
+        helper.assertFalse(jigsaw.hasPermission(creative), "a creative player 20 blocks away edits a jigsaw wand");
+
+        for (Block block : List.of(ModStructureWandBlocks.wand_air.get(), ModStructureWandBlocks.wand_loot.get(),
+                ModStructureWandBlocks.wand_jigsaw.get(), ModStructureWandBlocks.wand_logic.get(),
+                ModStructureWandBlocks.wand_tandem.get(), ModStructureWandBlocks.wand_structure.get(),
+                ModDungeonBlocks.logic_block.get(), ModDungeonBlocks.logic_block_invis.get())) {
+            String id = id(block.defaultBlockState());
+            helper.setBlock(rel, block.defaultBlockState());
+            BlockPos at = helper.absolutePos(rel);
+            helper.assertTrue(Block.getDrops(helper.getLevel().getBlockState(at), helper.getLevel(), at,
+                    helper.getLevel().getBlockEntity(at)).isEmpty(), id + " drops itself");
+            helper.assertTrue(!id.contains("wand_") || id.equals("hbm:wand_air") || block.defaultDestroyTime() < 0.0F, id + " can be mined");
+        }
         helper.succeed();
     }
 }

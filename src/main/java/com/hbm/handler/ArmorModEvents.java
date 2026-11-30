@@ -343,7 +343,7 @@ public final class ArmorModEvents {
         BulletConfig fired = null;
         BulletConfig[] configs = {XFactory12ga.g12_bp, XFactory12ga.g12_bp_magnum, XFactory12ga.g12_bp_slug,
                 XFactory12ga.g12, XFactory12ga.g12_slug, XFactory12ga.g12_flechette, XFactory12ga.g12_magnum,
-                XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus};
+                XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus, XFactory12ga.g12_anthrax};
         for (BulletConfig config : configs) {
             if (config == null || config.ammoItem() == null) continue;
             if (InventoryUtil.doesPlayerHaveAStacks(player, List.of(new ComparableStack(config.ammoItem(), 1)), true)) {

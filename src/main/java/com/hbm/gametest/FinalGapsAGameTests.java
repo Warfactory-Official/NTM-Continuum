@@ -31,8 +31,6 @@ import com.hbm.items.ModAbilityToolItems;
 import com.hbm.items.ModArmorSetItems;
 import com.hbm.items.ModBatterySCItems;
 import com.hbm.items.ModDataComponents;
-import com.hbm.items.ModIngredientItems;
-import com.hbm.items.ModIngredientItems.PlateFuelType;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModSingularityItems;
 import com.hbm.items.ModelState;
@@ -190,10 +188,8 @@ public final class FinalGapsAGameTests {
     public static void aschrabRecipes(GameTestHelper helper) {
         ItemStack aschrab = ItemCell.getFullCell(Fluids.ASCHRAB);
         ItemStack amat = ItemCell.getFullCell(Fluids.AMAT);
-        helper.assertTrue(craft(helper, singularity(aschrab)).is(ModSingularityItems.singularity.get()),
-                "1.7 CraftingManager:325: the singularity takes anti-schrabidium cells");
-        helper.assertTrue(craft(helper, singularity(amat)).isEmpty(), "antimatter cells no longer make a singularity");
-        ItemStack sing = new ItemStack(ModSingularityItems.singularity.get());
+        helper.assertTrue(craft(helper, singularity(aschrab)).isEmpty(), "1.7 has no crafting recipe for a singularity");
+        ItemStack sing = new ItemStack(ModSingularityItems.singularity_standard.get());
         ItemStack euph = new ItemStack(ModItems.plate_euphemium.get());
         List<ItemStack> ams = grid(euph, aschrab, euph, aschrab, sing, aschrab, euph, aschrab, euph);
         ItemStack core = craft(helper, ams);
@@ -201,7 +197,7 @@ public final class FinalGapsAGameTests {
                 "1.7 CraftingManager:600: ams_core_sing takes anti-schrabidium cells, got " + core);
         List<ItemStack> amsAmat = grid(euph, amat, euph, amat, sing, amat, euph, amat, euph);
         helper.assertTrue(craft(helper, amsAmat).isEmpty(), "ams_core_sing no longer takes antimatter cells");
-        List<ItemStack> remainders = Recipes.craftingRemainders(helper.getLevel(), 3, 3, singularity(aschrab)).orElse(List.of());
+        List<ItemStack> remainders = Recipes.craftingRemainders(helper.getLevel(), 3, 3, ams).orElse(List.of());
         helper.assertTrue(remainders.stream().filter(ItemCell::isEmptyCell).count() == 4,
                 "the four anti-schrabidium cells come back empty: " + remainders);
         helper.succeed();
@@ -563,18 +559,7 @@ public final class FinalGapsAGameTests {
     // 5. meteorite sword steps
 
     public static void swordSteps(GameTestHelper helper) {
-        // research reactor: bred -> irradiated in any rod slot while the rods are in
-        BlockPos rr = new BlockPos(1, 1, 1);
-        helper.setBlock(rr, ModNuclearMiscBlocks.REACTOR_RESEARCH.get().defaultBlockState());
-        TileEntityReactorResearch reactor = (TileEntityReactorResearch) helper.getLevel().getBlockEntity(helper.absolutePos(rr));
-        reactor.inventory.setStackInSlot(5, new ItemStack(ModAbilityToolItems.meteorite_sword_bred.get()));
-        reactor.setTarget(1.0D);
-        for (int i = 0; i < 3; i++) TileEntityReactorResearch.serverTick(helper.getLevel(), helper.absolutePos(rr),
-                helper.getLevel().getBlockState(helper.absolutePos(rr)), reactor);
-        helper.assertTrue(reactor.inventory.getStackInSlot(5).is(ModAbilityToolItems.meteorite_sword_irradiated.get()),
-                "1.7 TileEntityReactorResearch.reaction: bred -> irradiated, got " + reactor.inventory.getStackInSlot(5));
-
-        // ZIRNOX: the same step while switched on
+        // ZIRNOX: bred -> irradiated while switched on
         BlockPos zp = new BlockPos(4, 1, 1);
         helper.setBlock(zp, ModMachineBlocks.machine_zirnox.get().defaultBlockState());
         TileEntityReactorZirnox zirnox = GameTestHelpers.blockEntity(helper, zp, TileEntityReactorZirnox.class);
@@ -675,8 +660,6 @@ public final class FinalGapsAGameTests {
         BlockPos reactorRel = fluxBlock.offset(1, 1, 0);
         helper.setBlock(reactorRel, ModNuclearMiscBlocks.REACTOR_RESEARCH.get().defaultBlockState());
         TileEntityReactorResearch reactor = (TileEntityReactorResearch) helper.getLevel().getBlockEntity(helper.absolutePos(reactorRel));
-        for (int i = 0; i < 4; i++) reactor.inventory.setStackInSlot(i, new ItemStack(ModIngredientItems.plateFuel(PlateFuelType.RA226BE)));
-        reactor.setTarget(1.0D);
 
         // heat machine: controller at (8,2,2), the heat block one south, a burning firebox core two east and one down
         BlockPos heatCore = new BlockPos(8, 2, 2);
@@ -696,11 +679,11 @@ public final class FinalGapsAGameTests {
 
         helper.succeedWhen(() -> {
             helper.assertTrue(flux.structureOK && heat.structureOK, "both test machines are complete");
-            helper.assertTrue(reactor.totalFlux == 120, "the research reactor makes 120 flux, got " + reactor.totalFlux);
+            helper.assertTrue(reactor.totalFlux == 0, "the retired research reactor makes no flux, got " + reactor.totalFlux);
             helper.assertTrue(flux.flux == reactor.totalFlux, "1.7: the flux machine reads the reactor's totalFlux, got " + flux.flux);
             helper.assertTrue(firebox.getHeatStored() > 0 || heat.heat > 0, "the firebox burns");
-            helper.assertTrue(flux.inventory.getStackInSlot(16).is(Items.COBBLESTONE),
-                    "the flux recipe (flux 50) ran on the reactor's flux: " + flux.inventory.getStackInSlot(16));
+            helper.assertTrue(flux.inventory.getStackInSlot(16).isEmpty(),
+                    "the flux recipe (flux 50) has no flux to run on: " + flux.inventory.getStackInSlot(16));
             helper.assertTrue(heat.inventory.getStackInSlot(16).is(Items.COBBLESTONE),
                     "the heat recipe (heat 100) ran on the firebox's heat: " + heat.inventory.getStackInSlot(16)
                             + " heat " + heat.heat + " firebox " + firebox.getHeatStored());

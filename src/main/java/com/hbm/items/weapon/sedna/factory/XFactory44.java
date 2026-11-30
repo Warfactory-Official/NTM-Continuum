@@ -2,6 +2,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.BulletConfigs;
@@ -12,9 +13,12 @@ import com.hbm.entity.projectile.EntityBoxcar;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityTorpedo;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
+import com.hbm.lib.ModDamageSources.DamageClass;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.Ids;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +30,7 @@ public final class XFactory44 {
 
     public static final ConfigWrapper<Float> GUN_HENRY_DAMAGE = new ConfigWrapper<>(10F);
     public static final ConfigWrapper<Float> GUN_LINCOLN_DAMAGE = new ConfigWrapper<>(20F);
+    public static final ConfigWrapper<Float> GUN_COUNTER_DAMAGE = new ConfigWrapper<>(50F);
     public static final ConfigWrapper<Float> GUN_HEAVY_REVOLVER_DAMAGE = new ConfigWrapper<>(15F);
     public static final ConfigWrapper<Float> GUN_LILMAC_DAMAGE = new ConfigWrapper<>(30F);
     public static final ConfigWrapper<Float> GUN_PROTEGE_DAMAGE = new ConfigWrapper<>(30F);
@@ -35,6 +40,7 @@ public final class XFactory44 {
     public static void initConfig() {
         ServerConfig.configMap.put("GUN_HENRY_DAMAGE", GUN_HENRY_DAMAGE);
         ServerConfig.configMap.put("GUN_LINCOLN_DAMAGE", GUN_LINCOLN_DAMAGE);
+        ServerConfig.configMap.put("GUN_COUNTER_DAMAGE", GUN_COUNTER_DAMAGE);
         ServerConfig.configMap.put("GUN_HEAVY_REVOLVER_DAMAGE", GUN_HEAVY_REVOLVER_DAMAGE);
         ServerConfig.configMap.put("GUN_LILMAC_DAMAGE", GUN_LILMAC_DAMAGE);
         ServerConfig.configMap.put("GUN_PROTEGE_DAMAGE", GUN_PROTEGE_DAMAGE);
@@ -52,6 +58,11 @@ public final class XFactory44 {
     public static BulletConfig m44_express;
     public static BulletConfig m44_equestrian_pip;
     public static BulletConfig m44_equestrian_mn7;
+    public static BulletConfig rebar;
+
+    /** gun_henry_counter, held: 30 DT against everything. */
+    public static final IProtectiveItem COUNTER_PROTECTION_MODULE = (stack, entity, damage, amount, pierceDT, pierce) ->
+            new float[] {30F, 0F};
 
     /** 1.7 {@code XFactory44.LAMBDA_BOXCAR}: a boxcar spawned 50 blocks above the hit, with the train horn. */
     public static final BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_BOXCAR = (bullet, mop) -> {
@@ -123,6 +134,10 @@ public final class XFactory44 {
                 .setItem(ModAmmoItems.m44_equestrian).setDamage(0F).setOnImpact(LAMBDA_BOXCAR));
         m44_equestrian_mn7 = BulletConfigs.register("m44_equestrian_mn7", new BulletConfig()
                 .setItem(ModAmmoItems.m44_equestrian).setDamage(0F).setOnImpact(LAMBDA_TORPEDO));
+        rebar = BulletConfigs.register("rebar", new BulletConfig()
+                .setItem(() -> BuiltInRegistries.ITEM.getValue(Ids.of("hbm", "bolt_steel")))
+                .setupDamageClass(DamageClass.EXPLOSIVE).setThresholdNegation(35F).setArmorPiercing(0.5F)
+                .setHeadshot(2.5F).setCorrupted(true));
     }
 
     /** Standard rounds in upstream declaration order, which is also magazine priority order. */

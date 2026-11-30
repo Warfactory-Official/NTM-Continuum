@@ -8,8 +8,6 @@ import com.hbm.client.render.RenderRadiolysis;
 import com.hbm.client.render.RenderSmallReactor;
 import com.hbm.inventory.gui.GUIMachineReactorBreeding;
 import com.hbm.inventory.gui.GUIRadiolysis;
-import com.hbm.inventory.gui.GUIReactorControl;
-import com.hbm.inventory.gui.GUIReactorResearch;
 
 /** Screens and block-entity renderers for the miscellaneous nuclear machines. */
 public final class NuclearMiscClientRegistrations {
@@ -18,8 +16,6 @@ public final class NuclearMiscClientRegistrations {
     public static void registerScreens(HbmClientRegistrations.ScreenSink sink) {
         sink.register(ModNuclearMiscMenus.RADIOLYSIS.get(), GUIRadiolysis::new);
         sink.register(ModNuclearMiscMenus.REACTOR_BREEDING.get(), GUIMachineReactorBreeding::new);
-        sink.register(ModNuclearMiscMenus.REACTOR_RESEARCH.get(), GUIReactorResearch::new);
-        sink.register(ModNuclearMiscMenus.REACTOR_CONTROL.get(), GUIReactorControl::new);
     }
 
     public static void registerRenderers(HbmBlockEntityRenderers.Sink sink) {

@@ -53,6 +53,18 @@ public final class HydrotreatingTable extends RecipeSource<Row> {
             new FluidStack(Fluids.COALGAS, 80),
             new FluidStack(Fluids.SOURGAS, 15)
         );
+
+        put(Fluids.FLUE,
+            new FluidStack(Fluids.HYDROGEN, 10, 1),
+            new FluidStack(Fluids.CARBONDIOXIDE, 50),
+            new FluidStack(Fluids.SOURGAS, 30)
+        );
+
+        put(Fluids.CARBONDIOXIDE,
+            new FluidStack(Fluids.HYDROGEN, 10, 1),
+            new FluidStack(Fluids.SPENTSTEAM, 50),
+            new FluidStack(Fluids.PETROLEUM, 25)
+        );
     }
 
     /** 1.7 {@code recipes.put(input, new Triplet(hydrogen, out1, out2))}; the id is the input fluid. */

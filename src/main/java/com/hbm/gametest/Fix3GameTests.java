@@ -30,7 +30,8 @@ import com.hbm.inventory.recipes.anvil.AnvilSmithingRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModFluidNetItems;
 import com.hbm.items.ModPwrItems;
-import com.hbm.items.machine.ItemDepletedFuel;
+import com.hbm.items.ModZirnoxItems;
+import com.hbm.items.machine.ZirnoxFuel;
 import com.hbm.items.machine.ItemPWRFuel.EnumPWRFuel;
 import com.hbm.items.machine.ItemStamp.StampType;
 import com.hbm.tileentity.machine.TileEntityWasteDrum;
@@ -147,14 +148,13 @@ public final class Fix3GameTests {
         BlockPos at = new BlockPos(1, 1, 1);
         helper.setBlock(at, ModMachineBlocks.machine_waste_drum.get().defaultBlockState());
         TileEntityWasteDrum drum = (TileEntityWasteDrum) helper.getLevel().getBlockEntity(helper.absolutePos(at));
-        Item waste = item("hbm:waste_plate_u235");
-        ItemStack rest = drum.inventory.insertItem(0, ItemDepletedFuel.makeHot(waste, 5), false);
+        ItemStack rest = drum.inventory.insertItem(0, ModZirnoxItems.hotWaste(ZirnoxFuel.U235, 5), false);
         helper.assertTrue(drum.inventory.getStackInSlot(0).getCount() == 1 && rest.getCount() == 4,
                 "the handler put " + drum.inventory.getStackInSlot(0).getCount() + " into one drum slot");
 
         helper.setBlock(at.above(), Blocks.HOPPER.defaultBlockState());
         Container hopper = (Container) helper.getLevel().getBlockEntity(helper.absolutePos(at.above()));
-        hopper.setItem(0, ItemDepletedFuel.makeHot(waste, 20));
+        hopper.setItem(0, ModZirnoxItems.hotWaste(ZirnoxFuel.U235, 20));
         helper.runAfterDelay(130, () -> {
             int inDrum = 0;
             for (int slot = 0; slot < drum.getContainerSize(); slot++) {
@@ -355,7 +355,6 @@ public final class Fix3GameTests {
                 "ajr plates");
         helper.assertTrue(construction.stream().filter(r -> BuiltInRegistries.ITEM.getKey(r.output.get(0).stack.getItem()).getPath().startsWith("fluid_duct_box")).count() == 15,
                 "15 duct box recipes");
-        helper.assertTrue(construction.stream().noneMatch(r -> r.output.get(0).stack.is(item("hbm:plate_fuel_u233"))), "no plate fuel");
         // :93 murky wings; :129 rename
         List<AnvilSmithingRecipe> smithing = AnvilRecipes.getSmithing();
         helper.assertTrue(smithing.stream().anyMatch(r -> r.tier == 1916169 && r.getSimpleOutput().is(item("hbm:wings_murk"))), "murky wings");
@@ -370,13 +369,13 @@ public final class Fix3GameTests {
     }
 
     public static void fuelPool(GameTestHelper helper) {
-        // FuelPoolRecipes:44 every hot PWR rod cools into its depleted rod; :36 plate waste; drum slots hold one item
+        // FuelPoolRecipes:44 every hot PWR rod cools into its depleted rod; hot ZIRNOX waste; drum slots hold one item
         ItemStack hot = new ItemStack(ModPwrItems.hot(EnumPWRFuel.MEU));
         helper.assertTrue(FuelPoolRecipes.isHot(hot) && FuelPoolRecipes.cool(hot).is(ModPwrItems.depleted(EnumPWRFuel.MEU)), "hot PWR rod");
-        ItemStack plate = ItemDepletedFuel.makeHot(item("hbm:waste_plate_u235"), 1);
-        ItemStack cooled = FuelPoolRecipes.cool(plate);
-        helper.assertTrue(FuelPoolRecipes.isHot(plate) && cooled.is(item("hbm:waste_plate_u235")) && !FuelPoolRecipes.isHot(cooled),
-                "hot plate waste");
+        ItemStack waste = ModZirnoxItems.hotWaste(ZirnoxFuel.U235, 1);
+        ItemStack cooled = FuelPoolRecipes.cool(waste);
+        helper.assertTrue(FuelPoolRecipes.isHot(waste) && cooled.is(ModZirnoxItems.waste(ZirnoxFuel.U235)) && !FuelPoolRecipes.isHot(cooled),
+                "hot ZIRNOX waste");
         TileEntityWasteDrum drum = new TileEntityWasteDrum(
                 BlockPos.ZERO, ModMachineBlocks.machine_waste_drum.get().defaultBlockState());
         helper.assertTrue(drum.getMaxStackSize() == 1 && drum.isItemValidForSlot(0, of("hbm:rbmk_fuel_ueu")), "drum limit and RBMK rods");

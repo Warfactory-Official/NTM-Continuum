@@ -1,6 +1,7 @@
 package com.hbm.inventory.container;
 
 import com.hbm.tileentity.machine.storage.TileEntityBarrel;
+import com.hbm.util.InventoryUtil;
 import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
@@ -18,7 +19,7 @@ import com.hbm.inventory.ModFluidNetMenus;
 /**
  * The 1.7 {@code ContainerBarrel}: six machine slots at the 1.7 positions (identifier in/out at x=8,
  * drain in/out at x=35, fill in/out at x=125; rows y=17/53) plus the player inventory at (8, 84). The
- * mode button reaches the tile through {@link #clickMenuButton}, the 1.7 {@code AuxButtonPacket}.
+ * output row is take-only. The mode button reaches the tile through {@link #clickMenuButton}, the 1.7 {@code AuxButtonPacket}.
  */
 public class ContainerBarrel extends AbstractContainerMenu {
 
@@ -42,14 +43,13 @@ public class ContainerBarrel extends AbstractContainerMenu {
         this.machine = barrel != null ? barrel : new SimpleContainer(MACHINE_SLOTS);
         this.access = access;
 
-        // 1.7: six plain Slots. isItemValidForSlot only gates automation; by hand any item goes anywhere, which is
-        // how the creative infinite barrel (no fluid content of its own) is put into the drain slot.
-        this.addSlot(new Slot(this.machine, 0, 8, 17));
-        this.addSlot(new Slot(this.machine, 1, 8, 53));
-        this.addSlot(new Slot(this.machine, 2, 53 - 18, 17));
-        this.addSlot(new Slot(this.machine, 3, 53 - 18, 53));
-        this.addSlot(new Slot(this.machine, 4, 125, 17));
-        this.addSlot(new Slot(this.machine, 5, 125, 53));
+        // 1.7 SlotNonRetarded inputs (the identifier slot takes identifiers, the bays anything) and take-only outputs.
+        this.addSlot(new MachineSlot(this.machine, 0, 8, 17));
+        this.addSlot(new PneumaticMenuBase.SlotTakeOnly(this.machine, 1, 8, 53));
+        this.addSlot(new MachineSlot(this.machine, 2, 53 - 18, 17));
+        this.addSlot(new PneumaticMenuBase.SlotTakeOnly(this.machine, 3, 53 - 18, 53));
+        this.addSlot(new MachineSlot(this.machine, 4, 125, 17));
+        this.addSlot(new PneumaticMenuBase.SlotTakeOnly(this.machine, 5, 125, 53));
 
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
@@ -89,13 +89,20 @@ public class ContainerBarrel extends AbstractContainerMenu {
             int invStart = MACHINE_SLOTS;
             int invEnd = MACHINE_SLOTS + 36;
             if (index < invStart) {
-                if (!this.moveItemStackTo(stack, invStart, invEnd, true)) return ItemStack.EMPTY;
-            } else {
-                if (!this.moveItemStackTo(stack, 0, MACHINE_SLOTS, false)) return ItemStack.EMPTY;
+                if (!InventoryUtil.mergeItemStack(this.slots, stack, invStart, invEnd, true)) return ItemStack.EMPTY;
+            } else if (!InventoryUtil.mergeItemStack(this.slots, stack, 0, MACHINE_SLOTS, false)) {
+                return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
             else slot.setChanged();
+            slot.onTake(player, stack);
         }
         return result;
+    }
+
+    /** 1.7 {@code SlotNonRetarded}: a slot that asks the barrel what it accepts. */
+    private static class MachineSlot extends Slot {
+        MachineSlot(Container container, int index, int x, int y) { super(container, index, x, y); }
+        @Override public boolean mayPlace(ItemStack stack) { return this.container.canPlaceItem(this.getContainerSlot(), stack); }
     }
 }

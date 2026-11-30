@@ -20,8 +20,6 @@ public final class D2Sources {
                 new PistonSource(),
                 new BatteryPackSource(),
                 new BetavoltaicSource(),
-                new PlateFuelSource(),
-                new ResearchReactorFuelSource(),
                 new PlasmaForgeBoosterSource(),
                 new RadGenFuelSource(),
                 new SatelliteSource(),

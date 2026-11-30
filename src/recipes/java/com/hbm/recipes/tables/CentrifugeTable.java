@@ -245,9 +245,6 @@ public final class CentrifugeTable extends RecipeSource<Row> {
                 new ItemStack(ModItems.powder_boron_tiny.get(), 1),
                 new ItemStack(ModItems.dust_tiny.get(), 6)});
 
-        // port: 1.7's EnumBedrockOre loop (ore_bedrock, ore_cleaned, ore_purified, ore_nitrated, ore_deepcleaned,
-        // ore_seared) has no rows: the old bedrock ore items are not ported
-
         for (BedrockOreType type : BedrockOreType.VALUES) {
 
             put(new ComparableStack(ModBedrockOreItems.get(Grade.BASE, type)), new ItemStack[] {make(Grade.PRIMARY, type), new ItemStack(Items.GRAVEL)});

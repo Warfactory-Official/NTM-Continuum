@@ -3232,6 +3232,15 @@
       }
     ]
   },
+  "entity.mass_scream": {
+    "category": "hostile",
+    "sounds": [
+      {
+        "name": "hbm:entity/mass_scream",
+        "stream": false
+      }
+    ]
+  },
   "missile_take_off": {
     "category": "block",
     "sounds": [

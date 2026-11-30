@@ -37,6 +37,7 @@ import com.hbm.items.weapon.sedna.factory.NtmEnergyGunCatalog;
 import com.hbm.items.weapon.sedna.factory.NtmToolGunCatalog;
 import com.hbm.items.weapon.sedna.impl.ItemGunChargeThrower;
 import com.hbm.items.weapon.sedna.impl.ItemGunChemthrower;
+import com.hbm.items.weapon.sedna.impl.ItemGunCounter;
 import com.hbm.items.weapon.sedna.impl.ItemGunDrill;
 import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
@@ -197,6 +198,7 @@ public final class ModGunItems {
     public static final RegistryObject<ItemGunBaseNT> gun_mas36 = BallisticGunCatalog.gun_mas36;
     public static final RegistryObject<ItemGunBaseNT> gun_minigun = BallisticGunCatalog.gun_minigun;
     public static final RegistryObject<ItemGunBaseNT> gun_minigun_lacunae = BallisticGunCatalog.gun_minigun_lacunae;
+    public static final RegistryObject<ItemGunBaseNT> gun_minigun_hell = BallisticGunCatalog.gun_minigun_hell;
     public static final RegistryObject<ItemGunBaseNT> gun_minigun_dual = BallisticGunCatalog.gun_minigun_dual;
     public static final RegistryObject<ItemGunBaseNT> gun_m2 = BallisticGunCatalog.gun_m2;
     public static final RegistryObject<ItemGunBaseNT> gun_maresleg = BallisticGunCatalog.gun_maresleg;
@@ -226,6 +228,7 @@ public final class ModGunItems {
     public static final RegistryObject<ItemGunBaseNT> gun_quadro = SpecialGunCatalog.gun_quadro;
     public static final RegistryObject<ItemGunBaseNT> gun_fliegerfaust = SpecialGunCatalog.gun_fliegerfaust;
     public static final RegistryObject<ItemGunBaseNT> gun_missile_launcher = SpecialGunCatalog.gun_missile_launcher;
+    public static final RegistryObject<ItemGunBaseNT> gun_missile_launcher_laser = SpecialGunCatalog.gun_missile_launcher_laser;
     public static final RegistryObject<ItemGunBaseNT> gun_fatman = SpecialGunCatalog.gun_fatman;
     public static final RegistryObject<ItemGunBaseNT> gun_flamer = SpecialGunCatalog.gun_flamer;
     public static final RegistryObject<ItemGunBaseNT> gun_flamer_topaz = SpecialGunCatalog.gun_flamer_topaz;
@@ -394,6 +397,20 @@ public final class ModGunItems {
                              .setupStandardFire().recoil(XFactory44.LAMBDA_RECOIL_HENRY))
                       .setupStandardConfiguration().orchestra(Orchestras.ORCHESTRA_HENRY))
                 .setDefaultAmmo(ModAmmoItems.m44_jhp, 14), p -> p);
+
+    /** CORRUPTED: a rebar-firing Henry that counts its kills; inert unless granted unlocked. */
+    public static final RegistryObject<ItemGunBaseNT> gun_henry_counter = REG.item("gun_henry_counter", props ->
+            new ItemGunCounter(props, WeaponQuality.CORRUPTED, new GunConfig()
+                    .dura(30_000).draw(15).inspect(23).reloadSequential(true).crosshair(Crosshair.L_CIRCUMFLEX)
+                    .smoke(Lego.LAMBDA_STANDARD_SMOKE)
+                    .rec(new Receiver(0)
+                            .dmg(XFactory44.GUN_COUNTER_DAMAGE).spreadHipfire(0F).delay(20).reload(25, 11, 14, 8).jam(45)
+                            .sound(ModSounds.FIRE_RIFLE::get, 1.0F, 0.75F)
+                            .mag(new MagazineSingleReload(0, 14).addConfigs(XFactory44.rebar))
+                            .offset(0.75, -0.0625, -0.1875D)
+                             .setupStandardFire().recoil(XFactory44.LAMBDA_RECOIL_HENRY))
+                      .setupStandardConfiguration().resistance(XFactory44.COUNTER_PROTECTION_MODULE)
+                      .orchestra(Orchestras.ORCHESTRA_HENRY)), p -> p);
 
     /** The ordinary six-shot .44 heavy revolver. */
     public static final RegistryObject<ItemGunBaseNT> gun_heavy_revolver = REG.item("gun_heavy_revolver", props ->

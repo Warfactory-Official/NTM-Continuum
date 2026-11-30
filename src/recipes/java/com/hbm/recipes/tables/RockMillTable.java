@@ -3,6 +3,7 @@ package com.hbm.recipes.tables;
 import static com.hbm.inventory.OreDictManager.*;
 
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.ModDecoContent;
 import com.hbm.blocks.ModFallingBlocks;
 import com.hbm.blocks.ModOreBlocks;
 import com.hbm.inventory.RecipesCommon.ComparableStack;
@@ -16,7 +17,9 @@ import com.hbm.inventory.recipes.loader.GenericTableSource;
 import com.hbm.items.ItemEnums.EnumAshType;
 import com.hbm.items.ModFuelItems;
 import com.hbm.items.ModIngredientItems;
+import com.hbm.items.ModFinalConsumableItems;
 import com.hbm.items.ModItems;
+import com.hbm.items.ModTerrainItems;
 import dev.golem.core.Ids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -139,6 +142,14 @@ public final class RockMillTable extends GenericTableSource<GenericRecipe> {
                         new OutputChoice(new ItemStack(Items.CLAY_BALL), 25),
                         new OutputChoice(new ItemStack(ModOreBlocks.stone_resource_hematite.get()), 25),
                         new OutputChoice(new ItemStack(ModBlocks.ore_titanium.get()), 25)
+                ).setIconToFirstIngredient().setGroup(groupCrush, this));
+
+        this.register(new GenericRecipe("rock.swamp").setup(duraShort, consumption).setNameWrapper("rock.crushing")
+                .inputItems(new ComparableStack(ModDecoContent.dirt_swamp.get().asItem()))
+                .outputChoices(
+                        new OutputChoice(new ItemStack(ModFinalConsumableItems.briquette_peat.get(), 4), 150),
+                        new OutputChoice(new ItemStack(Items.DIRT), 49),
+                        new OutputChoice(new ItemStack(ModTerrainItems.bacteria_anthrax_inert.get()), 1)
                 ).setIconToFirstIngredient().setGroup(groupCrush, this));
 
         // port: 1.7 takes the Sift backport's sculk grass and light sculk grass; vanilla sculk and sculk vein stand in

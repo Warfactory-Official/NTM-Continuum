@@ -24,12 +24,15 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemStamp.StampType;
 import dev.golem.core.world.RecipeSource;
 import dev.golem.core.Ids;
+import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
 
 /** 1.7 {@code PressRecipes.registerDefaults}. */
 public final class PressTable extends RecipeSource<Row> {
@@ -57,19 +60,11 @@ public final class PressTable extends RecipeSource<Row> {
         makeRecipe(StampType.FLAT, LIGNITE.dust(),                                                        ModFinalConsumableItems.briquette_lignite.get());
         makeRecipe(StampType.FLAT, new ComparableStack(ModItems.powder_sawdust.get()),                    ModFinalConsumableItems.briquette_wood.get());
 
-        makeRecipe(StampType.PLATE, IRON.ingot(),         ModItems.plate_iron.get());
-        makeRecipe(StampType.PLATE, GOLD.ingot(),         ModItems.plate_gold.get());
-        makeRecipe(StampType.PLATE, TI.ingot(),           ModItems.plate_titanium.get());
-        makeRecipe(StampType.PLATE, AL.ingot(),           ModItems.plate_aluminium.get());
-        makeRecipe(StampType.PLATE, STEEL.ingot(),        ModItems.plate_steel.get());
-        makeRecipe(StampType.PLATE, PB.ingot(),           ModItems.plate_lead.get());
-        makeRecipe(StampType.PLATE, CU.ingot(),           ModItems.plate_copper.get());
-        makeRecipe(StampType.PLATE, SA326.ingot(),        ModItems.plate_schrabidium.get());
-        makeRecipe(StampType.PLATE, CMB.ingot(),          ModItems.plate_combine_steel.get());
-        makeRecipe(StampType.PLATE, GUNMETAL.ingot(),     ModItems.plate_gunmetal.get());
-        makeRecipe(StampType.PLATE, WEAPONSTEEL.ingot(),  ModItems.plate_weaponsteel.get());
-        makeRecipe(StampType.PLATE, BIGMT.ingot(),        ModItems.plate_saturnite.get());
-        makeRecipe(StampType.PLATE, DURA.ingot(),         ModItems.plate_dura_steel.get());
+        // port: 1.7 also presses other mods' plates from their ingots; the rows are built without other mods loaded
+        for (NTMMaterial mat : Mats.orderedList) {
+            ItemStack plate = plateOf(mat);
+            if (plate != null && doesOreNameExist(MaterialShapes.INGOT, mat)) makeRecipe(StampType.PLATE, mat.ingot(), plate);
+        }
 
         makeRecipe(StampType.C9,    GUNMETAL.plate(),     ModCasingItems.casing(EnumCasingType.SMALL, 4));
         makeRecipe(StampType.C50,   GUNMETAL.plate(),     ModCasingItems.casing(EnumCasingType.LARGE, 2));
@@ -114,6 +109,24 @@ public final class PressTable extends RecipeSource<Row> {
                 && (mat.name.equals("iron") || mat.name.equals("gold") || mat.name.equals("copper"))) return true;
         return BuiltInRegistries.ITEM.containsKey(Ids.of("hbm", shape.itemPrefix + "_" + mat.name));
     }
+
+    /**
+     * 1.7 {@code Compat.getPreferredOreOutput(OreDictionary.getOres(PLATE.make(mat)))}: HBM's plate of the material, the
+     * thirteen named plates of the ore dictionary or an autogen plate; null when the plate ore name is empty.
+     */
+    static @Nullable ItemStack plateOf(NTMMaterial mat) {
+        Supplier<? extends Item> named = NAMED_PLATES.get(mat);
+        if (named != null) return new ItemStack(named.get());
+        Item autogen = mat.autogen.contains(MaterialShapes.PLATE) ? ModAutogenItems.get(MaterialShapes.PLATE, mat) : null;
+        return autogen == null ? null : new ItemStack(autogen);
+    }
+
+    private static final Map<NTMMaterial, Supplier<? extends Item>> NAMED_PLATES = Map.ofEntries(
+            Map.entry(IRON, ModItems.plate_iron), Map.entry(GOLD, ModItems.plate_gold), Map.entry(TI, ModItems.plate_titanium),
+            Map.entry(AL, ModItems.plate_aluminium), Map.entry(STEEL, ModItems.plate_steel), Map.entry(PB, ModItems.plate_lead),
+            Map.entry(CU, ModItems.plate_copper), Map.entry(SA326, ModItems.plate_schrabidium), Map.entry(CMB, ModItems.plate_combine_steel),
+            Map.entry(GUNMETAL, ModItems.plate_gunmetal), Map.entry(WEAPONSTEEL, ModItems.plate_weaponsteel),
+            Map.entry(BIGMT, ModItems.plate_saturnite), Map.entry(DURA, ModItems.plate_dura_steel));
 
     /** A 1.7 {@code dust<Name>} ore name the port has no material for: its {@code c:dusts/} tag. */
     private static AStack dust(String name) {

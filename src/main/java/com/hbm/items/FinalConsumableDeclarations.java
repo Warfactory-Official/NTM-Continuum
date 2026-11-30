@@ -158,7 +158,7 @@ public final class FinalConsumableDeclarations {
                 p + "mem_16k_c", p + "mem_16k_d");
         shapeless(NS, "circuit_star_component_card", c + "card", p + "card_board", p + "card_processor");
         shapeless(NS, "circuit_star", "hbm:circuit_star", c + "chipset", c + "cpu", c + "ram", c + "card",
-                p + "board_transistor", p + "board_converter", p + "board_blank");
+                p + "graphical_card", p + "board_transistor", p + "board_converter", p + "board_blank");
     }
 
     /** 1.7 ConsumableRecipes:42-47: an apple ringed by nuggets, ingots or blocks gives meta 0, 1 or 2. */

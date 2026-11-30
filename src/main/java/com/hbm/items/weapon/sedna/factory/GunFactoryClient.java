@@ -30,6 +30,7 @@ public final class GunFactoryClient {
         hud(ModGunItems.gun_light_revolver_atlas, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_henry, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_henry_lincoln, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
+        hud(ModGunItems.gun_henry_counter, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_greasegun, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_maresleg, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_maresleg_broken, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
@@ -66,7 +67,9 @@ public final class GunFactoryClient {
         hud(ModGunItems.gun_lag, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_minigun, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_minigun_lacunae, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
+        hud(ModGunItems.gun_minigun_hell, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_missile_launcher, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
+        hud(ModGunItems.gun_missile_launcher_laser, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_tesla_cannon, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_laser_pistol, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);
         hud(ModGunItems.gun_laser_pistol_pew_pew, 0, HUD_COMPONENT_DURABILITY, HUD_COMPONENT_AMMO);

@@ -158,7 +158,7 @@ public class TileEntityMachineHephaestus extends TileEntityLoadedBase implements
     }
 
     /**
-     * 1.7: vanilla lava (still or flowing) 5, {@code volcanic_lava_block} 150, {@code ore_volcano} 300 and it
+     * 1.7: vanilla lava (still or flowing) 5, {@code volcanic_lava_block} and {@code rad_lava_block} 150, {@code ore_volcano} 300 and it
      * marks the fissure scan time. The fissure ore is not in the port yet, so it is looked up by id once and
      * counts for nothing until it exists.
      */
@@ -167,6 +167,7 @@ public class TileEntityMachineHephaestus extends TileEntityLoadedBase implements
 
         if (b == Blocks.LAVA) return 5;
         if (b == ModFluidNetBlocks.volcanic_lava_block.get()) return 150;
+        if (b == ModFluidNetBlocks.rad_lava_block.get()) return 150;
 
         Block fissure = oreVolcano();
         if (fissure != null && b == fissure) {

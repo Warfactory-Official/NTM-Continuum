@@ -2,6 +2,7 @@ package com.hbm.blocks.network;
 
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
 import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.blocks.multiblock.BlockMultiblockMachine;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.interfaces.ILookOverlay;
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
  * 1.7 {@code FlowControlPump}: three blocks across the facing, the pump in the middle and a fluid port on each end.
  * An identifier sets the fluid; a plain click opens the settings screen.
  */
-public class FlowControlPump extends BlockMultiblockMachine implements IFluidConnectorBlockMK2, ILookOverlay {
+public class FlowControlPump extends BlockMultiblockMachine implements IFluidConnectorBlockMK2, ILookOverlay, ITooltipProvider {
 
     /** Installed by the client registrations; the screen is not a container. */
     public static Consumer<TileEntityFlowControlPump> OPEN_SCREEN = pump -> {};

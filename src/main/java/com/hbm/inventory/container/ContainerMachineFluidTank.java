@@ -4,6 +4,7 @@ import dev.golem.core.world.Compat;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.ModMenus;
 import com.hbm.tileentity.machine.TileEntityMachineFluidTank;
+import com.hbm.util.InventoryUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -47,7 +48,7 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
         this.access = access;
 
         this.addSlot(validated(0, 8, 17));    // identifier in (identifiers only)
-        this.addSlot(validated(1, 8, 53));    // identifier out (identifiers only)
+        this.addSlot(takeOnly(1, 8, 53));     // identifier out
         this.addSlot(validated(2, 35, 17));   // full container in: drained INTO the tank
         this.addSlot(takeOnly(3, 35, 53));    // emptied container out
         this.addSlot(validated(4, 125, 17));  // empty container in: filled FROM the tank
@@ -103,12 +104,13 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
             int invStart = MACHINE_SLOTS;
             int invEnd = MACHINE_SLOTS + 36;
             if (index < invStart) {
-                if (!this.moveItemStackTo(stack, invStart, invEnd, true)) return ItemStack.EMPTY;
-            } else {
-                if (!this.moveItemStackTo(stack, 0, MACHINE_SLOTS, false)) return ItemStack.EMPTY;
+                if (!InventoryUtil.mergeItemStack(this.slots, stack, invStart, invEnd, true)) return ItemStack.EMPTY;
+            } else if (!InventoryUtil.mergeItemStack(this.slots, stack, 0, MACHINE_SLOTS, false)) {
+                return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
             else slot.setChanged();
+            slot.onTake(player, stack);
         }
         return result;
     }

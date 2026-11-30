@@ -1,6 +1,7 @@
 package com.hbm.client.particle;
 
 import com.hbm.blocks.generic.BlockGasBase;
+import com.hbm.client.render.world.RenderSkyEffects;
 import com.hbm.particle.helper.HbmEffectNT;
 import dev.golem.core.data.Tags;
 import dev.golem.core.render.Particles;
@@ -93,6 +94,7 @@ public final class HbmParticleHandlers {
                     Tags.getDoubleOr(data, "mY", 0D), Tags.getDoubleOr(data, "mZ", 0D), color));
         });
         AmatFlashParticles.register();
+        RenderSkyEffects.RENDER_INSTANCE.register();
         RBMKFlameParticles.register();
         HbmEffectNT.RBMKFlame.setHandler((level, x, y, z, data) -> RBMKFlameParticles.spawn(level, x, y, z,
                 Tags.getIntOr(data, "maxAge", 0)));

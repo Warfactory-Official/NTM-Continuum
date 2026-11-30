@@ -14,10 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Map;
+
 /**
  * 1.7 {@code XSatelliteRegistry}: which item launches which satellite, and the orbit entry point.
  *
- * <p>1.7 registers twelve of the {@code satellite} variants, then {@code sat_gerald} for Horizons, then "all the
+ * <p>1.7 registers thirteen of the {@code satellite} variants and {@code sat_gerald} for Horizons, then "all the
  * legacy crap" ({@code sat_mapper}, {@code sat_scanner}, {@code sat_radar}, {@code sat_laser},
  * {@code sat_resonator}, {@code sat_miner}, {@code sat_lunar_miner}). {@code registerSatellite} refuses any class
  * that is already a value in the map, and every legacy chip names a class a variant already claimed, so none of
@@ -53,6 +55,21 @@ public final class XSatelliteRegistry {
             if (item != null && item != Items.AIR) return new ItemStack(item);
         }
         return ItemStack.EMPTY;
+    }
+
+    /** 1.7 {@code getFreqFromTargetId}: the frequency of the satellite whose position data is {@code targetId}, or -1. */
+    public static int getFreqFromTargetId(SatelliteSavedData data, @Nullable String targetId) {
+        if (targetId == null || targetId.isEmpty()) return -1;
+
+        for (Map.Entry<Integer, Satellite> sat : data.sats.entrySet()) {
+            if (targetId.equals(sat.getValue().getPositionData())) return sat.getKey();
+        }
+
+        return -1;
+    }
+
+    public static int getFreqFromTargetId(ServerLevel level, @Nullable String targetId) {
+        return getFreqFromTargetId(SatelliteSavedData.get(level), targetId);
     }
 
     /** A listener told that a new satellite reached orbit from {@code stack}, before it is stored. */

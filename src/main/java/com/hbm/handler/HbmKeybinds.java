@@ -37,7 +37,9 @@ public class HbmKeybinds {
         /** 1.7 {@code ABILITY_CYCLE}: sent only while the cycle key is not Use, which cycles through the item. */
         ABILITY_CYCLE,
         /** Held while the cycle key is not bound to Use, so the use click stops cycling. */
-        ABILITY_CYCLE_REBOUND;
+        ABILITY_CYCLE_REBOUND,
+        /** 1.7 {@code CYCLE_JETPACK} (F): the modular jetpack's next flight mode. */
+        CYCLE_JETPACK;
 
         public static final EnumKeybind[] VALUES = values();
 

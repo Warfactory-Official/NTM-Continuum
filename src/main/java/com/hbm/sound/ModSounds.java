@@ -189,6 +189,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> GUN_UNDERBARREL_FIRE = register("weapon.fire.underbarrel");
     public static final RegistryObject<SoundEvent> G_BOUNCE = register("weapon.g_bounce");
     public static final RegistryObject<SoundEvent> METEORITE_FALLING_LOOP = register("entity.meteorite_falling_loop");
+    public static final RegistryObject<SoundEvent> MASS_SCREAM = register("entity.mass_scream");
     public static final RegistryObject<SoundEvent> MISSILE_TAKE_OFF = register("missile_take_off");
     public static final RegistryObject<SoundEvent> NULL_MINE = register("misc.null_mine");
     public static final RegistryObject<SoundEvent> OLD_EXPLOSION = register("entity.old_explosion");

@@ -350,8 +350,8 @@ public class BlockWandStructure extends CompatBlock implements TickingBlock, ILo
 
         @Override
         public boolean hasPermission(Player player) {
-            return player.distanceToSqr(worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D,
-                    worldPosition.getZ() + 0.5D) <= 64.0D;
+            return player.isCreative() && player.distanceToSqr(worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D,
+                    worldPosition.getZ() + 0.5D) < 15 * 15;
         }
 
         @Override

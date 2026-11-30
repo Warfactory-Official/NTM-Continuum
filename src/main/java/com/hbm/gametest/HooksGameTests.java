@@ -419,9 +419,9 @@ public final class HooksGameTests {
         List<FuelPoolRecipes.Entry> pool = FuelPoolRecipes.displayRecipes();
         int rods = ModRBMKItems.PELLETS.size();
         int pwr = ItemPWRFuel.EnumPWRFuel.values().length;
-        helper.assertTrue(pool.size() == 9 + 7 + pwr + rods, "1.7 FuelPool: 9 ZIRNOX, 7 plates, " + pwr + " PWR, " + rods
+        helper.assertTrue(pool.size() == 9 + pwr + rods, "1.7 FuelPool: 9 ZIRNOX, " + pwr + " PWR, " + rods
                 + " RBMK, got " + pool.size());
-        for (int i = 0; i < 16 + pwr; i++) {
+        for (int i = 0; i < 9 + pwr; i++) {
             FuelPoolRecipes.Entry e = pool.get(i);
             helper.assertTrue(FuelPoolRecipes.isHot(e.input()) && !FuelPoolRecipes.isHot(e.output()), "hot in, cooled out: " + e.input());
         }

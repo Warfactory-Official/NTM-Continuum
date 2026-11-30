@@ -45,7 +45,11 @@ public final class ModEffects {
             0xD0D0D0, null);
     public static final RegistryObject<MobEffect> POTION_SICKNESS = effect("potionsickness",
             MobEffectCategory.BENEFICIAL, 0xFF8080, HbmEffect.Kind.POTION_SICKNESS);
+    /** 1.7 {@code astolfization}, still named {@code potion.hbm_death}. */
     public static final RegistryObject<MobEffect> DEATH = effect("death", MobEffectCategory.BENEFICIAL, 0x111111,
+            null);
+    /** The red pill's effect: reinforced chestplates resist more and a held sword can swing its beam. */
+    public static final RegistryObject<MobEffect> ESTRADIOL = effect("estradiol", MobEffectCategory.BENEFICIAL, 0xEB2C2C,
             null);
 
     private static RegistryObject<MobEffect> effect(String id, MobEffectCategory category, int color,

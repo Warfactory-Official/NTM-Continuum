@@ -98,10 +98,10 @@ public final class GenericRecipeTableGameTests {
 
     static {
         // one port-only row (ass.bobbleclawd) more than 1.7 in every mode
-        EXPECTED_COUNTS.put("assembly_machine.noex_no528", 632);
-        EXPECTED_COUNTS.put("assembly_machine.ex_no528", 632);
-        EXPECTED_COUNTS.put("assembly_machine.noex_528", 622);
-        EXPECTED_COUNTS.put("assembly_machine.ex_528", 622);
+        EXPECTED_COUNTS.put("assembly_machine.noex_no528", 635);
+        EXPECTED_COUNTS.put("assembly_machine.ex_no528", 635);
+        EXPECTED_COUNTS.put("assembly_machine.noex_528", 625);
+        EXPECTED_COUNTS.put("assembly_machine.ex_528", 625);
         EXPECTED_COUNTS.put("blast_furnace.noex_no528", 18);
         EXPECTED_COUNTS.put("blast_furnace.ex_no528", 18);
         EXPECTED_COUNTS.put("blast_furnace.noex_528", 18);
@@ -122,22 +122,22 @@ public final class GenericRecipeTableGameTests {
         EXPECTED_COUNTS.put("mixer.ex_no528", 50);
         EXPECTED_COUNTS.put("mixer.noex_528", 50);
         EXPECTED_COUNTS.put("mixer.ex_528", 50);
-        EXPECTED_COUNTS.put("outgasser.noex_no528", 19);
-        EXPECTED_COUNTS.put("outgasser.ex_no528", 19);
-        EXPECTED_COUNTS.put("outgasser.noex_528", 19);
-        EXPECTED_COUNTS.put("outgasser.ex_528", 19);
-        EXPECTED_COUNTS.put("purex.noex_no528", 57);
-        EXPECTED_COUNTS.put("purex.ex_no528", 57);
-        EXPECTED_COUNTS.put("purex.noex_528", 57);
-        EXPECTED_COUNTS.put("purex.ex_528", 57);
-        EXPECTED_COUNTS.put("plasma_forge.noex_no528", 45);
-        EXPECTED_COUNTS.put("plasma_forge.ex_no528", 45);
-        EXPECTED_COUNTS.put("plasma_forge.noex_528", 45);
-        EXPECTED_COUNTS.put("plasma_forge.ex_528", 45);
-        EXPECTED_COUNTS.put("precision_assembler.noex_no528", 8);
-        EXPECTED_COUNTS.put("precision_assembler.ex_no528", 8);
-        EXPECTED_COUNTS.put("precision_assembler.noex_528", 48);
-        EXPECTED_COUNTS.put("precision_assembler.ex_528", 48);
+        EXPECTED_COUNTS.put("outgasser.noex_no528", 20);
+        EXPECTED_COUNTS.put("outgasser.ex_no528", 20);
+        EXPECTED_COUNTS.put("outgasser.noex_528", 20);
+        EXPECTED_COUNTS.put("outgasser.ex_528", 20);
+        EXPECTED_COUNTS.put("purex.noex_no528", 50);
+        EXPECTED_COUNTS.put("purex.ex_no528", 50);
+        EXPECTED_COUNTS.put("purex.noex_528", 50);
+        EXPECTED_COUNTS.put("purex.ex_528", 50);
+        EXPECTED_COUNTS.put("plasma_forge.noex_no528", 47);
+        EXPECTED_COUNTS.put("plasma_forge.ex_no528", 47);
+        EXPECTED_COUNTS.put("plasma_forge.noex_528", 47);
+        EXPECTED_COUNTS.put("plasma_forge.ex_528", 47);
+        EXPECTED_COUNTS.put("precision_assembler.noex_no528", 10);
+        EXPECTED_COUNTS.put("precision_assembler.ex_no528", 10);
+        EXPECTED_COUNTS.put("precision_assembler.noex_528", 50);
+        EXPECTED_COUNTS.put("precision_assembler.ex_528", 50);
         EXPECTED_COUNTS.put("exposure_chamber.noex_no528", 4);
         EXPECTED_COUNTS.put("exposure_chamber.ex_no528", 4);
         EXPECTED_COUNTS.put("exposure_chamber.noex_528", 4);

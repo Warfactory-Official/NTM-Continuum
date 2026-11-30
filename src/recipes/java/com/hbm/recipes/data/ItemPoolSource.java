@@ -471,6 +471,10 @@ public final class ItemPoolSource extends DataSource<PoolFile> {
                 weighted("hbm:item_secret_controller", 1, 1, 10), // item_secret, EnumSecretType.CONTROLLER
                 weighted("hbm:item_secret_canister", 1, 1, 10), // item_secret, EnumSecretType.CANISTER
                 weighted("hbm:blueprint_folder_secret", 1, 1, 1)); // blueprint_folder, 2
+        pool(TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL,
+                weighted("hbm:item_secret_aberrator", 2, 2, 10),
+                weighted("hbm:item_secret_folly", 2, 2, 10),
+                weighted("hbm:blueprint_folder_secret", 1, 1, 10));
 
         // 1.7 ItemPoolsSatellite
         pool(POOL_SAT_MINER,

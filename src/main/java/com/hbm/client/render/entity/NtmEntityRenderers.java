@@ -124,6 +124,7 @@ public final class NtmEntityRenderers {
         sink.register(ModNtmEntities.UFO.get(), RenderUFO::new);
         sink.register(ModNtmEntities.BALLS_O_TRON.get(), RenderBOTPrime::head);
         sink.register(ModNtmEntities.BALLS_O_TRON_SEG.get(), RenderBOTPrime::body);
+        sink.register(ModNtmEntities.MASS.get(), RenderMass::new);
         sink.register(ModNtmEntities.HUNTER_CHOPPER.get(), RenderHunterChopper::new);
 
         // Vehicles, planes and props.

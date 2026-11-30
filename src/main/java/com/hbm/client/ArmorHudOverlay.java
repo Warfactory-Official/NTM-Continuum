@@ -4,6 +4,8 @@ import com.hbm.client.jetpack.JetpackClientBridge;
 import com.hbm.client.jetpack.JetpackClientVisuals;
 import com.hbm.items.armor.ArmorFSB;
 import com.hbm.items.armor.ArmorFSBPowered;
+import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import dev.golem.core.gui.GuiDraw;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +73,8 @@ public final class ArmorHudOverlay {
         boolean directJetpack = JetpackClientVisuals.kind(player) != null
                 && !JetpackClientVisuals.kind(player).equals(
                 JetpackClientVisuals.GLIDER);
-        if (!ArmorFSB.hasFSBArmorIgnoreCharge(player) && !directJetpack) return;
+        boolean modular = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof JetpackModular;
+        if (!ArmorFSB.hasFSBArmorIgnoreCharge(player) && !directJetpack && !modular) return;
 
         List<Row> rows = new ArrayList<>();
         for (EquipmentSlot slot : SLOTS) {
@@ -108,6 +111,12 @@ public final class ArmorHudOverlay {
             long max = powered.getMaxCharge(stack);
             float fill = max <= 0 ? 0F : (float) powered.getCharge(stack) / max;
             return new Row(Math.max(0F, Math.min(1F, fill)), 0xFF00FF00);
+        }
+        if (stack.getItem() instanceof JetpackModular) {
+            EnumJetpackPart tank = JetpackModular.getInstalledTank(stack);
+            if (tank == null) return null;
+            float fill = (float) JetpackModular.getFuel(stack) / Math.max(JetpackModular.getMaxFuel(stack), 1);
+            return new Row(Math.max(0F, Math.min(1F, fill)), 0xFF000000 | tank.tankType().getColor());
         }
         String path = JetpackClientVisuals.path(stack);
         if (path != null && path.startsWith("jetpack_")) {

@@ -238,7 +238,7 @@ public final class SmallGameTests {
      */
     private static void mountains(GameTestHelper helper) {
         String[] spawns = {"dish", "water_pump", "factory", "crane", "plane1", "plane2", "forest_post", "forestchem",
-                "tower_base", "labolatory", "radio", "broadcaster_tower", "spire"};
+                "tower_base", "labolatory", "radio", "broadcaster_tower", "spire", "altar"};
         for (String biome : new String[] {"minecraft:meadow", "minecraft:grove", "minecraft:snowy_slopes", "minecraft:cherry_grove"}) {
             var row = NTMStructureDeclarations.legacy(biome);
             helper.assertTrue(row != null, biome + " has no table row");

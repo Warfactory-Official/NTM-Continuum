@@ -34,7 +34,6 @@ import com.hbm.items.machine.ItemPACoil;
 import com.hbm.items.machine.ItemPWRFuel;
 import com.hbm.items.machine.ItemPileRodMK2;
 import com.hbm.items.machine.ItemPistons;
-import com.hbm.items.machine.ItemPlateFuel;
 import com.hbm.items.machine.ItemRBMKRod;
 import com.hbm.items.machine.ItemWatzPellet;
 import com.hbm.items.machine.ItemZirnoxRod;
@@ -47,7 +46,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import dev.golem.core.Ids;
 import dev.golem.core.gametest.GameTests;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -110,7 +112,7 @@ public final class ValueMapGameTests {
      * white phosphorus frame on its ingot and block tags. The deepslate twins carry their stone ore's lines; the raw ores
      * their ore's hazards at ore strength; the 1.12.2-only powders, I-131 ingot and asbestos crystal their 1.12.2 frames'.
      */
-    static final String HASH_HAZARDS = "7a5a727f51627ce85945d26c7c3b6ffaee40909d740093dbfe3569910e15c56e";
+    static final String HASH_HAZARDS = "54b28e72622dfc02f14d657401fe34708f47d877ccb1788fe45a8f20cd73640b";
     /**
      * SHA-256 of {@link #armorDump()}, HBM's items only. 1.7 values: NCRPA resistance 1.7, RPA/NCRPA helmets
      * FULL_PACKAGE, the liquidator and PAA sets with their (empty) resistance, the schrabidium set in
@@ -140,8 +142,15 @@ public final class ValueMapGameTests {
         // checked against 1.7 below, the rest of the table still against the Java registration's hash
         String rest = dump.lines().filter(line -> !line.startsWith("hbm:nuclear_waste_long_")
                 && !line.startsWith("hbm:nuclear_waste_short_")).map(line -> line + '\n').collect(Collectors.joining());
+        if (!sha(rest).equals(HASH_HAZARDS)) {
+            try {
+                Files.writeString(Path.of("hazards.txt"), rest, StandardCharsets.UTF_8);
+            } catch (IOException ignored) {
+                // the failure message names the hash either way
+            }
+        }
         helper.assertTrue(sha(rest).equals(HASH_HAZARDS), "item/block hazards differ from the Java registration: " + sha(rest)
-                + " (dump the table with HBM_EXPORT_V1_DUMP and diff it against hazards_before.txt)");
+                + " (the table is written to the run directory as hazards.txt)");
         // 1.7 HazardRegistry:197-204, registered on the item, so every waste class (metadata) carries it
         Object[][] waste = {
                 {"nuclear_waste_long", 5F, 0F}, {"nuclear_waste_long_tiny", 0.5F, 0F},
@@ -268,11 +277,6 @@ public final class ValueMapGameTests {
                 counts[6]++;
                 if (!Long.valueOf(sc.pack.power).equals(ReactorDataMaps.BETAVOLTAIC.get(item))) broken.add(id);
             }
-            if (item instanceof ItemPlateFuel plate) {
-                counts[7]++;
-                var data = ReactorDataMaps.PLATE_FUEL.get(item);
-                if (!json(ReactorDataMaps.PlateFuel.CODEC, data).equals(json(ReactorDataMaps.PlateFuel.CODEC, plate.codeStats()))) broken.add(id);
-            }
             if (item instanceof ItemPACoil) {
                 counts[8]++;
                 var data = MachinePartDataMaps.PA_COIL.get(item);
@@ -293,8 +297,8 @@ public final class ValueMapGameTests {
                 if (!json(MachinePartDataMaps.Upgrade.CODEC, data).equals(json(MachinePartDataMaps.Upgrade.CODEC, ItemMachineUpgrade.codeUpgradeOf(item)))) broken.add(id);
             }
         }
-        // 1.7: 33 RBMK rods (32 + the test rod), 15 PWR, 11 ZIRNOX, 12 Watz, 9 pile rods, 12 packs, 10 betavoltaics, 7 plates, 4 coils, 10 bits, 4 pistons
-        int[] want = {33, 15, 11, 12, 9, 12, 10, 7, 4, 10, 4};
+        // 1.7: 33 RBMK rods (32 + the test rod), 15 PWR, 11 ZIRNOX, 12 Watz, 9 pile rods, 12 packs, 10 betavoltaics, no plates, 4 coils, 10 bits, 4 pistons
+        int[] want = {33, 15, 11, 12, 9, 12, 10, 0, 4, 10, 4};
         helper.assertTrue(Arrays.equals(Arrays.copyOf(counts, want.length), want),
                 "family sizes " + Arrays.toString(counts) + ", 1.7 had " + Arrays.toString(want));
         helper.assertTrue(counts[11] > 0 && MachinePartDataMaps.MACHINE_UPGRADE.byId().size() == counts[11], "every upgrade item has an entry");
@@ -314,7 +318,7 @@ public final class ValueMapGameTests {
     }
 
     /** 1.7 FuelHandler burn times (the NeoForge data map declarations before they became one table). */
-    private static final String BURN_17 = "powder_lignite=1200 powder_coal=1600 powder_fire=6400 biomass=400 biomass_compressed=800 coal_infernal=4800 solid_fuel=3200 solid_fuel_presto=8000 solid_fuel_presto_triplet=40000 rocket_fuel=6400 lignite=1200 crystal_coal=6400 briquette_coal=2000 briquette_lignite=1600 briquette_wood=400 solid_fuel_bf=32000 solid_fuel_presto_bf=80000 solid_fuel_presto_triplet_bf=400000 scrap=50 dust=25 block_scrap=400 coke_coal=3200 block_coke_coal=32000 coke_lignite=3200 block_coke_lignite=32000 coke_petroleum=3200 block_coke_petroleum=32000 book_guide_test=200 book_guide_rbmk=200 book_guide_hadron=200 book_guide_starter=200 coal_eternal=3200 powder_sawdust=100 powder_ash_wood=100 powder_ash_coal=200 powder_ash_misc=100 powder_ash_fly=200 powder_ash_soot=100";
+    private static final String BURN_17 = "powder_lignite=1200 powder_coal=1600 powder_fire=6400 biomass=400 biomass_compressed=800 coal_infernal=4800 solid_fuel=3200 solid_fuel_presto=8000 solid_fuel_presto_triplet=40000 rocket_fuel=6400 lignite=1200 crystal_coal=6400 briquette_coal=2000 briquette_lignite=1600 briquette_wood=400 briquette_peat=1200 solid_fuel_bf=32000 solid_fuel_presto_bf=80000 solid_fuel_presto_triplet_bf=400000 scrap=50 dust=25 block_scrap=400 coke_coal=3200 block_coke_coal=32000 coke_lignite=3200 block_coke_lignite=32000 coke_petroleum=3200 block_coke_petroleum=32000 book_guide_test=200 book_guide_rbmk=200 book_guide_hadron=200 book_guide_starter=200 coal_eternal=3200 powder_sawdust=100 powder_ash_wood=100 powder_ash_coal=200 powder_ash_misc=100 powder_ash_fly=200 powder_ash_soot=100";
     /** 1.7 TileEntityFusionPlasmaForge boosters (ticks). */
     private static final String BOOSTER_17 = "nugget_co60=20 billet_co60=120 ingot_co60=200 powder_co60=200 nugget_sr90=40 powder_sr90_tiny=40 billet_sr90=240 ingot_sr90=400 powder_sr90=400 nugget_au198=60 billet_au198=360 ingot_au198=600 powder_au198=600 powder_i131_tiny=60 powder_i131=600 powder_xe135_tiny=60 powder_xe135=600 powder_cs137_tiny=50 powder_cs137=500 powder_at209=1200";
     /** 1.7 Fluids CD_Canister colours. */

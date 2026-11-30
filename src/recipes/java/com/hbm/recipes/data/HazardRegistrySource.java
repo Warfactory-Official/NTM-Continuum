@@ -4,8 +4,6 @@ import static com.hbm.hazard.HazardRegistry.*;
 
 import com.hbm.api.data.HazardDataMaps;
 import com.hbm.hazard.HazardSpec;
-import com.hbm.hazard.modifier.HazardModifierFuelRadiation;
-import com.hbm.hazard.modifier.HazardModifierHotScale;
 import com.hbm.hazard.modifier.HazardModifierRBMKHot;
 import com.hbm.hazard.modifier.HazardModifierRBMKRadiation;
 import com.hbm.hazard.modifier.HazardModifierRTGRadiation;
@@ -201,22 +199,6 @@ public final class HazardRegistrySource {
         registerZirnoxWaste("waste_u235", wst * billet * 11F);
         registerZirnoxWaste("waste_schrabidium", wst * billet * 15F);
         registerZirnoxWaste("waste_zfb_mox", wst * billet * 5F);
-
-        registerOtherFuel("plate_fuel_u233", u233 * ingot, wst * ingot * 13F, false);
-        registerOtherFuel("plate_fuel_u235", u235 * ingot, wst * ingot * 10F, false);
-        registerOtherFuel("plate_fuel_mox", mox * ingot, wst * ingot * 16F, false);
-        registerOtherFuel("plate_fuel_pu239", pu239 * ingot, wst * ingot * 13.5F, false);
-        registerOtherFuel("plate_fuel_sa326", sa326 * ingot, wst * ingot * 10F, true);
-        registerOtherFuel("plate_fuel_ra226be", rabe * billet, pobe * nugget * 3, false);
-        registerOtherFuel("plate_fuel_pu238be", pube * billet, pube * nugget * 1, false);
-
-        registerOtherWaste("waste_plate_u233", wst * ingot * 13F);
-        registerOtherWaste("waste_plate_u235", wst * ingot * 10F);
-        registerOtherWaste("waste_plate_mox", wst * ingot * 16F);
-        registerOtherWaste("waste_plate_pu239", wst * ingot * 13.5F);
-        registerOtherWaste("waste_plate_sa326", wst * ingot * 10F);
-        registerRadSourceWaste("waste_plate_ra226be", pobe * nugget * 3);
-        registerRadSourceWaste("waste_plate_pu238be", pube * nugget * 1);
 
         register("debris_graphite", makeData().addEntry(RADIATION_, 70F).addEntry(HOT_, 5F));
         register("debris_metal", makeData(RADIATION_, 5F));
@@ -618,13 +600,6 @@ public final class HazardRegistrySource {
         register("rod_quad_" + type, makeData(RADIATION_, base * rod_quad));
     }
 
-    private static void registerOtherFuel(String fuel, float base, float target, boolean blinding) {
-        Data data = makeData();
-        data.addEntry(RADIATION_, base, new HazardModifierFuelRadiation(target));
-        if (blinding) data.addEntry(BLINDING_, 20F);
-        register(fuel, data);
-    }
-
     private static void registerRTGPellet(String pellet, float base, float target) { registerRTGPellet(pellet, base, target, 0, 0); }
     private static void registerRTGPellet(String pellet, float base, float target, float hot) { registerRTGPellet(pellet, base, target, hot, 0); }
 
@@ -634,20 +609,6 @@ public final class HazardRegistrySource {
         if (hot > 0) data.addEntry(HOT_, hot);
         if (blinding > 0) data.addEntry(BLINDING_, blinding);
         register(pellet, data);
-    }
-
-    /**
-     * 1.7 {@code registerOtherWaste}: metadata 0 {@code RADIATION base * 0.075}, metadata 1 {@code RADIATION base, HOT 5}.
-     * The port's spent plate is one item with a hot flag: the hot values, scaled to the cold ones while it is cold.
-     */
-    private static void registerOtherWaste(String waste, float base) {
-        register(waste, makeData().addEntry(RADIATION_, base, new HazardModifierHotScale(0.075F))
-                .addEntry(HOT_, 5F, new HazardModifierHotScale(0)));
-    }
-
-    /** 1.7 {@code registerRadSourceWaste}: both metadata {@code RADIATION base}, metadata 1 also {@code HOT 5}. */
-    private static void registerRadSourceWaste(String waste, float base) {
-        register(waste, makeData().addEntry(RADIATION_, base).addEntry(HOT_, 5F, new HazardModifierHotScale(0)));
     }
 
     /** 1.7 {@code registerOtherWaste} of a ZIRNOX waste: the cold value (see the call site for the hot one). */

@@ -6,6 +6,7 @@ import com.hbm.handler.ArmorUtil;
 import com.hbm.items.armor.ArmorLiquidatorMask;
 import com.hbm.items.armor.ItemModGasmask;
 import com.hbm.items.armor.ItemModTesla;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.ModGearItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -84,6 +85,16 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         }
 
         ItemStack chest = worn.chest();
+        if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
+                && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof JetpackModular) {
+            boolean crouching = parts.sneaking && !JetpackClientVisuals.freezesPlayerPose(parts.player());
+            HumanoidPose armorPose = crouching == parts.sneaking ? parts
+                    : new HumanoidPose(parts.model(), false, parts.baby, parts.invisible, parts.player());
+            pose.pushPose();
+            if (crouching && !parts.baby) pose.translate(0F, 0.2F, 0F);
+            JetpackModularRenderer.submitWorn(pose, sink, light, armorPose, chest);
+            pose.popPose();
+        }
         if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
                 && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof ItemModTesla) {
             ArmorRenderer tesla = ArmorRenderers.get("back_tesla");

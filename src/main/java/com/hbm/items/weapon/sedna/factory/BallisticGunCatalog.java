@@ -132,6 +132,17 @@ public final class BallisticGunCatalog {
                             .recoil(XFactory762mm.LAMBDA_RECOIL_LACUNAE))
                     .setupStandardConfiguration());
 
+    public static final RegistryObject<ItemGunBaseNT> gun_minigun_hell = gun("gun_minigun_hell", WeaponQuality.CORRUPTED,
+            () -> new GunConfig().dura(500_000).draw(20).inspect(20)
+                    .smoke(XFactory762mm.LAMBDA_SMOKE)
+                    .crosshair(Crosshair.L_CIRCLE)
+                    .rec(new Receiver(0).dmg(XFactory762mm.GUN_MINIGUN_HELL_DAMAGE).delay(2).auto(true).dry(15).spread(0.01F)
+                             .sound(ModGunSounds.FIRE_MINIGUN::get, 1F, 1.5F)
+                            .mag(new MagazineBelt().addConfigs(XFactory762mm.hell_pellet))
+                            .offset(1, -0.0625 * 2.5, -0.25D).setupStandardFire()
+                            .recoil(XFactory762mm.LAMBDA_RECOIL_MINIGUN))
+                    .setupStandardConfiguration().resistance(XFactory762mm.HELL_PROTECTION_MODULE));
+
     public static final RegistryObject<ItemGunBaseNT> gun_minigun_dual = gun("gun_minigun_dual", WeaponQuality.DEBUG,
             ModAmmoItems.r762_sp, 50,
             () -> minigunConfig(0.25D, XFactory762mm.GUN_MINIGUN_DUAL_LEFT_DAMAGE),
@@ -231,7 +242,7 @@ public final class BallisticGunCatalog {
                             .mag(new MagazineBelt().addConfigs(XFactory12ga.g12_shredder,
                                     XFactory12ga.g12_shredder_slug, XFactory12ga.g12_shredder_flechette,
                                     XFactory12ga.g12_shredder_magnum, XFactory12ga.g12_shredder_explosive,
-                                    XFactory12ga.g12_shredder_phosphorus))
+                                    XFactory12ga.g12_shredder_phosphorus, XFactory12ga.g12_shredder_anthrax))
                             .offset(0.75, -0.125, -0.25D).setupStandardFire()
                             .recoil(XFactory12ga.LAMBDA_RECOIL_AUTOSHOTGUN))
                     .setupStandardConfiguration());
@@ -456,7 +467,7 @@ public final class BallisticGunCatalog {
         setCasing(EnumCasingType.BUCKSHOT, 6, XFactory12ga.g12, XFactory12ga.g12_slug,
                 XFactory12ga.g12_flechette);
         setCasing(EnumCasingType.BUCKSHOT_ADVANCED, 6, XFactory12ga.g12_magnum,
-                XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus);
+                XFactory12ga.g12_explosive, XFactory12ga.g12_phosphorus, XFactory12ga.g12_anthrax);
         setCasing(EnumCasingType.LARGE, 4, XFactory40mm.g26_flare, XFactory40mm.g26_flare_supply,
                 XFactory40mm.g26_flare_weapon, XFactory40mm.g40_he, XFactory40mm.g40_heat,
                 XFactory40mm.g40_demo, XFactory40mm.g40_inc, XFactory40mm.g40_phosphorus);
@@ -481,7 +492,7 @@ public final class BallisticGunCatalog {
             case "gun_stg77" -> Orchestras.ORCHESTRA_STG77;
             case "gun_carbine" -> Orchestras.ORCHESTRA_CARBINE;
             case "gun_mas36" -> Orchestras.ORCHESTRA_MAS36;
-            case "gun_minigun", "gun_minigun_lacunae" -> Orchestras.ORCHESTRA_MINIGUN;
+            case "gun_minigun", "gun_minigun_lacunae", "gun_minigun_hell" -> Orchestras.ORCHESTRA_MINIGUN;
             case "gun_minigun_dual" -> Orchestras.ORCHESTRA_MINIGUN_DUAL;
             case "gun_maresleg" -> Orchestras.ORCHESTRA_MARESLEG;
             case "gun_maresleg_akimbo" -> Orchestras.ORCHESTRA_MARESLEG_AKIMBO;

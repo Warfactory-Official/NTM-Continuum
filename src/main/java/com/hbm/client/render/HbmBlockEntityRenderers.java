@@ -332,6 +332,7 @@ public final class HbmBlockEntityRenderers {
         regGem(sink, ModBlockEntities.MACHINE_CATALYTIC_CRACKER.get(),
                 () -> new MachineObjRenderer<TileEntityMachineCatalyticCracker>(90F, 1F,
                         new ModelDef(obj("machines/cracking_tower.obj"), tex("machines/cracking_tower.png"))));
+        regGem(sink, ModBlockEntities.MACHINE_TRACKING_RADAR.get(), RenderTrackingRadar::new);
         regGem(sink, ModBlockEntities.MACHINE_HYDROTREATER.get(),
                 () -> new MachineObjRenderer<TileEntityMachineHydrotreater>(0F, 1F,
                         new ModelDef(obj("machines/hydrotreater.obj"), tex("machines/hydrotreater.png"))).ignoreFacing());

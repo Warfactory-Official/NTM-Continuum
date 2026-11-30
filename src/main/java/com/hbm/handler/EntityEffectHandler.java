@@ -133,6 +133,7 @@ public class EntityEffectHandler {
             HazardSystem.tickEntity(entity);
 
             handleContamination(entity);
+            handleAnthrax(entity);
             handleRadiation(entity);
             handleDigamma(entity);
             handleLungDisease(entity);
@@ -433,6 +434,19 @@ public class EntityEffectHandler {
     /** 1.7 {@code canVomit}: everything but water creatures. */
     private static boolean canVomit(LivingEntity entity) {
         return entity.getType().getCategory() != MobCategory.WATER_CREATURE;
+    }
+
+    /** 1.7 {@code handleAnthrax}: while infected, health may fall but never rise. */
+    private static void handleAnthrax(LivingEntity entity) {
+        if (HbmLivingProps.hasAnthrax(entity) && entity.isAlive()) {
+            float lastHealth = HbmLivingProps.getAnthraxLastHealth(entity);
+            float health = entity.getHealth();
+
+            if (lastHealth > health || lastHealth == 0) HbmLivingProps.setAnthraxLastHealth(entity, health);
+            if (lastHealth < health) entity.setHealth(lastHealth);
+
+            HbmLivingProps.decrementAnthrax(entity);
+        }
     }
 
     private static void handleRadiationEffect(LivingEntity entity) {

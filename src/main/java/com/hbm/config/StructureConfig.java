@@ -39,6 +39,7 @@ public final class StructureConfig {
     public static boolean enableOceanStructures = true;
 
     public static int spireSpawnWeight = 2;
+    public static int altarSpawnWeight = 4;
     public static int featuresSpawnWeight = 50;
     public static int bunkerSpawnWeight = 6;
     public static int vertibirdSpawnWeight = 6;
@@ -147,6 +148,7 @@ public final class StructureConfig {
         falloutShelterHouseSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.44_falloutShelterHouseSpawnWeight", "Spawn weight for fallout shelter house.", 15);
         abandonedArcticStationSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.45_abandonedArcticStationSpawnWeight", "Spawn weight for abandoned arctic station.", 5);
         militaryBaseSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.46_militaryBaseSpawnWeight", "Spawn weight for military base.", 1);
+        altarSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.57_altarSpawnWeight", "Spawn weight for altar structure.", 2);
         submarineSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.49_submarineSpawnWeight", "Spawn weight for submarine.", 2);
 
         meteorDungeonSpawnWeight = CommonConfig.createConfigInt(config, CATEGORY_STRUCTURES, "5.50_meteorDungeonSpawnWeight", "Spawn weight for the meteor dungeon.", 1);

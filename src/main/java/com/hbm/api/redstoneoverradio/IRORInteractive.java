@@ -28,6 +28,10 @@ public interface IRORInteractive extends IRORInfo {
         return parts[1].split(PARAM_SEPARATOR);
     }
 
+    static int parseInt(String value) {
+        return parseInt(value, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
     static int parseInt(String value, int min, int max) {
         int result;
         try {
@@ -41,6 +45,10 @@ public interface IRORInteractive extends IRORInfo {
         }
         if (result < min || result > max) throw new RORFunctionException(EX_FORMAT);
         return result;
+    }
+
+    static long parseLong(String value) {
+        return parseLong(value, Long.MIN_VALUE, Long.MAX_VALUE);
     }
 
     static long parseLong(String value, long min, long max) {

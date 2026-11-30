@@ -67,12 +67,13 @@ public final class ReactorResearch extends BlockMultiblockMachine implements Wor
         }
     }
 
-    /** 1.7 {@code onBlockActivated}: {@code BossSpawnHandler.markFBI} on every non-sneaking use. */
+    /** 1.7 {@code onBlockActivated}: {@code BossSpawnHandler.markFBI} and a consumed click, with no screen to open. */
     @Override
     protected InteractionResult useAtCore(BlockState state,
             Level level, BlockPos core, Player player,
             BlockHitResult hit) {
-        if (!level.isClientSide() && !player.isShiftKeyDown()) BossSpawnHandler.markFBI(player);
-        return super.useAtCore(state, level, core, player, hit);
+        if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!level.isClientSide()) BossSpawnHandler.markFBI(player);
+        return InteractionResult.SUCCESS;
     }
 }

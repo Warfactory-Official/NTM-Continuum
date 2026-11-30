@@ -186,6 +186,7 @@ public final class NTMStructureDeclarations {
 
     static {
         add("spire", "spire", StructureConfig.spireSpawnWeight, b -> b.heightVariation() <= 0.05F && !b.water());
+        add("altar", "altar", StructureConfig.altarSpawnWeight, b -> b.heightVariation() <= 0.05F && !b.water());
         add("features", "features", StructureConfig.featuresSpawnWeight, b -> !b.water()); // WG-C: MapGenNTMFeatures.start
         // the flat half of 1.7's features start: no weight of its own, a features site decides (runtimeWeight)
         add(SILO, SILO, 1, b -> !b.water() && b.heightVariation() <= 0.25F);
@@ -244,6 +245,7 @@ public final class NTMStructureDeclarations {
         boolean ruins = StructureConfig.enableRuins, ocean = StructureConfig.enableOceanStructures;
         return switch (id) {
             case "spire" -> StructureConfig.spireSpawnWeight;
+            case "altar" -> StructureConfig.altarSpawnWeight;
             case "features" -> StructureConfig.featuresSpawnWeight;
             case "bunker" -> StructureConfig.bunkerSpawnWeight;
             case "vertibird" -> StructureConfig.vertibirdSpawnWeight;

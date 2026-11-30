@@ -176,15 +176,6 @@ public final class CrystallizerTable extends RecipeSource<Row> {
             registerRecipe(new ComparableStack(ModFinalConsumableItems.flat("scrap_plastic_" + scrap)), new CrystallizerRecipe(ModFinalConsumableItems.flat("circuit_star_piece_" + scrap), baseTime));
         }
 
-        FluidStack nitric = new FluidStack(Fluids.NITRIC_ACID, 500);
-        FluidStack organic = new FluidStack(Fluids.SOLVENT, 500);
-        FluidStack hiperf = new FluidStack(Fluids.RADIOSOLVENT, 500);
-
-        int oreTime = 200;
-
-        // port: 1.7's EnumBedrockOre loop (ore_centrifuged, ore_separated, ore_nitrocrystalline with water, sulfuric
-        // acid, nitric acid, solvent and radiosolvent) has no rows: the old bedrock ore items are not ported
-
         int bedrock = 200;
         int washing = 100;
         for (BedrockOreType type : BedrockOreType.VALUES) {

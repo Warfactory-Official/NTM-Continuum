@@ -214,7 +214,7 @@ public abstract class EntityMissileTier0 extends EntityMissileBaseNT {
             level().addFreshEntity(Owners.inherit(hole, this));
         }
 
-        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModSingularityItems.black_hole.get()); }
+        @Override public ItemStack getDebrisRareDrop() { return new ItemStack(ModSingularityItems.singularity_bhole.get()); }
         @Override public ItemStack getMissileItemForInfo() { return new ItemStack(ModMissileItems.missile_bhole.get()); }
     }
 

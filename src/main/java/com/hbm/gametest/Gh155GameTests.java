@@ -63,6 +63,7 @@ public final class Gh155GameTests {
             "gun_mk108 ebca5cf9a06f/1/1",
             "gun_henry fca2063c91fe/1/1",
             "gun_henry_lincoln fca2063c91fe/1/1.25",
+            "gun_henry_counter fca2063c91fe/1/0.75",
             "gun_heavy_revolver cf74e6437c73/1/1",
             "gun_heavy_revolver_lilmac cf74e6437c73/1/1",
             "gun_heavy_revolver_protege cf74e6437c73/1/0.8",
@@ -78,6 +79,7 @@ public final class Gh155GameTests {
             "gun_carbine cc2f54f67252/1/1",
             "gun_minigun 6933c75eff3f|8b1065d49662|c9aa969772ab/1/1",
             "gun_minigun_lacunae afc1ffbc5791/1/1",
+            "gun_minigun_hell 6933c75eff3f|8b1065d49662|c9aa969772ab/1/1.5",
             "gun_minigun_dual 6933c75eff3f|8b1065d49662|c9aa969772ab/1/1 6933c75eff3f|8b1065d49662|c9aa969772ab/1/1",
             "gun_mas36 d03cc7991ac6/1/1",
             "gun_greasegun 566fe5c9e0d7/1/1",
@@ -100,6 +102,7 @@ public final class Gh155GameTests {
             "gun_quadro 881b5d3cd329/1/1",
             "gun_fliegerfaust 455e10d1708f/1/1",
             "gun_missile_launcher 881b5d3cd329/1/1",
+            "gun_missile_launcher_laser 881b5d3cd329/1/2",
             "gun_fireext 7cb724eee6e2/1/1",
             "gun_charge_thrower ba71089bd91a/1/1"
     };

@@ -11,7 +11,6 @@ import com.hbm.tileentity.machine.TileEntityMachineSatLink;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.machine.TileEntityPWRController;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
-import com.hbm.tileentity.machine.TileEntityReactorControl;
 import com.hbm.tileentity.machine.TileEntityReactorResearch;
 import com.hbm.tileentity.machine.TileEntityReactorZirnox;
 import com.hbm.tileentity.machine.TileEntityWatz;
@@ -35,7 +34,6 @@ public final class ReactorRows {
             Peripherals.row(TileEntityReactorResearch.class, ResearchReactorPeripheral::new, Reach.BLOCK),
             // 1.7 MachineReactorBreeding's cells are TileEntityProxyInventory, never a component
             Peripherals.row(TileEntityMachineReactorBreeding.class, BreedingReactorPeripheral::new, Reach.BLOCK),
-            Peripherals.row(TileEntityReactorControl.class, ReactorControlPeripheral::new, Reach.BLOCK),
             Peripherals.row(TileEntityPWRController.class, PWRControllerPeripheral::new, Reach.BLOCK),
             Peripherals.row(TileEntityPileLoader.class, PileLoaderPeripheral::new, Reach.BLOCK),
             Peripherals.row(TileEntityPileControl.class, PileControlPeripheral::new, Reach.BLOCK),

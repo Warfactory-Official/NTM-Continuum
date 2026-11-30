@@ -921,6 +921,17 @@ public final class ObjItemDeclarations {
                         .passes(MachineObjModel.pass("hbm:textures/models/machines/hephaestus.png").parts("Rotor").rotateStep(0.0, 120.0, 0.0),
                                 MachineObjModel.pass("hbm:textures/models/machines/hephaestus.png").parts("Rotor").rotateStep(0.0, 240.0, 0.0)))
                 .oversizedInGui().register();
+        Dejson.item(NS, "machine_tracking_radar")
+                .definition(MachineObjModel.of("hbm:models/machines/tracking_radar.obj", "hbm:textures/models/machines/tracking_radar.png")
+                        .scale(0.5).ty(0.0).yaw(-90.0).guiScale(2.25).rawLegacyTransform()
+                        .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
+                        .guiTranslate(0.0, -5.0, 0.0).parts("Base")
+                        .passes(MachineObjModel.pass("hbm:textures/models/machines/tracking_radar.png").parts("Mount")
+                                        .rotateStep(0.0, 15.0, 0.0),
+                                MachineObjModel.pass("hbm:textures/models/machines/tracking_radar.png").parts("Dish")
+                                        .rotateStep(0.0, 15.0, 0.0).translateStep(0.0, 9.375, 0.0)
+                                        .rotateStep(45.0, 0.0, 0.0).translateStep(0.0, -9.375, 0.0)))
+                .oversizedInGui().register();
         Dejson.item(NS, "machine_hydrotreater")
                 .definition(MachineObjModel.of("hbm:models/machines/hydrotreater.obj", "hbm:textures/models/machines/hydrotreater.png")
                         .scale(0.5).ty(0.0).yaw(0.0).guiScale(4.0).rawLegacyTransform()

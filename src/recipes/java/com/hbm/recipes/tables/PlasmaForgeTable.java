@@ -62,6 +62,14 @@ public final class PlasmaForgeTable extends GenericTableSource<PlasmaForgeRecipe
                 .outputItems(new ItemStack(ModIngredientItems.part(EnumPartType.HDE)))
                 .inputItems(ANY_BISMOIDBRONZE.plateCast().count(2), CMB.plateWelded().count(1), new ComparableStack(ModItems.ingot_cft.get()))
                 .inputFluids(new FluidStack(Fluids.STELLAR_FLUX, 4_000)));
+        this.register((PlasmaForgeRecipe) new PlasmaForgeRecipe("plsm.bhole").setInputEnergy(10_000_000).setup(1_200, 10_000_000L)
+                .outputItems(new ItemStack(ModSingularityItems.singularity_bhole.get()))
+                .inputItems(new ComparableStack(ModSingularityItems.singularity_standard.get()))
+                .inputFluids(new FluidStack(Fluids.STELLAR_FLUX, 16_000)));
+        this.register((PlasmaForgeRecipe) new PlasmaForgeRecipe("plsm.sparksing").setInputEnergy(10_000_000).setup(1_200, 10_000_000L)
+                .outputItems(new ItemStack(ModSingularityItems.singularity_spark.get()))
+                .inputItems(new ComparableStack(ModSingularityItems.singularity_standard.get()), new ComparableStack(ModItems.powder_spark_mix.get(), 24), new ComparableStack(ModItems.particle_sparkticle.get(), 1))
+                .inputFluids(new FluidStack(Fluids.ASCHRAB, 4_000)));
 
         // Expensive mode
         this.register((PlasmaForgeRecipe) new PlasmaForgeRecipe("plsm.exsteelplating").setInputEnergy(1_000_000).setup(40, 100_000L)

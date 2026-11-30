@@ -1172,11 +1172,31 @@ public final class AssemblyMachineTable extends GenericTableSource<GenericRecipe
                         new ComparableStack(ModIngredientItems.part(EnumPartType.LDE), 16),
                         new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.CONTROLLER_ADVANCED), 3)));
 
+        this.register(new GenericRecipe("ass.asat").setup(1_200, 25_000).outputItems(new ItemStack(ModSatelliteItems.satellite.get(EnumSatType.ASAT), 1))
+                .inputItems(BIGMT.shell().count(24),
+                        PURG.billet().count(12),
+                        new ComparableStack(ModSatelliteItems.satellite.get(EnumSatType.SCIENCE_SENSOR), 1),
+                        new ComparableStack(ModIngredientItems.part(EnumPartType.LDE), 16),
+                        new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.CONTROLLER_ADVANCED), 5)));
+        this.register(new GenericRecipe("ass.asatmissile").setup(600, 25_000).outputItems(new ItemStack(ModSatelliteItems.satellite.get(EnumSatType.ASAT_AMMO), 1))
+                .inputItems(WEAPONSTEEL.shell().count(12),
+                        new ComparableStack(ModFuelItems.rocket_fuel.get(), 32),
+                        new ComparableStack(ModIngredientItems.part(EnumPartType.ALCLAD), 16),
+                        ANY_HIGHEXPLOSIVE.ingot().count(32),
+                        new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.CONTROLLER), 1)));
+
         this.register(new GenericRecipe("ass.satlink").setup(100, 1_000).outputItems(new ItemStack(ModMachineBlocks.machine_satlink.get().asItem()))
                 .inputItems(new ComparableStack(ModSteelBlocks.steel_scaffold.get().asItem(), 16),
                         AL.plate().count(16),
                         new ComparableStack(ModItems.magnetron.get(), 3),
                         new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.CONTROLLER), 1)));
+        this.register(new GenericRecipe("ass.trackingradar").setup(200, 2_500).outputItems(new ItemStack(ModMachineBlocks.machine_tracking_radar.get().asItem()))
+                .inputItems(new TagStack(ANY_CONCRETE).count(32),
+                        ANY_RESISTANTALLOY.plateCast().count(8),
+                        mechanism(WEAPONSTEEL).count(8),
+                        new ComparableStack(ModItems.magnetron.get(), 16),
+                        new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.CONTROLLER), 3),
+                        new ComparableStack(ModIntermediateItems.drive(EnumDriveType.DISK_FLIGHTDATA_PROCESSED), 1)));
 
         this.register(new GenericRecipe("ass.nitra").setupNamed(200, 500)
                 .inputItems(new ComparableStack(ModItems.nitra.get()))

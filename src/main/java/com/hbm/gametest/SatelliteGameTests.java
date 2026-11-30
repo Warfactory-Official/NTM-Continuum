@@ -60,11 +60,11 @@ public final class SatelliteGameTests {
     public static void registry(GameTestHelper helper) {
         String[] names = {"SatelliteMapper", "SatelliteScanner", "SatelliteRadar", "SatelliteDeathRay",
                 "SatelliteResonator", "SatelliteRelay", "SatelliteMiner", "SatelliteLunarMiner", "SatelliteHorizons",
-                "SatellitePrecisionLaser", "SatelliteDetector", "SatelliteRayScan", "SatelliteScience"};
+                "SatellitePrecisionLaser", "SatelliteDetector", "SatelliteRayScan", "SatelliteScience", "SatelliteASAT"};
         // 1.7 idToClass order and the names saves carry; the registry keeps both (numeric ids are gone, X-22)
         String[] saved = {"mapper", "scanner", "radar", "laser", "resonator", "relay", "miner", "lunar_miner",
-                "horizons", "precision_laser", "detector", "ray_scan", "science"};
-        helper.assertTrue(SatelliteType.values().size() >= names.length, "1.7 registers thirteen satellite types");
+                "horizons", "precision_laser", "detector", "ray_scan", "science", "asat"};
+        helper.assertTrue(SatelliteType.values().size() >= names.length, "1.7 registers fourteen satellite types");
         for (int id = 0; id < names.length; id++) {
             SatelliteType type = SatelliteType.values().get(id);
             Satellite sat = type.create();
@@ -76,13 +76,13 @@ public final class SatelliteGameTests {
         SatelliteType[] chips = {SatelliteType.MAPPER, SatelliteType.SCANNER, SatelliteType.RADAR, SatelliteType.MINER,
                 SatelliteType.LUNAR_MINER, SatelliteType.PRECISION_LASER, SatelliteType.DEATH_RAY,
                 SatelliteType.RESONATOR, SatelliteType.RELAY, SatelliteType.DETECTOR, SatelliteType.RAY_SCAN,
-                SatelliteType.SCIENCE, null, null};
+                SatelliteType.SCIENCE, null, null, SatelliteType.ASAT, null};
         for (EnumSatType chip : EnumSatType.VALUES) {
             helper.assertTrue(XSatelliteRegistry.typeFor(ItemSatellite.make(chip)) == chips[chip.ordinal()],
                     chip + " must launch " + chips[chip.ordinal()]);
         }
-        helper.assertTrue(SatelliteDataMaps.SATELLITE.byId().size() == 13,
-                "the satellite data map has 1.7's thirteen registerSatellite entries");
+        helper.assertTrue(SatelliteDataMaps.SATELLITE.byId().size() == 14,
+                "the satellite data map has 1.7's fourteen registerSatellite entries");
         helper.assertTrue(XSatelliteRegistry.stackFor(SatelliteType.HORIZONS).is(ModSatelliteItems.sat_gerald.get()),
                 "Horizons' chip is sat_gerald");
 
@@ -98,7 +98,7 @@ public final class SatelliteGameTests {
                 new ItemStack(ModSatelliteItems.sat_chip.get())}) {
             helper.assertTrue(XSatelliteRegistry.typeFor(legacy) == null, legacy + " must launch nothing (1.7)");
         }
-        helper.assertTrue(EnumSatType.values().length == 14, "1.7 EnumSatType has fourteen variants");
+        helper.assertTrue(EnumSatType.values().length == 16, "1.7 EnumSatType has sixteen variants");
         helper.succeed();
     }
 

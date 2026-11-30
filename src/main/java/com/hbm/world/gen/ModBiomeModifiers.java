@@ -120,6 +120,10 @@ public final class ModBiomeModifiers {
                 LOCAL_MODIFICATIONS);
 
         addFeatures(NS, "overworld_ores", "#minecraft:is_overworld", overworldOres(), UNDERGROUND_ORES);
+        // 1.7: bog dirt replaces dirt in BiomeDictionary SWAMP biomes, 3 veins of 16 at y 55..64, behind 2.D00_overworldOres
+        String bogDirt = vein("dirt_swamp", "hbm:dirt_swamp", List.of(cfgSwitch(WorldgenKeys.OVERWORLD_ORES)), count(3), 16, 55, 10,
+                blockHost("minecraft:dirt"));
+        addFeatures(NS, "swamp_ores", "#" + NS + ":" + NTMStructureDeclarations.DICTIONARY + "swamp", List.of(bogDirt), UNDERGROUND_ORES);
         addFeatures(NS, "nether_ores", "#minecraft:is_nether", netherOres(), UNDERGROUND_ORES);
         // 1.7 2.D02_endOres gates the trixite
         String tikite = vein("ore_tikite", "hbm:ore_tikite", List.of(cfgSwitch(WorldgenKeys.END_ORES)), cfgCount(WorldgenKeys.END_TIKITE, 1), 6, 0, 127,
@@ -213,8 +217,8 @@ public final class ModBiomeModifiers {
         out.add(once("coltan_deposit", "coltan_deposit", cfgSwitch(WorldgenKeys.OVERWORLD_ORES)));
         out.add(once("australium", "australium", cfgSwitch(WorldgenKeys.OVERWORLD_ORES)));
 
-        // keyhole stone: rand.nextInt(4) == 0, y 6 + rand(13), only into plain stone (isReplaceableOreGen(stone));
-        // y 6..8 is the deepslate blend in a modern world, and deepslate is 1.7's stone at depth
+        // keyhole stone: rand.nextInt(4) == 0, y 12 + rand(24), only into plain stone (isReplaceableOreGen(stone));
+        // deepslate is 1.7's stone at depth
         JsonObject keyhole = new JsonObject();
         JsonArray targets = new JsonArray();
         for (String host : new String[] {"minecraft:stone", "minecraft:deepslate"}) {
@@ -226,7 +230,7 @@ public final class ModBiomeModifiers {
         keyhole.add("targets", targets);
         Features.configured(NS, "stone_keyhole", "minecraft:replace_single_block", keyhole);
         Features.placed(NS, "stone_keyhole", NS + ":stone_keyhole", cfgChance(WorldgenKeys.KEYHOLE), inSquare(),
-                uniformHeight(absolute(6), absolute(18)), biome());
+                uniformHeight(absolute(12), absolute(35)), biome());
         out.add(NS + ":stone_keyhole");
         return out;
     }

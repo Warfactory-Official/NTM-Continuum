@@ -1,6 +1,7 @@
 package com.hbm.blocks.network;
 
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
+import com.hbm.blocks.ITooltipProvider;
 import com.hbm.blocks.multiblock.BlockMultiblockMachine;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.interfaces.ILookOverlay;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** 1.7 {@code BlockNetworkSeparator}: three blocks wide and two high, a power port on each lower end. */
-public class BlockNetworkSeparator extends BlockMultiblockMachine implements IEnergyConnectorBlock, ILookOverlay {
+public class BlockNetworkSeparator extends BlockMultiblockMachine implements IEnergyConnectorBlock, ILookOverlay, ITooltipProvider {
 
     /** Installed by the client registrations; the screen is not a container. */
     public static Consumer<TileEntityNetworkSeparator> OPEN_SCREEN = separator -> {};

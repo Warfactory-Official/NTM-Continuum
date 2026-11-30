@@ -2,10 +2,12 @@ package com.hbm.util;
 
 import com.hbm.api.data.ArmorDataMaps;
 import com.hbm.api.entity.IResistanceProvider;
+import com.hbm.capability.HbmLivingProps;
 import com.hbm.config.GeneralConfig;
 import com.hbm.handler.ArmorModEvents;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.ArmorUtil;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModGearItems;
 import com.hbm.items.armor.ItemArmorMod;
@@ -13,9 +15,11 @@ import com.hbm.items.armor.ArmorFSB;
 import com.hbm.items.armor.ArmorFSBFueled;
 import com.hbm.items.armor.ArmorFSBPowered;
 import com.hbm.lib.ModDamageSources.DamageClass;
+import com.hbm.potion.ModEffects;
 import dev.golem.core.Ids;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.DamageEvents;
+import dev.golem.core.world.Effects;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -201,6 +205,9 @@ public final class DamageResistanceHandler {
     private static void onEntityHurt(DamageEvents.DamageEvent event) {
         // 1.7 onEntityDamaged: the player shield soaks first, then the armor modules run.
         ArmorModEvents.absorbShield(event);
+        LivingEntity living = event.entity();
+        if (HbmLivingProps.getContagion(living) > 0 && event.amount() < 100) event.setAmount(event.amount() * 2F);
+        if (HbmLivingProps.hasAnthrax(living)) event.setAmount(event.amount() * 1.5F);
         applyArmorModules(event);
         if (setBonuses(event.entity())) {
             ItemStack chest = event.entity().getItemBySlot(EquipmentSlot.CHEST);
@@ -275,6 +282,13 @@ public final class DamageResistanceHandler {
             resistance += values[1];
         }
 
+        ItemStack held = entity.getMainHandItem();
+        if (held.getItem() instanceof IProtectiveItem protective) {
+            float[] values = protective.getCurrentDTDR(held, entity, damage, amount, pierceDT, pierce);
+            threshold += values[0];
+            resistance += values[1];
+        }
+
         ArmorSet worn = new ArmorSet(item(entity, EquipmentSlot.HEAD), item(entity, EquipmentSlot.CHEST),
                 item(entity, EquipmentSlot.LEGS), item(entity, EquipmentSlot.FEET));
         ArmorDataMaps.ArmorSet dataSet = ArmorUtil.wornSet(entity);
@@ -288,6 +302,12 @@ public final class DamageResistanceHandler {
         }
 
         for (EquipmentSlot slot : ARMOR_SLOTS) {
+            if (slot == EquipmentSlot.CHEST && entity.getItemBySlot(slot).getItem() instanceof ArmorFSB chestplate
+                    && chestplate.reinforcedChest && CATEGORY_PHYSICAL.equals(typeToCategory(damage))
+                    && Effects.hasRegistered(entity, ModEffects.ESTRADIOL.get())) {
+                threshold += 5F;
+                resistance += 0.05F;
+            }
             ResistanceStats stats = itemStats(entity.getItemBySlot(slot).getItem());
             if (stats == null) continue;
             Resistance resistanceValue = stats.getResistance(damage);

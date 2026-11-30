@@ -80,7 +80,7 @@ public final class NTMStructureGameTests {
         helper.succeed();
     }
 
-    private static final String[] SPAWNS = {"spire", "vertibird", "crashed_vertibird", "beached_patrol", "aircraft_carrier",
+    private static final String[] SPAWNS = {"spire", "altar", "vertibird", "crashed_vertibird", "beached_patrol", "aircraft_carrier",
             "oil_rig", "lighthouse", "dish", "water_pump", "forestchem", "labolatory", "forest_post", "radio", "factory",
             "crane", "broadcaster_tower", "plane1", "plane2", "desert_shack_1", "desert_shack_2", "desert_shack_3",
             "dead_dish_small", "ruinA", "ruinB", "ruinC", "ruinD", "ruinE", "ruinF", "ruinG", "ruinH", "ruinI", "ruinJ",
@@ -106,7 +106,7 @@ public final class NTMStructureGameTests {
     }
 
     /**
-     * Every palette entry of all 37 structures resolves in all four rotations without throwing, including the dish's
+     * Every palette entry of all 38 structures resolves in all four rotations without throwing, including the dish's
      * 1.7 metadata value that vanilla's flattening marks "%%FILTER_ME%%".
      */
     public static void palettesResolve(GameTestHelper helper) {

@@ -17,6 +17,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
     public enum Variant {
         HENRY("henry", "henry", false),
         HENRY_LINCOLN("henry", "henry_lincoln", false),
+        HENRY_COUNTER("henry", "henry_counter", false),
         HEAVY_REVOLVER("lilmac", "heavy_revolver", false),
         LILMAC("lilmac", "lilmac", true),
         PROTEGE("lilmac", "protege", false),
@@ -53,7 +54,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
 
     @Override
     protected float getTurnMagnitude(ItemStack stack) {
-        if (variant == Variant.HENRY || variant == Variant.HENRY_LINCOLN || variant == Variant.HANGMAN) {
+        if (variant == Variant.HENRY || variant == Variant.HENRY_LINCOLN || variant == Variant.HENRY_COUNTER || variant == Variant.HANGMAN) {
             return ItemGunBaseNT.getIsAiming(stack) ? 2.5F : -0.5F;
         }
         return ItemGunBaseNT.getIsAiming(stack) ? 2.5F : -0.25F;
@@ -62,7 +63,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
     @Override
     public void setupFirstPerson(ItemStack stack, PoseStack pose) {
         float offset = 0.8F;
-        if (variant == Variant.HENRY || variant == Variant.HENRY_LINCOLN) {
+        if (variant == Variant.HENRY || variant == Variant.HENRY_LINCOLN || variant == Variant.HENRY_COUNTER) {
             pose.translate(0, 0, 0.875);
             standardAimingTransform(stack, pose, -1.25F * offset, -1F * offset, 1.75F * offset,
                     0, -5 / 8D, 1);
@@ -92,7 +93,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
     @Override
     protected void setup(Gem.Model<WeaponPose> declaration) {
         switch (variant) {
-            case HENRY, HENRY_LINCOLN -> {
+            case HENRY, HENRY_LINCOLN, HENRY_COUNTER -> {
                 henry(declaration);
                 rest(declaration, "Gun", "Sight", "Hammer", "Lever", "Front", "Bullet");
             }
@@ -217,7 +218,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
     protected void setupInv(PoseStack pose, ItemStack stack) {
         super.setupInv(pose, stack);
         switch (variant) {
-            case HENRY, HENRY_LINCOLN -> {
+            case HENRY, HENRY_LINCOLN, HENRY_COUNTER -> {
                 pose.scale(1.5F, 1.5F, 1.5F);
                 pose.mulPose(Axis.XP.rotationDegrees(25F));
                 pose.mulPose(Axis.YP.rotationDegrees(45F));
@@ -248,7 +249,7 @@ public final class Sedna44WeaponRenderer extends WeaponRenderer {
     protected void setupThirdPerson(PoseStack pose, ItemStack stack) {
         super.setupThirdPerson(pose, stack);
         switch (variant) {
-            case HENRY, HENRY_LINCOLN -> {
+            case HENRY, HENRY_LINCOLN, HENRY_COUNTER -> {
                 pose.scale(1.75F, 1.75F, 1.75F);
                 pose.translate(0F, 0.25F, 3F);
             }

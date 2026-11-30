@@ -135,13 +135,14 @@ public final class GhIssue122To125GameTests {
 
     /** 1.7 passes these a null tab or none at all. They stay registered, because worlds, loot and recipes name them. */
     private static final List<String> NO_TAB = List.of(
-            "coal_eternal", "circuit_star", "cbt_device", "plate_fuel_u233", "plate_fuel_u235", "plate_fuel_mox",
-            "plate_fuel_pu239", "plate_fuel_sa326", "plate_fuel_ra226be", "plate_fuel_pu238be", "ams_core_thingy", "key_red",
+            "coal_eternal", "circuit_star", "cbt_device", "ams_core_thingy", "key_red",
             "key_red_cracked", "mech_key", "holotape_damaged", "burnt_bark", "structure_anchor", "machine_uf6_tank",
             "machine_puf6_tank", "fusion_heater", "fusion_hatch", "rail_narrow_straight", "rail_narrow_curve",
             "rail_large_straight", "rail_large_straight_short", "rail_large_curve", "rail_large_curve_7", "rail_large_curve_9",
             "rail_large_ramp", "rail_large_buffer", "rail_large_switch", "rail_large_switch_flipped", "crystal_hardened",
-            "taint", "pink_planks", "bottle_empty", "bottle2_empty", "watch", "template_folder");
+            "taint", "pink_planks", "bottle_empty", "bottle2_empty", "watch", "template_folder", "machine_difurnace_off",
+            "machine_difurnace_ext", "machine_difurnace_rtg_off", "machine_reactor", "machine_reactor_small", "machine_bat9000",
+            "machine_large_turbine");
 
     /** 1.7 shows these: the capacitors here are its battery pack types, not its tabless capacitor blocks of the same name. */
     private static final List<String> STILL_TABBED = List.of("capacitor_gold", "capacitor_niobium", "rbmk_fuel_test");

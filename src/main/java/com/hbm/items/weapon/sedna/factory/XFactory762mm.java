@@ -2,6 +2,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ItemEnums.EnumCasingType;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModItems;
@@ -27,6 +28,7 @@ public final class XFactory762mm {
     public static final ConfigWrapper<Float> GUN_LACUNAE_DAMAGE = new ConfigWrapper<>(12F);
     public static final ConfigWrapper<Float> GUN_MINIGUN_DUAL_LEFT_DAMAGE = new ConfigWrapper<>(6F);
     public static final ConfigWrapper<Float> GUN_MINIGUN_DUAL_RIGHT_DAMAGE = new ConfigWrapper<>(6F);
+    public static final ConfigWrapper<Float> GUN_MINIGUN_HELL_DAMAGE = new ConfigWrapper<>(25F);
     public static final ConfigWrapper<Float> GUN_SOUTH_STAR_DAMAGE = new ConfigWrapper<>(30F);
     public static final ConfigWrapper<Float> GUN_SOUTH_STAR_BAYONET_DAMAGE = new ConfigWrapper<>(15F);
 
@@ -37,6 +39,7 @@ public final class XFactory762mm {
         ServerConfig.configMap.put("GUN_LACUNAE_DAMAGE", GUN_LACUNAE_DAMAGE);
         ServerConfig.configMap.put("GUN_MINIGUN_DUAL_LEFT_DAMAGE", GUN_MINIGUN_DUAL_LEFT_DAMAGE);
         ServerConfig.configMap.put("GUN_MINIGUN_DUAL_RIGHT_DAMAGE", GUN_MINIGUN_DUAL_RIGHT_DAMAGE);
+        ServerConfig.configMap.put("GUN_MINIGUN_HELL_DAMAGE", GUN_MINIGUN_HELL_DAMAGE);
         ServerConfig.configMap.put("GUN_SOUTH_STAR_DAMAGE", GUN_SOUTH_STAR_DAMAGE);
         ServerConfig.configMap.put("GUN_SOUTH_STAR_BAYONET_DAMAGE", GUN_SOUTH_STAR_BAYONET_DAMAGE);
     }
@@ -51,6 +54,12 @@ public final class XFactory762mm {
     public static BulletConfig energy_lacunae;
     public static BulletConfig energy_lacunae_overcharge;
     public static BulletConfig energy_lacunae_ir;
+
+    public static BulletConfig hell_pellet;
+
+    /** gun_minigun_hell, held: 30 DT against everything. */
+    public static final IProtectiveItem HELL_PROTECTION_MODULE = (stack, entity, damage, amount, pierceDT, pierce) ->
+            new float[] {30F, 0F};
 
     public static final BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_TINY_EXPLODE = (bullet, hit) -> {
         if (hit instanceof EntityHitResult entityHit && bullet.tickCount < 3
@@ -98,6 +107,10 @@ public final class XFactory762mm {
         r762_he = BulletConfigs.register("r762_he", new BulletConfig().setItem(ModAmmoItems.r762_he)
                 .setCasing(EnumCasingType.SMALL_STEEL, 6).setWear(3F).setDamage(1.75F)
                 .setOnImpact(LAMBDA_TINY_EXPLODE));
+
+        hell_pellet = BulletConfigs.register("hell_pellet", new BulletConfig().setItem(() -> ModItems.nugget_lead.get())
+                .setupDamageClass(DamageClass.ELECTRIC).setCasing(EnumCasingType.SMALL_STEEL, 6).setVel(0.5F)
+                .setSpread(0.02F).setThresholdNegation(25F).setArmorPiercing(0.5F).setCorrupted(true).setLife(200));
 
         energy_lacunae = BulletConfigs.register("energy_lacunae", new BulletConfig()
                 .setItem(ModAmmoItems.capacitor).setCasing(() -> new ItemStack(ModItems.ingot_polymer.get(), 2), 4 * 40)

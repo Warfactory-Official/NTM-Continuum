@@ -50,6 +50,7 @@ import com.hbm.commands.HbmClientCommands;
 import com.hbm.handler.JetpackHandler;
 import com.hbm.inventory.ModMenus;
 import com.hbm.inventory.fluid.FluidType;
+import com.hbm.blocks.BlockTags;
 import com.hbm.blocks.StandardInfo;
 import com.hbm.inventory.gui.GUIAnvil;
 import com.hbm.inventory.gui.GUIArmorTable;
@@ -117,6 +118,7 @@ import com.hbm.inventory.gui.GUIMachineGiantTank;
 import com.hbm.inventory.gui.GUIF6Tank;
 import com.hbm.inventory.gui.GUIMachineGasFlare;
 import com.hbm.inventory.gui.GUIMachineHydrotreater;
+import com.hbm.inventory.gui.GUITrackingRadar;
 import com.hbm.inventory.gui.GUIMachineMiningLaser;
 import com.hbm.inventory.gui.GUIMachineOilWell;
 import com.hbm.inventory.gui.GUIMachinePUREX;
@@ -159,6 +161,7 @@ import com.hbm.inventory.gui.RadioAutocalScreen;
 import com.hbm.inventory.gui.RadioControllerScreen;
 import com.hbm.inventory.gui.RadioCounterScreen;
 import com.hbm.inventory.gui.RadioLogicScreen;
+import com.hbm.inventory.gui.GUIScreenRadioTorchRelay;
 import com.hbm.inventory.gui.RadioReaderScreen;
 import com.hbm.inventory.gui.RadioTelexScreen;
 import com.hbm.inventory.gui.RadioTorchScreen;
@@ -325,6 +328,7 @@ public final class HbmClientRegistrations {
         sink.register(ModMenus.MACHINE_VACUUM_DISTILL.get(), GUIMachineVacuumDistill::new);
         sink.register(ModMenus.MACHINE_CATALYTIC_REFORMER.get(), GUIMachineCatalyticReformer::new);
         sink.register(ModMenus.MACHINE_HYDROTREATER.get(), GUIMachineHydrotreater::new);
+        sink.register(ModMenus.MACHINE_TRACKING_RADAR.get(), GUITrackingRadar::new);
         sink.register(ModMenus.MACHINE_COKER.get(), GUIMachineCoker::new);
         sink.register(ModMenus.FURNACE_COMBINATION.get(), GUIFurnaceCombination::new);
         sink.register(ModMenus.MACHINE_PYROOVEN.get(), GUIPyroOven::new);
@@ -349,6 +353,7 @@ public final class HbmClientRegistrations {
         sink.register(ModMenus.RADIO_TORCH.get(), RadioTorchScreen::new);
         sink.register(ModMenus.RADIO_READER.get(), RadioReaderScreen::new);
         sink.register(ModMenus.RADIO_LOGIC.get(), RadioLogicScreen::new);
+        sink.register(ModMenus.RADIO_RELAY.get(), GUIScreenRadioTorchRelay::new);
         sink.register(ModMenus.RADIO_COUNTER.get(), RadioCounterScreen::new);
         sink.register(ModMenus.RADIO_CONTROLLER.get(), RadioControllerScreen::new);
         sink.register(ModMenus.RADIO_TELEX.get(), RadioTelexScreen::new);
@@ -611,6 +616,7 @@ public final class HbmClientRegistrations {
         CanneryClient.register(); // 1.7 WIAJ presentations: Left Shift + QMAW key on a hovered item
         ArmorModTooltips.register();
         BlockTraitTooltips.register();
+        BlockTags.register();
         StandardInfo.setShiftHeldPoll(CanneryClient::shiftHeld);
         GunRecoil.register();
         LampLights.register();

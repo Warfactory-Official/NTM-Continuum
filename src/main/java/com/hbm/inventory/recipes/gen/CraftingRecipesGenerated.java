@@ -70,8 +70,6 @@ public final class CraftingRecipesGenerated {
                 "C", TagIds.dusts_cobalt, "E", TagIds.dusts_redstone, "I", ItemIds.plate_polymer, "W", TagIds.wires_gold);
         shapeless(NS, "hev_battery_2", ItemIds.hev_battery, ItemIds.hev_battery_block);
         shapeless(NS, "hev_battery_block", ItemIds.hev_battery_block, ItemIds.hev_battery);
-        shaped(NS, "key_red", ItemIds.key_red, rows("RCA", "CIC", "KCR"),
-                "A", ItemIds.gem_alexandrite, "C", TagIds.wires_dense_starmetal, "I", ItemIds.ingot_chainsteel, "K", ItemIds.key, "R", VanillaIds.red_dye);
         shaped(NS, "crystal_virus", ItemIds.crystal_virus, rows("STS", "THT", "STS"),
                 "H", ItemIds.crystal_horn, "S", ItemIds.particle_strange, "T", TagIds.dusts_tungsten);
         shaped(NS, "fluid_duct_neo", ItemIds.fluid_duct_neo, 8, rows("SAS", "   ", "SAS"),
@@ -214,7 +212,7 @@ public final class CraftingRecipesGenerated {
         shapeless(NS, "ammo_secret_g12_equestrian", ItemIds.ammo_secret_g12_equestrian, 6, ItemIds.ammo_standard_g12, ItemIds.item_secret_selenium_steel);
         shapeless(NS, "ammo_secret_bmg50_equestrian", ItemIds.ammo_secret_bmg50_equestrian, 6, ItemIds.ammo_standard_bmg50_fmj, ItemIds.item_secret_selenium_steel);
         shapeless(NS, "missile_micro", ItemIds.missile_micro, ItemIds.missile_assembly, ItemIds.ducttape, ItemIds.ammo_standard_nuke_high);
-        shapeless(NS, "missile_bhole", ItemIds.missile_bhole, ItemIds.missile_assembly, ItemIds.ducttape, ItemIds.black_hole, ItemIds.circuit_controller_advanced);
+        shapeless(NS, "missile_bhole", ItemIds.missile_bhole, ItemIds.missile_assembly, ItemIds.ducttape, ItemIds.singularity_bhole, ItemIds.circuit_controller_advanced);
         shaped(NS, "mp_stability_10_flat", ItemIds.mp_stability_10_flat, rows("PSP", "P P"),
                 "P", TagIds.plates_steel, "S", "#hbm:steel_scaffolds");
         shaped(NS, "mp_stability_10_cruise", ItemIds.mp_stability_10_cruise, rows("ASA", " S ", "PSP"),

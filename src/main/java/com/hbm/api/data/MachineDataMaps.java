@@ -97,20 +97,6 @@ public final class MachineDataMaps {
 
     public static final DataMap<Item, RadGenFuel> RADGEN_FUEL = item("radgen_fuel", RadGenFuel.CODEC);
 
-    // Research reactor (1.7 TileEntityReactorResearch.fuelMap)
-
-    /** What a spent research reactor plate becomes: an item id, and whether it comes out hot (1.7 metadata 1). */
-    public record ResearchReactorWaste(String output, boolean hot) {
-
-        public static final Codec<ResearchReactorWaste> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.STRING.fieldOf("output").forGetter(ResearchReactorWaste::output),
-                Codec.BOOL.optionalFieldOf("hot", false).forGetter(ResearchReactorWaste::hot)
-        ).apply(i, ResearchReactorWaste::new));
-    }
-
-    public static final DataMap<Item, ResearchReactorWaste> RESEARCH_REACTOR_FUEL =
-            item("research_reactor_fuel", ResearchReactorWaste.CODEC);
-
     /** Loads the class at mod construction (HbmDataMaps.declare). */
     public static void declare() {}
 }

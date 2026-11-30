@@ -58,6 +58,7 @@ public final class HbmGameTestSuites {
             list.add(Gh243GameTests.TESTS);
             list.add(DcDyeGameTests.TESTS);
             list.add(Gh248GameTests.TESTS);
+            list.add(ShiftClickFluidMachineGameTests.TESTS);
             list.add(Gh253GameTests.TESTS);
             list.add(Gh255GameTests.TESTS);
             list.add(Gh256GameTests.TESTS);
@@ -66,6 +67,7 @@ public final class HbmGameTestSuites {
             list.add(Gh244GameTests.TESTS);
             list.add(Gh126GameTests.TESTS);
             list.add(Gh155GameTests.TESTS);
+            list.add(X5894GameTests.TESTS);
             list.add(Gh159To160GameTests.TESTS);
             list.add(DerrickBlastGameTests.TESTS);
             list.add(ArmorSightGameTests.TESTS);
@@ -208,6 +210,7 @@ public final class HbmGameTestSuites {
         Gh243GameTests.init();
         DcDyeGameTests.init();
         Gh248GameTests.init();
+        ShiftClickFluidMachineGameTests.init();
         Gh253GameTests.init();
         Gh255GameTests.init();
         Gh256GameTests.init();
@@ -215,6 +218,7 @@ public final class HbmGameTestSuites {
         Gh225GameTests.init();
         Gh244GameTests.init();
         Gh155GameTests.init();
+        X5894GameTests.init();
         Gh159To160GameTests.init();
         DerrickBlastGameTests.init();
         ArmorSightGameTests.init();

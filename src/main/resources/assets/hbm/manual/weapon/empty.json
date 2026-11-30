@@ -1,0 +1,31 @@
+{
+	"name": "█████████ ███████",
+	"icon": [
+		"hbm:undefined",
+		1
+	],
+	"noindex": true,
+	"trigger": [
+		[
+			"hbm:gun_henry_counter",
+			1,
+			666
+		],
+		[
+			"hbm:gun_minigun_hell",
+			1,
+			666
+		],
+		[
+			"hbm:gun_missile_launcher_laser",
+			1,
+			666
+		]
+	],
+	"title": {
+		"en_us": "█████████ ███████"
+	},
+	"content": {
+		"en_us": "███ §k█████████ §k███████ ███ ████████ ██ █ KEY ████ ███████ ███ ████ ████ █████████ █████ ██ ███ BLACK ROOM ███ ████ ██ ██████ ███ ████████ WALL ██ █████ ███ BEYOND §k█████ §k████<br><br>████ ██████ █████████ ███ WRATH ██ §k███"
+	}
+}

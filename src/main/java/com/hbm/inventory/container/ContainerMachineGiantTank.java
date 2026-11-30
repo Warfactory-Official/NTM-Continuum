@@ -1,9 +1,9 @@
 package com.hbm.inventory.container;
 
 import com.hbm.inventory.ModMenus;
-import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.machine.TileEntityMachineGiantTank;
 import dev.golem.core.world.Compat;
+import com.hbm.util.InventoryUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -90,18 +90,13 @@ public class ContainerMachineGiantTank extends AbstractContainerMenu {
             int inventoryStart = MACHINE_SLOTS;
             int inventoryEnd = MACHINE_SLOTS + 36;
             if (index < MACHINE_SLOTS) {
-                if (!moveItemStackTo(stack, inventoryStart, inventoryEnd, true)) return ItemStack.EMPTY;
-            } else if (stack.getItem() instanceof IItemFluidId) {
-                if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
-            } else if (machine.canPlaceItem(2, stack)) {
-                if (!moveItemStackTo(stack, 2, 4, false)) return ItemStack.EMPTY;
-            } else if (machine.canPlaceItem(4, stack)) {
-                if (!moveItemStackTo(stack, 4, 6, false)) return ItemStack.EMPTY;
-            } else {
+                if (!InventoryUtil.mergeItemStack(this.slots, stack, inventoryStart, inventoryEnd, true)) return ItemStack.EMPTY;
+            } else if (!InventoryUtil.mergeItemStack(this.slots, stack, 0, MACHINE_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
             else slot.setChanged();
+            slot.onTake(player, stack);
         }
         return result;
     }

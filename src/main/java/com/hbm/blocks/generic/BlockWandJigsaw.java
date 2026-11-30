@@ -219,7 +219,8 @@ public class BlockWandJigsaw extends CompatBlock implements TickingBlock, ILookO
 
         @Override
         public boolean hasPermission(Player player) {
-            return true;
+            return player.isCreative() && player.distanceToSqr(worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D,
+                    worldPosition.getZ() + 0.5D) < 15 * 15;
         }
 
         /** The GUI's fields (1.7 sent the whole tile NBT with its edits; only these can change there). */

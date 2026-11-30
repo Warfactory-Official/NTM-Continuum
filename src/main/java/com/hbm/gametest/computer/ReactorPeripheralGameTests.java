@@ -21,7 +21,6 @@ import com.hbm.compat.computer.machine.PileControlPeripheral;
 import com.hbm.compat.computer.machine.PileLoaderPeripheral;
 import com.hbm.compat.computer.machine.RadSensorPeripheral;
 import com.hbm.compat.computer.machine.RadarPeripheral;
-import com.hbm.compat.computer.machine.ReactorControlPeripheral;
 import com.hbm.compat.computer.machine.ResearchReactorPeripheral;
 import com.hbm.compat.computer.machine.SatLinkPeripheral;
 import com.hbm.compat.computer.machine.WatzPeripheral;
@@ -42,7 +41,6 @@ import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
 import com.hbm.tileentity.machine.TileEntityPWRController;
-import com.hbm.tileentity.machine.TileEntityReactorControl;
 import com.hbm.tileentity.machine.TileEntityReactorResearch;
 import com.hbm.tileentity.machine.TileEntityReactorZirnox;
 import dev.golem.core.computer.ComputerComponent;
@@ -56,7 +54,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /** Peripheral GameTests for {@code ReactorRows}; registered only with CC: Tweaked loaded. */
@@ -80,8 +77,6 @@ public final class ReactorPeripheralGameTests {
             "cc_research_reactor", 40, () -> ReactorPeripheralGameTests::research);
     public static final GameTests.Function BREEDING = TESTS.function(
             "cc_breeding_reactor", 40, () -> ReactorPeripheralGameTests::breeding);
-    public static final GameTests.Function CONTROL = TESTS.function(
-            "cc_reactor_control", 40, () -> ReactorPeripheralGameTests::control);
     public static final GameTests.Function PWR = TESTS.function(
             "cc_pwr_control", 40, () -> ReactorPeripheralGameTests::pwr);
     public static final GameTests.Function WATZ = TESTS.function(
@@ -279,27 +274,6 @@ public final class ReactorPeripheralGameTests {
                     "an idle breeder reports int flux 0 and float progress 0: " + java.util.Arrays.toString(info));
             helper.assertTrue(breeder.getProgress()[0] instanceof Float, "1.7 progress is a float");
             helper.assertTrue(PeripheralTestSupport.number(helper, breeder.getFlux(), 0) == 0, "getFlux");
-            helper.succeed();
-        });
-    }
-
-    private static void control(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(1, 1, 1);
-        helper.setBlock(pos, ModNuclearMiscBlocks.MACHINE_CONTROLLER.get().defaultBlockState());
-        TileEntityReactorControl be = GameTestHelpers.blockEntity(helper, pos, TileEntityReactorControl.class);
-        ReactorControlPeripheral control = PeripheralTestSupport.expect(helper, pos, Direction.SOUTH,
-                ReactorControlPeripheral.class, "reactor_control");
-        control.setParams(1.9D, 12_000D, 100D, 80D, -5D);
-        helper.assertTrue(be.function == TileEntityReactorControl.RodFunction.QUAD, "function 1.9 truncates to QUAD");
-        helper.assertTrue(be.heatUpper == 9999D && be.heatLower == 100D, "heat bounds " + be.heatUpper + "/" + be.heatLower);
-        helper.assertTrue(be.levelUpper == 0.8D && be.levelLower == 0D, "level bounds " + be.levelUpper + "/" + be.levelLower);
-        helper.runAfterDelay(2, () -> {
-            Object[] params = control.getParams();
-            helper.assertTrue(PeripheralTestSupport.number(helper, params, 0) == 1
-                    && PeripheralTestSupport.number(helper, params, 1) == 9999D
-                    && PeripheralTestSupport.number(helper, params, 3) == 0.8D, "getParams " + java.util.Arrays.toString(params));
-            helper.assertTrue(Boolean.FALSE.equals(control.isLinked()[0]), "no sensor, not linked");
-            helper.assertTrue(List.of(0, 0, 0).equals(control.getReactor()[0]), "an unlinked getReactor is {0, 0, 0}");
             helper.succeed();
         });
     }

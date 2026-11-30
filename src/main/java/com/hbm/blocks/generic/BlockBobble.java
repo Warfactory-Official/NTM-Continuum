@@ -80,6 +80,7 @@ public class BlockBobble extends BlockTrinket {
         PEEP("Peep", "LePeeperSauvage", "Coilgun, Leadburster and Congo Lake models, BDCL QC", "Fluffy ears can't hide in ash, nor snow.", true, "CARD_BOARD"),
         MELLOW("MELLOWARPEGGIATION", "Mellow", "NBT Structures, industrial lighting, animation tools", "Make something cool now, ask for permission later.", true, "CARD_PROCESSOR"),
         ABEL("Abel1502", "Abel1502", "Abilities GUI, optimizations and many QoL improvements", "NANTO SUBARASHII", true, "CPU_REGISTER"),
+        WOLF("Wolf", "WolfEclipses", "Multiblock placement overlay, QMAW pages,$and various GUI and QoL Improvements", "I <3 Lappland", true, "GRAPHICAL_CARD"),
         // 1.12.2 additions, in its order; three wear their person's real skin
         MOVBLOCK("movblock", "movblock", "NTM NEXT, threaded nuke, threaded chunk radiation,$inventory hazards delta tracking,$blockentity-less multiblock, nodegraph;$part of NTM CE and NTM-Continuum",
                 "In three dimensions!", true, "CPU_LOGIC", ShadyUtil.movblock),

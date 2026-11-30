@@ -17,10 +17,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import dev.golem.core.world.BlockTooltip;
+import java.util.List;
 
 /**
  * 1.7 {@code MachineOrbus}: a 4x4 footprint, five tall ({@code {4, 0, 2, 1, 2, 1}}, offset 1), drawn as one
@@ -29,7 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * four take ducts from below, the top four from above. A plain click opens the barrel menu; a sneaking click
  * with a fluid identifier retypes the tank, as it did for barrels.
  */
-public class MachineOrbus extends BlockMultiblockMachine implements IFluidConnectorBlockMK2, ICapabilityBlock {
+public class MachineOrbus extends BlockMultiblockMachine implements IFluidConnectorBlockMK2, ICapabilityBlock, BlockTooltip {
 
     public MachineOrbus(Properties properties) {
         super(properties);
@@ -121,4 +124,12 @@ public class MachineOrbus extends BlockMultiblockMachine implements IFluidConnec
 
     @Override
     public MachineCaps caps() { return CAPS; }
+
+    @Override
+    public void appendBlockTooltip(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("Capacity: 512,000mB").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Can store hot fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Can store highly corrosive fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Can store antimatter").withStyle(ChatFormatting.GREEN));
+    }
 }

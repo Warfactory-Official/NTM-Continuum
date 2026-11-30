@@ -282,10 +282,12 @@ public final class FluidRecipeTableGameTests {
             water=water:2000>hydrogen200,oxygen200/10[]
             """);
         EXPECTED.put("hydrotreating", """
+            carbondioxide:hydrogen10@1>spentsteam50,petroleum25
             coaloil:hydrogen10@1>coalgas80,sourgas15
             crackoil:hydrogen5@1>crackoil_ds90,sourgas15
             diesel_crack:hydrogen10@1>diesel80,sourgas30
             diesel_crack_reform:hydrogen10@1>diesel_reform80,sourgas30
+            flue:hydrogen10@1>carbondioxide50,sourgas30
             gas:hydrogen5@1>petroleum80,sourgas15
             oil:hydrogen5@1>oil_ds90,sourgas15
             """);
@@ -393,7 +395,6 @@ public final class FluidRecipeTableGameTests {
             steam500+#c:dusts/coalx1>syngas1000+-/100
             steam500+#c:gems/coalx1>syngas1000+-/100
             syngas2000+#c:dusts/tungstenx1>spentsteam1000+ingot_tungsten_carbidex1/300
-            syngas430+->-+solid_fuelx1/60
             titanium_tetrachloride1000+->chlorine125+ingot_titaniumx5/60
             unsaturateds190+->-+solid_fuelx1/60
             xylene220+->-+solid_fuelx1/60

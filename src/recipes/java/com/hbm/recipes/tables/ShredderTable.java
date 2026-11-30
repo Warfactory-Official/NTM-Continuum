@@ -135,9 +135,6 @@ public final class ShredderTable extends RecipeSource<Row> {
 
         // (the logWood, plankWood, treeSapling and dustLapis loops are tag sweeps in ShredderRecipes)
 
-        // port: 1.7's EnumBedrockOre loop (ore_bedrock, ore_centrifuged, ... ore_seared -> ore_enriched) has no rows;
-        // that legacy bedrock ore chain is not in the port
-
         // 1.7 Items.skull, metas 0 to 4
         for (Item skull : new Item[] {Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, Items.ZOMBIE_HEAD, Items.PLAYER_HEAD, Items.CREEPER_HEAD}) {
             setRecipe(skull, new ItemStack(ModFuelItems.biomass.get(), 4));

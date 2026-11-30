@@ -327,7 +327,8 @@ public final class QMAWLoader {
             "coil_ferrouranium", "nuke_standard", "nuke_demo", "nuke_high", "nuke_tots", "nuke_hive",
             "g10", "g10_shrapnel", "g10_du", "g10_slug", "r762_he", "bmg50_he",
             "g10_explosive", "p45_sp", "p45_fmj", "p45_jhp", "p45_ap", "p45_du",
-            "ct_hook", "ct_mortar", "ct_mortar_charge", "nuke_balefire", "bmg50_sm", "rocket_micro"
+            "ct_hook", "ct_mortar", "ct_mortar_charge", "nuke_balefire", "bmg50_sm", "rocket_micro",
+            "g12_anthrax"
     };
 
     private static Identifier flattenedId(Identifier oldId, int metadata) {

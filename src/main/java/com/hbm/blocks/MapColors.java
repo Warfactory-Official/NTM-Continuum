@@ -99,7 +99,7 @@ public final class MapColors {
                 ladder_gold ladder_iron ladder_lead ladder_red ladder_red_top ladder_steel ladder_sturdy ladder_titanium
                 ladder_tungsten lamp_tritium_blue_off lamp_tritium_blue_on lamp_tritium_green_off lamp_tritium_green_on
                 radio_torch_controller radio_torch_counter radio_torch_logic radio_torch_reader radio_torch_receiver
-                radio_torch_sender rail_booster rail_highspeed rail_narrow rail_wood snowglobe spotlight_beam spotlight_fluoro
+                radio_torch_relay radio_torch_sender rail_booster rail_highspeed rail_narrow rail_wood snowglobe spotlight_beam spotlight_fluoro
                 spotlight_fluoro_off spotlight_halogen spotlight_halogen_off spotlight_incandescent spotlight_incandescent_off
                 wand_air
                 """);
@@ -124,7 +124,7 @@ public final class MapColors {
                 rad_lava_block semtex tnt_ntm volcanic_lava_block
                 """);
         put(MapColor.DIRT, """
-                burning_earth dirt_dead dirt_oily frozen_dirt frozen_grass impact_dirt ntm_dirt oil_spill sandbags waste_earth
+                burning_earth dirt_dead dirt_oily dirt_swamp frozen_dirt frozen_grass impact_dirt ntm_dirt oil_spill sandbags waste_earth
                 waste_mycelium
                 """);
         put(MapColor.WOOL, """

@@ -158,7 +158,7 @@ public final class ItemProcessingTableGameTests {
     private static final String EXPECTED_CENTRIFUGE =
             "180:21d686926c9db4403cef0086fa42513d5f4546281aa86beb5b29e914db6b2c1d";
     private static final String EXPECTED_CRYSTALLIZER =
-            "347:550d19b20262209204c4d5f9e9772616ce3d4bda8531d24cbf16bb530bc6e095";
+            "348:082bed68d420a108073cab87dc481fa607c180bd20c0ef485983622fa054d228";
     private static final String EXPECTED_CYCLOTRON =
             "42:5050b64e4c5dcf8c8e758f87ee0eb121119ce386210b824af548970cbfc5dbf3";
     private static final String EXPECTED_ELECTROLYSER_METAL =

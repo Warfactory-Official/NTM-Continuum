@@ -13,6 +13,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** The FEnSU (REDD) screen, ported from 1.7.10 {@code GUIBatteryREDD} ({@code storage/gui_battery_redd.png}, 176x181). 1.7 has no hover tooltips here. */
@@ -53,6 +55,19 @@ public final class GUIBatteryREDD extends CompatContainerScreen<ContainerBattery
         GuiDraw.text(graphics, font, power, 242 - font.width(power), 45, 0x00ff00, false);
         GuiDraw.text(graphics, font, delta, 242 - font.width(delta), 65, 0x00ff00, false);
         GuiDraw.popMatrix(graphics);
+    }
+
+    /** 1.7 {@code drawScreen}: the priority button's description. */
+    @Override
+    protected void extractOwnTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (!GuiUtil.hover(mouseX, mouseY, leftPos + 152, topPos + 35, 16, 16)) return;
+        int ordinal = menu.getPriorityOrdinal();
+        String lang = ordinal == 1 ? "low" : ordinal == 3 ? "high" : "normal";
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("battery.priority." + lang));
+        lines.add(Component.translatable("battery.priority.recommended"));
+        lines.addAll(GuiUtil.keyArray("battery.priority." + lang + ".desc"));
+        GuiUtil.tooltip(graphics, font, lines, mouseX, mouseY);
     }
 
     @Override

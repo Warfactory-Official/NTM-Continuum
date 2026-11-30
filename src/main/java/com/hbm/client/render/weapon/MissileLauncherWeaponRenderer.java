@@ -10,8 +10,12 @@ import net.minecraft.world.item.ItemStack;
 
 /** GEM port of ItemRenderMissileLauncher. */
 public final class MissileLauncherWeaponRenderer extends WeaponRenderer {
-    private static final Surface BODY = SpecialWeaponRenderers.texture("missile_launcher");
+    private final Surface body;
     private WavefrontObj model;
+
+    public MissileLauncherWeaponRenderer(String texture) {
+        body = SpecialWeaponRenderers.texture(texture);
+    }
 
     private WavefrontObj model() {
         if (model == null) model = SpecialWeaponRenderers.model("missile_launcher");
@@ -28,24 +32,24 @@ public final class MissileLauncherWeaponRenderer extends WeaponRenderer {
     }
     @Override protected void setup(Gem.Model<WeaponPose> declaration) {
         WavefrontObj obj = model();
-        declaration.part(obj.parts("Launcher", "Barrel", "Front"), BODY)
+        declaration.part(obj.parts("Launcher", "Barrel", "Front"), body)
                 .visibleIf(state -> !state.animated);
-        declaration.part(obj.part("Missile"), BODY)
+        declaration.part(obj.part("Missile"), body)
                 .visibleIf(state -> !state.animated && SpecialWeaponRenderers.amount(state) > 0);
         Gem.Part<WeaponPose> root = declaration.joint().visibleIf(SpecialWeaponRenderers::animated)
                 .scale(0.5F)
                 .translate(0, -2, -2)
                 .angle(Gem.Axes.X, state -> (float) state.bus("EQUIP")[0])
                 .translate(0, 2, 2);
-        root.child(obj.part("Launcher"), BODY);
+        root.child(obj.part("Launcher"), body);
         Gem.Part<WeaponPose> front = root.joint()
                 .translate(0, 0.25F, 1.6875F)
                 .angle(Gem.Axes.X, state -> (float) state.bus("OPEN")[0])
                 .translate(0, -0.25F, -1.6875F);
-        front.child(obj.part("Front"), BODY);
-        front.child(obj.part("Barrel"), BODY)
+        front.child(obj.part("Front"), body);
+        front.child(obj.part("Barrel"), body)
                 .slide(Gem.Axes.Z, state -> (float) state.bus("BARREL")[2]);
-        front.child(obj.part("Missile"), BODY)
+        front.child(obj.part("Missile"), body)
                 .slide(Gem.Axes.X, state -> (float) state.bus("MISSILE")[0])
                 .slide(Gem.Axes.Y, state -> (float) state.bus("MISSILE")[1])
                 .slide(Gem.Axes.Z, state -> (float) state.bus("MISSILE")[2]);

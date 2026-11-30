@@ -233,12 +233,12 @@ public final class ModDungeonBlocks {
             p -> p.requiresCorrectToolForDrops().strength(0.0F, 0.0F).sound(SoundType.STONE).noOcclusion(), null)
             .transform(Presets.rendered(DUMMY, Variants.simple()))
             .icon(d -> d.models(Models.cubeAll("hbm:blocks/logic_block")))
-            .loot(Loot.self()).tag(BlockTag.PICKAXE);
+            .loot(Loot.nothing()).tag(BlockTag.PICKAXE);
     public static final RegistryObject<LogicBlock> logic_block_invis = block("logic_block_invis", p -> new LogicBlock(p, true),
             p -> p.requiresCorrectToolForDrops().strength(0.0F, 0.0F).sound(SoundType.STONE).noOcclusion(), null)
             .transform(Presets.rendered(DUMMY, Variants.simple()))
             .transform(Presets.sprite("hbm:blocks/logic_block"))
-            .loot(Loot.self()).tag(BlockTag.PICKAXE);
+            .loot(Loot.nothing()).tag(BlockTag.PICKAXE);
 
     // Rails (1.7 transport tab. The port has no vanilla-tab hook, so they sit on the machine tab like the large rails).
     public static final RegistryObject<RailGeneric> rail_wood = rail("rail_wood", p -> new RailGeneric(p).setMaxSpeed(0.2F),

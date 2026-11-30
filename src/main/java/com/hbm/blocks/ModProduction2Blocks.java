@@ -118,8 +118,7 @@ public final class ModProduction2Blocks {
     public static final RegistryObject<BlockItem> MACHINE_RTG_FURNACE_ITEM = REG.blockItem(
             MACHINE_RTG_FURNACE, BlockItem::new, Compat::blockDescription);
     public static final RegistryObject<BlockItem> MACHINE_DIFURNACE_RTG_ITEM = REG.blockItem(
-            MACHINE_DIFURNACE_RTG, BlockItem::new, Compat::blockDescription)
-            .tab(HbmTab.MACHINES);
+            MACHINE_DIFURNACE_RTG, BlockItem::new, Compat::blockDescription);
 
     /**
      * The BASE grade of the 1.7 {@code bedrock_ore} metadata family, flattened to

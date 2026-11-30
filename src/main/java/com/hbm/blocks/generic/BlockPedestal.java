@@ -1,5 +1,7 @@
 package com.hbm.blocks.generic;
 
+import com.hbm.entity.ModNtmEntities;
+import com.hbm.entity.mob.EntityMass;
 import com.hbm.extprop.HbmPlayerProps;
 
 import com.hbm.inventory.recipes.PedestalRecipes;
@@ -99,6 +101,12 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
             if (level.isClientSide()) return InteractionResult.SUCCESS;
             player.getInventory().setItem(Compat.selectedSlot(player), holder.getItem().copy());
             holder.setItem(ItemStack.EMPTY);
+            if (holder instanceof TileEntityPedestal pedestal && pedestal.trapped) {
+                level.destroyBlock(pos, false);
+                EntityMass mass = new EntityMass(ModNtmEntities.MASS.get(), level);
+                mass.setPos(pos.getX() + 0.5, pos.getY() - 10, pos.getZ() + 0.5);
+                level.addFreshEntity(mass);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -180,6 +188,8 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
     public static class TileEntityPedestal extends TileEntityLoadedBase implements ItemHolder {
 
         private ItemStack item = ItemStack.EMPTY;
+        /** 1.7 metadata 1: the shaft's pedestal, which breaks and lets the mass loose once emptied. */
+        public boolean trapped;
 
         public TileEntityPedestal(BlockPos pos, BlockState state) {
             super(ModDungeonBlockEntities.PEDESTAL.get(), pos, state);
@@ -224,12 +234,14 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
         protected void loadData(DataIn input) {
             super.loadData(input);
             this.item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+            this.trapped = input.getBooleanOr("trapped", false);
         }
 
         @Override
         protected void saveData(DataOut output) {
             super.saveData(output);
             if (!item.isEmpty()) output.store("item", ItemStack.CODEC, item);
+            if (trapped) output.putBoolean("trapped", true);
         }
     }
 

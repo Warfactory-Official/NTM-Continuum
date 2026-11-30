@@ -13,11 +13,13 @@ import com.hbm.inventory.recipes.PrecAssRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.inventory.recipes.loader.GenericRecipe.OutputChoice;
 import com.hbm.items.ItemEnums.EnumCircuitType;
+import com.hbm.items.ItemEnums.EnumExpensiveType;
 import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModFinalConsumableItems;
 import com.hbm.items.ModIntermediateItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.ModSatelliteItems;
+import com.hbm.items.ModSingularityItems;
 import com.hbm.items.ModUpgradeItems;
 import com.hbm.items.machine.ItemBlueprintFolder;
 import com.hbm.items.machine.ItemBroken;
@@ -55,6 +57,8 @@ public final class PrecAssTable extends GenericTableSource<GenericRecipe> {
         // 1.7 picks the inputs and the success chance by expensive mode; each mode is its own pair of rows
         crystalCircuit(false);
         crystalCircuit(true);
+        singularity(false);
+        singularity(true);
 
         // i cast: bleeding anus
         // i cast: XL horse dildo (unlubed)
@@ -223,7 +227,28 @@ public final class PrecAssTable extends GenericTableSource<GenericRecipe> {
                     new ComparableStack(ModIntermediateItems.circuit(EnumCircuitType.PCB), 16),
                     GOLD.wire().count(32));
         }
-        ItemStack output = new ItemStack(ModSatelliteItems.orbital_assembly.get(EnumOrbitalAssembly.CRYSTAL_CIRCUIT));
+        modePair(recipe, new ItemStack(ModSatelliteItems.orbital_assembly.get(EnumOrbitalAssembly.CRYSTAL_CIRCUIT)), expensive);
+    }
+
+    private void singularity(boolean expensive) {
+        GenericRecipe recipe = new GenericRecipe("precass.singularity").setup(600, 20_000L);
+        if (expensive) {
+            recipe.inputItems(new ComparableStack(ModSingularityItems.singularity_proto.get()),
+                    SA326.dust().count(32),
+                    ANY_RESISTANTALLOY.plateWelded().count(16),
+                    BSCCO.wireDense().count(16),
+                    new ComparableStack(ModIntermediateItems.expensive(EnumExpensiveType.DEGENERATE_MATTER)));
+        } else {
+            recipe.inputItems(new ComparableStack(ModSingularityItems.singularity_proto.get()),
+                    SA326.dust().count(32),
+                    ANY_RESISTANTALLOY.plateWelded().count(8),
+                    BSCCO.wireDense().count(16));
+        }
+        modePair(recipe, new ItemStack(ModSatelliteItems.orbital_assembly.get(EnumOrbitalAssembly.SINGULARITY)), expensive);
+    }
+
+    /** 1.7 {@code registerPair} with {@code inputItemsEx}: each mode is its own pair, the expensive one at the same position. */
+    private void modePair(GenericRecipe recipe, ItemStack output, boolean expensive) {
         recipe.outputChoices(new OutputChoice(output, expensive ? 25 : 50), new OutputChoice(ItemBroken.make(output), expensive ? 75 : 50));
         GenericRecipe recycle = recycle(recipe, output, 100);
         String flag = expensive ? EXPENSIVE : "!" + EXPENSIVE;

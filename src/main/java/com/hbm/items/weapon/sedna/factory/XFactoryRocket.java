@@ -5,6 +5,7 @@ import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
 import com.hbm.entity.effect.EntityFireLingering;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.entity.projectile.EntityBulletBeamBase;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
@@ -24,7 +25,9 @@ import com.hbm.items.weapon.sedna.impl.ItemGunStinger;
 import com.hbm.items.weapon.sedna.mags.IMagazine;
 import com.hbm.items.weapon.sedna.mags.MagazineFullReload;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
+import com.hbm.packet.PlasmaBlastPayload;
 import com.hbm.sound.ModGunSounds;
+import com.hbm.sound.ModSounds;
 import com.hbm.util.EntityDamageUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -37,13 +40,16 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +69,7 @@ public final class XFactoryRocket {
     public static final ConfigWrapper<Float> GUN_QUADRO_DAMAGE = new ConfigWrapper<>(40F);
     public static final ConfigWrapper<Float> GUN_FLIEGERFAUST_DAMAGE = new ConfigWrapper<>(15F);
     public static final ConfigWrapper<Float> GUN_MISSILE_LAUNCHER_DAMAGE = new ConfigWrapper<>(50F);
+    public static final ConfigWrapper<Float> GUN_LASER_DAMAGE = new ConfigWrapper<>(75F);
 
     public static void initConfig() {
         ServerConfig.configMap.put("GUN_PANZERSCHRECK_DAMAGE", GUN_PANZERSCHRECK_DAMAGE);
@@ -70,6 +77,7 @@ public final class XFactoryRocket {
         ServerConfig.configMap.put("GUN_QUADRO_DAMAGE", GUN_QUADRO_DAMAGE);
         ServerConfig.configMap.put("GUN_FLIEGERFAUST_DAMAGE", GUN_FLIEGERFAUST_DAMAGE);
         ServerConfig.configMap.put("GUN_MISSILE_LAUNCHER_DAMAGE", GUN_MISSILE_LAUNCHER_DAMAGE);
+        ServerConfig.configMap.put("GUN_LASER_DAMAGE", GUN_LASER_DAMAGE);
     }
 
     public static BulletConfig[] rocket_template;
@@ -80,6 +88,28 @@ public final class XFactoryRocket {
     public static BulletConfig[] rocket_ncrpa_steer;
 
     public static BulletConfig rocket_ff;
+    public static BulletConfig laser;
+
+    /** The laser gun's hit: a small damaging blast with no block damage and three orange shockwaves. */
+    public static final BiConsumer<EntityBulletBeamBase, HitResult> LAMBDA_LASER_HIT = (beam, mop) -> {
+        Vec3 hit = mop.getLocation();
+        if (mop instanceof BlockHitResult blockHit) {
+            Direction dir = blockHit.getDirection();
+            hit = hit.add(dir.getStepX() * 0.5, dir.getStepY() * 0.5, dir.getStepZ() * 0.5);
+        }
+
+        ExplosionVNT vnt = new ExplosionVNT(beam.level(), hit.x, hit.y, hit.z, 1F, beam.getThrower());
+        vnt.setEntityProcessor(new EntityProcessorCrossSmooth(1, beam.damage).setDamageClass(beam.config.dmgClass));
+        vnt.setPlayerProcessor(new PlayerProcessorStandard());
+        vnt.explode();
+        beam.level().playSound(null, hit.x, hit.y, hit.z, ModSounds.UFO_BLAST.get(), SoundSource.PLAYERS, 5.0F,
+                0.6F + beam.level().getRandom().nextFloat() * 0.2F);
+
+        float yaw = beam.level().getRandom().nextFloat() * 180F;
+        for (int i = 0; i < 3; i++) {
+            PlasmaBlastPayload.send(beam.level(), hit.x, hit.y, hit.z, 1.0F, 0.25F, 0.0F, -60F + 60F * i, yaw, 2F);
+        }
+    };
 
     /** The motor: a rocket adds to its step every tick until it tops out. */
     public static final Consumer<Entity> LAMBDA_STANDARD_ACCELERATE = entity -> {
@@ -270,6 +300,10 @@ public final class XFactoryRocket {
 
         rocket_ff = BulletConfigs.register("rocket_ff", baseRocket()
                 .setItem(ModAmmoItems.rocket_micro).setOnUpdate(null).setVel(7F).setOnImpact(LAMBDA_MICRO_EXPLODE));
+
+        laser = BulletConfigs.register("laser", new BulletConfig().setItem(() -> Items.REDSTONE)
+                .setupDamageClass(DamageClass.SUBATOMIC).setBeam().setSpread(0F).setLife(5).setRenderRotations(false)
+                .setDoesPenetrate(true).setOnBeamImpact(LAMBDA_LASER_HIT).setCorrupted(true));
     }
 
     private static BulletConfig copyRocket(String family, BulletConfig original, boolean guided) {
@@ -294,7 +328,7 @@ public final class XFactoryRocket {
     /** 1.7 {@code XFactoryRocket} gun_panzerschreck. */
     public static GunConfig panzerschreckConfig() {
         return new GunConfig().dura(300).draw(7).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX)
-                .rec(rocketReceiver(GUN_PANZERSCHRECK_DAMAGE, 5, 85, 40, new MagazineSingleReload(0, 1).addConfigs(rocket_rpzb))
+                .rec(rocketReceiver(GUN_PANZERSCHRECK_DAMAGE, 5, 50, 40, new MagazineSingleReload(0, 1).addConfigs(rocket_rpzb))
                         .setupStandardFire().recoil(LAMBDA_RECOIL_ROCKET))
                 .setupStandardConfiguration();
     }
@@ -356,6 +390,16 @@ public final class XFactoryRocket {
 
         if (state == GunState.RELOADING) ItemGunBaseNT.setReloadCancel(stack, true);
     };
+
+    /** 1.7 gun_missile_launcher_laser: CORRUPTED, the missile launcher firing twenty penetrating laser beams. */
+    public static GunConfig missileLauncherLaserConfig() {
+        return new GunConfig().dura(50_000).draw(20).inspect(40).crosshair(Crosshair.L_CIRCUMFLEX).hideCrosshair(false)
+                .rec(new Receiver(0).dmg(GUN_LASER_DAMAGE).spreadHipfire(0F).delay(20).reload(48).jam(33)
+                        .sound(ModGunSounds.FIRE_ROCKET::get, 1F, 2F)
+                        .mag(new MagazineFullReload(0, 20).addConfigs(laser)).offset(1, -0.0625 * 1.5, -0.1875D)
+                        .setupStandardFire().recoil(LAMBDA_RECOIL_ROCKET))
+                .setupStandardConfiguration().pp(LAMBDA_MISSILE_LAUNCHER_PRIMARY_PRESS);
+    }
 
     /** 1.7 gun_missile_launcher: durability 500, draw 20, visible crosshair, no hipfire spread. */
     public static GunConfig missileLauncherConfig() {

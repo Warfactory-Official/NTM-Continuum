@@ -8,17 +8,19 @@ import com.hbm.Constants;
 import com.hbm.creativetabs.HbmTab;
 import com.hbm.creativetabs.ModTabs;
 import com.hbm.items.special.ItemSingularity;
+import com.hbm.items.special.ItemSingularity.EnumSingularityType;
 import com.hbm.items.special.ItemCell;
 import com.hbm.items.special.ItemAntimatterPellet;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.world.item.ItemStack;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
 
-/** The five legacy drop capsules needed by the Spark Singularity progression. */
+/** The cell, the antimatter pellet and the singularities: the drop items of the antimatter and singularity chain. */
 public final class ModSingularityItems {
     private ModSingularityItems() {}
 
@@ -46,16 +48,11 @@ public final class ModSingularityItems {
                     "pellet_antimatter", p -> new ItemAntimatterPellet(ItemAntimatterPellet.properties(p)))
             .transform(Presets.sprite());
 
-    public static final RegistryObject<ItemSingularity> singularity = register(
-            "singularity", ItemSingularity.Kind.SINGULARITY);
-    public static final RegistryObject<ItemSingularity> singularity_counter_resonant = register(
-            "singularity_counter_resonant", ItemSingularity.Kind.COUNTER_RESONANT);
-    public static final RegistryObject<ItemSingularity> singularity_super_heated = register(
-            "singularity_super_heated", ItemSingularity.Kind.SUPER_HEATED);
-    public static final RegistryObject<ItemSingularity> black_hole = register(
-            "black_hole", ItemSingularity.Kind.BLACK_HOLE);
-    public static final RegistryObject<ItemSingularity> singularity_spark = register(
-            "singularity_spark", ItemSingularity.Kind.SPARK);
+    // 1.7 ItemSingularity, one item per EnumSingularityType
+    public static final RegistryObject<ItemSingularity> singularity_proto = register(EnumSingularityType.PROTO);
+    public static final RegistryObject<ItemSingularity> singularity_standard = register(EnumSingularityType.STANDARD);
+    public static final RegistryObject<ItemSingularity> singularity_bhole = register(EnumSingularityType.BHOLE);
+    public static final RegistryObject<ItemSingularity> singularity_spark = register(EnumSingularityType.SPARK);
 
     static {
         ModTabs.addTo(HbmTab.CONTROL, cell);
@@ -74,12 +71,22 @@ public final class ModSingularityItems {
         return stacks;
     }
 
-    private static RegistryObject<ItemSingularity> register(String name, ItemSingularity.Kind kind) {
-        RegistryObject<ItemSingularity> item = REG.item(name,
-                        p -> new ItemSingularity(ItemSingularity.properties(p), kind))
-                .transform(Presets.sprite());
+    private static RegistryObject<ItemSingularity> register(EnumSingularityType type) {
+        String name = type.name().toLowerCase(Locale.ROOT);
+        RegistryObject<ItemSingularity> item = REG.item("singularity_" + name,
+                        p -> new ItemSingularity(ItemSingularity.properties(p), type))
+                .transform(Presets.sprite("hbm:items/singularity." + name));
         ModTabs.addTo(HbmTab.CONTROL, item);
         return item;
+    }
+
+    public static ItemSingularity singularity(EnumSingularityType type) {
+        return switch (type) {
+            case PROTO -> singularity_proto.get();
+            case STANDARD -> singularity_standard.get();
+            case BHOLE -> singularity_bhole.get();
+            case SPARK -> singularity_spark.get();
+        };
     }
 
     public static void init() {}

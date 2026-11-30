@@ -1,0 +1,21 @@
+{
+	"name": "Tritium",
+	"icon": [
+		"hbm:fluid_icon",
+		1,
+		"hbm:tritium"
+	],
+	"trigger": [
+		[
+			"hbm:fluid_icon",
+			1,
+			"hbm:tritium"
+		]
+	],
+	"title": {
+		"en_us": "Tritium"
+	},
+	"content": {
+		"en_us": "Tritium is a type of heavy [[hydrogen|Hydrogen]], created out of [[lithium|Lithium]] through irradiation. This can be done either in a [[ZIRNOX]], an [[RBMK irradiation channel|RBMK Irradiation Channel]] or a [[fusion reactor breeding chamber|Fusion Reactor Breeding Chamber]]. It is mainly used as fuel for the [[fusion reactor|Fusion Reactor]]."
+	}
+}

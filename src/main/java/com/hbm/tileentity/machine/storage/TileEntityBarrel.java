@@ -162,15 +162,21 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
         setMode((mode + 1) % MODES);
     }
 
-    /**
-     * 1.7 {@code isItemValidForSlot}: slot 2 takes a full registry container whose content fits the barrel, slot 4 an
-     * empty one the barrel's fluid fills within its capacity. Slots 0/1 take identifiers (the
-     * {@code tank.setType(0, 1, slots)} pair).
-     */
+    /** 1.7: by hand the identifier slot takes identifiers and every other slot anything; automation uses {@link #canInsertItem}. */
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         if (stack.isEmpty()) return false;
-        if (slot == 0 || slot == 1) return stack.getItem() instanceof IItemFluidId;
+        // port: the 1.12.2 single identifier too, 1.7 has only the multi identifier
+        if (slot == 0) return stack.getItem() instanceof IItemFluidId;
+        return true;
+    }
+
+    /**
+     * 1.7 {@code canInsertItem}: slot 2 takes a full registry container whose content fits the barrel, slot 4 an
+     * empty one the barrel's fluid fills within its capacity.
+     */
+    public boolean canInsertItem(int slot, ItemStack stack) {
+        if (stack.isEmpty()) return false;
         FluidType type = tank.getTankType();
         if (slot == 2 && type == Fluids.NONE && tank.getFill() == 0) return MachineFluidContainerIO.heldFluid(stack) != Fluids.NONE;
         // 1.12.2 Library.isStackDrainableForTank / isStackFillableForTank: a Forge fluid item in part
@@ -201,7 +207,7 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
     }
 
     @Override public int[] getSlotsForFace(Direction side) { return new int[]{2, 3, 4, 5}; }
-    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return isItemValidForSlot(slot, stack); }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canInsertItem(slot, stack); }
     @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) { return slot == 3 || slot == 5; }
 
     /** 1.7 {@code isAntimatter}: the {@code FT_Amat} carriers (AMAT, ASCHRAB, STELLAR_FLUX). */

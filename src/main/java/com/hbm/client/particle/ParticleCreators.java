@@ -33,5 +33,6 @@ public final class ParticleCreators {
         particleCreators.put("ashes", ASHES);
         particleCreators.put("tower", TOWER);
         particleCreators.put("fluidfill", FLUID_FILL);
+        particleCreators.put("asat", new ASATCreator());
     }
 }

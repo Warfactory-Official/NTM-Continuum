@@ -5,10 +5,14 @@ import com.hbm.entity.ModEntities;
 import com.hbm.entity.effect.EntityBlackHole;
 import com.hbm.entity.effect.EntityRagingVortex;
 import com.hbm.entity.effect.EntityVortex;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.EntityProcessorCrossSmooth;
+import com.hbm.explosion.vanillant.standard.ExplosionEffectWeapon;
+import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.items.ModItems;
 import dev.golem.core.world.Compat;
-import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.CompatItem;
+import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,99 +20,66 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** A legacy dropped capsule whose ground trigger creates one of the real vortex entities. */
+/**
+ * 1.7 {@code ItemSingularity}, one item per {@link EnumSingularityType}: once a dropped one lands it is used up, the
+ * super dense matter in a small blast, the containers by releasing their vortex or black hole.
+ */
 public final class ItemSingularity extends CompatItem {
 
-    public enum Kind {
-        SINGULARITY,
-        COUNTER_RESONANT,
-        SUPER_HEATED,
-        BLACK_HOLE,
-        SPARK
+    public enum EnumSingularityType {
+        PROTO, STANDARD, BHOLE, SPARK
     }
 
-    private final Kind kind;
+    private final EnumSingularityType type;
 
-    public ItemSingularity(Item.Properties properties, Kind kind) {
+    public ItemSingularity(Item.Properties properties, EnumSingularityType type) {
         super(properties);
-        this.kind = kind;
+        this.type = type;
     }
 
-    public Kind kind() {
-        return kind;
+    public EnumSingularityType type() {
+        return type;
     }
 
-    /** Called from the loader's item-entity tick hook; mirrors ItemDrop.onEntityItemUpdate. */
+    /** Called from the loader's item-entity tick hook; 1.7 {@code onEntityItemUpdate}. */
     public static void tickDropped(ItemEntity entity) {
-        ItemStack stack = entity.getItem();
-        if (!(stack.getItem() instanceof ItemSingularity singularity)
-                || (!entity.onGround() && !entity.isOnFire())
-                || entity.level().isClientSide()) return;
+        if (!(entity.getItem().getItem() instanceof ItemSingularity singularity) || !entity.onGround()
+                || !WeaponConfig.dropSing || !(entity.level() instanceof ServerLevel level)) return;
 
-        if (WeaponConfig.dropSing && entity.level() instanceof ServerLevel level) {
-            EntityBlackHole vortex = singularity.create(level);
-            vortex.setPos(entity.getX(), entity.getY(), entity.getZ());
-            level.addFreshEntity(vortex);
-        }
-        // ItemDrop consumes every registered drop capsule once it is grounded or burning, even when the
-        // config disables its effect. That oddity is part of the old contract.
-        entity.discard();
-    }
-
-    private EntityBlackHole create(Level level) {
-        return switch (kind) {
-            case SINGULARITY -> new EntityVortex(ModEntities.VORTEX.get(), level, 1.5F);
-            case COUNTER_RESONANT, SUPER_HEATED ->
-                    new EntityVortex(ModEntities.VORTEX.get(), level, 2.5F);
-            case BLACK_HOLE -> new EntityBlackHole(ModEntities.BLACK_HOLE.get(), level, 1.5F);
+        double x = entity.getX(), y = entity.getY(), z = entity.getZ();
+        EntityBlackHole bhole = switch (singularity.type) {
+            case PROTO -> {
+                ExplosionVNT vnt = new ExplosionVNT(level, x, y, z, 5F);
+                vnt.setEntityProcessor(new EntityProcessorCrossSmooth(0.5, 250).setupPiercing(15F, 0.5F));
+                vnt.setPlayerProcessor(new PlayerProcessorStandard());
+                vnt.setSFX(new ExplosionEffectWeapon(5, 1F, 0.5F));
+                vnt.explode();
+                yield null;
+            }
+            case STANDARD -> new EntityVortex(ModEntities.VORTEX.get(), level, 1.5F);
+            case BHOLE -> new EntityBlackHole(ModEntities.BLACK_HOLE.get(), level, 1.5F);
             case SPARK -> new EntityRagingVortex(ModEntities.RAGING_VORTEX.get(), level, 3.5F);
         };
+
+        if (bhole != null) {
+            bhole.setPos(x, y, z);
+            level.addFreshEntity(bhole);
+        }
+        entity.discard();
     }
 
     @Override
     protected void appendCompatHoverText(ItemStack stack, CompatTooltipContext context,
                                          List<Component> tooltip, TooltipFlag flag) {
-        switch (kind) {
-            case SINGULARITY -> {
-                tooltip.add(Component.literal("You may be asking:"));
-                tooltip.add(Component.literal("\"But HBM, a manifold with an undefined"));
-                tooltip.add(Component.literal("state of spacetime? How is this possible?\""));
-                tooltip.add(Component.literal("Long answer short:"));
-                tooltip.add(Component.literal("\"I have no idea!\""));
-            }
-            case COUNTER_RESONANT -> {
-                tooltip.add(Component.literal("Nullifies resonance of objects in"));
-                tooltip.add(Component.literal("non-euclidean space, creates variable"));
-                tooltip.add(Component.literal("gravity well. Spontaneously spawns"));
-                tooltip.add(Component.literal("tesseracts. If a tesseract happens to"));
-                tooltip.add(Component.literal("appear near you, do not look directly"));
-                tooltip.add(Component.literal("at it."));
-            }
-            case SUPER_HEATED -> {
-                tooltip.add(Component.literal("Continuously heats up matter by"));
-                tooltip.add(Component.literal("resonating every planck second."));
-                tooltip.add(Component.literal("Tends to catch fire or to create"));
-                tooltip.add(Component.literal("small plamsa arcs. Not edible."));
-            }
-            case BLACK_HOLE -> {
-                tooltip.add(Component.literal("Contains a regular singularity"));
-                tooltip.add(Component.literal("in the center. Large enough to"));
-                tooltip.add(Component.literal("stay stable. It's not the end"));
-                tooltip.add(Component.literal("of the world as we know it,"));
-                tooltip.add(Component.literal("and I don't feel fine."));
-            }
-            case SPARK -> { }
-        }
         tooltip.add(Component.literal("[").withStyle(ChatFormatting.RED)
                 .append(Component.translatable("trait.drop").withStyle(ChatFormatting.RED))
                 .append(Component.literal("]").withStyle(ChatFormatting.RED)));
     }
 
-    /** Shared construction helper for the old {@code setContainerItem(nuclear_waste)} contract. */
+    /** 1.7 {@code setContainerItem(nuclear_waste)} and a stack size of 1. */
     public static Item.Properties properties(Item.Properties properties) {
         return Compat.craftingRemainder(properties, ModItems.nuclear_waste.get()).stacksTo(1);
     }

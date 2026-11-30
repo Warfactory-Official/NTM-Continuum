@@ -64,7 +64,6 @@ public final class PyrolysisTable extends RecipeSource<Row> {
         registerSFAuto(KEROSENE_REFORM);
         registerSFAuto(SOURGAS);
         registerSFAuto(REFORMGAS);
-        registerSFAuto(SYNGAS);
         registerSFAuto(PETROLEUM);
         registerSFAuto(LPG);
         registerSFAuto(BIOFUEL);

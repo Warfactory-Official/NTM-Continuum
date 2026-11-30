@@ -206,6 +206,7 @@ public abstract class WeaponRenderer {
     private void replay(ItemStack stack, boolean animated, PoseStack poseStack, SubmitSink collector,
             int light, int overlay, ItemDisplayContext context,
             net.minecraft.world.entity.@Nullable LivingEntity owner, InteractionHand hand, int tableIndex) {
+        if (stack.getItem() instanceof ItemGunBaseNT gun && !gun.isUsable(stack)) return;
         pose.begin(stack, animated, overlay, context, owner, hand);
         if (tableIndex >= 0) {
             pose.modTable = true;

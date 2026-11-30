@@ -68,6 +68,8 @@ public final class XFactoryTurret {
     public static BulletConfig shell_ap;
     public static BulletConfig shell_du;
     public static BulletConfig shell_w9;
+    /** Fired by a sword swing under estradiol (see {@code HbmKeybindsServer}). */
+    public static BulletConfig bullet_config_swordbeam;
 
     /**
      * 1.12.2 keeps this on the catapult's factory, which is unported; the shells are its only caller
@@ -151,5 +153,7 @@ public final class XFactoryTurret {
         shell_w9 = BulletConfigs.register("shell_w9", new BulletConfig()
                 .setItem(ModAmmoItems.shell_w9).setDamage(2.5F).setCasing(casing("240n"))
                 .setOnImpact(LAMBDA_NUKE_STANDARD));
+
+        bullet_config_swordbeam = BulletConfigs.register("bullet_config_swordbeam", new BulletConfig().setVel(1.5F).setLife(60));
     }
 }

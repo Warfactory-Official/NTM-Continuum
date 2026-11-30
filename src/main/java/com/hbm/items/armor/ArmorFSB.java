@@ -91,6 +91,8 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
     public boolean geigerSound = false;
     public boolean customGeiger = false;
     public boolean hardLanding = false;
+    /** Chest pieces that add 5 DT and 5% DR against physical damage under estradiol. */
+    public boolean reinforcedChest = false;
     public int dashCount = 0;
     public int stepSize = 0;
     public Supplier<SoundEvent> step;
@@ -509,6 +511,11 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         return this;
     }
 
+    public ArmorFSB setReinforcedChest() {
+        this.reinforcedChest = true;
+        return this;
+    }
+
     public ArmorFSB setDashCount(int dashCount) {
         this.dashCount = dashCount;
         return this;
@@ -618,6 +625,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         this.geigerSound = original.geigerSound;
         this.customGeiger = original.customGeiger;
         this.hardLanding = original.hardLanding;
+        this.reinforcedChest = original.reinforcedChest;
         this.dashCount = original.dashCount;
         this.stepSize = original.stepSize;
         this.step = original.step;

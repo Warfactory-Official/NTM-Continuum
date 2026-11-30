@@ -117,6 +117,9 @@ public class BlockRedBrickKeyhole extends CompatBlock {
         if (level.getRandom().nextBoolean()) spawnPedestalItem(level, x, y + 1, z - 2, ItemPools.POOL_BLACK_PART);
 
         BlockKeyhole.clearDrops(level, x, y, z, size, height);
+
+        if (y >= 15) BlockKeyhole.set(level, x - width * dir.getStepX(), y + 2, z - width * dir.getStepZ(),
+                plain.setValue(BlockRedBrick.SHAFT, true));
     }
 
     /** 1.7: a pedestal holding one draw of {@code pool}, count rolled ({@code ItemPool.getStack}). */

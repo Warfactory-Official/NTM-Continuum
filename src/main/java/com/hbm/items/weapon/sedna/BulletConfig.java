@@ -103,6 +103,8 @@ public class BulletConfig {
     public boolean isSpectral = false;
     public int selfDamageDelay = 2;
     public boolean blackPowder = false;
+    /** Rounds of the CORRUPTED guns, which open the shaft behind a marked red brick. */
+    public boolean corrupted = false;
     public boolean renderRotations = true;
 
     /* Setters: one per field, chained in the XFactory declarations. */
@@ -147,6 +149,7 @@ public class BulletConfig {
     public BulletConfig setSpectral(boolean spectral) { this.isSpectral = spectral; return this; }
     public BulletConfig setSelfDamageDelay(int delay) { this.selfDamageDelay = delay; return this; }
     public BulletConfig setBlackPowder(boolean bp) { this.blackPowder = bp; return this; }
+    public BulletConfig setCorrupted(boolean c) { this.corrupted = c; return this; }
     public BulletConfig setRenderRotations(boolean rot) { this.renderRotations = rot; return this; }
     public BulletConfig setOnUpdate(Consumer<Entity> lambda) { this.onUpdate = lambda; return this; }
     public BulletConfig setOnRicochet(BiConsumer<EntityBulletBaseMK4, HitResult> lambda) { this.onRicochet = lambda; return this; }
@@ -170,7 +173,7 @@ public class BulletConfig {
         c.onUpdate = onUpdate; c.onImpact = onImpact; c.onImpactBeam = onImpactBeam; c.onRicochet = onRicochet;
         c.onEntityHit = onEntityHit; c.gravity = gravity; c.expires = expires; c.impactsEntities = impactsEntities;
         c.doesPenetrate = doesPenetrate; c.isSpectral = isSpectral; c.selfDamageDelay = selfDamageDelay;
-        c.blackPowder = blackPowder; c.renderRotations = renderRotations;
+        c.blackPowder = blackPowder; c.corrupted = corrupted; c.renderRotations = renderRotations;
         return c;
     }
 

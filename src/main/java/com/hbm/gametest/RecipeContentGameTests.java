@@ -84,13 +84,15 @@ public final class RecipeContentGameTests {
             {"chem.oilelectrodes", "Instant Electrodes (Heating Oil)"},
             {"chem.lubeelectrodes", "Instant Electrodes (Lubricant)"}, {"chem.birkeland", "Nitric Acid from Air"},
             {"chem.lightconstruction", "Aviation Grade Light Construction"}, {"chem.carboncarbon", "Aviation Grade Carbon-Carbon Sheets"},
+            {"chem.anthraxrecycling", "Recycling of Dead Anthrax"}, {"chem.growinertanthrax", "Replicating of Inert Anthrax"},
+            {"chem.growmutatedanthrax", "Replicating of Mutated Anthrax"}, {"chem.mutateanthrax", "Anthrax Mutation"},
             {"fus.dd", "Deuterium Plasma"}, {"fus.do", "Deuterium-Oxygen Plasma"}, {"fus.dt", "Deuterium-Tritium Plasma"},
             {"fus.tcl", "Tritium-Chlorine Plasma"}, {"fus.h3", "Helium-3 Plasma"}, {"fus.th4", "Tritium-Helium-4 Plasma"},
             {"fus.cl", "Chlorine Plasma"}, {"fus.dhc", "DHC Plasma"}, {"fus.bf", "Balefire Plasma"},
             {"fus.stellar", "Stellar Plasma"}};
 
     /**
-     * Exactly 1.7's 40 named recipes are named, each shows the translation of its id (not its icon's name), the
+     * Exactly 1.7's 44 named recipes are named, each shows the translation of its id (not its icon's name), the
      * English file carries 1.7's strings, and the restored alt-pool circuits and the cyclotron group are 1.7's.
      */
     private static void namedRecipes(GameTestHelper helper) {

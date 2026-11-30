@@ -54,6 +54,7 @@ public final class BallisticWeaponRenderers {
         out.put("fliegerfaust", new FliegerfaustWeaponRenderer());
         out.put("minigun", new MinigunWeaponRenderer("minigun"));
         out.put("minigun_lacunae", new MinigunWeaponRenderer("minigun_lacunae"));
+        out.put("minigun_hell", new MinigunWeaponRenderer("minigun_hell", true));
         out.put("minigun_dual", new MinigunDualWeaponRenderer());
         out.put("stg77", new Stg77WeaponRenderer());
         out.put("mas36", new Mas36WeaponRenderer());

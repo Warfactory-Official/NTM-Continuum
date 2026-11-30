@@ -71,6 +71,8 @@ public final class ItemPools {
     public static final String POOL_RED_PEDESTAL = "POOL_RED_PEDESTAL";
     public static final String POOL_BLACK_SLAB = "POOL_BLACK_SLAB";
     public static final String POOL_BLACK_PART = "POOL_BLACK_PART";
+    /** The pedestal at the bottom of the shaft a corrupted bullet opens behind the black room. */
+    public static final String TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL = "TEMPORARY_GLUNCH_BEYOND_BLACK_ROOM_ITEM_POOL";
 
     // 1.7 ItemPoolsSingle
     public static final String POOL_VAULT_RUSTY = "POOL_VAULT_RUSTY";

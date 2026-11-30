@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.rbmk;
 
+import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.tileentity.ModRBMKBlockEntities;
 import com.hbm.tileentity.TileEntityLoadedBase;
@@ -78,7 +79,7 @@ public class BlockEntityRBMKNumitron extends TileEntityLoadedBase implements ICo
             if (chan != null && chan.timeStamp < level.getGameTime() - 1) chan = null;
             // always accept new signals
             if (chan != null && chan.signal != null) {
-                try { sigVal = Long.parseLong(chan.signal.toString()); } catch (Exception ignored) { }
+                try { sigVal = IRORInteractive.parseLong(chan.signal.toString()); } catch (Exception ignored) { }
                 value = sigVal;
             } else if (polling) {
                 // if there's no new signal and we're polling, set to 0

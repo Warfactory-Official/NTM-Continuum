@@ -84,6 +84,8 @@ public final class RcGunGameTests {
                     String tag = id.getPath() + "[" + index + "]/" + BuiltInRegistries.ITEM.getKey(ammo).getPath();
                     try {
                         ItemStack stack = new ItemStack(gun);
+                        // a CORRUPTED gun neither reloads nor fires until unlocked
+                        if (!gun.isUsable(stack)) ItemGunBaseNT.setCorruptedUnlocked(stack);
                         player.getInventory().clearContent();
                         player.setItemSlot(EquipmentSlot.MAINHAND, stack);
                         player.getInventory().add(new ItemStack(ammo, 64));

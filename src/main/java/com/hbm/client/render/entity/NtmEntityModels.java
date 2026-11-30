@@ -38,6 +38,7 @@ public final class NtmEntityModels {
     public static final WavefrontObj TUNNELER = load("mobs/tunneler.obj");
     public static final WavefrontObj BOT_PRIME_HEAD = load("mobs/bot_prime_head.obj");
     public static final WavefrontObj BOT_PRIME_BODY = load("mobs/bot_prime_body.obj");
+    public static final WavefrontObj MASS = load("mobs/mass.obj");
 
     public static final WavefrontObj DORNIER = load("dornier.obj");
     public static final WavefrontObj B29 = load("b29.obj");

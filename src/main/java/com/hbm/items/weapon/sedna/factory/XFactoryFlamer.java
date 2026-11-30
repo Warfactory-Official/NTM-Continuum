@@ -8,6 +8,7 @@ import com.hbm.capability.HbmLivingProps;
 import com.hbm.client.FlamerTrailClientEffects;
 import com.hbm.entity.effect.EntityFireLingering;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModAmmoItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.weapon.sedna.BulletConfig;
@@ -28,6 +29,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -113,6 +115,14 @@ public final class XFactoryFlamer {
         if (bullet.level().isClientSide())
             FlamerTrailClientEffects.trail(bullet, FlameCreator.META_BALEFIRE);
     };
+
+    /** Held flamers: 0.5 DT and 50% DR against fire. */
+    public static final IProtectiveItem FLAMER_PROTECTION_MODULE = (stack, entity, damage, amount, pierceDT, pierce) ->
+            damage.is(DamageTypeTags.IS_FIRE) ? new float[] {0.5F, 0.5F} : new float[] {0F, 0F};
+
+    /** Held flamers with a shield (Topaz, Daybreaker): 5 DT and 25% DR against explosions. */
+    public static final IProtectiveItem EXPLOSIVE_PROTECTION_MODULE = (stack, entity, damage, amount, pierceDT, pierce) ->
+            damage.is(DamageTypeTags.IS_EXPLOSION) ? new float[] {5F, 0.25F} : new float[] {0F, 0F};
 
     private XFactoryFlamer() {}
 
@@ -233,7 +243,9 @@ public final class XFactoryFlamer {
         if (variant == 2) receiver.sound(ModGunSounds.FIRE_BLACK_POWDER::get, 1F, 1F);
         return new GunConfig().dura(20_000).draw(10).inspect(17).crosshair(Crosshair.L_CIRCLE)
                 .rec(receiver)
-                .setupStandardConfiguration();
+                .setupStandardConfiguration()
+                .resistance(variant == 0 ? new IProtectiveItem[] {FLAMER_PROTECTION_MODULE}
+                        : new IProtectiveItem[] {FLAMER_PROTECTION_MODULE, EXPLOSIVE_PROTECTION_MODULE});
     }
 
     public static GunConfig chemthrowerConfig() {

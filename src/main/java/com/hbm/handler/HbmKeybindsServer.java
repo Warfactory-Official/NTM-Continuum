@@ -1,9 +1,17 @@
 package com.hbm.handler;
 
+import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.items.IKeybindReceiver;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.tool.ItemToolAbility;
+import com.hbm.items.weapon.sedna.factory.XFactoryTurret;
+import com.hbm.potion.ModEffects;
+import com.hbm.sound.ModGunSounds;
+import dev.golem.core.world.Effects;
+import dev.golem.core.world.ItemStacks;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,5 +46,22 @@ public class HbmKeybindsServer {
         if (keybind == EnumKeybind.DASH) ArmorDashHandler.setKeyPressed(player, state);
         if (keybind == EnumKeybind.TOGGLE_MAGNET) MagnetToggleHandler.setKeyPressed(player, state); // G-C
         if (keybind == EnumKeybind.ABILITY_CYCLE_REBOUND) ItemToolAbility.setCycleRebound(player, state);
+        if (keybind == EnumKeybind.CYCLE_JETPACK && state) JetpackModular.onCycleKeybind(player);
+
+        // swingTime is -1 when this tick's swing packet came first; 1.7 only refuses a swing already under way.
+        if (keybind == EnumKeybind.GUN_PRIMARY && state && player.swingTime <= 0 && !player.isBlocking()
+                && ItemStacks.hasAttackDamageModifier(player.getMainHandItem())
+                && Effects.hasRegistered(player, ModEffects.ESTRADIOL.get())) {
+            swordBeam(player);
+        }
+    }
+
+    public static void swordBeam(ServerPlayer player) {
+        EntityBulletBaseMK4 beam = new EntityBulletBaseMK4(player, XFactoryTurret.bullet_config_swordbeam, 10F, 0F,
+                -0.1875, -0.0625, 0.5);
+        player.level().addFreshEntity(beam);
+        beam.setDeltaMovement(beam.getDeltaMovement().add(player.getDeltaMovement().x, 0, player.getDeltaMovement().z));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModGunSounds.FIRE_TESLA.get(),
+                SoundSource.PLAYERS, 0.5F, 2F);
     }
 }

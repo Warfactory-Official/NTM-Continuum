@@ -28,7 +28,7 @@ public final class BallisticGunFactoryGameTests {
     public static void families(GameTestHelper helper) {
         assertFamily(helper, XFactory45.all(), 5);
         assertFamily(helper, XFactory762mm.all(), 6);
-        assertFamily(helper, XFactory12ga.all(), 9);
+        assertFamily(helper, XFactory12ga.all(), 10);
         assertFamily(helper, XFactory40mm.all40(), 5);
         assertFamily(helper, XFactory50.all(), 7);
         assertFamily(helper, XFactory75Bolt.all(), 3);

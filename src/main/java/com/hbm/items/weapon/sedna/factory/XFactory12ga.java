@@ -22,11 +22,13 @@ import com.hbm.packet.PlasmaBlastPayload;
 import com.hbm.sound.ModGunSounds;
 import com.hbm.util.DamageResistanceHandler;
 import com.hbm.util.EntityDamageUtil;
+import dev.golem.core.world.Effects;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -77,6 +79,7 @@ public final class XFactory12ga {
     public static BulletConfig g12_magnum;
     public static BulletConfig g12_explosive;
     public static BulletConfig g12_phosphorus;
+    public static BulletConfig g12_anthrax;
     public static BulletConfig g12_equestrian_bj;
     public static BulletConfig g12_equestrian_tkr;
 
@@ -86,12 +89,14 @@ public final class XFactory12ga {
     public static BulletConfig g12_sub_magnum;
     public static BulletConfig g12_sub_explosive;
     public static BulletConfig g12_sub_phosphorus;
+    public static BulletConfig g12_sub_anthrax;
     public static BulletConfig g12_shredder;
     public static BulletConfig g12_shredder_slug;
     public static BulletConfig g12_shredder_flechette;
     public static BulletConfig g12_shredder_magnum;
     public static BulletConfig g12_shredder_explosive;
     public static BulletConfig g12_shredder_phosphorus;
+    public static BulletConfig g12_shredder_anthrax;
 
     /** 1.7 {@code LAMBDA_BOAT}: the Duchess Gambit spawned 50 blocks above the hit, with the boat sound. */
     public static final BiConsumer<EntityBulletBaseMK4, HitResult> LAMBDA_BOAT = (bullet, hit) -> {
@@ -219,6 +224,7 @@ public final class XFactory12ga {
             case "g12_magnum" -> "g12_shredder_magnum";
             case "g12_explosive" -> "g12_shredder_explosive";
             case "g12_phosphorus" -> "g12_shredder_phosphorus";
+            case "g12_anthrax" -> "g12_shredder_anthrax";
             default -> "g12_shredder_" + suffix(original);
         };
         BulletConfig config = BulletConfigs.register(id, new BulletConfig()
@@ -379,6 +385,14 @@ public final class XFactory12ga {
                         HbmLivingProps.setPhosphorusAtLeast(living, 300);
                     }
                 }));
+        g12_anthrax = BulletConfigs.register("g12_anthrax", new BulletConfig().setItem(ModAmmoItems.g12_anthrax)
+                .setCasing(EnumCasingType.BUCKSHOT_ADVANCED, 6).setProjectiles(8).setDamage(0.5F / 8F)
+                .setSpread(magnumSpread).setRicochetAngle(15F).setOnImpact((bullet, hit) -> {
+                    if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity living) {
+                        HbmLivingProps.applyAnthrax(living);
+                        Effects.add(living, MobEffects.POISON, 15 * 20, 1);
+                    }
+                }));
 
         // Both 1.7 secret variants share the same flattened ammo item; only BJ drops the Duchess Gambit (LAMBDA_BOAT).
         g12_equestrian_bj = BulletConfigs.register("g12_equestrian_bj", new BulletConfig()
@@ -392,17 +406,19 @@ public final class XFactory12ga {
         g12_sub_magnum = BulletConfigs.register("g12_sub_magnum", makeShredderSubmunition(g12_magnum));
         g12_sub_explosive = BulletConfigs.register("g12_sub_explosive", makeShredderSubmunition(g12_explosive));
         g12_sub_phosphorus = BulletConfigs.register("g12_sub_phosphorus", makeShredderSubmunition(g12_phosphorus));
+        g12_sub_anthrax = BulletConfigs.register("g12_sub_anthrax", makeShredderSubmunition(g12_anthrax));
         g12_shredder = makeShredderConfig(g12, g12_sub);
         g12_shredder_slug = makeShredderConfig(g12_slug, g12_sub_slug);
         g12_shredder_flechette = makeShredderConfig(g12_flechette, g12_sub_flechette);
         g12_shredder_magnum = makeShredderConfig(g12_magnum, g12_sub_magnum);
         g12_shredder_explosive = makeShredderConfig(g12_explosive, g12_sub_explosive);
         g12_shredder_phosphorus = makeShredderConfig(g12_phosphorus, g12_sub_phosphorus);
+        g12_shredder_anthrax = makeShredderConfig(g12_anthrax, g12_sub_anthrax);
     }
 
     public static BulletConfig[] all() {
         return new BulletConfig[] {g12_bp, g12_bp_magnum, g12_bp_slug, g12, g12_slug, g12_flechette,
-                g12_magnum, g12_explosive, g12_phosphorus};
+                g12_magnum, g12_explosive, g12_phosphorus, g12_anthrax};
     }
 
     /** The mutated name's translation key: 1.7 returned {@code getUnlocalizedName() + suffix}. */

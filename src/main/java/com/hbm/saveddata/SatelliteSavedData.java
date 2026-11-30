@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +45,9 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
             Codec.INT.optionalFieldOf("targetX").forGetter(e -> base(e, e.sat().targetX)),
             Codec.INT.optionalFieldOf("targetZ").forGetter(e -> base(e, e.sat().targetZ)),
             Codec.STRING.optionalFieldOf("tx").forGetter(e -> base(e, e.sat().tx)),
+            Codec.INT.optionalFieldOf("posX").forGetter(e -> base(e, e.sat().posX)),
+            Codec.INT.optionalFieldOf("posY").forGetter(e -> base(e, e.sat().posY)),
+            Codec.INT.optionalFieldOf("posZ").forGetter(e -> base(e, e.sat().posZ)),
             CompoundTag.CODEC.optionalFieldOf("extra")
                     .forGetter(e -> e.sat().extra.isEmpty() ? Optional.empty() : Optional.of(e.sat().extra)),
             DRIVE_CODEC.optionalFieldOf("driveInput")
@@ -54,9 +57,17 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
             ItemStacks.optionalCodec().listOf().optionalFieldOf("requestableSlots")
                     .forGetter(e -> e.sat().savesBaseData() && e.sat().requestableSlots.length > 0
                             ? Optional.of(slots(e.sat().requestableSlots)) : Optional.empty())
-    ).apply(i, (freq, sat, targetX, targetZ, tx, extra, driveInput, driveOutput, requestable) -> {
+    ).apply(i, (freq, sat, targetX, targetZ, tx, posX, posY, posZ, extra, driveInput, driveOutput, requestable) -> {
         sat.setTarget(targetX.orElse(0), targetZ.orElse(0));
         sat.tx = tx.orElse("");
+        // 1.7 gives a satellite saved before tracking radars a fresh position on load
+        if (posX.isPresent()) {
+            sat.posX = posX.get();
+            sat.posY = posY.orElse(0);
+            sat.posZ = posZ.orElse(0);
+        } else if (sat.savesBaseData()) {
+            sat.generateNewPositionInfo();
+        }
         sat.extra = extra.map(CompoundTag::copy).orElseGet(CompoundTag::new);
         sat.driveInput = driveInput.orElse(null);
         sat.driveOutput = driveOutput.orElse(null);
@@ -84,7 +95,8 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         return CODEC;
     }
 
-    public final Map<Integer, Satellite> sats = new HashMap<>();
+    /** In launch order, as 1.7's LinkedHashMap; a tracking radar picks from this order. */
+    public final Map<Integer, Satellite> sats = new LinkedHashMap<>();
 
     public static SatelliteSavedData get(ServerLevel level) {
         return CompatSavedData.get(level, ID, SatelliteSavedData::new, CODEC);

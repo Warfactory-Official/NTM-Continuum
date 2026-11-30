@@ -27,6 +27,9 @@ import com.hbm.items.armor.JetpackBreak;
 import com.hbm.items.armor.JetpackVectorized;
 import com.hbm.items.armor.JetpackBooster;
 import com.hbm.items.armor.JetpackGlider;
+import com.hbm.items.armor.JetpackPart;
+import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.IArmorDisableModel.EnumPlayerPart;
 import com.hbm.sound.ModSounds;
 import com.hbm.inventory.fluid.Fluids;
@@ -220,6 +223,17 @@ public final class ModArmorItems {
             jetpack("wings_murk", p -> new WingsMurk(true, p));
     public static final RegistryObject<WingsMurk> wings_limp =
             jetpack("wings_limp", p -> new WingsMurk(false, p));
+    /** 1.7 tabCombat; the port has no combat tab, so CONTROL as for regular armour. */
+    public static final RegistryObject<JetpackModular> jetpack_modular = REG.item("jetpack_modular",
+                    JetpackModular::new, p -> p.stacksTo(1)).tab(HbmTab.CONTROL)
+            .andThen(h -> ItemRendererDeclarations.model(h.path(), "jetpack_modular", "machine"));
+    public static final ItemFamily<EnumJetpackPart, JetpackPart> jetpack_part = ItemFamily.of(EnumJetpackPart.class,
+            e -> REG.item("jetpack_part_" + e.id(), p -> new JetpackPart(p, e), p -> p)
+                    .transform(Presets.sprite()).tab(HbmTab.CONTROL));
+
+    public static Item jetpack_part(EnumJetpackPart part) {
+        return jetpack_part.get(part);
+    }
 
     static {
         ModTabs.addTo(HbmTab.CONSUMABLES, bj_plate_jetpack);
@@ -412,7 +426,7 @@ public final class ModArmorItems {
 
         ArmorFSBPowered ncrpa = ncrpa_helmet.get();
         ncrpa.addEffect(Effects.instance(Effects.strength(), 20, 3)).enableVATS(true)
-                .setHasGeigerSound(true).setHasHardLanding(true)
+                .setHasGeigerSound(true).setHasHardLanding(true).setReinforcedChest()
                 .setStep(ModSounds.STEP_POWERED)
                 .setJump(ModSounds.STEP_POWERED)
                 .setFall(ModSounds.STEP_POWERED);

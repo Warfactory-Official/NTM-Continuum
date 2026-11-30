@@ -108,6 +108,11 @@ public final class AnvilConstructionTable extends RecipeSource<ConstructionRow> 
 
     private void registerConstruction() {
 
+        for (NTMMaterial mat : Mats.orderedList) {
+            ItemStack plate = PressTable.plateOf(mat);
+            if (plate != null && doesOreNameExist(MaterialShapes.INGOT, mat)) add(new AnvilConstructionRecipe(mat.ingot(), new AnvilOutput(plate)).setTier(3));
+        }
+
         add(new AnvilConstructionRecipe(IRON.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_iron.get()))).setTier(3));
         add(new AnvilConstructionRecipe(GOLD.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_gold.get()))).setTier(3));
         add(new AnvilConstructionRecipe(TI.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_titanium.get()))).setTier(3));
@@ -831,8 +836,8 @@ public final class AnvilConstructionTable extends RecipeSource<ConstructionRow> 
                         new AnvilOutput(ModPileBlocks.pile_rod.stack(EnumPileRod.PO210BE)),
                         }).setTier(2));
         add(new AnvilConstructionRecipe(
-                ZR.billet().count(3), new AnvilOutput[] {
-                        new AnvilOutput(ModPileBlocks.pile_rod.stack(EnumPileRod.ZR)),
+                ZR.billet().count(1), new AnvilOutput[] {
+                        new AnvilOutput(ModPileBlocks.pile_rod.stack(EnumPileRod.ZR, 3)),
                         }).setTier(2));
         add(new AnvilConstructionRecipe(
                 U.billet().count(3), new AnvilOutput[] {

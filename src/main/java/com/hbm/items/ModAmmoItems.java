@@ -110,6 +110,7 @@ public final class ModAmmoItems {
     public static final RegistryObject<Item> g12_magnum = REG.item("ammo_standard_g12_magnum").transform(Presets.sprite());
     public static final RegistryObject<Item> g12_explosive = REG.item("ammo_standard_g12_explosive").transform(Presets.sprite());
     public static final RegistryObject<Item> g12_phosphorus = REG.item("ammo_standard_g12_phosphorus").transform(Presets.sprite());
+    public static final RegistryObject<Item> g12_anthrax = REG.item("ammo_standard_g12_anthrax").transform(Presets.sprite());
     public static final RegistryObject<Item> g26_flare = REG.item("ammo_standard_g26_flare").transform(Presets.sprite());
     public static final RegistryObject<Item> g26_flare_supply = REG.item("ammo_standard_g26_flare_supply").transform(Presets.sprite());
     public static final RegistryObject<Item> g26_flare_weapon = REG.item("ammo_standard_g26_flare_weapon").transform(Presets.sprite());
@@ -222,7 +223,7 @@ public final class ModAmmoItems {
                 bmg50_sp, bmg50_fmj, bmg50_jhp, bmg50_ap, bmg50_du, bmg50_he, bmg50_sm,
                 b75, b75_inc, b75_exp,
                 g12_bp, g12_bp_magnum, g12_bp_slug, g12, g12_slug, g12_flechette, g12_magnum,
-                g12_explosive, g12_phosphorus,
+                g12_explosive, g12_phosphorus, g12_anthrax,
                 g26_flare, g26_flare_supply, g26_flare_weapon,
                 g40_he, g40_heat, g40_demo, g40_inc, g40_phosphorus,
                 rocket_micro, rocket_he, rocket_heat, rocket_demo, rocket_inc, rocket_phosphorus,

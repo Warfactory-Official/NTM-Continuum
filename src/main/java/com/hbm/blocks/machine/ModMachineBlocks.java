@@ -60,6 +60,7 @@ import com.hbm.blocks.network.RadioTorchCounter;
 import com.hbm.blocks.network.RadioTorchLogic;
 import com.hbm.blocks.network.RadioTorchReader;
 import com.hbm.blocks.network.RadioTorchReceiver;
+import com.hbm.blocks.network.RadioTorchRelay;
 import com.hbm.blocks.network.RadioTorchSender;
 import dev.golem.core.dejson.Shape;
 import net.minecraft.world.item.Item;
@@ -101,6 +102,13 @@ public final class ModMachineBlocks {
             "machine_satlink", MachineSatLink::new,
             p -> dummyable(p.strength(5.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()))
             .model(d -> d.models(Models.cubeAll("hbm:blocks/machine_satlinker_side")).states(Variants.simple()))
+            .loot(Loot.self())
+            .tag(BlockTag.PICKAXE);
+
+    public static final RegistryObject<MachineTrackingRadar> machine_tracking_radar = REG.<MachineTrackingRadar>block(
+            "machine_tracking_radar", MachineTrackingRadar::new,
+            p -> dummyable(p.strength(5.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()))
+            .transform(FOLDED)
             .loot(Loot.self())
             .tag(BlockTag.PICKAXE);
 
@@ -1254,6 +1262,7 @@ public final class ModMachineBlocks {
         ModTabs.addTo(HbmTab.MACHINES, machine_rtg_grey_item);
         tabItem(radsensor);
         tabItem(machine_satlink);
+        tabItem(HbmTab.MISSILES, machine_tracking_radar);
         tabItem(geiger);
         tabItem(cargo_elevator);
         tabItem(pa_source);
@@ -1264,7 +1273,7 @@ public final class ModMachineBlocks {
         tabItem(pa_detector);
         tabItem(red_cable);
         tabItem(creative_generator);
-        tabItem(machine_large_turbine);
+        REG.blockItem(machine_large_turbine);
         tabItem(machine_turbine_gas);
         tabItem(machine_turbofan);
         tabItem(machine_steam_engine);
@@ -1309,7 +1318,7 @@ public final class ModMachineBlocks {
          REG.blockItem(machine_uf6_tank);
          REG.blockItem(machine_puf6_tank);
          tabItem(machine_bigasstank);
-         tabItem(machine_bat9000);
+         REG.blockItem(machine_bat9000);
         tabItem(fluid_valve);
         tabItem(machine_drain);
         tabItem(machine_electric_furnace_off);
@@ -1395,8 +1404,8 @@ public final class ModMachineBlocks {
         tabItem(foundry_basin);
         tabItem(foundry_outlet);
         tabItem(foundry_slagtap);
-        tabItem(machine_difurnace_off);
-        tabItem(machine_difurnace_ext);
+        REG.blockItem(machine_difurnace_off);
+        REG.blockItem(machine_difurnace_ext);
         tabItem(HbmTab.MISSILES, launch_pad);
         tabItem(HbmTab.MISSILES, launchpad_soyuz);
         tabItem(HbmTab.MISSILES, launchpad_lambda);
@@ -1451,6 +1460,11 @@ public final class ModMachineBlocks {
             properties -> properties.strength(0.1F, 6.0F).sound(SoundType.WOOD)
                     .noCollision().noOcclusion())
             .transform(radioSteady("rtty_controller"));
+    public static final RegistryObject<RadioTorchRelay> radio_torch_relay = REG.block(
+            "radio_torch_relay", RadioTorchRelay::new,
+            properties -> properties.strength(0.1F, 6.0F).sound(SoundType.WOOD)
+                    .noCollision().noOcclusion())
+            .transform(radioSteady("rtty_relay"));
     public static final RegistryObject<RadioTelex> radio_telex = REG.block(
             "radio_telex", RadioTelex::new,
             properties -> properties.strength(3.0F, 6.0F).sound(SoundType.WOOD).instrument(NoteBlockInstrument.BASS).ignitedByLava().noOcclusion())
@@ -1469,6 +1483,7 @@ public final class ModMachineBlocks {
         radioItem("radio_torch_logic", radio_torch_logic, "rtty_logic_on");
         radioItem("radio_torch_counter", radio_torch_counter, "rtty_counter");
         radioItem("radio_torch_controller", radio_torch_controller, "rtty_controller");
+        radioItem("radio_torch_relay", radio_torch_relay, "rtty_relay");
         radioItem("radio_telex", radio_telex, null);
         radioItem("radio_autocal", radio_autocal, null);
     }

@@ -1,8 +1,8 @@
 package com.hbm.inventory.container;
 
 import com.hbm.inventory.ModMenus;
-import com.hbm.lib.Library;
 import com.hbm.tileentity.machine.oil.TileEntityMachineLiquefactor;
+import com.hbm.util.InventoryUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -67,15 +67,12 @@ public class ContainerLiquefactor extends AbstractContainerMenu {
             result = stack.copy();
             int invStart = MACHINE_SLOTS, invEnd = MACHINE_SLOTS + 36;
             if (index < invStart) {
-                if (!this.moveItemStackTo(stack, invStart, invEnd, true)) return ItemStack.EMPTY;
-            } else if (Library.isMachineUpgrade(stack)) {
-                if (!this.moveItemStackTo(stack, 2, 4, false)) return ItemStack.EMPTY;
-            } else if (Library.isBattery(stack)) {
-                if (!this.moveItemStackTo(stack, 1, 2, false)) return ItemStack.EMPTY;
-            } else {
-                if (!this.moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+                if (!InventoryUtil.mergeItemStack(this.slots, stack, invStart, invEnd, true)) return ItemStack.EMPTY;
+            } else if (!InventoryUtil.mergeItemStack(this.slots, stack, 0, invStart, false)) {
+                return ItemStack.EMPTY;
             }
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
+            slot.onTake(player, stack);
         }
         return result;
     }

@@ -12,16 +12,14 @@ import com.hbm.items.ModRBMKItems;
 import com.hbm.items.ModUpgradeItems;
 import com.hbm.items.ModWatzItems;
 import com.hbm.items.ModAbilityToolItems;
-import com.hbm.items.ModIngredientItems;
-import com.hbm.items.ModIngredientItems.PlateFuelType;
+import com.hbm.items.ModZirnoxItems;
 import com.hbm.items.ModPwrItems;
 import com.hbm.items.ModStorageDrumItems;
 import com.hbm.items.machine.EnumWatzType;
 import com.hbm.items.machine.ItemBreedingRod.BreedingRodType;
 import com.hbm.items.machine.ItemBreedingRod.RodSize;
-import com.hbm.items.machine.ItemDepletedFuel;
+import com.hbm.items.machine.ZirnoxFuel;
 import com.hbm.items.machine.ItemPWRFuel.EnumPWRFuel;
-import com.hbm.items.machine.ItemPlateFuel;
 import com.hbm.items.machine.ItemRBMKRod;
 import com.hbm.items.machine.ItemWatzPellet;
 import com.hbm.tileentity.machine.TileEntityMachineCyclotron;
@@ -116,7 +114,6 @@ public final class RcNuke2GameTests {
         BlockEntities.loadWithComponents(fresh, saved, level.registryAccess());
         helper.assertTrue(saved.equals(BlockEntities.save(fresh, level.registryAccess())), what + " does not round trip");
     }
-
 
     public static final int FUSION_PADDING = 24;
     public static final int WASTE_PADDING = 24;
@@ -229,7 +226,6 @@ public final class RcNuke2GameTests {
             }, helper::succeed);
         });
     }
-
 
     private static final int CYCLOTRON_PADDING = 12;
 
@@ -348,7 +344,6 @@ public final class RcNuke2GameTests {
         });
     }
 
-
     /**
      * One schrabidium pellet in a running Watz, against the 1.7 loop: burn = 1.5 x (2,000 + last reaction flux) / sqrt(heat + 100) x 10,
      * 20 heat a flux, 0.005 mud a flux, heat x 0.99 each tick.
@@ -426,7 +421,6 @@ public final class RcNuke2GameTests {
         });
     }
 
-
     /** Three MEU rods in the fixture reactor: flux, core and hull heat and progress every tick, from 1.7's formulas. */
     public static void pwrFuelRun(GameTestHelper helper) {
         TileEntityPWRController pwr = PwrGameTests.build(helper);
@@ -474,108 +468,6 @@ public final class RcNuke2GameTests {
         helper.succeed();
     }
 
-
-    private static void plates(TileEntityReactorResearch reactor, PlateFuelType type, int... slots) {
-        for (int slot : slots) reactor.inventory.setStackInSlot(slot, new ItemStack(ModIngredientItems.plateFuel(type)));
-    }
-
-    /**
-     * Pu-238/Be (passive 50) in slot 5 lights a U-235 plate (sqrt(flux) x 40 / 10) in slot 0 through the hex neighbours:
-     * dry, heat = 155 n - 56 (n ticks) and flux 78; the rest is checked against the float cooling formula with water.
-     */
-    public static void researchReactorRun(GameTestHelper helper) {
-        BlockPos c = GameTests.paddedCentre(8, 3);
-        FoldedTestSupport.assemble(helper, ModNuclearMiscBlocks.REACTOR_RESEARCH.get(), c);
-        TileEntityReactorResearch reactor = GameTestHelpers.blockEntity(helper, c, TileEntityReactorResearch.class);
-        plates(reactor, PlateFuelType.U235, 0);
-        plates(reactor, PlateFuelType.PU238BE, 5);
-        reactor.rodLevel = 1D;
-        reactor.targetLevel = 1D;
-        ItemStack pu = reactor.inventory.getStackInSlot(5);
-        int[] n = {0};
-        ticks(helper, 40, k -> {
-            int ran = ItemPlateFuel.getLifeTime(reactor.inventory.getStackInSlot(5)) / 50;
-            if (ran == n[0]) return;
-            n[0] = ran;
-            helper.assertTrue(reactor.heat == 155 * ran - 56, "heat " + reactor.heat + " after " + ran + " ticks, 1.7 " + (155 * ran - 56));
-            helper.assertTrue(reactor.totalFlux == (ran == 1 ? 50 : 78), "flux " + reactor.totalFlux);
-            helper.assertTrue(ItemPlateFuel.getLifeTime(reactor.inventory.getStackInSlot(0)) == 50 * (ran - 1),
-                    "u235 plate burnup " + ItemPlateFuel.getLifeTime(reactor.inventory.getStackInSlot(0)));
-        }, () -> {
-            helper.assertTrue(n[0] >= 30, "ran " + n[0] + " ticks");
-            // wet: 14 water blocks around it, 1.7: heat -= heat * 0.07 * water / 12 in float arithmetic
-            helper.setBlock(c.above(3), Blocks.WATER.defaultBlockState());
-            helper.setBlock(c.below(), Blocks.WATER.defaultBlockState());
-            for (Direction dir : Direction.Plane.HORIZONTAL) {
-                for (int i = 0; i < 3; i++) helper.setBlock(c.relative(dir).above(i), Blocks.WATER.defaultBlockState());
-            }
-            int[] heat = {reactor.heat};
-            int[] ran = {ItemPlateFuel.getLifeTime(reactor.inventory.getStackInSlot(5)) / 50};
-            int[] wet = {0};
-            ticks(helper, 40, k -> {
-                int now = ItemPlateFuel.getLifeTime(reactor.inventory.getStackInSlot(5)) / 50;
-                if (now == ran[0]) return;
-                ran[0] = now;
-                wet[0]++;
-                int h = heat[0] + 56 + 100;
-                byte water = 14;
-                h = (int) (h - h * (float) 0.07 * water / 12);
-                heat[0] = h;
-                helper.assertTrue(reactor.heat == h && reactor.water == 14, "wet heat " + reactor.heat + "/" + h + " water " + reactor.water);
-            }, () -> {
-                helper.assertTrue(wet[0] >= 30, "wet ran " + wet[0]);
-                roundTrip(helper, reactor, "research reactor");
-                helper.succeed();
-            });
-        });
-    }
-
-    /** Eight Pu-238/Be plates (400 flux) beside a breeder: 0.0025 x (400 / 200) progress a tick turns lithium into tritium. */
-    public static void reactorBreederRun(GameTestHelper helper) {
-        BlockPos c = GameTests.paddedCentre(8, 3);
-        FoldedTestSupport.assemble(helper, ModNuclearMiscBlocks.REACTOR_RESEARCH.get(), c);
-        FoldedTestSupport.assemble(helper, ModNuclearMiscBlocks.MACHINE_REACTOR_BREEDING.get(), c.east());
-        TileEntityReactorResearch reactor = GameTestHelpers.blockEntity(helper, c, TileEntityReactorResearch.class);
-        TileEntityMachineReactorBreeding breeder = GameTestHelpers.blockEntity(helper, c.east(), TileEntityMachineReactorBreeding.class);
-        plates(reactor, PlateFuelType.PU238BE, 0, 1, 2, 3, 4, 5, 6, 7);
-        reactor.rodLevel = 1D;
-        reactor.targetLevel = 1D;
-        helper.setBlock(c.above(3), Blocks.WATER.defaultBlockState());
-        helper.setBlock(c.below(), Blocks.WATER.defaultBlockState());
-        for (Direction dir : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.WEST}) {
-            for (int i = 0; i < 3; i++) helper.setBlock(c.relative(dir).above(i), Blocks.WATER.defaultBlockState());
-        }
-        ItemStack lithium = new ItemStack(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.LITHIUM));
-        breeder.inventory.setStackInSlot(0, lithium);
-        float[] mirror = {0F};
-        float[] last = {0F};
-        int[] steps = {0};
-        boolean[] done = {false};
-        ticks(helper, 260, k -> {
-            if (done[0]) return;
-            if (breeder.progress > last[0]) {
-                mirror[0] += 0.0025F * 2;
-                steps[0]++;
-                helper.assertTrue(breeder.flux == 400, "breeder flux " + breeder.flux);
-                helper.assertTrue(breeder.progress == mirror[0], "progress " + breeder.progress + " vs 1.7 " + mirror[0]);
-                last[0] = breeder.progress;
-            } else if (breeder.progress < last[0] || breeder.inventory.getStackInSlot(0).isEmpty()) {
-                mirror[0] += 0.0025F * 2;
-                steps[0]++;
-                helper.assertTrue(mirror[0] >= 1F, "finished early at " + mirror[0]);
-                helper.assertTrue(steps[0] >= 199 && steps[0] <= 201, "a 200 flux rod at 400 flux takes 200 ticks, took " + steps[0]);
-                helper.assertTrue(breeder.inventory.getStackInSlot(1).is(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.TRITIUM)),
-                        "tritium rod expected, got " + breeder.inventory.getStackInSlot(1));
-                done[0] = true;
-            }
-        }, () -> {
-            helper.assertTrue(done[0], "the lithium rod was never bred, progress " + breeder.progress);
-            roundTrip(helper, breeder, "reactor breeder");
-            helper.succeed();
-        });
-    }
-
-
     /**
      * 1.7 TileEntityWasteDrum: a hot item cools with chance 1 in 72,000 / water faces each tick, never without water; an RBMK
      * rod cools every tick and may only leave below 50 core and hull heat.
@@ -594,7 +486,7 @@ public final class RcNuke2GameTests {
             helper.setBlock(at, ModMachineBlocks.machine_waste_drum.get().defaultBlockState());
             drums[i] = GameTestHelpers.blockEntity(helper, at, TileEntityWasteDrum.class);
             for (int slot = 0; slot < 12; slot++) {
-                drums[i].inventory.setStackInSlot(slot, ItemDepletedFuel.makeHot(ModNuclearMiscItems.WASTE_PLATE_U235.get(), 1));
+                drums[i].inventory.setStackInSlot(slot, ModZirnoxItems.hotWaste(ZirnoxFuel.U235, 1));
             }
         }
         BlockPos dryAt = base.offset(16, 0, 2);
@@ -602,7 +494,7 @@ public final class RcNuke2GameTests {
         helper.setBlock(dryAt, ModMachineBlocks.machine_waste_drum.get().defaultBlockState());
         TileEntityWasteDrum dry = GameTestHelpers.blockEntity(helper, dryAt, TileEntityWasteDrum.class);
         for (int slot = 0; slot < 12; slot++) {
-            dry.inventory.setStackInSlot(slot, ItemDepletedFuel.makeHot(ModNuclearMiscItems.WASTE_PLATE_U235.get(), 1));
+            dry.inventory.setStackInSlot(slot, ModZirnoxItems.hotWaste(ZirnoxFuel.U235, 1));
         }
         BlockPos rodAt = base.offset(16, 0, 0);
         helper.setBlock(rodAt, ModMachineBlocks.machine_waste_drum.get().defaultBlockState());
@@ -628,7 +520,7 @@ public final class RcNuke2GameTests {
                     ItemStack stack = drum.inventory.getStackInSlot(slot);
                     if (!FuelPoolRecipes.isHot(stack)) {
                         cooled++;
-                        helper.assertTrue(stack.is(ModNuclearMiscItems.WASTE_PLATE_U235.get()), "cooled form is the cold plate, got " + stack);
+                        helper.assertTrue(stack.is(ModZirnoxItems.waste(ZirnoxFuel.U235)), "cooled form is the cold waste, got " + stack);
                     }
                 }
             }
@@ -643,12 +535,12 @@ public final class RcNuke2GameTests {
 
     /** The FuelPool cooling table and the invulnerable, never-despawning dropped waste. */
     public static void wasteItems(GameTestHelper helper) {
-        ItemStack hot = ItemDepletedFuel.makeHot(ModNuclearMiscItems.WASTE_PLATE_PU238BE.get(), 3);
-        helper.assertTrue(FuelPoolRecipes.isHot(hot), "hot plate waste is a pool key");
+        ItemStack hot = ModZirnoxItems.hotWaste(ZirnoxFuel.PLUTONIUM, 3);
+        helper.assertTrue(FuelPoolRecipes.isHot(hot), "hot ZIRNOX waste is a pool key");
         ItemStack cold = FuelPoolRecipes.cool(hot);
-        helper.assertTrue(cold.is(ModNuclearMiscItems.WASTE_PLATE_PU238BE.get()) && cold.getCount() == 3 && !FuelPoolRecipes.isHot(cold),
-                "cooling keeps the count and turns the plate cold");
-        helper.assertTrue(FuelPoolRecipes.cool(cold).isEmpty(), "a cold plate is not a key");
+        helper.assertTrue(cold.is(ModZirnoxItems.waste(ZirnoxFuel.PLUTONIUM)) && cold.getCount() == 3 && !FuelPoolRecipes.isHot(cold),
+                "cooling keeps the count and turns the waste cold");
+        helper.assertTrue(FuelPoolRecipes.cool(cold).isEmpty(), "cold waste is not a key");
         for (EnumPWRFuel fuel : EnumPWRFuel.values()) {
             ItemStack rod = new ItemStack(ModPwrItems.hot(fuel));
             helper.assertTrue(FuelPoolRecipes.isHot(rod) && FuelPoolRecipes.cool(rod).is(ModPwrItems.depleted(fuel)),
@@ -696,7 +588,6 @@ public final class RcNuke2GameTests {
         helper.assertTrue(failures.isEmpty(), "waste drop protection mismatches: " + failures);
         helper.succeed();
     }
-
 
     /** 1.7: start on a 20 tick boundary, 0.005 a tick down (200 ticks), swap, 40 tick delay, 200 ticks back up. */
     public static void rbmkAutoloaderRun(GameTestHelper helper) {
@@ -776,7 +667,6 @@ public final class RcNuke2GameTests {
             helper.succeed();
         });
     }
-
 
     private static int consoleIndex(int dx, int dz) {
         return (dz + 7) * 15 + dx + 7;
@@ -879,8 +769,7 @@ public final class RcNuke2GameTests {
         });
     }
 
-
-    /** A hopper above feeds the research reactor's single 1.7 input slot and no other; the breeder takes one rod. */
+    /** The retired research reactor takes nothing from a hopper; the breeder takes one rod. */
     public static void reactorHoppers(GameTestHelper helper) {
         BlockPos c = GameTests.paddedCentre(10, 3);
         FoldedTestSupport.assemble(helper, ModNuclearMiscBlocks.REACTOR_RESEARCH.get(), c);
@@ -889,8 +778,7 @@ public final class RcNuke2GameTests {
         TileEntityMachineReactorBreeding breeder = GameTestHelpers.blockEntity(helper, c.east(4), TileEntityMachineReactorBreeding.class);
         helper.setBlock(c.above(3), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
         HopperBlockEntity rr = GameTestHelpers.blockEntity(helper, c.above(3), HopperBlockEntity.class);
-        rr.setItem(0, new ItemStack(ModIngredientItems.plateFuel(PlateFuelType.U235)));
-        rr.setItem(1, new ItemStack(ModIngredientItems.plateFuel(PlateFuelType.MOX)));
+        rr.setItem(0, new ItemStack(Items.IRON_INGOT));
         helper.setBlock(c.east(4).above(3), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
         HopperBlockEntity feed = GameTestHelpers.blockEntity(helper, c.east(4).above(3), HopperBlockEntity.class);
         feed.setItem(0, new ItemStack(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.LITHIUM)));
@@ -898,10 +786,8 @@ public final class RcNuke2GameTests {
         helper.setBlock(c.east(4).below(2), Blocks.CHEST.defaultBlockState());
         breeder.inventory.setStackInSlot(1, new ItemStack(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.TRITIUM)));
         ticks(helper, 80, k -> {}, () -> {
-            helper.assertTrue(reactor.inventory.getStackInSlot(0).getItem() instanceof ItemPlateFuel, "the first plate reaches slot 0, got "
-                    + reactor.inventory.getStackInSlot(0));
-            for (int i = 1; i < 12; i++) helper.assertTrue(reactor.inventory.getStackInSlot(i).isEmpty(), "1.7 lets automation fill slot 0 only, slot " + i);
-            helper.assertTrue(!rr.isEmpty(), "the second plate has nowhere to go and stays in the hopper");
+            for (int i = 0; i < 12; i++) helper.assertTrue(reactor.inventory.getStackInSlot(i).isEmpty(), "1.7 lets automation fill no slot, slot " + i);
+            helper.assertTrue(!rr.isEmpty(), "the item has nowhere to go and stays in the hopper");
             helper.assertTrue(breeder.inventory.getStackInSlot(0).is(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.LITHIUM)),
                     "the breeder takes the rod into slot 0");
             Container chest = GameTestHelpers.blockEntity(helper, c.east(4).below(2), ChestBlockEntity.class);
@@ -926,7 +812,6 @@ public final class RcNuke2GameTests {
             helper.succeed();
         });
     }
-
 
     private static void useTool(GameTestHelper helper, Player player, ItemStack tool, BlockPos at) {
         BlockPos abs = helper.absolutePos(at);

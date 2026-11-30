@@ -2,7 +2,6 @@ package com.hbm.api.data;
 
 import com.hbm.Constants;
 import com.hbm.config.MachineConfig;
-import com.hbm.items.machine.ItemPlateFuel;
 import com.hbm.items.machine.ItemRBMKRod.EnumBurnFunc;
 import com.hbm.items.machine.ItemRBMKRod.EnumDepleteFunc;
 import com.hbm.items.machine.ItemRBMKRod.NType;
@@ -197,22 +196,6 @@ public final class ReactorDataMaps {
     }
 
     public static final DataMap<Item, BatteryPack> BATTERY_PACK = item("battery_pack", BatteryPack.CODEC);
-
-    /**
-     * A research-reactor plate (1.7 {@code ItemPlateFuel} constructor arguments, {@code ModIngredientItems.PlateFuelType}):
-     * lifetime in reaction events, the reaction curve (one of 1.7's five, {@code ItemPlateFuel.FunctionEnum}) and the
-     * reactivity.
-     */
-    public record PlateFuel(int lifeTime, ItemPlateFuel.FunctionEnum function, int reactivity) {
-        public static final Codec<PlateFuel> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.INT.fieldOf("life_time").forGetter(PlateFuel::lifeTime),
-                Codec.STRING.xmap(ItemPlateFuel.FunctionEnum::valueOf,
-                        ItemPlateFuel.FunctionEnum::name).fieldOf("function").forGetter(PlateFuel::function),
-                Codec.INT.fieldOf("reactivity").forGetter(PlateFuel::reactivity)
-        ).apply(i, PlateFuel::new));
-    }
-
-    public static final DataMap<Item, PlateFuel> PLATE_FUEL = item("plate_fuel", PlateFuel.CODEC);
 
     /** Loads the class at mod construction (from {@link HbmDataMaps#declare()}). */
     public static void declare() {}

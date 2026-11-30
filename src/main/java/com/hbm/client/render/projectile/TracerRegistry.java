@@ -49,7 +49,8 @@ public final class TracerRegistry {
             id("flame_topaz_gas"), id("flame_topaz_napalm"), id("flame_topaz_balefire"),
             id("flame_daybreaker_diesel"), id("flame_daybreaker_gas"), id("flame_daybreaker_napalm"),
             id("flame_daybreaker_balefire"), id("rocket_he"),
-            id("rocket_heat"), id("rocket_demo"), id("rocket_inc"), id("rocket_phosphorus"));
+            id("rocket_heat"), id("rocket_demo"), id("rocket_inc"), id("rocket_phosphorus"),
+            id("g12_shredder_anthrax"));
     private static boolean initialized;
 
     private TracerRegistry() {}
@@ -118,12 +119,13 @@ public final class TracerRegistry {
         register(flechette, "g12_flechette", "g12_sub_flechette");
         register(ap, "m357_ap", "m44_ap", "p9_ap", "p22_ap", "r556_ap", "r762_ap", "bmg50_ap", "p45_ap",
                 "b75", "b75_inc", "coil_tungsten", "coil_ferrouranium", "g12_phosphorus",
-                "g12_sub_phosphorus", "g10_du");
+                "g12_sub_phosphorus", "g10_du", "rebar");
         register(express, "m357_express", "m44_express", "g12_explosive", "g12_sub_explosive", "b75_exp");
-        register(du, "p45_du", "r762_du", "bmg50_du");
+        register(du, "p45_du", "r762_du", "bmg50_du", "g12_anthrax", "g12_sub_anthrax");
         register(he, "g10_explosive", "bmg50_he", "r762_he");
         register(streak(), "g10_jade");
         register(smoke, "bmg50_sm");
+        register(swordBeam(), "bullet_config_swordbeam");
         register(black, "bmg50_black");
         register(fragmentation, "grenade_fragmentation", "grenade_pellets", "grenade_pellets_heavy");
         register(legendary, "m44_equestrian_pip", "m44_equestrian_mn7", "g12_equestrian_bj", "g12_equestrian_tkr",
@@ -133,7 +135,8 @@ public final class TracerRegistry {
                 pose -> pose.mulPose(Axis.ZP.rotationDegrees(90F))), "folly_nuke");
         register(model("models/projectiles/projectiles.obj", "textures/models/projectiles/grenade.png", "Grenade", 0.25F,
                 pose -> pose.mulPose(Axis.ZP.rotationDegrees(90F))), "nuke_tots", "g40_he", "g40_heat", "g40_demo",
-                "g40_inc", "g40_phosphorus", "shell_normal", "shell_explosive", "shell_ap", "shell_du", "shell_w9");
+                "g40_inc", "g40_phosphorus", "shell_normal", "shell_explosive", "shell_ap", "shell_du", "shell_w9",
+                "hell_pellet");
         register(model("models/weapons/fatman.obj", "textures/models/weapons/fatman_mininuke.png", "MiniNuke", 0.125F,
                 pose -> { pose.mulPose(Axis.YN.rotationDegrees(90F)); pose.translate(0F, -1F, 1F); }),
                 "nuke_standard", "nuke_demo", "nuke_high");
@@ -177,6 +180,7 @@ public final class TracerRegistry {
         registerBeam(purple, "energy_lacunae", "energy_lacunae_overcharge", "energy_lacunae_ir");
         registerBeam(red, "energy_las", "energy_las_overcharge", "energy_las_ir", "grenade_laser");
         registerBeam(emerald, "energy_emerald", "energy_emerald_overcharge", "energy_emerald_ir");
+        registerBeam(laser(0x20, 0x10, 0x00, 6, 0.05F), "laser");
         registerBeam(fadingBolt(0xAAD2E5, 0xFFFFFF), "ni4ni_arc");
         registerBeam(tesla(false), "energy_tesla", "energy_tesla_overcharge", "energy_tesla_ir");
         // 1.7 GunFactoryClient: setRendererBulkBeam(RENDER_LIGHTNING_SUB, energy_tesla_ir_sub, TileEntityBatterySocket.discharge)
@@ -387,6 +391,16 @@ public final class TracerRegistry {
         };
     }
 
+    /** 1.7 {@code RENDER_SWORD_BEAM}: a wide fullbright ribbon blinking orange and blue every 125 ms. */
+    private static BulletTracer swordBeam() {
+        return (state, pose, sink) -> {
+            if (state.length <= 0D) return;
+            boolean blink = System.currentTimeMillis() % 250 < 125;
+            bulletStandard(pose, sink, (float) state.length, blink ? 0xFF8000 : 0x0080FF, blink ? 0xFFD0B0 : 0xB0D0FF,
+                    0xF000F0, 0.0625F, 0.03125F);
+        };
+    }
+
     public static BulletTracer ribbon(int dark, int light, boolean fullbright) {
         return (state, pose, sink) -> {
             if (state.length <= 0D) return;
@@ -399,31 +413,36 @@ public final class TracerRegistry {
      * {@code GL_LIGHTING} off. A lit type shades it by its normal, which points down once the bullet is turned.
      */
     private static void bulletStandard(PoseStack pose, SubmitSink sink, float end, int dark, int light, int packed) {
+        bulletStandard(pose, sink, end, dark, light, packed, 0.03125F, 0.0078125F);
+    }
+
+    private static void bulletStandard(PoseStack pose, SubmitSink sink, float end, int dark, int light, int packed,
+                                       float f, float b) {
         sink.submitCustomGeometry(pose, CompatRenderTypes.flatCutout(WHITE), (p, buffer) -> {
-            ribbonVertex(buffer, p, end, 0.0078125F, -0.0078125F, 0F, 1F, dark, packed);
-            ribbonVertex(buffer, p, end, 0.0078125F, 0.0078125F, 0F, 0F, dark, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, 0.03125F, 1F, 0F, light, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, -0.03125F, 1F, 1F, light, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, -0.0078125F, 0F, 1F, dark, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, 0.0078125F, 0F, 0F, dark, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, 0.03125F, 1F, 0F, light, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, -0.03125F, 1F, 1F, light, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, 0.0078125F, 0F, 0F, dark, packed);
-            ribbonVertex(buffer, p, end, 0.0078125F, 0.0078125F, 0F, 0F, dark, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, 0.03125F, 1F, 0F, light, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, 0.03125F, 1F, 1F, light, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, -0.0078125F, 0F, 1F, dark, packed);
-            ribbonVertex(buffer, p, end, 0.0078125F, -0.0078125F, 0F, 1F, dark, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, -0.03125F, 1F, 0F, light, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, -0.03125F, 1F, 1F, light, packed);
-            ribbonVertex(buffer, p, end, 0.0078125F, 0.0078125F, 0F, 0F, dark, packed);
-            ribbonVertex(buffer, p, end, 0.0078125F, -0.0078125F, 0F, 1F, dark, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, -0.0078125F, 1F, 1F, dark, packed);
-            ribbonVertex(buffer, p, end, -0.0078125F, 0.0078125F, 1F, 0F, dark, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, 0.03125F, 0F, 0F, light, packed);
-            ribbonVertex(buffer, p, 0F, 0.03125F, -0.03125F, 0F, 1F, light, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, -0.03125F, 1F, 1F, light, packed);
-            ribbonVertex(buffer, p, 0F, -0.03125F, 0.03125F, 1F, 0F, light, packed);
+            ribbonVertex(buffer, p, end, b, -b, 0F, 1F, dark, packed);
+            ribbonVertex(buffer, p, end, b, b, 0F, 0F, dark, packed);
+            ribbonVertex(buffer, p, 0F, f, f, 1F, 0F, light, packed);
+            ribbonVertex(buffer, p, 0F, f, -f, 1F, 1F, light, packed);
+            ribbonVertex(buffer, p, end, -b, -b, 0F, 1F, dark, packed);
+            ribbonVertex(buffer, p, end, -b, b, 0F, 0F, dark, packed);
+            ribbonVertex(buffer, p, 0F, -f, f, 1F, 0F, light, packed);
+            ribbonVertex(buffer, p, 0F, -f, -f, 1F, 1F, light, packed);
+            ribbonVertex(buffer, p, end, -b, b, 0F, 0F, dark, packed);
+            ribbonVertex(buffer, p, end, b, b, 0F, 0F, dark, packed);
+            ribbonVertex(buffer, p, 0F, f, f, 1F, 0F, light, packed);
+            ribbonVertex(buffer, p, 0F, -f, f, 1F, 1F, light, packed);
+            ribbonVertex(buffer, p, end, -b, -b, 0F, 1F, dark, packed);
+            ribbonVertex(buffer, p, end, b, -b, 0F, 1F, dark, packed);
+            ribbonVertex(buffer, p, 0F, f, -f, 1F, 0F, light, packed);
+            ribbonVertex(buffer, p, 0F, -f, -f, 1F, 1F, light, packed);
+            ribbonVertex(buffer, p, end, b, b, 0F, 0F, dark, packed);
+            ribbonVertex(buffer, p, end, b, -b, 0F, 1F, dark, packed);
+            ribbonVertex(buffer, p, end, -b, -b, 1F, 1F, dark, packed);
+            ribbonVertex(buffer, p, end, -b, b, 1F, 0F, dark, packed);
+            ribbonVertex(buffer, p, 0F, f, f, 0F, 0F, light, packed);
+            ribbonVertex(buffer, p, 0F, f, -f, 0F, 1F, light, packed);
+            ribbonVertex(buffer, p, 0F, -f, -f, 1F, 1F, light, packed);
+            ribbonVertex(buffer, p, 0F, -f, f, 1F, 0F, light, packed);
         });
     }
 
@@ -502,6 +521,10 @@ public final class TracerRegistry {
     }
 
     public static BeamTracer laser(int r, int g, int b) {
+        return laser(r, g, b, 4, 0.025F);
+    }
+
+    public static BeamTracer laser(int r, int g, int b, int layers, float thickness) {
         return (state, pose, sink) -> {
             if (state.length <= 0D) return;
             float age = fade(state);
@@ -509,7 +532,7 @@ public final class TracerRegistry {
             pose.pushPose();
             alongBeam(state, pose);
             pose.scale(age / 2F + 0.5F, 1F, age / 2F + 0.5F);
-            beam(state, pose, sink, (int) (state.age / 3F), 0F, color, 4, 0.025F);
+            beam(state, pose, sink, (int) (state.age / 3F), 0F, color, layers, thickness);
             pose.popPose();
         };
     }

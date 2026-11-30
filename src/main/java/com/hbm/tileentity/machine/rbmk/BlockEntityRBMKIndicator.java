@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.rbmk;
 
+import com.hbm.api.redstoneoverradio.IRORInteractive;
 import com.hbm.interfaces.IControlReceiver;
 import com.hbm.tileentity.ModRBMKBlockEntities;
 import com.hbm.tileentity.TileEntityLoadedBase;
@@ -73,7 +74,7 @@ public class BlockEntityRBMKIndicator extends TileEntityLoadedBase implements IC
             int sigVal = 0;
             if (chan != null && chan.timeStamp < level.getGameTime() - 1) chan = null;
             if (chan != null && chan.signal != null) {
-                try { sigVal = Integer.parseInt(chan.signal.toString()); } catch (Exception ignored) { }
+                try { sigVal = IRORInteractive.parseInt(chan.signal.toString()); } catch (Exception ignored) { }
                 decideLight(sigVal);
             } else if (polling) {
                 decideLight(0);

@@ -1,0 +1,21 @@
+{
+	"name": "Carbon Dioxide",
+	"icon": [
+		"hbm:fluid_icon",
+		1,
+		"hbm:carbondioxide"
+	],
+	"trigger": [
+		[
+			"hbm:fluid_icon",
+			1,
+			"hbm:carbondioxide"
+		]
+	],
+	"title": {
+		"en_us": "Carbon Dioxide"
+	},
+	"content": {
+		"en_us": "Inert gas, created as a byproduct from some processes, or directly in a chemical plant from [[natural gas|Natural Gas]]. Used primarily as a coolant in the [[ZIRNOX]]."
+	}
+}

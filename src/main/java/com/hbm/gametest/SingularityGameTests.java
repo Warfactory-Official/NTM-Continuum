@@ -87,14 +87,12 @@ public final class SingularityGameTests {
     public static void init() {}
 
     public static void registrationAndRecipes(GameTestHelper helper) {
-        for (String id : new String[] {"cell", "singularity", "singularity_counter_resonant",
-                "singularity_super_heated", "black_hole", "singularity_spark", "pellet_antimatter"}) {
+        for (String id : new String[] {"cell", "singularity_proto", "singularity_standard",
+                "singularity_bhole", "singularity_spark", "pellet_antimatter"}) {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Ids.of(Constants.MOD_ID, id)),
                     "missing singularity dependency item " + id);
         }
-        for (String id : new String[] {"singularity", "singularity_counter_resonant",
-                "singularity_super_heated", "black_hole", "singularity_spark", "singularity_spark_1",
-                "pellet_antimatter", "dns_plate"}) {
+        for (String id : new String[] {"pellet_antimatter", "dns_plate", "ams_core_sing", "missile_bhole"}) {
             helper.assertTrue(Recipes.hasRecipe(helper.getLevel(), Constants.MOD_ID, id),
                     "missing production recipe " + id);
         }
@@ -216,7 +214,7 @@ public final class SingularityGameTests {
     }
 
     public static void dropTick(GameTestHelper helper) {
-        droppedField(helper, ModSingularityItems.black_hole.get(), EntityBlackHole.class, 1.5F);
+        droppedField(helper, ModSingularityItems.singularity_bhole.get(), EntityBlackHole.class, 1.5F);
     }
 
     public static void digammaDropTick(GameTestHelper helper) {
@@ -383,19 +381,10 @@ public final class SingularityGameTests {
                         && ModSingularityItems.cell.get().getFill(cells) == 1_000,
                 "antimatter barrel did not fill component-backed cells from networked AMAT");
 
-        // 1.7 CraftingManager:325 builds the singularity from anti-schrabidium cells, not antimatter
-        // Network AMAT cells must be refused, component ASCHRAB cells accepted.
-        ItemStack amatResult = Recipes.craftingResult(helper.getLevel(), 3, 3,
-                singularityGrid(cells.copyWithCount(1))).orElse(ItemStack.EMPTY);
-        helper.assertTrue(amatResult.isEmpty(), "antimatter cells must not assemble the singularity (1.7 uses ASCHRAB)");
+        // 1.7 makes singularities from super dense matter in the 0G assembler; no grid builds one
         List<ItemStack> grid = singularityGrid(ItemCell.getFullCell(Fluids.ASCHRAB, 1));
-        ItemStack result = Recipes.craftingResult(helper.getLevel(), 3, 3, grid).orElse(ItemStack.EMPTY);
-        List<ItemStack> remainders = Recipes.craftingRemainders(helper.getLevel(), 3, 3, grid)
-                .orElse(List.of());
-        helper.assertTrue(result.is(ModSingularityItems.singularity.get()) && remainders.size() == 9
-                        && remainders.get(1).is(ModSingularityItems.cell.get())
-                        && ItemCell.isEmptyCell(remainders.get(1)),
-                "component anti-schrabidium cells did not assemble the singularity recipe");
+        helper.assertTrue(Recipes.craftingResult(helper.getLevel(), 3, 3, grid).orElse(ItemStack.EMPTY).isEmpty(),
+                "the old anti-schrabidium singularity grid must not craft");
         helper.succeed();
     }
 

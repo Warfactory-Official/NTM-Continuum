@@ -227,8 +227,6 @@ public final class ModShapedRecipes {
         shaped(NS, "bj_plate", ItemIds.bj_plate, rows("N N", "MSM", "NCN"),
                 "N", ItemIds.plate_armor_lunar, "M", ItemIds.motor_desh, "S", ItemIds.starmetal_plate,
                 "C", ItemIds.circuit_advanced);
-        shaped(NS, "black_hole", ItemIds.black_hole, rows("SSS", "SCS", "SSS"),
-                "C", ItemIds.singularity, "S", ItemIds.crystal_xen);
         shaped(NS, "blade_titanium", ItemIds.blade_titanium, 2, rows("TP", "TP", "TT"),
                 "P", TagIds.plates_titanium, "T", TagIds.ingots_titanium);
         shaped(NS, "blades_desh", ItemIds.blades_desh, rows(" P ", "PBP", " P "),
@@ -1293,6 +1291,8 @@ public final class ModShapedRecipes {
                 "G", VanillaIds.glowstone_dust, "R", VanillaIds.redstone_torch, "I", ItemIds.circuit_vacuum_tube);
         shaped(NS, "radio_torch_receiver", ItemIds.radio_torch_receiver, 4, rows("G", "R", "I"),
                 "G", VanillaIds.glowstone_dust, "R", VanillaIds.redstone_torch, "I", TagIds.ingots_iron);
+        shaped(NS, "radio_torch_relay", ItemIds.radio_torch_relay, 4, rows("G", "R", "I"),
+                "G", VanillaIds.glowstone_dust, "R", VanillaIds.redstone_torch, "I", ItemIds.circuit_basic);
         shaped(NS, "radio_torch_sender", ItemIds.radio_torch_sender, 4, rows("G", "R", "I"),
                 "G", VanillaIds.glowstone_dust, "R", VanillaIds.redstone_torch, "I", TagIds.gems_quartz);
         shaped(NS, "rbmk_absorber", ItemIds.rbmk_absorber, rows("GGG", "GRG", "GGG"),
@@ -1441,16 +1441,6 @@ public final class ModShapedRecipes {
                 "G", TagIds.plates_gold, "P", TagIds.ingots_any_plastic);
         shaped(NS, "shimmer_head", ItemIds.shimmer_head, rows("SSS", "DTD", "SSS"),
                 "S", TagIds.ingots_steel, "D", TagIds.storage_blocks_desh, "T", TagIds.storage_blocks_tungsten);
-        shaped(NS, "singularity_counter_resonant", ItemIds.singularity_counter_resonant, rows("CTC", "TST", "CTC"),
-                "C", TagIds.plates_combine_steel, "T", TagIds.ingots_magnetized_tungsten, "S", ItemIds.singularity);
-        shaped(NS, "singularity_spark", ItemIds.singularity_spark, rows("XAX", "BCB", "XAX"),
-                "X", ItemIds.plate_dineutronium, "A", ItemIds.singularity_counter_resonant,
-                "B", ItemIds.singularity_super_heated, "C", ItemIds.black_hole);
-        shaped(NS, "singularity_spark_1", ItemIds.singularity_spark, rows("XBX", "ACA", "XBX"),
-                "X", ItemIds.plate_dineutronium, "A", ItemIds.singularity_counter_resonant,
-                "B", ItemIds.singularity_super_heated, "C", ItemIds.black_hole);
-        shaped(NS, "singularity_super_heated", ItemIds.singularity_super_heated, rows("CTC", "TST", "CTC"),
-                "C", TagIds.plates_saturnite, "T", ItemIds.powder_power, "S", ItemIds.singularity);
         shaped(NS, "siphon", ItemIds.siphon, rows(" GR", " GR", " G "),
                 "G", VanillaIds.glass, "R", TagIds.ingots_any_rubber);
         shaped(NS, "solar_mirror", ItemIds.solar_mirror, 3, rows("AAA", " B ", "SSS"),

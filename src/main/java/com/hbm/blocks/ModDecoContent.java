@@ -298,7 +298,7 @@ public final class ModDecoContent {
     /**
      * Red Room brick: no creative tab, no drop, blast resistance 10,000. The marked face follows the six-way
      * facing; up/down use the "_top" icon set. plain=true is 1.7 meta 6 (no marked face, brick_base all round),
-     * set only by the keyhole rooms.
+     * set only by the keyhole rooms; shaft=true is 1.7 meta 15, drawn the same.
      */
     public static final RegistryObject<BlockRedBrick> brick_red = REG.block("brick_red", BlockRedBrick::new,
                     p -> p.requiresCorrectToolForDrops().strength(0.0F, 6000.0F))
@@ -309,7 +309,7 @@ public final class ModDecoContent {
                                     .and("west", "hbm:blocks/brick_base").and("east", "hbm:blocks/brick_base")))
                             .and("_top", Models.cubeBottomTop("hbm:blocks/brick_base", "hbm:blocks/brick_base", "hbm:blocks/brick_red_top"))
                             .and("_plain", Models.cubeAll("hbm:blocks/brick_base")))
-                    .states(Variants.of(Set.of("facing", "plain"), redBrickStates()))
+                    .states(Variants.of(Set.of("facing", "plain", "shaft"), redBrickStates()))
                     .blockItemDirect())
             // 1.7: drops nothing, but a plain cube without a tile entity, so silk touch keeps it
             .loot(Loot.silkTouchOnly()).tag(BlockTag.PICKAXE);
@@ -438,6 +438,12 @@ public final class ModDecoContent {
             // 1.7 BlockDirt: one dirt, no fortune; silk touch keeps the block
             .loot(Loot.oreNoFortune("minecraft:dirt", 1, 1))
             .tag(BlockTag.SHOVEL);
+    /** 1.7 {@code dirt} metadata 0 ({@code DirtType.SWAMP}): bog dirt, generated in swamps and milled in the rock mill. */
+    public static final RegistryObject<Block> dirt_swamp = plain("dirt_swamp", Block::new,
+            p -> p.strength(5.0F, 5.0F).sound(SoundType.GRAVEL), HbmTab.RESOURCES)
+            .transform(Presets.cubeAll("hbm:blocks/dirt.swamp"))
+            .loot(Loot.self())
+            .tag(BlockTag.SHOVEL);
     public static final RegistryObject<BlockImpactDirt> impact_dirt = plain("impact_dirt", BlockImpactDirt::new,
             p -> p.strength(0.5F).sound(SoundType.GRAVEL).randomTicks(), HbmTab.BLOCKS)
             .transform(Presets.cubeAll("hbm:blocks/waste_earth_bottom"))
@@ -530,14 +536,16 @@ public final class ModDecoContent {
 
     private static Map<String, List<Placement>> redBrickStates() {
         Map<String, List<Placement>> redBrick = new LinkedHashMap<>();
-        redBrick.put("facing=up,plain=false", List.of(Placement.model("_top")));
-        redBrick.put("facing=down,plain=false", List.of(Placement.model("_top").plus(Placement.rotated(180, 0, false))));
-        redBrick.put("facing=north,plain=false", List.of(Placement.NONE));
-        redBrick.put("facing=east,plain=false", List.of(Placement.rotated(0, 90, false)));
-        redBrick.put("facing=south,plain=false", List.of(Placement.rotated(0, 180, false)));
-        redBrick.put("facing=west,plain=false", List.of(Placement.rotated(0, 270, false)));
+        redBrick.put("facing=up,plain=false,shaft=false", List.of(Placement.model("_top")));
+        redBrick.put("facing=down,plain=false,shaft=false", List.of(Placement.model("_top").plus(Placement.rotated(180, 0, false))));
+        redBrick.put("facing=north,plain=false,shaft=false", List.of(Placement.NONE));
+        redBrick.put("facing=east,plain=false,shaft=false", List.of(Placement.rotated(0, 90, false)));
+        redBrick.put("facing=south,plain=false,shaft=false", List.of(Placement.rotated(0, 180, false)));
+        redBrick.put("facing=west,plain=false,shaft=false", List.of(Placement.rotated(0, 270, false)));
         for (String facing : new String[]{"up", "down", "north", "east", "south", "west"}) {
-            redBrick.put("facing=" + facing + ",plain=true", List.of(Placement.model("_plain")));
+            redBrick.put("facing=" + facing + ",plain=true,shaft=false", List.of(Placement.model("_plain")));
+            redBrick.put("facing=" + facing + ",plain=false,shaft=true", List.of(Placement.model("_plain")));
+            redBrick.put("facing=" + facing + ",plain=true,shaft=true", List.of(Placement.model("_plain")));
         }
         return redBrick;
     }

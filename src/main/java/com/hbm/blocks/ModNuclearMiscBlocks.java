@@ -89,11 +89,11 @@ public final class ModNuclearMiscBlocks {
 
     public static final RegistryObject<BlockItem> MACHINE_RADIOLYSIS_ITEM = REG.blockItem(
             MACHINE_RADIOLYSIS, Compat::blockDescription).tab(HbmTab.MACHINES);
+    // machine_reactor, machine_reactor_small and machine_controller: 1.7 setCreativeTab(null)
     public static final RegistryObject<BlockItem> MACHINE_REACTOR_BREEDING_ITEM = REG.blockItem(
-            MACHINE_REACTOR_BREEDING, Compat::blockDescription).tab(HbmTab.MACHINES);
+            MACHINE_REACTOR_BREEDING, Compat::blockDescription);
     public static final RegistryObject<BlockItem> REACTOR_RESEARCH_ITEM = REG.blockItem(
-            REACTOR_RESEARCH, Compat::blockDescription).tab(HbmTab.MACHINES);
-    // machine_controller: 1.7 setCreativeTab(null)
+            REACTOR_RESEARCH, Compat::blockDescription);
     public static final RegistryObject<BlockItem> MACHINE_CONTROLLER_ITEM = REG.blockItem(
             MACHINE_CONTROLLER, BlockItem::new, Compat::blockDescription);
 

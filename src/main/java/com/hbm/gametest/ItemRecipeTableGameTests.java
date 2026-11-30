@@ -26,8 +26,6 @@ import com.hbm.inventory.recipes.anvil.AnvilRecipes;
 import com.hbm.inventory.recipes.loader.DataRecipeTable;
 import com.hbm.inventory.recipes.loader.RecipeIngredients;
 import com.hbm.items.ModItems;
-import com.hbm.items.machine.ItemDepletedFuel;
-import com.hbm.tileentity.machine.TileEntityReactorResearch;
 import com.mojang.serialization.JsonOps;
 import dev.golem.core.Ids;
 import dev.golem.core.gametest.GameTests;
@@ -89,9 +87,9 @@ public final class ItemRecipeTableGameTests {
      * Material, wire, shell and pipe rows follow 1.7's Mats.orderedList declaration order.
      */
     static final Map<String, String> EXPECTED = Map.ofEntries(
-            Map.entry("ammo_press", "91 c6e97171f58c66a81a519ec8c6a5b1e36a7416379a801d0d8a3ae759f4343f66"),
+            Map.entry("ammo_press", "92 641bb4b304d477a4fbd9246bbe668a7110ebac253294f4fd3d0b233e62c3a19b"),
             Map.entry("annihilator", "16 a2044a6681862dd49d8faba5337d651bb5a51172410b85b2082c32f3daab89cf"),
-            Map.entry("anvil_construction", "257 af43b890b355cd087f8db0da946891c2c89c7d3bd4098d91a63cefd733efbfdf"),
+            Map.entry("anvil_construction", "270 3e646b5f24cf831f438517193d7df2d2a155b09b6c5873714cc77102076730ff"),
             Map.entry("anvil_smithing", "58 5655dfc0e8f89caeec8e0bfc8cd0ce463ef4ea6f218c31f082db49fa3d9076f4"),
             Map.entry("arc_welder", "42 2f80a4b8cd70720cb08d1b0f07623a727ad6f944c17380a68fdf24df65ccda48"),
             Map.entry("breeder", "31 daa249b6c8178775c166e81ac9ef0726914016ea50786592d7e65ce0586ea789"),
@@ -100,9 +98,9 @@ public final class ItemRecipeTableGameTests {
             Map.entry("icf_fuel", "13 e60e1faea2e17ebe0dcfddf98c482f8771056413c585b98af50423ea9b23d244"),
             Map.entry("lemegeton", "37 c755ff48b6584d35100beca981f335ee2e2f1fcbb7c9716de4c20bd496c7c577"),
             Map.entry("magic", "7 a1cb39a71866df9f0e9a269b768396dee4ff2fce1e595fb138e8fbfb403b7ea9"),
-            Map.entry("particle_accelerator", "11 d98136d6bd98588759ffc21226705c1bf86b677a8180f8d1227aef53fa3dc7dc"),
-            Map.entry("pedestal", "19 dce1c166674ae43b8121d3653f2fedfdf27f33ade9bf77648c8feecbe0efa545"),
-            Map.entry("press", "48 4a487f4c553e2065372c439d6e4bae231584bdb55ddce16eb3b816fede56d2f8"),
+            Map.entry("particle_accelerator", "12 0151b19e1868fad6a8c0e8b1ded8ee5af45928f518ae5a43441179d3f743ea32"),
+            Map.entry("pedestal", "20 c43507a155676f9f6f14ffdebdfb77f83e8e40dfc8cfd88555105a44f9204b19"),
+            Map.entry("press", "48 5d68231bd475d5fb2d989cbdce9ede2c6e453eec096921f8358933cd6d50ca27"),
             Map.entry("soldering", "30 3b20f88748496a0470a5407775dd85bb5244aeae8a1406aaf98a4ac23e11b15c"));
 
     /** A few of the recorded lines, spelled out so a reader sees what the hashes cover. */
@@ -214,16 +212,16 @@ public final class ItemRecipeTableGameTests {
             rebuild(annihilator);
         }
         helper.assertTrue(solderDefault == 27 && solder528 == 14, "soldering rows default/528: " + solderDefault + "/" + solder528);
-        helper.assertTrue(anvilDefault == 257 && anvil528 == 252 && analog, "anvil construction rows default/528+expensive: "
+        helper.assertTrue(anvilDefault == 270 && anvil528 == 265 && analog, "anvil construction rows default/528+expensive: "
                 + anvilDefault + "/" + anvil528 + ", analog assembly machine " + analog);
         helper.assertTrue(annihilatorDefault == 0 && annihilator528 == 16, "annihilator keys default/528: "
                 + annihilatorDefault + "/" + annihilator528);
         helper.assertTrue(SolderingRecipes.recipes.size() == 27
-                && AnvilRecipes.getConstruction().size() == 257, "default rows not restored");
+                && AnvilRecipes.getConstruction().size() == 270, "default rows not restored");
         helper.succeed();
     }
 
-    /** The radiation generator and research reactor values (1.7 TileEntityMachineRadGen fuels, TileEntityReactorResearch.fuelMap). */
+    /** The radiation generator values (1.7 TileEntityMachineRadGen fuels). */
     public static void machineValues(GameTestHelper helper) {
         var radgen = MachineDataMaps.RADGEN_FUEL;
         var scrap = radgen.get(ModItems.scrap_nuclear.get());
@@ -233,17 +231,6 @@ public final class ItemRecipeTableGameTests {
                         && gem.output().equals(Optional.of("minecraft:diamond")) && gem.count() == 1
                         && radgen.byId().size() == 2,
                 "radiation generator fuels differ from 1.7: " + radgen.byId());
-        List<String> plates = List.of("u233", "u235", "mox", "pu239", "sa326", "ra226be", "pu238be");
-        for (String plate : plates) {
-            Item fresh = BuiltInRegistries.ITEM.getValue(Ids.of("hbm", "plate_fuel_" + plate));
-            ItemStack waste = TileEntityReactorResearch.wasteOf(fresh);
-            ItemStack hot = ItemDepletedFuel.makeHot(
-                    BuiltInRegistries.ITEM.getValue(Ids.of("hbm", "waste_plate_" + plate)), 1);
-            helper.assertTrue(waste != null && ItemStacks.sameItemAndData(waste, hot) && waste.getCount() == 1,
-                    "research reactor plate_fuel_" + plate + " must leave a hot waste_plate_" + plate + ": " + waste);
-        }
-        helper.assertTrue(MachineDataMaps.RESEARCH_REACTOR_FUEL.byId().size() == 7,
-                "research reactor fuels: " + MachineDataMaps.RESEARCH_REACTOR_FUEL.byId().keySet());
         helper.succeed();
     }
 

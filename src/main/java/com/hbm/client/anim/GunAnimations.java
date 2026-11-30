@@ -77,6 +77,7 @@ public final class GunAnimations {
         register(ModGunItems.gun_uzi_akimbo::get, GunAnimations::uzi);
         register(ModGunItems.gun_henry::get, GunAnimations::henry);
         register(ModGunItems.gun_henry_lincoln::get, GunAnimations::henry);
+        register(ModGunItems.gun_henry_counter::get, GunAnimations::henry);
         register(ModGunItems.gun_heavy_revolver::get, GunAnimations::nopip);
         register(ModGunItems.gun_heavy_revolver_lilmac::get, GunAnimations::lilmac);
         register(ModGunItems.gun_heavy_revolver_protege::get, GunAnimations::lilmac);
@@ -89,6 +90,7 @@ public final class GunAnimations {
         registerById("gun_g3_zebra", SednaGen3Animations::g3);
         registerById("gun_minigun", GunAnimations::LAMBDA_MINIGUN_ANIMS);
         registerById("gun_minigun_lacunae", GunAnimations::LAMBDA_MINIGUN_ANIMS);
+        registerById("gun_minigun_hell", GunAnimations::LAMBDA_MINIGUN_ANIMS);
         registerById("gun_minigun_dual", GunAnimations::LAMBDA_MINIGUN_ANIMS);
         registerById("gun_stg77", GunAnimations::stg77);
         registerById("gun_flaregun", GunAnimations::flaregun);
@@ -105,6 +107,7 @@ public final class GunAnimations {
         registerById("gun_quadro", GunAnimations::quadro);
         registerById("gun_fliegerfaust", GunAnimations::fliegerfaust);
         registerById("gun_missile_launcher", GunAnimations::missileLauncher);
+        registerById("gun_missile_launcher_laser", GunAnimations::missileLauncher);
         registerById("gun_fatman", GunAnimations::fatman);
         registerById("gun_maresleg", GunAnimations::maresleg);
         registerById("gun_maresleg_akimbo", GunAnimations::maresleg);

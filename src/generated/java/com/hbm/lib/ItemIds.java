@@ -119,6 +119,7 @@ public final class ItemIds {
     public static final String ammo_standard_g10_shrapnel = "hbm:ammo_standard_g10_shrapnel";
     public static final String ammo_standard_g10_slug = "hbm:ammo_standard_g10_slug";
     public static final String ammo_standard_g12 = "hbm:ammo_standard_g12";
+    public static final String ammo_standard_g12_anthrax = "hbm:ammo_standard_g12_anthrax";
     public static final String ammo_standard_g12_bp = "hbm:ammo_standard_g12_bp";
     public static final String ammo_standard_g12_bp_magnum = "hbm:ammo_standard_g12_bp_magnum";
     public static final String ammo_standard_g12_bp_slug = "hbm:ammo_standard_g12_bp_slug";
@@ -260,6 +261,10 @@ public final class ItemIds {
     public static final String attachment_mask_mono = "hbm:attachment_mask_mono";
     public static final String australium_iii = "hbm:australium_iii";
     public static final String back_tesla = "hbm:back_tesla";
+    public static final String bacteria_agar = "hbm:bacteria_agar";
+    public static final String bacteria_anthrax_dead = "hbm:bacteria_anthrax_dead";
+    public static final String bacteria_anthrax_inert = "hbm:bacteria_anthrax_inert";
+    public static final String bacteria_anthrax_mutated = "hbm:bacteria_anthrax_mutated";
     public static final String balefire = "hbm:balefire";
     public static final String balefire_and_ham = "hbm:balefire_and_ham";
     public static final String balefire_and_steel = "hbm:balefire_and_steel";
@@ -595,7 +600,6 @@ public final class ItemIds {
     public static final String bj_plate = "hbm:bj_plate";
     public static final String bj_plate_jetpack = "hbm:bj_plate_jetpack";
     public static final String black_diamond = "hbm:black_diamond";
-    public static final String black_hole = "hbm:black_hole";
     public static final String blade_meteorite = "hbm:blade_meteorite";
     public static final String blade_titanium = "hbm:blade_titanium";
     public static final String blade_tungsten = "hbm:blade_tungsten";
@@ -749,6 +753,7 @@ public final class ItemIds {
     public static final String bobblehead_uffr = "hbm:bobblehead_uffr";
     public static final String bobblehead_vaer = "hbm:bobblehead_vaer";
     public static final String bobblehead_vt = "hbm:bobblehead_vt";
+    public static final String bobblehead_wolf = "hbm:bobblehead_wolf";
     public static final String bobmazon = "hbm:bobmazon";
     public static final String bobmazon_hidden = "hbm:bobmazon_hidden";
     public static final String bolt_compound = "hbm:bolt_compound";
@@ -882,6 +887,7 @@ public final class ItemIds {
     public static final String brick_red = "hbm:brick_red";
     public static final String briquette_coal = "hbm:briquette_coal";
     public static final String briquette_lignite = "hbm:briquette_lignite";
+    public static final String briquette_peat = "hbm:briquette_peat";
     public static final String briquette_wood = "hbm:briquette_wood";
     public static final String broadcaster_pc = "hbm:broadcaster_pc";
     public static final String broken_item = "hbm:broken_item";
@@ -1077,6 +1083,7 @@ public final class ItemIds {
     public static final String circuit_star_piece_cpu_logic = "hbm:circuit_star_piece_cpu_logic";
     public static final String circuit_star_piece_cpu_register = "hbm:circuit_star_piece_cpu_register";
     public static final String circuit_star_piece_cpu_socket = "hbm:circuit_star_piece_cpu_socket";
+    public static final String circuit_star_piece_graphical_card = "hbm:circuit_star_piece_graphical_card";
     public static final String circuit_star_piece_mem_16k_a = "hbm:circuit_star_piece_mem_16k_a";
     public static final String circuit_star_piece_mem_16k_b = "hbm:circuit_star_piece_mem_16k_b";
     public static final String circuit_star_piece_mem_16k_c = "hbm:circuit_star_piece_mem_16k_c";
@@ -1464,6 +1471,7 @@ public final class ItemIds {
     public static final String digamma_matter = "hbm:digamma_matter";
     public static final String dirt_dead = "hbm:dirt_dead";
     public static final String dirt_oily = "hbm:dirt_oily";
+    public static final String dirt_swamp = "hbm:dirt_swamp";
     public static final String disperser_canister = "hbm:disperser_canister";
     public static final String disperser_canister_empty = "hbm:disperser_canister_empty";
     public static final String dns_boots = "hbm:dns_boots";
@@ -1840,6 +1848,7 @@ public final class ItemIds {
     public static final String gun_heavy_revolver_lilmac = "hbm:gun_heavy_revolver_lilmac";
     public static final String gun_heavy_revolver_protege = "hbm:gun_heavy_revolver_protege";
     public static final String gun_henry = "hbm:gun_henry";
+    public static final String gun_henry_counter = "hbm:gun_henry_counter";
     public static final String gun_henry_lincoln = "hbm:gun_henry_lincoln";
     public static final String gun_jshotgun = "hbm:gun_jshotgun";
     public static final String gun_kit_1 = "hbm:gun_kit_1";
@@ -1860,8 +1869,10 @@ public final class ItemIds {
     public static final String gun_mas36 = "hbm:gun_mas36";
     public static final String gun_minigun = "hbm:gun_minigun";
     public static final String gun_minigun_dual = "hbm:gun_minigun_dual";
+    public static final String gun_minigun_hell = "hbm:gun_minigun_hell";
     public static final String gun_minigun_lacunae = "hbm:gun_minigun_lacunae";
     public static final String gun_missile_launcher = "hbm:gun_missile_launcher";
+    public static final String gun_missile_launcher_laser = "hbm:gun_missile_launcher_laser";
     public static final String gun_mk108 = "hbm:gun_mk108";
     public static final String gun_n_i_4_n_i = "hbm:gun_n_i_4_n_i";
     public static final String gun_pa_melee = "hbm:gun_pa_melee";
@@ -2125,6 +2136,7 @@ public final class ItemIds {
     public static final String item_secret_canister = "hbm:item_secret_canister";
     public static final String item_secret_controller = "hbm:item_secret_controller";
     public static final String item_secret_folly = "hbm:item_secret_folly";
+    public static final String item_secret_glob = "hbm:item_secret_glob";
     public static final String item_secret_selenium_steel = "hbm:item_secret_selenium_steel";
     public static final String iv_blood = "hbm:iv_blood";
     public static final String iv_empty = "hbm:iv_empty";
@@ -2136,6 +2148,15 @@ public final class ItemIds {
     public static final String jetpack_break = "hbm:jetpack_break";
     public static final String jetpack_fly = "hbm:jetpack_fly";
     public static final String jetpack_glider = "hbm:jetpack_glider";
+    public static final String jetpack_modular = "hbm:jetpack_modular";
+    public static final String jetpack_part_extension_tanks = "hbm:jetpack_part_extension_tanks";
+    public static final String jetpack_part_stabilizer = "hbm:jetpack_part_stabilizer";
+    public static final String jetpack_part_tank_coalgas = "hbm:jetpack_part_tank_coalgas";
+    public static final String jetpack_part_tank_jetfuel = "hbm:jetpack_part_tank_jetfuel";
+    public static final String jetpack_part_tank_kerosene = "hbm:jetpack_part_tank_kerosene";
+    public static final String jetpack_part_thruster_large = "hbm:jetpack_part_thruster_large";
+    public static final String jetpack_part_thrusters = "hbm:jetpack_part_thrusters";
+    public static final String jetpack_part_wings = "hbm:jetpack_part_wings";
     public static final String jetpack_tank = "hbm:jetpack_tank";
     public static final String jetpack_vector = "hbm:jetpack_vector";
     public static final String journal_bj = "hbm:journal_bj";
@@ -2333,6 +2354,7 @@ public final class ItemIds {
     public static final String machine_thresher = "hbm:machine_thresher";
     public static final String machine_tower_large = "hbm:machine_tower_large";
     public static final String machine_tower_small = "hbm:machine_tower_small";
+    public static final String machine_tracking_radar = "hbm:machine_tracking_radar";
     public static final String machine_transformer = "hbm:machine_transformer";
     public static final String machine_transformer_20 = "hbm:machine_transformer_20";
     public static final String machine_transformer_dnt = "hbm:machine_transformer_dnt";
@@ -2790,6 +2812,7 @@ public final class ItemIds {
     public static final String oil_tar_wax = "hbm:oil_tar_wax";
     public static final String oil_tar_wood = "hbm:oil_tar_wood";
     public static final String orbital_assembly_crystal_circuit = "hbm:orbital_assembly_crystal_circuit";
+    public static final String orbital_assembly_singularity = "hbm:orbital_assembly_singularity";
     public static final String ore_alexandrite = "hbm:ore_alexandrite";
     public static final String ore_aluminium = "hbm:ore_aluminium";
     public static final String ore_aluminium_deepslate = "hbm:ore_aluminium_deepslate";
@@ -3142,13 +3165,6 @@ public final class ItemIds {
     public static final String plate_dineutronium = "hbm:plate_dineutronium";
     public static final String plate_dura_steel = "hbm:plate_dura_steel";
     public static final String plate_euphemium = "hbm:plate_euphemium";
-    public static final String plate_fuel_mox = "hbm:plate_fuel_mox";
-    public static final String plate_fuel_pu238be = "hbm:plate_fuel_pu238be";
-    public static final String plate_fuel_pu239 = "hbm:plate_fuel_pu239";
-    public static final String plate_fuel_ra226be = "hbm:plate_fuel_ra226be";
-    public static final String plate_fuel_sa326 = "hbm:plate_fuel_sa326";
-    public static final String plate_fuel_u233 = "hbm:plate_fuel_u233";
-    public static final String plate_fuel_u235 = "hbm:plate_fuel_u235";
     public static final String plate_gold = "hbm:plate_gold";
     public static final String plate_gunmetal = "hbm:plate_gunmetal";
     public static final String plate_iron = "hbm:plate_iron";
@@ -3415,6 +3431,7 @@ public final class ItemIds {
     public static final String radio_torch_logic = "hbm:radio_torch_logic";
     public static final String radio_torch_reader = "hbm:radio_torch_reader";
     public static final String radio_torch_receiver = "hbm:radio_torch_receiver";
+    public static final String radio_torch_relay = "hbm:radio_torch_relay";
     public static final String radio_torch_sender = "hbm:radio_torch_sender";
     public static final String radiobox = "hbm:radiobox";
     public static final String radiorec = "hbm:radiorec";
@@ -3738,6 +3755,8 @@ public final class ItemIds {
     public static final String sat_relay = "hbm:sat_relay";
     public static final String sat_resonator = "hbm:sat_resonator";
     public static final String sat_scanner = "hbm:sat_scanner";
+    public static final String satellite_asat = "hbm:satellite_asat";
+    public static final String satellite_asat_ammo = "hbm:satellite_asat_ammo";
     public static final String satellite_death_ray = "hbm:satellite_death_ray";
     public static final String satellite_detector = "hbm:satellite_detector";
     public static final String satellite_miner_astro = "hbm:satellite_miner_astro";
@@ -3785,6 +3804,7 @@ public final class ItemIds {
     public static final String scrap_plastic_cpu_logic = "hbm:scrap_plastic_cpu_logic";
     public static final String scrap_plastic_cpu_register = "hbm:scrap_plastic_cpu_register";
     public static final String scrap_plastic_cpu_socket = "hbm:scrap_plastic_cpu_socket";
+    public static final String scrap_plastic_graphical_card = "hbm:scrap_plastic_graphical_card";
     public static final String scrap_plastic_mem_16k_a = "hbm:scrap_plastic_mem_16k_a";
     public static final String scrap_plastic_mem_16k_b = "hbm:scrap_plastic_mem_16k_b";
     public static final String scrap_plastic_mem_16k_c = "hbm:scrap_plastic_mem_16k_c";
@@ -3832,10 +3852,10 @@ public final class ItemIds {
     public static final String shimmer_sledge = "hbm:shimmer_sledge";
     public static final String silo_hatch = "hbm:silo_hatch";
     public static final String silo_hatch_large = "hbm:silo_hatch_large";
-    public static final String singularity = "hbm:singularity";
-    public static final String singularity_counter_resonant = "hbm:singularity_counter_resonant";
+    public static final String singularity_bhole = "hbm:singularity_bhole";
+    public static final String singularity_proto = "hbm:singularity_proto";
     public static final String singularity_spark = "hbm:singularity_spark";
-    public static final String singularity_super_heated = "hbm:singularity_super_heated";
+    public static final String singularity_standard = "hbm:singularity_standard";
     public static final String siox = "hbm:siox";
     public static final String siphon = "hbm:siphon";
     public static final String siren_track_air_raid = "hbm:siren_track_air_raid";
@@ -4210,13 +4230,6 @@ public final class ItemIds {
     public static final String waste_mycelium = "hbm:waste_mycelium";
     public static final String waste_natural_uranium = "hbm:waste_natural_uranium";
     public static final String waste_planks = "hbm:waste_planks";
-    public static final String waste_plate_mox = "hbm:waste_plate_mox";
-    public static final String waste_plate_pu238be = "hbm:waste_plate_pu238be";
-    public static final String waste_plate_pu239 = "hbm:waste_plate_pu239";
-    public static final String waste_plate_ra226be = "hbm:waste_plate_ra226be";
-    public static final String waste_plate_sa326 = "hbm:waste_plate_sa326";
-    public static final String waste_plate_u233 = "hbm:waste_plate_u233";
-    public static final String waste_plate_u235 = "hbm:waste_plate_u235";
     public static final String waste_plutonium = "hbm:waste_plutonium";
     public static final String waste_schrabidium = "hbm:waste_schrabidium";
     public static final String waste_thorium = "hbm:waste_thorium";

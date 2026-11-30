@@ -109,6 +109,8 @@ public final class GunItemDeclarations {
                 .definition(gun("hbm:item/gun_obj_base", "henry")).oversizedInGui().register();
         Dejson.item(NS, "gun_henry_lincoln")
                 .definition(gun("hbm:item/gun_obj_base", "henry_lincoln")).oversizedInGui().register();
+        Dejson.item(NS, "gun_henry_counter")
+                .definition(gun("hbm:item/gun_obj_base", "henry_counter")).oversizedInGui().register();
         Dejson.item(NS, "gun_lag")
                 .definition(gun("hbm:item/gun_obj_base", "lag")).oversizedInGui().register();
         Dejson.item(NS, "gun_laser_pistol")
@@ -143,8 +145,12 @@ public final class GunItemDeclarations {
                 .definition(gun("hbm:item/gun_obj_base", "minigun_dual")).oversizedInGui().register();
         Dejson.item(NS, "gun_minigun_lacunae")
                 .definition(gun("hbm:item/gun_obj_base", "minigun_lacunae")).oversizedInGui().register();
+        Dejson.item(NS, "gun_minigun_hell")
+                .definition(gun("hbm:item/gun_obj_base", "minigun_hell")).oversizedInGui().register();
         Dejson.item(NS, "gun_missile_launcher")
                 .definition(gun("hbm:item/gun_obj_base", "missile_launcher")).oversizedInGui().register();
+        Dejson.item(NS, "gun_missile_launcher_laser")
+                .definition(gun("hbm:item/gun_obj_base", "missile_launcher_laser")).oversizedInGui().register();
         Dejson.item(NS, "gun_mk108")
                 .definition(gun("hbm:item/gun_obj_base", "mk108")).oversizedInGui().register();
         Dejson.item(NS, "gun_n_i_4_n_i")

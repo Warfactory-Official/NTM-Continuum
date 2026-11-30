@@ -15,12 +15,12 @@ import com.hbm.inventory.recipes.SolidificationRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModItems;
-import com.hbm.items.ModNuclearMiscItems;
+import com.hbm.items.ModZirnoxItems;
 import com.hbm.items.ModStorageDrumItems;
 import com.hbm.items.ModTerrainItems;
 import com.hbm.items.ModWatzItems;
 import com.hbm.items.machine.EnumWatzType;
-import com.hbm.items.machine.ItemDepletedFuel;
+import com.hbm.items.machine.ZirnoxFuel;
 import com.hbm.items.machine.ItemFELCrystal.EnumWavelengths;
 import com.hbm.items.machine.ItemFluidIcon;
 import com.hbm.items.machine.ItemPileRodMK2;
@@ -61,14 +61,14 @@ public final class RecipeGapGameTests {
 
     // PUREX
 
-    /** Recipe data of the new families: pile, plate, Watz, flash billets, schrabidic acid and the naquadria gate. */
+    /** Recipe data of the new families: pile, Watz, flash billets, schrabidic acid and the naquadria gate. */
     public static void purexTable(GameTestHelper helper) {
         PUREXRecipes.INSTANCE.registerRecipes();
         Fluids.init();
 
-        // 1.7 total 59 (uzh 1, flash 2, pile 4, zirnox 9, plate 7, pwr 15, salt 1, watz 10 (+2 naquadria-gated), icf 1, vit 3, schrab 4)
+        // 1.7 total 52 (uzh 1, flash 2, pile 4, zirnox 9, pwr 15, salt 1, watz 10 (+2 naquadria-gated), icf 1, vit 3, schrab 4)
         int total = PUREXRecipes.INSTANCE.recipeOrderedList.size();
-        helper.assertTrue(total == 57, "PUREX must hold 57 recipes (1.7's 59 minus the two naquadria-gated ones), has " + total);
+        helper.assertTrue(total == 50, "PUREX must hold 50 recipes (1.7's 52 minus the two naquadria-gated ones), has " + total);
         helper.assertTrue(PUREXRecipes.INSTANCE.getRecipe("purex.watznaqadah") == null
                         && PUREXRecipes.INSTANCE.getRecipe("purex.watznaqadria") == null,
                 "without a c:nuggets/naquadria item the two naquadah Watz recipes stay unregistered (1.7 gate)");
@@ -127,7 +127,7 @@ public final class RecipeGapGameTests {
         helper.succeed();
     }
 
-    /** A real PUREX running purex.platemox: 100 t at 1 500 HE/t, hot plate rejected. */
+    /** A real PUREX running purex.zirnoxmox: 100 t at 1 000 HE/t, hot waste rejected. */
     public static void purexPlateCycle(GameTestHelper helper) {
         Fluids.init();
         BlockPos pos = new BlockPos(1, 1, 1);
@@ -135,25 +135,25 @@ public final class RecipeGapGameTests {
         helper.setBlock(pos, ModMachineBlocks.machine_purex.get().defaultBlockState());
         TileEntityMachinePUREX purex = GameTestHelpers.blockEntity(helper, pos, TileEntityMachinePUREX.class);
 
-        purex.purexModule.recipe = "purex.platemox";
+        purex.purexModule.recipe = "purex.zirnoxmox";
         tick(helper, pos, purex);
-        ItemStack hot = ItemDepletedFuel.makeHot(ModNuclearMiscItems.WASTE_PLATE_MOX.get(), 1);
-        helper.assertFalse(purex.isItemValidForSlot(4, hot), "a hot MOX plate must be cooled first");
+        ItemStack hot = ModZirnoxItems.hotWaste(ZirnoxFuel.MOX, 1);
+        helper.assertFalse(purex.isItemValidForSlot(4, hot), "hot MOX waste must be cooled first");
 
         purex.inputTanks[0].setFill(24_000);
         purex.inputTanks[1].setFill(24_000);
-        purex.inventory.setStackInSlot(4, new ItemStack(ModNuclearMiscItems.WASTE_PLATE_MOX.get()));
+        purex.inventory.setStackInSlot(4, new ItemStack(ModZirnoxItems.waste(ZirnoxFuel.MOX)));
         purex.power = 1_000_000;
         for (int i = 0; i < 100; i++) tick(helper, pos, purex);
 
-        helper.assertTrue(purex.power == 850_000, "platemox must draw 1500 HE/t for 100 ticks, power is " + purex.power);
+        helper.assertTrue(purex.power == 900_000, "zirnoxmox must draw 1000 HE/t for 100 ticks, power is " + purex.power);
         helper.assertTrue(purex.inputTanks[0].getFill() == 23_500 && purex.inputTanks[1].getFill() == 23_750,
-                "platemox consumes 500 mB kerosene + 250 mB nitric acid");
-        helper.assertTrue(purex.inventory.getStackInSlot(4).isEmpty(), "the plate is consumed");
-        assertStack(helper, purex.inventory.getStackInSlot(7), ModItems.powder_sr90_tiny.get(), 1);
-        assertStack(helper, purex.inventory.getStackInSlot(8), ModItems.nugget_pu_mix.get(), 3);
-        assertStack(helper, purex.inventory.getStackInSlot(9), ModItems.powder_cs137_tiny.get(), 1);
-        assertStack(helper, purex.inventory.getStackInSlot(10), ModItems.nuclear_waste_tiny.get(), 4);
+                "zirnoxmox consumes 500 mB kerosene + 250 mB nitric acid");
+        helper.assertTrue(purex.inventory.getStackInSlot(4).isEmpty(), "the waste is consumed");
+        assertStack(helper, purex.inventory.getStackInSlot(7), ModItems.nugget_pu_mix.get(), 1);
+        assertStack(helper, purex.inventory.getStackInSlot(8), ModItems.nugget_technetium.get(), 1);
+        assertStack(helper, purex.inventory.getStackInSlot(9), ModItems.nugget_u238.get(), 1);
+        assertStack(helper, purex.inventory.getStackInSlot(10), ModItems.nuclear_waste_tiny.get(), 3);
         helper.succeed();
     }
 

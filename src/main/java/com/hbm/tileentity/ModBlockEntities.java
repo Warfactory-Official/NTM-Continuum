@@ -50,6 +50,7 @@ import com.hbm.tileentity.machine.TileEntityMachineRockMill;
 import com.hbm.tileentity.machine.TileEntityMachineSuperComputer;
 import com.hbm.tileentity.machine.TileEntityMachineTapeDrive;
 import com.hbm.tileentity.machine.TileEntityMachineSatLink;
+import com.hbm.tileentity.machine.TileEntityMachineTrackingRadar;
 import com.hbm.tileentity.machine.TileEntityMachineSteamEngine;
 import com.hbm.tileentity.machine.TileEntityMachineTurbineGas;
 import com.hbm.tileentity.machine.TileEntityMachineTurbofan;
@@ -213,6 +214,7 @@ import com.hbm.tileentity.network.TileEntityRadioTelex;
 import com.hbm.tileentity.network.TileEntityRadioTorchController;
 import com.hbm.tileentity.network.TileEntityRadioTorchCounter;
 import com.hbm.tileentity.network.TileEntityRadioTorchReceiver;
+import com.hbm.tileentity.network.TileEntityRadioTorchRelay;
 import com.hbm.tileentity.network.TileEntityRadioTorchSender;
 import com.hbm.tileentity.network.TileEntityRadioTorchReader;
 import com.hbm.tileentity.network.TileEntityRadioTorchLogic;
@@ -424,6 +426,12 @@ public final class ModBlockEntities {
                     () -> BlockEntities.ticking(TileEntityMachineSatLink::new,
                             TileEntityMachineSatLink::clientTick, TileEntityMachineSatLink::serverTick,
                             ModMachineBlocks.machine_satlink.get()));
+
+    public static final RegistryObject<BlockEntityType<TileEntityMachineTrackingRadar>> MACHINE_TRACKING_RADAR =
+            REG.blockEntity("machine_tracking_radar",
+                    () -> BlockEntities.ticking(TileEntityMachineTrackingRadar::new,
+                            TileEntityMachineTrackingRadar::clientTick, TileEntityMachineTrackingRadar::serverTick,
+                            ModMachineBlocks.machine_tracking_radar.get()));
 
 
     public static final RegistryObject<BlockEntityType<TileEntityReactorZirnox>> MACHINE_ZIRNOX =
@@ -1026,6 +1034,10 @@ public final class ModBlockEntities {
             REG.blockEntity("radio_torch_controller", () -> BlockEntities.serverTicking(
                     TileEntityRadioTorchController::new,
                     (level, pos, state, be) -> be.serverTick(), ModMachineBlocks.radio_torch_controller.get()));
+    public static final RegistryObject<BlockEntityType<TileEntityRadioTorchRelay>> RADIO_TORCH_RELAY =
+            REG.blockEntity("radio_torch_relay", () -> BlockEntities.serverTicking(
+                    TileEntityRadioTorchRelay::new,
+                    (level, pos, state, be) -> be.serverTick(), ModMachineBlocks.radio_torch_relay.get()));
     public static final RegistryObject<BlockEntityType<TileEntityRadioTelex>> RADIO_TELEX =
             REG.blockEntity("radio_telex", () -> BlockEntities.serverTicking(
                     TileEntityRadioTelex::new,

@@ -43,6 +43,7 @@ public final class FuelDataMapDeclarations {
         t.put("hbm:briquette_coal", 2000);
         t.put("hbm:briquette_lignite", 1600);
         t.put("hbm:briquette_wood", 400);
+        t.put("hbm:briquette_peat", 1200);
         t.put("hbm:solid_fuel_bf", 32000);
         t.put("hbm:solid_fuel_presto_bf", 80000);
         t.put("hbm:solid_fuel_presto_triplet_bf", 400000);

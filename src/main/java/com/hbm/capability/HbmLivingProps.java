@@ -294,6 +294,31 @@ public class HbmLivingProps {
         getData(entity).setOil(oil);
     }
 
+    /// ANTHRAX ///
+    /** At least 300 ticks without regeneration, clamped from the current health. */
+    public static void applyAnthrax(LivingEntity entity) {
+        EntityHbmProps data = getData(entity);
+        if (data.anthraxTimer < 300) data.anthraxTimer = 300;
+        data.anthraxLastHealth = entity.getHealth();
+    }
+
+    public static void decrementAnthrax(LivingEntity entity) {
+        EntityHbmProps data = getData(entity);
+        if (data.anthraxTimer > 0) data.anthraxTimer--;
+    }
+
+    public static boolean hasAnthrax(LivingEntity entity) {
+        return getData(entity).anthraxTimer > 0;
+    }
+
+    public static float getAnthraxLastHealth(LivingEntity entity) {
+        return getData(entity).anthraxLastHealth;
+    }
+
+    public static void setAnthraxLastHealth(LivingEntity entity, float health) {
+        getData(entity).anthraxLastHealth = health;
+    }
+
     public static boolean getEnableBackpack(LivingEntity entity) {
         return getData(entity).getEnableBackpack();
     }

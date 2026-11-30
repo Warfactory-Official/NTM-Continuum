@@ -81,6 +81,7 @@ public class GUIScreenRecipeSelector extends CompatScreen {
         this.search.setMaxLength(32);
         this.search.setResponder(this::search);
         addRenderableWidget(this.search);
+        this.setInitialFocus(this.search);
     }
 
     private void regenerateRecipes() {

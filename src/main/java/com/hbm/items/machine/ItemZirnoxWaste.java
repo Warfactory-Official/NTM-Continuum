@@ -2,7 +2,7 @@ package com.hbm.items.machine;
 
 import dev.golem.core.data.ModelData;
 import com.hbm.items.ModDataComponents;
-import dev.golem.core.world.CompatItem;
+import com.hbm.items.special.ItemNuclearWaste;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
-/** One of the historical spent-fuel material identities; heat is mutable stack state, not another ID. */
-public class ItemZirnoxWaste extends CompatItem {
+/** 1.7 ZIRNOX {@code ItemDepletedFuel}: heat is mutable stack state, not another ID, and a dropped stack is protected. */
+public class ItemZirnoxWaste extends ItemNuclearWaste {
 
     public static final int HOT_TINT = 0xFFBFA5;
 

@@ -12,6 +12,7 @@ import com.hbm.items.machine.IItemFluidId;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityMachineFluidTank;
+import java.util.List;
 import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import dev.golem.core.world.BlockTooltip;
 
 /**
  * Fluid Tank: a 5×3×5 dummyable multiblock (the 1.12.2 {@code MachineFluidTank}), dims {2,0,1,1,2,2}
@@ -40,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * connect to any face of the footprint without a BlockEntity at each cell.
  */
 public class MachineFluidTank extends BlockMultiblockMachine implements IFluidConnectorBlockMK2,
-        IBlockExplodedVNT, IToolable, ILookOverlay {
+        IBlockExplodedVNT, IToolable, ILookOverlay, BlockTooltip {
 
     public MachineFluidTank(Properties properties) {
         super(properties);
@@ -200,5 +203,14 @@ public class MachineFluidTank extends BlockMultiblockMachine implements IFluidCo
     @Override
     protected boolean carriesData() {
         return true;
+    }
+
+    @Override
+    public void appendBlockTooltip(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("Capacity: 256,000mB").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Can store hot fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Can store corrosive fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Cannot store highly corrosive fluids").withStyle(ChatFormatting.YELLOW));
+        tooltip.add(Component.literal("Cannot store antimatter").withStyle(ChatFormatting.YELLOW));
     }
 }

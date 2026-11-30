@@ -53,6 +53,8 @@ public class SatelliteHorizons extends Satellite {
 
     @Override public String getType() { return "PAYLOAD_UNKNOWN"; }
 
+    @Override public boolean isTrackable() { return false; }
+
     @Override
     public Component[] getInfo(Level level) {
         return new Component[] {

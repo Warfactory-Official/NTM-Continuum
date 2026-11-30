@@ -4,6 +4,7 @@ import com.hbm.config.GeneralConfig;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.client.ClientPlayerAccess;
 import com.hbm.items.IKeybindReceiver;
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.armor.ArmorTrenchmaster;
 import com.hbm.items.weapon.sedna.mags.IMagazine;
@@ -39,6 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,7 +83,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * evaluation itself lives in {@code XWeaponModManager}; smoke node evolution is shared here so renderers
  * only consume the source-shaped attached list.
  */
-public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
+public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProtectiveItem {
 
     public static final List<ItemGunBaseNT> INSTANCES = new ArrayList<>();
     public static final List<Item> secrets = new ArrayList<>();
@@ -108,6 +110,8 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
     public static final String KEY_CANCELRELOAD = "cancel";
     /** Spelled as upstream spells it, typo included, so saved stacks stay readable across the port. */
     public static final String KEY_EQUIPPED = "eqipped";
+    /** Stands in for 1.7's item damage 666, the only state in which a CORRUPTED gun works or renders. */
+    public static final String KEY_CORRUPTED = "corrupted";
     public static final String O_GUNCONFIG = "O_GUNCONFIG_";
 
     /** How far the aim transition has progressed on the client, [0;1]. */
@@ -188,6 +192,8 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
             case LEGENDARY -> tooltip.add(Component.translatable("gui.weapon.quality.legendary").withStyle(ChatFormatting.RED));
             case SPECIAL -> tooltip.add(Component.translatable("gui.weapon.quality.special").withStyle(ChatFormatting.AQUA));
             case UTILITY -> tooltip.add(Component.translatable("gui.weapon.quality.utility").withStyle(ChatFormatting.GREEN));
+            case CORRUPTED -> tooltip.add(Component.translatable("gui.weapon.quality.corrupted")
+                    .withStyle(blink ? ChatFormatting.DARK_PURPLE : ChatFormatting.LIGHT_PURPLE));
             case SECRET -> tooltip.add(Component.translatable("gui.weapon.quality.secret")
                     .withStyle(blink ? ChatFormatting.DARK_RED : ChatFormatting.RED));
             case DEBUG -> tooltip.add(Component.translatable("gui.weapon.quality.debug")
@@ -248,7 +254,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
         this.lastShotByHand = new long[2][cfg.length];
         for (int i = 0; i < cfg.length; i++) cfg[i].index = i;
         INSTANCES.add(this);
-        if (quality == WeaponQuality.LEGENDARY || quality == WeaponQuality.SECRET) secrets.add(this);
+        if (quality == WeaponQuality.LEGENDARY || quality == WeaponQuality.SECRET || quality == WeaponQuality.CORRUPTED) secrets.add(this);
     }
 
     /** ntm-next constructor order retained for factory compatibility. */
@@ -294,8 +300,31 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
         return configs_DNA.length;
     }
 
+    /** A CORRUPTED gun only fires and renders once unlocked; every other gun always does. */
+    public boolean isUsable(ItemStack stack) {
+        return quality != WeaponQuality.CORRUPTED || getValueBool(stack, KEY_CORRUPTED);
+    }
+
+    public static void setCorruptedUnlocked(ItemStack stack) { setValueBool(stack, KEY_CORRUPTED, true); }
+
+    @Override
+    public float[] getCurrentDTDR(ItemStack stack, LivingEntity entity, DamageSource damage, float amount, float pierceDT, float pierce) {
+        float dt = 0F;
+        float dr = 0F;
+        for (int i = 0; i < getConfigCount(); i++) {
+            IProtectiveItem[] handlers = getConfig(stack, i).getResistanceHandlers(stack);
+            if (handlers == null) continue;
+            for (IProtectiveItem handler : handlers) {
+                float[] vals = handler.getCurrentDTDR(stack, entity, damage, amount, pierceDT, pierce);
+                dt += vals[0];
+                dr += vals[1];
+            }
+        }
+        return new float[] {dt, dr};
+    }
+
     public enum WeaponQuality {
-        A_SIDE, B_SIDE, LEGENDARY, UTILITY, SPECIAL, SECRET, DEBUG
+        A_SIDE, B_SIDE, LEGENDARY, UTILITY, SPECIAL, CORRUPTED, SECRET, DEBUG
     }
 
     /** Upstream exposes only these qualities in the ordinary weapon creative tab. */
@@ -349,6 +378,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
     public void handleKeybind(LivingEntity entity, Container inventory, ItemStack stack,
             EnumKeybind keybind, boolean newState) {
         if (!GeneralConfig.enableGuns) return; // 1.7 1.20_enableGuns
+        if (!isUsable(stack)) return;
         for (int i = 0; i < configs_DNA.length; i++) {
             GunConfig config = getConfig(stack, i);
             LambdaContext ctx = new LambdaContext(config, entity, inventory, handOf(entity, stack), i);
@@ -654,7 +684,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver {
     private static boolean isPersistent(String key) {
         return key.startsWith(KEY_WEAR) || key.startsWith(KEY_MODE) || key.startsWith("mag")
                 || key.startsWith("KEY_MOD_LIST_") || key.startsWith("KEY_MOD_NAMES_") || key.equals("coincount") || key.equals("coincharge")
-                || key.equals("colors") || key.equals("flashlight");
+                || key.equals("colors") || key.equals("flashlight") || key.equals(KEY_CORRUPTED) || key.equals("stattrack");
     }
 
     private static CompoundTag read(ItemStack stack, String key) {

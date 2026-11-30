@@ -31,6 +31,7 @@ public record NetworkProbePayload(long nonce, long sentAtMillis) implements Gole
 
     private static final ConcurrentHashMap<Long, UUID> SEEN = new ConcurrentHashMap<>();
     private static final AtomicLong RECEIVED = new AtomicLong();
+    private static final int MAX_SEEN = 256;
 
     @Override
     public Identifier id() {
@@ -39,7 +40,8 @@ public record NetworkProbePayload(long nonce, long sentAtMillis) implements Gole
 
     /** Runs on the network thread. Must stay free of anything the game thread owns. */
     public static void received(NetworkProbePayload payload, UUID sender) {
-        SEEN.put(payload.nonce(), sender);
+        // any client may send these, so the map is capped; only a GameTest reads it
+        if (SEEN.size() < MAX_SEEN) SEEN.put(payload.nonce(), sender);
         RECEIVED.incrementAndGet();
     }
 

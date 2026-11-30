@@ -60,6 +60,7 @@ public final class OutgasserTable extends GenericTableSource<OutgasserRecipe> {
         put("mush_brown", new ComparableStack(Items.BROWN_MUSHROOM), new ItemStack(ModTerrainBlocks.mush.get()), null);
         put("mush_red", new ComparableStack(Items.RED_MUSHROOM), new ItemStack(ModTerrainBlocks.mush.get()), null);
         put("glowing_stew", new ComparableStack(Items.MUSHROOM_STEW), new ItemStack(ModFinalConsumableItems.glowing_stew.get()), null);
+        put("poisonous_potato", new ComparableStack(Items.POTATO), new ItemStack(Items.POISONOUS_POTATO), null);
 
         put("coal_gem", COAL.gem(), ModOilItems.tar(EnumTarType.COAL, 1), new FluidStack(Fluids.SYNGAS, 50));
         put("coal_dust", COAL.dust(), ModOilItems.tar(EnumTarType.COAL, 1), new FluidStack(Fluids.SYNGAS, 50));

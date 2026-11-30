@@ -31,7 +31,8 @@ public final class SpecialWeaponRenderers {
         out.put("chemthrower", new ChemthrowerWeaponRenderer());
         out.put("panzerschreck", new PanzerschreckWeaponRenderer());
         out.put("stinger", new StingerWeaponRenderer());
-        out.put("missile_launcher", new MissileLauncherWeaponRenderer());
+        out.put("missile_launcher", new MissileLauncherWeaponRenderer("missile_launcher"));
+        out.put("missile_launcher_laser", new MissileLauncherWeaponRenderer("missile_launcher_laser"));
         out.put("tesla_cannon", new TeslaCannonWeaponRenderer());
         out.put("laser_pistol", new LaserPistolWeaponRenderer("laser_pistol"));
         out.put("laser_pistol_pew_pew", new LaserPistolWeaponRenderer("laser_pistol_pew_pew"));
@@ -59,7 +60,8 @@ public final class SpecialWeaponRenderers {
             case "chemthrower" -> new ChemthrowerWeaponRenderer();
             case "panzerschreck" -> new PanzerschreckWeaponRenderer();
             case "stinger" -> new StingerWeaponRenderer();
-            case "missile_launcher" -> new MissileLauncherWeaponRenderer();
+            case "missile_launcher" -> new MissileLauncherWeaponRenderer("missile_launcher");
+            case "missile_launcher_laser" -> new MissileLauncherWeaponRenderer("missile_launcher_laser");
             case "tesla_cannon" -> new TeslaCannonWeaponRenderer();
             case "laser_pistol" -> new LaserPistolWeaponRenderer("laser_pistol");
             case "laser_pistol_pew_pew" -> new LaserPistolWeaponRenderer("laser_pistol_pew_pew");

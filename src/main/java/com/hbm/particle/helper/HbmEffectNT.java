@@ -181,6 +181,8 @@ public final class HbmEffectNT {
      * and {@code yaw} in radians.
      */
     public static final HbmEffectNT Casing = hbm("Casing");
+    /** A satellite shot down by an ASAT, drawn in the sky of every player in the level. */
+    public static final HbmEffectNT ASAT = hbm("asat");
 
     private final String name;
 

@@ -75,15 +75,15 @@ public final class ModComponentRecipes {
         componentShaped(NS, "ams_core_eyeofharmony", stack(ItemIds.ams_core_eyeofharmony), rows("ALA", "LSL", "ALA"),
                 key("A", item(ItemIds.plate_dalekanium)),
                 key("L", item(ItemIds.fluid_barrel).with(ComponentIds.fluid, "minecraft:lava").with(ComponentIds.fluid_amount, 16000).remainder(ItemIds.fluid_barrel)),
-                key("S", item(ItemIds.black_hole)));
+                key("S", item(ItemIds.singularity_bhole)));
         // 1.7 CraftingManager:600/342/325 use cell_anti_schrabidium (fluid 34 ASCHRAB), not the antimatter cell
         componentShaped(NS, "ams_core_sing", stack(ItemIds.ams_core_sing), rows("EAE", "ASA", "EAE"),
                 key("E", item(ItemIds.plate_euphemium)),
                 key("A", item(ItemIds.cell).with(ComponentIds.fluid, "hbm:aschrab").with(ComponentIds.fluid_amount, 1000).remainder(ItemIds.cell)),
-                key("S", item(ItemIds.singularity)));
+                key("S", item(ItemIds.singularity_standard)));
         componentShaped(NS, "ams_core_wormhole", stack(ItemIds.ams_core_wormhole), rows("DPD", "PSP", "DPD"),
                 key("D", item(ItemIds.plate_dineutronium)), key("P", item(ItemIds.powder_spark_mix)),
-                key("S", item(ItemIds.singularity)));
+                key("S", item(ItemIds.singularity_standard)));
         componentShaped(NS, "ams_lens", stack(ItemIds.ams_lens), rows("PDP", "GDG", "PDP"),
                 key("P", item(ItemIds.plate_dineutronium)), key("G", item(ItemIds.reinforced_glass)),
                 key("D", item(VanillaIds.diamond_block)));
@@ -274,10 +274,6 @@ public final class ModComponentRecipes {
                 rows("RC"),
                 key("R", item(ItemIds.rod_tritium)),
                 key("C", item(ItemIds.cell).without(ComponentIds.fluid, ComponentIds.fluid_amount)));
-        componentShaped(NS, "singularity", stack(ItemIds.singularity), rows("ESE", "SBS", "ESE"),
-                key("E", tag(TagIds.nuggets_euphemium)),
-                key("S", item(ItemIds.cell).with(ComponentIds.fluid, "hbm:aschrab").with(ComponentIds.fluid_amount, 1000).remainder(ItemIds.cell)),
-                key("B", tag(TagIds.storage_blocks_schrabidium)));
         // no struct_soyuz_core crafting: 1.7 has no crafting recipe
         componentShaped(NS, "syringe_empty", stack(ItemIds.syringe_empty, 6), rows("P", "C", "B"),
                 key("B", item(VanillaIds.iron_bars)),

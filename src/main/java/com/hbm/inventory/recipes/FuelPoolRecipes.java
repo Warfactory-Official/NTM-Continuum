@@ -2,7 +2,6 @@ package com.hbm.inventory.recipes;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.hbm.api.data.ReactorDataMaps;
-import com.hbm.items.ModNuclearMiscItems;
 import com.hbm.items.ModPwrItems;
 import com.hbm.items.ModRBMKItems;
 import com.hbm.items.ModZirnoxItems;
@@ -22,8 +21,8 @@ import net.minecraft.world.item.Items;
 
 /**
  * 1.7 {@code FuelPoolRecipes}: what the spent-fuel pool drum ({@code TileEntityWasteDrum}) cools, hot stack to cold stack.
- * The 1.7 table holds the 9 hot ZIRNOX wastes, the 7 hot research-reactor plate wastes and every hot PWR rod. In the port
- * the first two keep their item and carry a hot flag ({@code fuel_waste_hot}); hot PWR rods are separate items. 1.7's
+ * The 1.7 table holds the 9 hot ZIRNOX wastes and every hot PWR rod. In the port the wastes keep their item and carry a
+ * hot flag ({@code fuel_waste_hot}); hot PWR rods are separate items. 1.7's
  * RBMK entries are display-only: the drum cools any RBMK rod through its own heat branch, not through this table.
  */
 public final class FuelPoolRecipes {
@@ -74,8 +73,8 @@ public final class FuelPoolRecipes {
     }
 
     /**
-     * 1.7 {@code FuelPoolRecipes.recipes} for the recipe browser (1.7 {@code FuelPoolHandler}): the hot ZIRNOX wastes, the
-     * hot plate wastes and the hot PWR rods to their cooled forms, then every craftable RBMK rod shown hot (core 100, hull
+     * 1.7 {@code FuelPoolRecipes.recipes} for the recipe browser (1.7 {@code FuelPoolHandler}): the hot ZIRNOX wastes
+     * and the hot PWR rods to their cooled forms, then every craftable RBMK rod shown hot (core 100, hull
      * 50, 1.7 {@code ComparableStackHeat}) to the same rod cold, both at 20% of its yield.
      */
     public static List<Entry> displayRecipes() {
@@ -83,13 +82,6 @@ public final class FuelPoolRecipes {
         for (ZirnoxFuel fuel : ZirnoxFuel.values()) {
             if (fuel.wasteId == null) continue;
             ItemStack hot = ModZirnoxItems.hotWaste(fuel, 1);
-            out.add(new Entry(hot, cool(hot)));
-        }
-        for (var plate : List.of(ModNuclearMiscItems.WASTE_PLATE_U233, ModNuclearMiscItems.WASTE_PLATE_U235,
-                ModNuclearMiscItems.WASTE_PLATE_MOX, ModNuclearMiscItems.WASTE_PLATE_PU239,
-                ModNuclearMiscItems.WASTE_PLATE_SA326, ModNuclearMiscItems.WASTE_PLATE_RA226BE,
-                ModNuclearMiscItems.WASTE_PLATE_PU238BE)) {
-            ItemStack hot = ItemDepletedFuel.makeHot(plate.get(), 1);
             out.add(new Entry(hot, cool(hot)));
         }
         for (Item fresh : pwrFuels()) {

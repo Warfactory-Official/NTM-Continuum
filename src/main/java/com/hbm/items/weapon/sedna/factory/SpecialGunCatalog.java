@@ -28,6 +28,7 @@ public final class SpecialGunCatalog {
     public static RegistryObject<ItemGunBaseNT> gun_quadro;
     public static RegistryObject<ItemGunBaseNT> gun_fliegerfaust;
     public static RegistryObject<ItemGunBaseNT> gun_missile_launcher;
+    public static RegistryObject<ItemGunBaseNT> gun_missile_launcher_laser;
     public static RegistryObject<ItemGunBaseNT> gun_fatman;
     public static RegistryObject<ItemGunBaseNT> gun_flamer;
     public static RegistryObject<ItemGunBaseNT> gun_flamer_topaz;
@@ -77,6 +78,9 @@ public final class SpecialGunCatalog {
                 XFactoryRocket.missileLauncherConfig()
                         .orchestra(Orchestras.ORCHESTRA_MISSILE_LAUNCHER))
                 .setDefaultAmmo(ModAmmoItems.rocket_heat, 5), p -> p);
+        gun_missile_launcher_laser = REG.item("gun_missile_launcher_laser", p -> new ItemGunBaseNT(p, WeaponQuality.CORRUPTED,
+                XFactoryRocket.missileLauncherLaserConfig()
+                        .orchestra(Orchestras.ORCHESTRA_MISSILE_LAUNCHER)), p -> p);
         gun_fatman = REG.item("gun_fatman", p -> new ItemGunBaseNT(p, WeaponQuality.A_SIDE,
                 XFactoryCatapult.gunConfig().orchestra(Orchestras.ORCHESTRA_FATMAN))
                 .setDefaultAmmoExpensive(ModAmmoItems.nuke_standard, 1), p -> p);

@@ -48,7 +48,7 @@ public final class Gh253GameTests {
 
     private static void recipe(GameTestHelper helper) {
         ItemStack plate = stack("plate_euphemium");
-        ItemStack singularity = stack("singularity");
+        ItemStack singularity = stack("singularity_standard");
         ItemStack full = ItemCell.getFullCell(Fluids.ASCHRAB);
         List<ItemStack> grid = List.of(plate, full, plate, full, singularity, full, plate, full, plate);
         List<Recipes.CraftingMatch> matches = Recipes.craftingMatches(helper.getLevel(), 3, 3, grid);

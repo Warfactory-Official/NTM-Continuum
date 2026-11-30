@@ -2,6 +2,8 @@ package com.hbm.blocks.generic;
 
 import com.hbm.entity.ModNtmEntities;
 import com.hbm.entity.mob.EntityUndeadSoldier;
+import com.hbm.explosion.vanillant.ExplosionVNT;
+import com.hbm.explosion.vanillant.standard.ExplosionEffectWeapon;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModUtilityToolItems;
 import com.hbm.items.special.ItemClayTablet;
@@ -35,11 +37,12 @@ import java.util.function.Function;
  * {@link EnumSpawnerType} as a small phase machine: each server tick the phase's action runs, then the phase
  * condition is asked whether to advance (the timer counts ticks since the last advance).
  *
- * <p>The only type, {@link EnumSpawnerType#ABERRATOR}: a player within 20 blocks (checked once a second) starts
- * it; phases 1 and 2 each raise a ring of ten undead soldiers five blocks below, ten blocks out, and advance once
- * all soldiers within 50 blocks are dead (after at least three seconds); in phase 3 the skeleton holder 18 blocks
- * up is given its reward - one time in five an Aberrator part, otherwise the second clay tablet - and the spawner
- * turns to obsidian. Nothing happens on peaceful.
+ * <p>{@link EnumSpawnerType#SPIRE}: a player within 20 blocks (checked once a second) starts it; phases 1 and 2 each
+ * raise a ring of ten undead soldiers ten blocks out, and advance once all soldiers within 50 blocks are dead (after
+ * at least three seconds); in phase 3 the skeleton holder 18 blocks up is given its reward (one time in five an
+ * Aberrator part, otherwise the second clay tablet) and the spawner turns to obsidian. {@link EnumSpawnerType#ALTAR}
+ * puts a Folly or Aberrator part on the pedestal above once a player is within 100 blocks, and snatches it back with a
+ * blast and a ring of soldiers once one comes within 25. Nothing happens on peaceful.
  *
  * <p>1.7's detection boxes were built with their maximum Y below their minimum and then expanded; the port
  * spells the resulting boxes out rather than let {@link AABB} normalise the corners first, which would move them.
@@ -59,7 +62,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
 
         public int phase = 0;
         public int timer = 0;
-        public EnumSpawnerType type = EnumSpawnerType.ABERRATOR;
+        public EnumSpawnerType type = EnumSpawnerType.SPIRE;
 
         public TileEntityDungeonSpawner(BlockPos pos, BlockState state) {
             super(ModDungeonBlockEntities.DUNGEON_SPAWNER.get(), pos, state);
@@ -91,7 +94,8 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
     }
 
     public enum EnumSpawnerType {
-        ABERRATOR(DungeonSpawner::conAberrator, DungeonSpawner::phaseAberrator);
+        SPIRE(DungeonSpawner::conAberrator, DungeonSpawner::phaseAberrator),
+        ALTAR(DungeonSpawner::conAltar, DungeonSpawner::phaseAltar);
 
         public final Function<TileEntityDungeonSpawner, Boolean> phaseCondition;
         public final Consumer<TileEntityDungeonSpawner> phase;
@@ -113,9 +117,9 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         }
         if (tile.phase < 3) {
             if (world.getGameTime() % 20 != 0 || tile.timer < 60) return false;
-            // 1.7 (x, y, z, x - 2, y + 1, z + 1).expand(50, 20, 50)
+            // 1.7 (x, y, z, x + 1, y - 2, z + 1).expand(50, 20, 50)
             return world.getEntitiesOfClass(EntityUndeadSoldier.class,
-                    new AABB(x - 50, y - 20, z - 50, x + 48, y + 21, z + 51)).isEmpty();
+                    new AABB(x - 50, y - 20, z - 50, x + 51, y + 18, z + 51)).isEmpty();
         }
         return false;
     }
@@ -124,24 +128,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         ServerLevel world = (ServerLevel) tile.getLevel();
         int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
         if (tile.phase == 1 || tile.phase == 2) {
-            if (tile.timer == 0) {
-                double vx = 10, vz = 0;
-                for (int i = 0; i < 10; i++) {
-                    EntityUndeadSoldier mob = Entities.createTriggered(ModNtmEntities.UNDEAD_SOLDIER.get(), world);
-                    // 1.7 tried seven times, each at the same spot
-                    for (int j = 0; j < 7 && mob != null; j++) {
-                        mob.snapTo(x + 0.5 + vx, y - 5, z + 0.5 + vz, i * 36F, 0);
-                        if (mob.canSpawnAtCurrentPosition()) {
-                            Spawns.finalizeTriggered(mob, world);
-                            world.addFreshEntity(mob);
-                            break;
-                        }
-                    }
-                    double[] turned = LogicBlockActions.rotateAroundYDeg(vx, vz, 36D);
-                    vx = turned[0];
-                    vz = turned[1];
-                }
-            }
+            if (tile.timer == 0) spawnRing(world, x, y, z, 10);
         }
         if (tile.phase > 2) {
             BlockEntity te = world.getBlockEntity(tile.getBlockPos().above(18));
@@ -153,6 +140,65 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
                 }
             }
             world.setBlockAndUpdate(tile.getBlockPos(), Blocks.OBSIDIAN.defaultBlockState());
+        }
+    }
+
+    private static boolean conAltar(TileEntityDungeonSpawner tile) {
+        Level world = tile.getLevel();
+        if (world.getDifficulty() == Difficulty.PEACEFUL) return false;
+        int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
+        if (tile.phase == 0) {
+            // 1.7 (x, y + 2, z, x + 1, y + 3, z + 1).expand(100, 20, 100)
+            return !world.getEntitiesOfClass(Player.class, new AABB(x - 100, y - 18, z - 100, x + 101, y + 23, z + 101)).isEmpty();
+        }
+        if (tile.phase == 2) {
+            return !world.getEntitiesOfClass(Player.class, new AABB(x - 25, y - 13, z - 25, x + 26, y + 18, z + 26)).isEmpty();
+        }
+        return false;
+    }
+
+    private static void phaseAltar(TileEntityDungeonSpawner tile) {
+        ServerLevel world = (ServerLevel) tile.getLevel();
+        int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
+
+        if (tile.phase == 1 && world.getBlockEntity(tile.getBlockPos().above()) instanceof BlockPedestal.TileEntityPedestal pedestal) {
+            pedestal.setItem(LogicBlockActions.stack(world.getRandom().nextBoolean()
+                    ? "hbm:item_secret_folly" : "hbm:item_secret_aberrator", 1));
+            tile.phase++;
+            tile.setChanged();
+            return;
+        }
+
+        if (tile.phase == 3) {
+            if (world.getBlockEntity(tile.getBlockPos().above()) instanceof BlockPedestal.TileEntityPedestal pedestal) {
+                pedestal.setItem(ItemStack.EMPTY);
+
+                ExplosionVNT vnt = new ExplosionVNT(world, x + 0.5, y + 2.5, z + 0.5, 3F);
+                vnt.setSFX(new ExplosionEffectWeapon(5, 1F, 0.5F));
+                vnt.explode();
+
+                spawnRing(world, x, y, z, 5);
+            }
+            world.setBlockAndUpdate(tile.getBlockPos(), Blocks.OBSIDIAN.defaultBlockState());
+        }
+    }
+
+    /** Ten undead soldiers around the spawner, each tried at seven heights from three below upwards. */
+    private static void spawnRing(ServerLevel world, int x, int y, int z, double radius) {
+        double vx = radius, vz = 0;
+        for (int i = 0; i < 10; i++) {
+            EntityUndeadSoldier mob = Entities.createTriggered(ModNtmEntities.UNDEAD_SOLDIER.get(), world);
+            for (int j = 0; j < 7 && mob != null; j++) {
+                mob.snapTo(x + 0.5 + vx, y - 3 + j, z + 0.5 + vz, i * 36F, 0);
+                if (mob.canSpawnAtCurrentPosition()) {
+                    Spawns.finalizeTriggered(mob, world);
+                    world.addFreshEntity(mob);
+                    break;
+                }
+            }
+            double[] turned = LogicBlockActions.rotateAroundYDeg(vx, vz, 36D);
+            vx = turned[0];
+            vz = turned[1];
         }
     }
 }

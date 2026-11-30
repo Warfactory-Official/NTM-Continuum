@@ -1,5 +1,6 @@
 package com.hbm.items;
 
+import com.hbm.items.special.ItemSecretGlob;
 import com.hbm.registration.Reg;
 import com.hbm.registration.Presets;
 import com.hbm.Constants;
@@ -286,18 +287,20 @@ public final class ModFinalConsumableItems {
             .transform(Presets.sprite("hbm:items/briquette.lignite"));
     public static final RegistryObject<Item> briquette_wood = plain("briquette_wood", HbmTab.MATERIALS, p -> p)
             .transform(Presets.sprite("hbm:items/briquette.wood"));
+    public static final RegistryObject<Item> briquette_peat = plain("briquette_peat", HbmTab.MATERIALS, p -> p)
+            .transform(Presets.sprite("hbm:items/briquette.peat"));
 
     static {
-        // 1.7 FuelHandler: single = 200 ticks; coal x10, lignite x8, sawdust x2 (FuelDataMapDeclarations.BURN_TIMES)
+        // 1.7 FuelHandler: single = 200 ticks; coal x10, lignite x8, sawdust x2, peat x6 (FuelDataMapDeclarations.BURN_TIMES)
     }
 
     /** 1.7 {@code EnumSecretType}; hidden from the tabs as in 1.7 ({@code NEIConfig} hid them too). */
-    public static final String[] SECRETS = {"canister", "controller", "selenium_steel", "aberrator", "folly"};
+    public static final String[] SECRETS = {"canister", "controller", "selenium_steel", "aberrator", "folly", "glob"};
     /** 1.7 {@code ItemPlasticScrap.ScrapType}, in enum order. */
     public static final String[] SCRAPS = {"board_blank", "board_transistor", "board_converter", "bridge_north",
             "bridge_south", "bridge_io", "bridge_bus", "bridge_chipset", "bridge_cmos", "bridge_bios", "cpu_register",
             "cpu_clock", "cpu_logic", "cpu_cache", "cpu_ext", "cpu_socket", "mem_socket", "mem_16k_a", "mem_16k_b",
-            "mem_16k_c", "mem_16k_d", "card_board", "card_processor"};
+            "mem_16k_c", "mem_16k_d", "card_board", "card_processor", "graphical_card"};
     /** 1.7 {@code ItemCircuitStarComponent.CircuitComponentType}. */
     public static final String[] STAR_COMPONENTS = {"chipset", "cpu", "ram", "card"};
 
@@ -305,7 +308,8 @@ public final class ModFinalConsumableItems {
 
     static {
         // the 1.7 metadata sprites keep their dotted names: <base>.<subtype>
-        for (String s : SECRETS) FLAT.put("item_secret_" + s, plain("item_secret_" + s, null, p -> p)
+        for (String s : SECRETS) FLAT.put("item_secret_" + s, (s.equals("glob")
+                ? reg("item_secret_" + s, null, ItemSecretGlob::new, p -> p) : plain("item_secret_" + s, null, p -> p))
                 .transform(Presets.sprite("hbm:items/item_secret." + s)));
         for (String s : SCRAPS) FLAT.put("circuit_star_piece_" + s, plain("circuit_star_piece_" + s, null, p -> p)
                 .transform(Presets.sprite("hbm:items/circuit_star_piece." + s)));

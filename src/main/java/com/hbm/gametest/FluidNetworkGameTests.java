@@ -359,10 +359,10 @@ public final class FluidNetworkGameTests {
         ItemFluidTank universal = ModFluidItems.fluid_tank.get();
         ItemStack cell = ItemCell.getFullCell(Fluids.DEUTERIUM);
         helper.assertTrue(barrel.tank.getTankType() == Fluids.NONE, "a new barrel has no type");
-        helper.assertTrue(barrel.isItemValidForSlot(2, cell), "an untyped barrel refused a full deuterium cell");
-        helper.assertTrue(barrel.isItemValidForSlot(2, new ItemStack(Items.WATER_BUCKET)), "an untyped barrel refused a water bucket");
-        helper.assertTrue(barrel.isItemValidForSlot(2, universal.make(Fluids.WATER, universal.capacity)), "an untyped barrel refused a full water tank");
-        helper.assertTrue(!barrel.isItemValidForSlot(2, new ItemStack(Items.BUCKET)), "an untyped barrel took an empty bucket");
+        helper.assertTrue(barrel.canInsertItem(2, cell), "an untyped barrel refused a full deuterium cell");
+        helper.assertTrue(barrel.canInsertItem(2, new ItemStack(Items.WATER_BUCKET)), "an untyped barrel refused a water bucket");
+        helper.assertTrue(barrel.canInsertItem(2, universal.make(Fluids.WATER, universal.capacity)), "an untyped barrel refused a full water tank");
+        helper.assertTrue(!barrel.canInsertItem(2, new ItemStack(Items.BUCKET)), "an untyped barrel took an empty bucket");
         barrel.inventory.setStackInSlot(2, cell);
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(barrel.tank.getTankType() == Fluids.DEUTERIUM, "the barrel did not take the cell's fluid");

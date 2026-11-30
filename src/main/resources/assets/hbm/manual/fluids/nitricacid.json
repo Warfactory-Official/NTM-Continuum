@@ -1,0 +1,21 @@
+{
+	"name": "Nitric Acid",
+	"icon": [
+		"hbm:fluid_icon",
+		1,
+		"hbm:nitric_acid"
+	],
+	"trigger": [
+		[
+			"hbm:fluid_icon",
+			1,
+			"hbm:nitric_acid"
+		]
+	],
+	"title": {
+		"en_us": "Nitric Acid"
+	},
+	"content": {
+		"en_us": "Acid derived from [[niter|Niter]]. Usable for solid rocket fuel, reprocessing nuclear fuel in the [[PUREX]], and processing items in the [[electrolysis machine|Electrolysis Machine]]."
+	}
+}

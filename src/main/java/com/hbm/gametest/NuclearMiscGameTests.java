@@ -3,23 +3,17 @@ package com.hbm.gametest;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.BreederRecipes;
 import com.hbm.inventory.recipes.RadiolysisRecipes;
-import com.hbm.items.ModIngredientItems;
-import com.hbm.items.ModIngredientItems.PlateFuelType;
 import com.hbm.items.ModRtgContent;
 import com.hbm.items.machine.ItemRTGPellet;
 import com.hbm.inventory.container.ContainerMachineReactorBreeding;
 import com.hbm.inventory.container.ContainerRadiolysis;
-import com.hbm.inventory.container.ContainerReactorControl;
-import com.hbm.inventory.container.ContainerReactorResearch;
 import com.hbm.blocks.ModNuclearMiscBlocks;
 import com.hbm.items.ModNuclearMiscItems;
 import com.hbm.tileentity.machine.TileEntityMachineRadiolysis;
 import com.hbm.tileentity.machine.TileEntityMachineReactorBreeding;
-import com.hbm.tileentity.machine.TileEntityReactorControl;
 import com.hbm.tileentity.machine.TileEntityReactorResearch;
 import com.hbm.items.machine.ItemBreedingRod.BreedingRodType;
 import com.hbm.items.machine.ItemBreedingRod.RodSize;
-import com.hbm.items.machine.ItemReactorSensor;
 import com.hbm.blocks.machine.pile.BlockGraphiteDrilledBase;
 import com.hbm.tileentity.machine.pile.TileEntityPileFuel;
 import dev.golem.core.gametest.GameTestHelpers;
@@ -27,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,65 +78,6 @@ public final class NuclearMiscGameTests {
                     "every cycle must consume 100 mB of water");
             helper.succeed();
         });
-    }
-
-    /** Four passive Ra226Be plates give 120 flux at full level, which drives a breeder next door. */
-    public static void researchReactorFeedsBreeder(GameTestHelper helper) {
-        BlockPos reactorRel = new BlockPos(2, 1, 2);
-        BlockPos breederRel = new BlockPos(3, 1, 2);
-        helper.setBlock(reactorRel, ModNuclearMiscBlocks.REACTOR_RESEARCH.get().defaultBlockState());
-        helper.setBlock(breederRel, ModNuclearMiscBlocks.MACHINE_REACTOR_BREEDING.get().defaultBlockState());
-        BlockPos reactorPos = helper.absolutePos(reactorRel);
-        BlockPos breederPos = helper.absolutePos(breederRel);
-        TileEntityReactorResearch reactor = (TileEntityReactorResearch) helper.getLevel().getBlockEntity(reactorPos);
-        TileEntityMachineReactorBreeding breeder = (TileEntityMachineReactorBreeding) helper.getLevel().getBlockEntity(breederPos);
-        helper.assertTrue(reactor != null && breeder != null, "reactor column block entities were not created");
-
-        for (int i = 0; i < 4; i++) reactor.inventory.setStackInSlot(i, new ItemStack(ModIngredientItems.plateFuel(PlateFuelType.RA226BE)));
-        reactor.setTarget(1.0D);
-        breeder.inventory.setStackInSlot(0, new ItemStack(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.CO)));
-
-        for (int i = 0; i < 30; i++) {
-            TileEntityReactorResearch.serverTick(helper.getLevel(), reactorPos, helper.getLevel().getBlockState(reactorPos), reactor);
-            TileEntityMachineReactorBreeding.serverTick(helper.getLevel(), breederPos, helper.getLevel().getBlockState(breederPos), breeder);
-        }
-
-        helper.assertTrue(reactor.rodLevel == 1.0D, "rods must travel 0.04 per tick to the target");
-        helper.assertTrue(reactor.totalFlux == 120, "four passive plates must give 120 flux, got " + reactor.totalFlux);
-        helper.assertTrue(reactor.heat > 0, "the reaction must heat the reactor");
-        helper.assertTrue(breeder.flux == 120, "the breeder must read the neighbouring reactor's flux, got " + breeder.flux);
-        helper.assertTrue(breeder.progress > 0F, "a cobalt rod needs 100 flux and must be breeding");
-        helper.succeed();
-    }
-
-    /** The remote control reads the linked reactor and drives its target level from the heat curve. */
-    public static void controllerLinks(GameTestHelper helper) {
-        BlockPos reactorRel = new BlockPos(2, 1, 2);
-        BlockPos controlRel = new BlockPos(5, 1, 5);
-        helper.setBlock(reactorRel, ModNuclearMiscBlocks.REACTOR_RESEARCH.get().defaultBlockState());
-        helper.setBlock(controlRel, ModNuclearMiscBlocks.MACHINE_CONTROLLER.get().defaultBlockState());
-        BlockPos reactorPos = helper.absolutePos(reactorRel);
-        BlockPos controlPos = helper.absolutePos(controlRel);
-        TileEntityReactorResearch reactor = (TileEntityReactorResearch) helper.getLevel().getBlockEntity(reactorPos);
-        TileEntityReactorControl control = (TileEntityReactorControl) helper.getLevel().getBlockEntity(controlPos);
-        helper.assertTrue(reactor != null && control != null, "controller block entities were not created");
-
-        ItemStack sensor = new ItemStack(ModNuclearMiscItems.REACTOR_SENSOR.get());
-        ItemReactorSensor.TARGET.set(sensor, reactorPos.asLong());
-        control.inventory.setStackInSlot(0, sensor);
-        control.levelLower = 100D;
-        control.levelUpper = 0D;
-        control.heatLower = 0D;
-        control.heatUpper = 1000D;
-
-        TileEntityReactorControl.serverTick(helper.getLevel(), controlPos, helper.getLevel().getBlockState(controlPos), control);
-        helper.assertTrue(control.isLinked, "the controller must link through the sensor position");
-        helper.assertTrue(reactor.targetLevel == 1.0D, "at zero heat the linear curve must ask for the lower level, got " + reactor.targetLevel);
-
-        reactor.heat = 500;
-        TileEntityReactorControl.serverTick(helper.getLevel(), controlPos, helper.getLevel().getBlockState(controlPos), control);
-        helper.assertTrue(Math.abs(reactor.targetLevel - 0.5D) < 1e-9, "halfway up the heat band the linear curve must ask for 50%, got " + reactor.targetLevel);
-        helper.succeed();
     }
 
     /** A rod goes into a drilled channel through its channel face and pushes the chain along. */
@@ -204,8 +140,10 @@ public final class NuclearMiscGameTests {
         TileEntityMachineRadiolysis radiolysis = (TileEntityMachineRadiolysis) helper.getLevel().getBlockEntity(helper.absolutePos(radiolysisRel));
         TileEntityMachineReactorBreeding breeder = (TileEntityMachineReactorBreeding) helper.getLevel().getBlockEntity(helper.absolutePos(breederRel));
         TileEntityReactorResearch reactor = (TileEntityReactorResearch) helper.getLevel().getBlockEntity(helper.absolutePos(reactorRel));
-        TileEntityReactorControl control = (TileEntityReactorControl) helper.getLevel().getBlockEntity(helper.absolutePos(controlRel));
-        helper.assertTrue(radiolysis != null && breeder != null && reactor != null && control != null, "machine block entities were not created");
+        helper.assertTrue(radiolysis != null && breeder != null && reactor != null, "machine block entities were not created");
+        // 1.7 retired the reactor remote control and the research reactor's screen
+        helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(controlRel)) == null, "the remote control has no block entity");
+        helper.assertFalse(reactor instanceof MenuProvider, "the research reactor has no screen");
 
         try (GameTestHelpers.MockServerPlayer fixture = GameTestHelpers.mockServerPlayer(helper)) {
             ServerPlayer player = fixture.player();
@@ -219,13 +157,6 @@ public final class NuclearMiscGameTests {
             ContainerMachineReactorBreeding breederMenu = new ContainerMachineReactorBreeding(1, player.getInventory(), breeder);
             helper.assertTrue(breederMenu.slots.size() == 2 + 36 && !breederMenu.getSlot(1).mayPlace(new ItemStack(ModNuclearMiscItems.rod(RodSize.SINGLE, BreedingRodType.CO))),
                     "breeder menu must expose an input and a take-only output");
-
-            ContainerReactorResearch reactorMenu = new ContainerReactorResearch(2, player.getInventory(), reactor);
-            helper.assertTrue(reactorMenu.slots.size() == 12 + 36 && reactorMenu.getSlot(11).x == 131 && reactorMenu.getSlot(11).y == 94,
-                    "research reactor menu must keep the hex slot layout");
-
-            ContainerReactorControl controlMenu = new ContainerReactorControl(3, player.getInventory(), control);
-            helper.assertTrue(controlMenu.slots.size() == 1 + 36, "controller menu must have one sensor slot");
 
             helper.assertTrue(reactor.hasPermission(player), "a nearby player may control the reactor");
             player.setPos(core.getX() + 100.5D, core.getY() + 0.5D, core.getZ() + 0.5D);

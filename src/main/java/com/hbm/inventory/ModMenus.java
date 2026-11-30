@@ -32,6 +32,7 @@ import com.hbm.inventory.container.ContainerCrate;
 import com.hbm.inventory.container.ContainerMachineAssemblyMachine;
 import com.hbm.inventory.container.ContainerMachineGasFlare;
 import com.hbm.inventory.container.ContainerMachineHydrotreater;
+import com.hbm.inventory.container.ContainerTrackingRadar;
 import com.hbm.inventory.container.ContainerMachineLargeTurbine;
 import com.hbm.inventory.container.ContainerMachineMiningLaser;
 import com.hbm.inventory.container.ContainerMachineOilWell;
@@ -115,6 +116,7 @@ import com.hbm.inventory.container.ContainerDiFurnace;
 import com.hbm.inventory.container.RadioTorchMenu;
 import com.hbm.inventory.container.RadioReaderMenu;
 import com.hbm.inventory.container.RadioLogicMenu;
+import com.hbm.inventory.container.RadioRelayMenu;
 import com.hbm.inventory.container.RadioCounterMenu;
 import com.hbm.inventory.container.RadioControllerMenu;
 import com.hbm.inventory.container.RadioTelexMenu;
@@ -286,6 +288,9 @@ public final class ModMenus {
     public static final RegistryObject<MenuType<ContainerMachineHydrotreater>> MACHINE_HYDROTREATER =
             REG.menu("machine_hydrotreater", () -> Menus.typeWithPos(ContainerMachineHydrotreater::new));
 
+    public static final RegistryObject<MenuType<ContainerTrackingRadar>> MACHINE_TRACKING_RADAR =
+            REG.menu("machine_tracking_radar", () -> Menus.typeWithPos(ContainerTrackingRadar::new));
+
     public static final RegistryObject<MenuType<ContainerMachineCoker>> MACHINE_COKER =
             REG.menu("machine_coker", () -> Menus.typeWithPos(ContainerMachineCoker::new));
 
@@ -455,6 +460,8 @@ public final class ModMenus {
             REG.menu("radio_reader", () -> Menus.typeWithPos(RadioReaderMenu::new));
     public static final RegistryObject<MenuType<RadioLogicMenu>> RADIO_LOGIC =
             REG.menu("radio_logic", () -> Menus.typeWithPos(RadioLogicMenu::new));
+    public static final RegistryObject<MenuType<RadioRelayMenu>> RADIO_RELAY =
+            REG.menu("radio_relay", () -> Menus.typeWithPos(RadioRelayMenu::new));
     public static final RegistryObject<MenuType<RadioCounterMenu>> RADIO_COUNTER =
             REG.menu("radio_counter", () -> Menus.typeWithPos(RadioCounterMenu::new));
     public static final RegistryObject<MenuType<RadioControllerMenu>> RADIO_CONTROLLER =

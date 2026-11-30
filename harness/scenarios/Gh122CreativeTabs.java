@@ -12,9 +12,7 @@ public final class Gh122CreativeTabs implements Scenario {
 
     private static final String[][] HIDDEN = {
             {"coal_eternal", "Eternal Coal"}, {"circuit_star", "StarControl Circuit"}, {"cbt_device", "CBT Device"},
-            {"plate_fuel_u233", "HEU-233 Plate"}, {"plate_fuel_u235", "HEU-235 Plate"}, {"plate_fuel_mox", "MOX Plate"},
-            {"plate_fuel_pu239", "HEP-239 Plate"}, {"plate_fuel_sa326", "HES-326 Plate"}, {"plate_fuel_ra226be", "Ra226Be Plate"},
-            {"plate_fuel_pu238be", "Pu238Be Plate"}, {"ams_core_thingy", "Thingy"}, {"key_red", "Red Key"},
+            {"ams_core_thingy", "Thingy"}, {"key_red", "Red Key"},
             {"key_red_cracked", "Cracked Key"}, {"mech_key", "Large Silver Key"}, {"holotape_damaged", "Damaged Holotape"},
             {"burnt_bark", "Burnt Bark"}, {"structure_anchor", "Structure Anchor"}, {"machine_uf6_tank", "Uranium Hexafluoride Tank"},
             {"machine_puf6_tank", "Plutonium Hexafluoride Tank"}, {"fusion_heater", "Plasma Heater Component"},

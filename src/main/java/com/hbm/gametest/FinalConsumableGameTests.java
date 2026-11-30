@@ -49,8 +49,8 @@ public final class FinalConsumableGameTests {
         for (String id : ModFinalConsumableItems.IDS) {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Ids.of(Constants.MOD_ID, id)), "hbm:" + id + " is registered");
         }
-        // 128 + the 23 flattened plastic scraps (fix phase 3)
-        helper.assertTrue(ModFinalConsumableItems.IDS.size() == 151, "151 ids, got " + ModFinalConsumableItems.IDS.size());
+        // 130 + the 24 flattened plastic scraps + the peat briquette
+        helper.assertTrue(ModFinalConsumableItems.IDS.size() == 155, "155 ids, got " + ModFinalConsumableItems.IDS.size());
         helper.succeed();
     }
 

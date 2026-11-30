@@ -28,5 +28,6 @@ public final class SatelliteSource extends DataMapSource<String> {
         put("hbm:satellite_ray_scan", "ray_scan");
         put("hbm:satellite_science", "science");
         put("hbm:sat_gerald", "horizons");
+        put("hbm:satellite_asat", "asat");
     }
 }

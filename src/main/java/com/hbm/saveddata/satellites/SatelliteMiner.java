@@ -42,6 +42,8 @@ public class SatelliteMiner extends Satellite {
 
     @Override public String getType() { return "ASTEROID_MINER"; }
 
+    @Override public boolean isTrackable() { return false; }
+
     protected EnumSatType chip() {
         return EnumSatType.MINER_ASTRO;
     }

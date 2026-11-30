@@ -28,6 +28,11 @@ public final class PedestalTable extends RecipeSource<Row> {
 
     @Override
     protected void registerDefaults() {
+        register(new PedestalRecipe("hbm:key_red", 1,
+                null, i("hbm:item_secret_selenium_steel"), null,
+                i("hbm:item_secret_selenium_steel"), i("hbm:key_red_cracked"), i("hbm:item_secret_selenium_steel"),
+                null, i("hbm:gem_alexandrite"), null));
+
         register(new PedestalRecipe("hbm:gun_light_revolver_dani", 1,
                 null, i("#c:plates/lead"), null,
                 i("#c:plates/gold"), i("hbm:gun_light_revolver"), i("#c:plates/gold"),

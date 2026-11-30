@@ -4,6 +4,8 @@ import java.util.UUID;
 import com.hbm.util.Owners;
 import dev.golem.core.data.Tags;
 
+import com.hbm.blocks.ModDecoContent;
+import com.hbm.blocks.generic.BlockRedBrick;
 import com.hbm.entity.ModEntities;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.items.weapon.sedna.BulletConfigs;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -374,9 +377,20 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     }
 
     /** Runs the config's impact chain: bespoke impact first, then ricochet, then the entity hit. */
+    /** A corrupted round striking the black room's marked brick opens the shaft behind it. */
+    public static void corruptedImpact(Level level, BulletConfig config, HitResult hit) {
+        if (!config.corrupted || !(hit instanceof BlockHitResult block)) return;
+        BlockPos pos = block.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.is(ModDecoContent.brick_red.get()) && state.getValue(BlockRedBrick.SHAFT)) {
+            BlockRedBrick.buildShaft(level, pos.getX(), pos.getY(), pos.getZ(), block.getDirection().getOpposite());
+        }
+    }
+
     protected void onImpact(HitResult hit) {
         if (level().isClientSide()) return;
 
+        corruptedImpact(level(), config, hit);
         if (config.onImpact != null) config.onImpact.accept(this, hit);
         if (isRemoved() || inGround) return;
         if (config.onRicochet != null) config.onRicochet.accept(this, hit);

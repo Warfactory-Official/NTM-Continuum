@@ -1,0 +1,19 @@
+{
+	"name": "Catalytic Reformer",
+	"icon": [
+		"hbm:machine_catalytic_reformer",
+		1,
+		0
+	],
+	"trigger": [
+		[
+			"hbm:machine_catalytic_reformer"
+		]
+	],
+	"title": {
+		"en_us": "Catalytic Reformer"
+	},
+	"content": {
+		"en_us": "An advanced oil processing machine available after doing [[vacuum oil processing|Vacuum Oil Processing]]. Allows certain vacuum oil products, like [[reformate|Reformate]], to be made from earlier tier oils.<br><br>Requires a catalytic converter to operate, which is made from either [[bismuth|Bismuth]] or [[arsenic|Arsenic]]."
+	}
+}

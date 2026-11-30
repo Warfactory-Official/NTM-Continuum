@@ -48,7 +48,7 @@ final class TreatmentLegacy {
                             : ModDamageSources.euthanizedSelf2(level), 1000F);
                 }
             }
-            case "pill_red" -> Effects.addRegistered(player, ModEffects.DEATH.get(), 60 * 60 * 20, 0);
+            case "pill_red" -> Effects.addRegistered(player, ModEffects.ESTRADIOL.get(), 60 * 60 * 20, 0);
             case "radx" -> Effects.addRegistered(player, ModEffects.RADX.get(), 3 * 60 * 20, 0);
             case "siox" -> {
                 HbmLivingProps.setAsbestos(player, 0);

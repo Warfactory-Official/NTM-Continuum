@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Random;
+
 /**
  * One satellite in orbit; 1.7 {@code com.hbm.saveddata.satellites.SatelliteBase}. Instances live in
  * {@link SatelliteSavedData} on the server, keyed by the frequency of the chip that launched them. A subclass
@@ -26,12 +28,15 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class Satellite {
 
+    public static final Random rand = new Random();
+
     public static final String CHAN_SATLINK = "SAT_LINK";
 
     public static final String CMD_SETTARGET = "settarget";
     public static final String CMD_GETTARGET = "gettarget";
     public static final String CMD_GETTARGETX = "gettargetx";
     public static final String CMD_GETTARGETZ = "gettargetz";
+    public static final String CMD_GETPOSITIONDATA = "getpositiondata";
 
     /** The ground coordinates a targeted satellite works over; 1.7 keeps them on the satellite itself. */
     public int targetX;
@@ -42,6 +47,11 @@ public abstract class Satellite {
      * next {@code VAL:rx}. As in 1.7, a command that writes nothing leaves the previous answer in place.
      */
     public String tx = "";
+
+    /** The orbital position a tracking radar reports and an ASAT aims at, each 0..99,999. */
+    public int posX;
+    public int posY;
+    public int posZ;
 
     /**
      * Data an addon keeps on the satellite, saved with it as {@code "extra"} (empty: not written). Keys are the addon's
@@ -60,6 +70,11 @@ public abstract class Satellite {
     public final void attachOwner(@Nullable SatelliteSavedData owner) {
         this.owner = owner;
     }
+
+    /** The registry this satellite is saved in, or null while it is in none. */
+    protected final @Nullable SatelliteSavedData owner() {
+        return owner;
+    }
     /** The drive type the satellite swaps for its data, and the one it hands back. */
     public @Nullable EnumDriveType driveInput = null;
     public @Nullable EnumDriveType driveOutput = null;
@@ -74,13 +89,18 @@ public abstract class Satellite {
 
     public abstract SatelliteType type();
 
+    /** Whether a tracking radar can detect this satellite and an ASAT target it. */
+    public boolean isTrackable() {
+        return true;
+    }
+
     /** The model name a ground station and the launch broadcast print for this satellite. */
     public abstract String getType();
 
     /**
-     * Whether 1.7's base {@code writeToNBT} runs for this class. {@code SatelliteMiner} and
-     * {@code SatelliteHorizons} override {@code writeToNBT}/{@code readFromNBT} without calling super, so their
-     * target and reply register are not saved and come back as 0 / 0 / "" after a reload. Ported as found.
+     * Whether 1.7's base {@code writeToNBT} runs for this class. {@code SatelliteHorizons} overrides
+     * {@code writeToNBT}/{@code readFromNBT} without calling super, so its target, reply register and position are
+     * not saved and come back as 0 / 0 / "" after a reload. Ported as found.
      */
     public boolean savesBaseData() {
         return true;
@@ -148,6 +168,7 @@ public abstract class Satellite {
     /** When a satellite is created, i.e. this frequency is occupied for the first time. */
     public void onOrbit(ServerLevel level, double x, double y, double z) {
         setTarget((int) Math.floor(x), (int) Math.floor(z));
+        generateNewPositionInfo();
         RTTYSystem.broadcast(level, CHAN_SATLINK,
                 "Established connection to " + getType() + " at " + targetX + " / " + targetZ);
     }
@@ -188,6 +209,11 @@ public abstract class Satellite {
 
         if (cmd[0].equals(CMD_GETTARGETZ)) {
             this.tx = "" + targetZ;
+            return;
+        }
+
+        if (cmd[0].equals(CMD_GETPOSITIONDATA)) {
+            this.tx = getPositionData();
         }
     }
 
@@ -204,6 +230,17 @@ public abstract class Satellite {
     }
 
     public void onCommandImpl(Level level, String... cmd) {
+    }
+
+    public void generateNewPositionInfo() {
+        this.posX = rand.nextInt(100_000);
+        this.posY = rand.nextInt(100_000);
+        this.posZ = rand.nextInt(100_000);
+    }
+
+    /** The target id a tracking radar hands out, {@code x-y-z}. */
+    public String getPositionData() {
+        return this.posX + "-" + this.posY + "-" + this.posZ;
     }
 
     public void onCoordAction(ServerLevel level, Player player, int x, int y, int z) {

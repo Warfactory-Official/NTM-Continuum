@@ -201,6 +201,7 @@ public final class ModArmorSetBItems {
         ArmorFSB diesel = dieselsuit_helmet.get()
                 .addEffect(Effects.instance(Effects.speed(), 20, 2))
                 .addEffect(Effects.instance(Effects.jumpBoost(), 20, 2))
+                .setReinforcedChest()
                 .enableThermalSight(true)
                 .enableVATS(true)
                 .setArmorModel("dieselsuit");
@@ -211,6 +212,7 @@ public final class ModArmorSetBItems {
         ArmorFSB env = envsuit_helmet.get()
                 .addEffect(Effects.instance(Effects.speed(), 20, 1))
                 .addEffect(Effects.instance(Effects.jumpBoost(), 20, 0))
+                .setReinforcedChest()
                 .setHides(EnumPlayerPart.HAT)
                 .setArmorModel("envsuit");
         envsuit_plate.get().cloneStats(env);

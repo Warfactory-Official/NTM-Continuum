@@ -2,6 +2,7 @@ package com.hbm.client.render.armor;
 
 import com.hbm.client.jetpack.JetpackClientVisuals;
 import com.hbm.items.armor.ArmorFSB;
+import com.hbm.items.armor.jetpack.JetpackModular;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.golem.core.render.CompatHumanoidLayer;
 import dev.golem.core.render.CameraInfo;
@@ -81,6 +82,10 @@ public class ArmorRenderLayer extends CompatHumanoidLayer {
     private static void submitSuits(Worn worn, PoseStack pose, SubmitSink sink, int light, HumanoidPose armorPose) {
         for (ArmorSlot slot : SLOTS) {
             ItemStack stack = worn.get(slot);
+            if (stack.getItem() instanceof JetpackModular) {
+                JetpackModularRenderer.submitWorn(pose, sink, light, armorPose, stack);
+                continue;
+            }
             if (!(stack.getItem() instanceof ArmorFSB piece)) continue;
 
             ArmorRenderer renderer = renderer(piece, stack);

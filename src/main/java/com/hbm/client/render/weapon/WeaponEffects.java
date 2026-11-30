@@ -58,7 +58,7 @@ public final class WeaponEffects {
             case "gun_lag" -> lag(state, base, sink, light, overlay);
             case "gun_uzi" -> uzi(state, base, sink, light, overlay, 0, 0, 1);
             case "gun_uzi_akimbo" -> uziAkimbo(state, base, sink, light, overlay);
-            case "gun_henry", "gun_henry_lincoln" -> henry(state, base, sink, light, overlay);
+            case "gun_henry", "gun_henry_lincoln", "gun_henry_counter" -> henry(state, base, sink, light, overlay);
             case "gun_heavy_revolver", "gun_heavy_revolver_lilmac", "gun_heavy_revolver_protege" ->
                     heavyRevolver(state, base, sink, light, overlay);
             case "gun_hangman" -> hangman(state, base, sink, light, overlay);
@@ -70,7 +70,7 @@ public final class WeaponEffects {
             case "gun_congolake" -> congoLake(state, base, sink, light, overlay);
             case "gun_spas12" -> spas12(state, base, sink, light, overlay);
             case "gun_stg77" -> stg77(state, base, sink, light, overlay);
-            case "gun_minigun", "gun_minigun_lacunae" -> minigun(state, base, sink, light, overlay);
+            case "gun_minigun", "gun_minigun_lacunae", "gun_minigun_hell" -> minigun(state, base, sink, light, overlay);
             case "gun_minigun_dual" -> minigunDual(state, base, sink, light, overlay);
             case "gun_mas36" -> mas36(state, base, sink, light, overlay);
             case "gun_m2" -> m2(state, base, sink, light, overlay);
@@ -84,7 +84,7 @@ public final class WeaponEffects {
                     laserPistol(state, base, sink, light, overlay);
             case "gun_n_i_4_n_i" -> ni4ni(state, base, sink, light, overlay);
             case "gun_mk108" -> mk108(state, base, sink, light, overlay);
-            case "gun_missile_launcher" -> missileLauncher(state, base, sink, light, overlay);
+            case "gun_missile_launcher", "gun_missile_launcher_laser" -> missileLauncher(state, base, sink, light, overlay);
             case "gun_panzerschreck" -> panzerschreck(state, base, sink, light, overlay);
             case "gun_quadro" -> quadro(state, base, sink, light, overlay);
             case "gun_fliegerfaust" -> fliegerfaust(state, base, sink, light, overlay);
@@ -125,7 +125,7 @@ public final class WeaponEffects {
                 if (!SpecialWeaponRenderers.hasUpgrade(state.stack, 0, XWeaponModManager.ID_SILENCER))
                     staticNormal(state, pose, sink, 0, .75, 8.5, 1, 75, 7.5);
             }
-            case "gun_henry", "gun_henry_lincoln" -> staticNormal(state, pose, sink, 0, 1, 8, 1, 75, 5);
+            case "gun_henry", "gun_henry_lincoln", "gun_henry_counter" -> staticNormal(state, pose, sink, 0, 1, 8, 1, 75, 5);
             case "gun_maresleg", "gun_maresleg_broken" -> staticNormal(state, pose, sink, 0, 1,
                     id.endsWith("broken") ? 3.75 : 8, 1, 75, 5);
             case "gun_heavy_revolver", "gun_heavy_revolver_lilmac", "gun_heavy_revolver_protege" -> {
@@ -143,7 +143,7 @@ public final class WeaponEffects {
             case "gun_congolake" -> staticNormal(state, pose, sink, 0, 1.75, 4.25, .5F, 150, 7.5);
             case "gun_spas12" -> { pose.mulPose(Axis.YP.rotationDegrees(180)); pose.translate(0, 1.5, -11); pose.mulPose(Axis.YP.rotationDegrees(-90)); muzzle(sink, pose, shot(state, 0), 75, 7.5, 1); }
             case "gun_stg77" -> { pose.translate(0, 0, 7.5); pose.mulPose(Axis.YP.rotationDegrees(90)); pose.scale(.25F, .25F, .25F); pose.mulPose(Axis.XP.rotationDegrees(-5)); gap(sink, pose, shot(state, 0)); }
-            case "gun_minigun", "gun_minigun_dual" -> { pose.translate(0, 0, 12.25); pose.mulPose(Axis.YP.rotationDegrees(90)); pose.translate(0, .5, 0); pose.scale(1.5F, 1.5F, 1.5F); muzzle(sink, pose, shot(state, 0), 50, 7.5, 1); }
+            case "gun_minigun", "gun_minigun_dual", "gun_minigun_hell" -> { pose.translate(0, 0, id.equals("gun_minigun_hell") ? 5.125 : 12.25); pose.mulPose(Axis.YP.rotationDegrees(90)); pose.translate(0, .5, 0); pose.scale(1.5F, 1.5F, 1.5F); muzzle(sink, pose, shot(state, 0), 50, 7.5, 1); }
             case "gun_minigun_lacunae" -> { pose.translate(0, 0, 12.25); pose.mulPose(Axis.YP.rotationDegrees(90)); laser(sink, pose, shot(state, 0), 50, 1, 0xFF00FF); pose.translate(0, 0, -.25); laser(sink, pose, shot(state, 0), 50, .5, 0xFF0080); }
             case "gun_mas36" -> staticNormal(state, pose, sink, 0, 1, 8, .5F, 75, 10);
             case "gun_m2" -> staticNormal(state, pose, sink, 0, 1.625, 5, .5F, 75, 7.5);
@@ -168,7 +168,7 @@ public final class WeaponEffects {
             case "gun_laser_pistol", "gun_laser_pistol_pew_pew", "gun_laser_pistol_morning_glory" -> { boolean green = id.endsWith("morning_glory"); pose.translate(0, 2, 4.75); pose.mulPose(Axis.YP.rotationDegrees(90)); laser(sink, pose, shot(state, 0), 150, 1.5, green ? 0x008000 : 0xFF0000); pose.translate(0, 0, -.25); laser(sink, pose, shot(state, 0), 150, .75, green ? 0x80FF00 : 0xFF8000); }
             case "gun_n_i_4_n_i" -> { pose.translate(0, .75, 4); pose.mulPose(Axis.YP.rotationDegrees(90)); pose.mulPose(Axis.XP.rotationDegrees(90F * state.shotRand)); pose.scale(.125F, .125F, .125F); laser(sink, pose, shot(state, 0), 75, 7.5, 0xFFFFFF); }
             case "gun_mk108" -> staticNormal(state, pose, sink, 0, 0, 8.125, 1, 50, 5);
-            case "gun_missile_launcher" -> staticNormal(state, pose, sink, 0, 1, 6.75, .75F, 75, 7.5);
+            case "gun_missile_launcher", "gun_missile_launcher_laser" -> staticNormal(state, pose, sink, 0, 1, 6.75, .75F, 75, 7.5);
             case "gun_panzerschreck" -> staticNormal(state, pose, sink, 0, 0, 6.5, .75F, 150, 7.5);
             case "gun_quadro" -> staticNormal(state, pose, sink, 0, .75, 2, .75F, 150, 7.5);
             case "gun_fliegerfaust" -> staticNormal(state, pose, sink, 0, 0, 10, .75F, 150, 7.5); // after the drum's z 2
@@ -510,7 +510,7 @@ public final class WeaponEffects {
     }
 
     private static void minigun(WeaponPose s, PoseStack p, SubmitSink c, int l, int o) {
-        p.scale(.375F, .375F, .375F); equip(p, s, 0, 3, -6, 6); p.translate(0, 0, s.bus("RECOIL")[2]); if (itemPath(s.stack).equals("gun_minigun_lacunae")) { p.pushPose(); p.translate(0, 0, 12); p.mulPose(Axis.YP.rotationDegrees(90)); laser(c, p, shot(s, 0), 50, 1, 0xFF00FF); p.translate(0, 0, -.25F); laser(c, p, shot(s, 0), 50, .5, 0xFF0080); p.popPose(); } else { p.pushPose(); p.translate(-2, 1.25, -3.5); p.mulPose(Axis.YP.rotationDegrees(45)); p.scale(.5F, .5F, .5F); smoke(s, p, c, 0, .5); p.popPose(); p.pushPose(); p.translate(0, 0, 12); p.mulPose(Axis.YP.rotationDegrees(90)); p.translate(0, .5, 0); p.mulPose(Axis.XP.rotationDegrees(s.shotRand * 90)); p.scale(1.5F, 1.5F, 1.5F); muzzle(c, p, shot(s, 0), 50, 7.5, 1); p.popPose(); }
+        p.scale(.375F, .375F, .375F); equip(p, s, 0, 3, -6, 6); p.translate(0, 0, s.bus("RECOIL")[2]); if (itemPath(s.stack).equals("gun_minigun_lacunae")) { p.pushPose(); p.translate(0, 0, 12); p.mulPose(Axis.YP.rotationDegrees(90)); laser(c, p, shot(s, 0), 50, 1, 0xFF00FF); p.translate(0, 0, -.25F); laser(c, p, shot(s, 0), 50, .5, 0xFF0080); p.popPose(); } else { p.pushPose(); p.translate(-2, 1.25, -3.5); p.mulPose(Axis.YP.rotationDegrees(45)); p.scale(.5F, .5F, .5F); smoke(s, p, c, 0, .5); p.popPose(); p.pushPose(); p.translate(0, 0, itemPath(s.stack).equals("gun_minigun_hell") ? 5 : 12); p.mulPose(Axis.YP.rotationDegrees(90)); p.translate(0, .5, 0); p.mulPose(Axis.XP.rotationDegrees(s.shotRand * 90)); p.scale(1.5F, 1.5F, 1.5F); muzzle(c, p, shot(s, 0), 50, 7.5, 1); p.popPose(); }
     }
 
     private static void minigunDual(WeaponPose s, PoseStack p, SubmitSink c, int l, int o) {

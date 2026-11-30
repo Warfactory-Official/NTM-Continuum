@@ -96,6 +96,7 @@ public final class NTMWorldGenerator {
         registered = true;
 
         single("spire", new JigsawPiece("spire", StructureManager.spire, -1));
+        single("altar", new JigsawPiece("altar", StructureManager.altar, -1));
         single("vertibird", new JigsawPiece("vertibird", StructureManager.vertibird, -3));
         single("crashed_vertibird", new JigsawPiece("crashed_vertibird", StructureManager.crashed_vertibird, -10));
         single("beached_patrol", new JigsawPiece("beached_patrol", StructureManager.beached_patrol, -5), 58, 67);

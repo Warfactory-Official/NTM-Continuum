@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.items.IProtectiveItem;
 import com.hbm.items.weapon.sedna.factory.GunStateDecider;
 import com.hbm.items.weapon.sedna.factory.Lego;
 import com.hbm.items.weapon.sedna.hud.IHUDComponent;
@@ -52,6 +53,7 @@ public class GunConfig {
     public static final String CON_DECIDER = "CON_DECIDER";
     public static final String FUN_ANIMNATIONS = "FUN_ANIMNATIONS";
     public static final String O_HUDCOMPONENTS = "O_HUDCOMPONENTS";
+    public static final String O_RESISTANCEHANDLER = "O_RESISTANCEHANDLER";
 
     /** Mutable client smoke ribbons, isolated by owning hand while retaining config-local history. */
     private final List<List<ItemGunBaseNT.SmokeNode>> smokeNodesByHand = List.of(
@@ -90,6 +92,7 @@ public class GunConfig {
     protected BiConsumer<ItemStack, ItemGunBaseNT.LambdaContext> decider_DNA;
     protected BiFunction<ItemStack, GunAnimation, BusAnimation> animation_DNA;
     protected IHUDComponent[] hudComponents_DNA;
+    protected IProtectiveItem[] resistanceHandler_DNA;
 
     public Receiver[] getReceivers(ItemStack stack) { return XWeaponModManager.eval(receivers_DNA, stack, O_RECEIVERS, this, index); }
     public float getDurability(ItemStack stack) { return XWeaponModManager.eval(durability_DNA, stack, F_DURABILITY, this, index); }
@@ -118,6 +121,9 @@ public class GunConfig {
     }
     public IHUDComponent[] getHUDComponents(ItemStack stack) {
         return XWeaponModManager.eval(hudComponents_DNA, stack, O_HUDCOMPONENTS, this, index);
+    }
+    public IProtectiveItem[] getResistanceHandlers(ItemStack stack) {
+        return XWeaponModManager.eval(resistanceHandler_DNA, stack, O_RESISTANCEHANDLER, this, index);
     }
 
     public GunConfig rec(Receiver... receivers) {
@@ -154,6 +160,7 @@ public class GunConfig {
     public GunConfig decider(BiConsumer<ItemStack, ItemGunBaseNT.LambdaContext> lambda) { this.decider_DNA = lambda; return this; }
     public GunConfig anim(BiFunction<ItemStack, GunAnimation, BusAnimation> lambda) { this.animation_DNA = lambda; return this; }
     public GunConfig hud(IHUDComponent... components) { this.hudComponents_DNA = components; return this; }
+    public GunConfig resistance(IProtectiveItem... handlers) { this.resistanceHandler_DNA = handlers; return this; }
 
     /**
      * The standard button/decider package: fire on primary, reload on the reload key, aim toggle on

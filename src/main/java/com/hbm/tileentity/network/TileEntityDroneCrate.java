@@ -93,7 +93,8 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
 
         if (tank.setType(inventory, SLOT_FLUID_ID, SLOT_FLUID_ID)) setChanged();
 
-        // port: 1.7 sets up input ports only, so a receiving crate can never be emptied; 1.12.2 sends its tank out
+        // port: 1.7 provides from a sending crate and draws into a receiving one, which starves both; the pipes
+        // feed the tank the way the drone takes it
         this.setupFluidInPorts(this.getAllTanks(), getPorts()[0]);
         this.setupFluidOutPorts(this.getAllTanks(), getPorts()[0]);
         this.updatePortPIFIFO();
@@ -216,6 +217,7 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
     public void receiveControl(CompoundTag data) {
         if (Tags.contains(data, "mode")) {
             sendingMode = !sendingMode;
+            destroyAllPorts();
             markChanged();
         }
         if (Tags.contains(data, "type")) {
@@ -260,15 +262,15 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
         return new FluidTankNTM[]{tank};
     }
 
-    /** 1.7: a receiving fluid crate pushes to the pipes, a sending one draws from them. */
+    /** A receiving crate pushes to the pipes, a sending one draws from them, in either cargo mode as in 1.7. */
     @Override
     public FluidTankNTM[] getSendingTanks() {
-        return !sendingMode && !itemType ? new FluidTankNTM[]{tank} : NONE;
+        return !sendingMode ? new FluidTankNTM[]{tank} : NONE;
     }
 
     @Override
     public FluidTankNTM[] getReceivingTanks() {
-        return sendingMode && !itemType ? new FluidTankNTM[]{tank} : NONE;
+        return sendingMode ? new FluidTankNTM[]{tank} : NONE;
     }
 
     @Override

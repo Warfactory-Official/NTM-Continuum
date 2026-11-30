@@ -16,16 +16,14 @@ import java.util.List;
  * <ol>
  *   <li>dropped antimatter cell: 1.7 ExplosionVNT 3F amat (flash, crater, no drops); dropped anti-schrabidium cell: the
  *       FLEIJA field and cloud; an old-variant cell migrated by its inventory tick (item 14);</li>
- *   <li>the singularity crafted from anti-schrabidium cells on a crafting table, refused with antimatter cells;</li>
  *   <li>the ten radiovoltaic batteries, a Po-210 one crafted in the 2x2 grid, drawn in a battery socket;</li>
  *   <li>an orbus cell broken in survival drops the tank's contents, which come back when it is placed again;</li>
  *   <li>the crucible (old-hbm since 2026-10-02): an empty one hits for 5 (+1), a charged one for 500 (+1);</li>
  *   <li>the mese gavel from the Book of Boxcars;</li>
  *   <li>the survey scanner's bedrock ore line;</li>
  *   <li>the trenchmaster's one-in-three dodge and immunity to the wearer's own explosions;</li>
- *   <li>custom machines on a real research reactor's flux and a real firebox's heat (test machines and recipes
- *       staged by the scenario itself through {@code hbm_gapsa custom_machines}, restored at the end), a bred
- *       meteorite sword irradiated in that reactor, the JEI chance line;</li>
+ *   <li>a custom machine on a real firebox's heat (test machines and recipes staged by the scenario itself through
+ *       {@code hbm_gapsa custom_machines}, restored at the end), the JEI chance line;</li>
  *   <li>mp_s_20's name, the icfLaser entry of hbmMachines.json;</li>
  *   <li>the deco emitter's beam after dyeing;</li>
  *   <li>the settings tool: Alt cycles the copied fluid, Ctrl pastes along a whole pipe run;</li>
@@ -134,14 +132,12 @@ public final class FinalGapsA implements Scenario {
 
         step(c, results, "01 dropped AMAT cell (ExplosionVNT 3F amat)", () -> amatDrop(c));
         step(c, results, "14 a hand-built cell stacks with a new one", () -> oldCell(c));
-        step(c, results, "02 singularity from ASCHRAB cells (crafting table)", () -> singularity(c));
         step(c, results, "03 radiovoltaic batteries + socket", () -> batteries(c));
         step(c, results, "03b orbus cell drop keeps the tank", () -> orbus(c));
         step(c, results, "04 crucible empty charge = 5 damage, charged = 500", () -> crucible(c));
         step(c, results, "06 mese gavel (Book of Boxcars)", () -> meseGavel(c));
         step(c, results, "08 survey scanner bedrock ore line", () -> survey(c));
         step(c, results, "09 trenchmaster dodge + own explosion", () -> trenchmaster(c));
-        step(c, results, "10 custom machine flux (research reactor) + 05 sword irradiated", () -> fluxMachine(c));
         step(c, results, "10 custom machine heat (firebox)", () -> heatMachine(c));
         step(c, results, "11 JEI output chance %", () -> jeiChance(c));
         step(c, results, "12 mp_s_20 name + 13 icfLaser config file", () -> namesAndConfig(c));
@@ -283,57 +279,6 @@ public final class FinalGapsA implements Scenario {
     }
 
     // ============================================================== 2: singularity recipe
-
-    private static void singularity(Client c) {
-        int tx = X - 10, tz = Z;
-        Fixtures.setBlock(c, tx, Y + 1, tz, "minecraft:crafting_table");
-        // creative: four anti-schrabidium cells and a schrabidium block kill a survival player within seconds (1.7 hazards)
-        c.cmd("gamemode creative");
-        c.cmd("clear");
-        c.cmd("give @s " + cell(c, "hbm:aschrab", 7) + " 4");
-        c.cmd("give @s hbm:nugget_euphemium 4");
-        c.cmd("give @s hbm:block_schrabidium 1");
-        c.waitTicks(4);
-        c.teleport(tx + 0.5, Y + 1, tz - 1.5);
-        Fixtures.interact(c, tx, Y + 1, tz);
-        c.waitScreen("Crafting", 5000);
-        c.waitTicks(3);
-        fillSingularity(c, "hbm:aschrab");
-        c.waitTicks(5);
-        JsonObject result = c.slot(0);
-        c.screenshot("20-singularity-aschrab");
-        Expect.that(!result.get("empty").getAsBoolean() && result.get("id").getAsString().equals("hbm:singularity"),
-                "four anti-schrabidium cells make the singularity (1.7 CraftingManager:325): " + result);
-        c.clickSlot(0);
-        c.waitTicks(2);
-        c.clickSlot(emptyPlayerSlot(c));
-        c.waitTicks(3);
-        int empties = 0;
-        for (int s : new int[]{2, 4, 6, 8}) {
-            JsonObject slot = c.slot(s);
-            if (!slot.get("empty").getAsBoolean() && slot.get("name").getAsString().equals("Empty Cell")) empties++;
-        }
-        Expect.that(empties == 4, "the four cells came back empty in the grid (" + empties + ")");
-        c.key("escape");
-        c.waitTicks(5);
-
-        c.cmd("clear");
-        c.cmd("give @s " + cell(c, "hbm:amat", 3) + " 4");
-        c.cmd("give @s hbm:nugget_euphemium 4");
-        c.cmd("give @s hbm:block_schrabidium 1");
-        c.waitTicks(4);
-        Fixtures.interact(c, tx, Y + 1, tz);
-        c.waitScreen("Crafting", 5000);
-        c.waitTicks(3);
-        fillSingularity(c, "hbm:amat");
-        c.waitTicks(5);
-        c.screenshot("21-singularity-amat-refused");
-        Expect.that(c.slot(0).get("empty").getAsBoolean(), "antimatter cells no longer make the singularity");
-        c.key("escape");
-        c.waitTicks(3);
-        c.cmd("clear");
-        c.cmd("gamemode creative");
-    }
 
     private static void fillSingularity(Client c, String fluid) {
         int cells = playerSlot(c, "hbm:cell");
@@ -645,86 +590,6 @@ public final class FinalGapsA implements Scenario {
     }
 
     // ============================================================== 10: custom machines + sword
-
-    private static void fluxMachine(Client c) {
-        c.cmd("clear");
-        c.cmd("give @s " + controller(c, 101) + " 1");
-        c.waitTicks(4);
-        Expect.that(c.inventory().toString().contains("G-A Flux Test"),
-                "the staged hbmCustomMachines.json declares the flux test machine (stageCustomMachines)");
-        int rx = X + 12, rz = Z + 20;
-        c.cmd("gamemode creative");
-        place(c, "hbm:machine_reactor_small", rx, Y, rz);
-        int[] reactor = findCore(c, rx, Y + 1, rz, "reactorResearch", 2);
-        if (reactor == null) reactor = findCore(c, rx, Y + 1, rz, "reactor", 2);
-        Expect.that(reactor != null, "the research reactor was placed");
-        // 1.7 TileEntityReactorResearch: 120 flux heats 240/tick and blows the reactor past 50,000 after ~210
-        // ticks without water. One contained source under the core (getWater's y-1 cell) cools it by
-        // heat*0.07/12 per tick, an equilibrium near 41,000, so it survives this and the later sections.
-        Fixtures.setBlock(c, reactor[0], reactor[1] - 1, reactor[2], "minecraft:water");
-        c.cmd("clear");
-        c.cmd("give @s hbm:plate_fuel_ra226be 4");
-        c.cmd("give @s hbm:meteorite_sword_bred 1");
-        c.waitTicks(3);
-        c.teleport(reactor[0] + 2.5, Y + 1, reactor[2] + 0.5);
-        c.waitTicks(3);
-        Fixtures.interact(c, reactor[0], Y + 1, reactor[2]);
-        c.waitScreen("GUIReactorResearch", 5000);
-        c.waitTicks(3);
-        // plate fuel does not stack (1.7 ItemFuelRod setMaxStackSize(1)): carry each plate over on its own; four
-        // passive Ra226Be plates are the 4 x 30 = 120 flux the custom machine below needs (its recipe asks 50)
-        for (int s = 0; s < 4; s++) {
-            c.clickSlot(playerSlot(c, "hbm:plate_fuel_ra226be"));
-            c.waitTicks(1);
-            c.clickSlot(s);
-            c.waitTicks(1);
-        }
-        c.clickSlot(playerSlot(c, "hbm:meteorite_sword_bred"));
-        c.waitTicks(1);
-        c.clickSlot(5);
-        c.waitTicks(2);
-        JsonObject gui = c.screen();
-        int left = gui.get("left").getAsInt(), top = gui.get("top").getAsInt();
-        c.click(left + 20, top + 105);
-        c.waitTicks(2);
-        for (int i = 0; i < 4; i++) c.key("backspace");
-        // One key per tick, as typed by hand: 1.7 GUIReactorResearch re-normalises the 3-char field every frame
-        // ("" -> "0", "01" -> "1"), so "100" typed within one frame would become "010" -> "10" (1.7 and port alike).
-        for (char ch : "100".toCharArray()) {
-            c.type(String.valueOf(ch));
-            c.waitTicks(1);
-        }
-        c.waitTicks(2);
-        c.click(left + 49, top + 107);
-        c.waitTicks(60);
-        c.screenshot("80-reactor-running");
-        c.key("escape");
-        c.waitTicks(3);
-        String rnbt = c.blockEntity(reactor[0], reactor[1], reactor[2]).toString();
-        Expect.that(rnbt.matches("(?s).*targetLevel\\D{0,3}1\\.0.*"),
-                "reactor control field typed 100 set targetLevel 1.0: " + rnbt);
-        Expect.that(rnbt.contains("meteorite_sword_irradiated") && !rnbt.contains("meteorite_sword_bred"),
-                "item 5: the bred meteorite sword came out irradiated (1.7 TileEntityReactorResearch): " + rnbt);
-
-        // controller two blocks from the reactor column, the flux block diagonal to it (1.7's odd scan)
-        int fx = reactor[0] - 1, fy = Y + 2, fz = reactor[2];
-        int cx = fx, cz = fz - 1;
-        Fixtures.setBlock(c, cx, Y + 1, cz, "minecraft:stone");
-        Fixtures.setBlock(c, fx, Y + 1, fz, "minecraft:stone");
-        Fixtures.setBlock(c, fx, fy, fz, "hbm:cm_flux");
-        placeController(c, 101, cx, fy, cz);
-        loadController(c, cx, fy, cz);
-        c.waitTicks(100);
-        String nbt = c.blockEntity(cx, fy, cz).toString().replaceAll("\\s", "");
-        Expect.that(nbt.contains("minecraft:cobblestone"),
-                "the flux recipe (flux 50) ran on the reactor's 120 flux: " + nbt);
-        openController(c, cx, fy, cz);
-        c.screenshot("81-cm-flux-gui");
-        c.key("escape");
-        c.waitTicks(3);
-        worldShot(c, "82-cm-flux-world", cx + 4.5, Y + 4, cz - 4.5, cx + 0.5, fy, cz + 0.5);
-        c.cmd("clear");
-    }
 
     private static void heatMachine(Client c) {
         c.cmd("gamemode creative");

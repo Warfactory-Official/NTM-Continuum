@@ -7,17 +7,23 @@ import com.hbm.lib.ForgeDirection;
 import com.hbm.blocks.multiblock.MultiblockHandlerXR;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityMachineBigAssTank;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
+import dev.golem.core.world.BlockTooltip;
+import java.util.List;
 
 /** The legacy 9x9x5 Big Ass Tank multiblock. */
-public class MachineBigAssTank extends MachineGiantTank implements ICapabilityBlock {
+public class MachineBigAssTank extends MachineGiantTank implements ICapabilityBlock, BlockTooltip {
 
     public MachineBigAssTank(Properties properties) {
         super(properties);
@@ -96,4 +102,12 @@ public class MachineBigAssTank extends MachineGiantTank implements ICapabilityBl
 
     @Override
     public MachineCaps caps() { return CAPS; }
+
+    @Override
+    public void appendBlockTooltip(ItemStack stack, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.literal("Capacity: 16,000,000mB").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Can store hot fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Can store highly corrosive fluids").withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.literal("Cannot store antimatter").withStyle(ChatFormatting.YELLOW));
+    }
 }

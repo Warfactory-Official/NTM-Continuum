@@ -346,6 +346,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
     }
 
     private void impactCallback(HitResult hit) {
+        if (!level().isClientSide() && config != null) EntityBulletBaseMK4.corruptedImpact(level(), config, hit);
         if (!level().isClientSide() && impactCallback != null) impactCallback.accept(this, hit);
     }
 

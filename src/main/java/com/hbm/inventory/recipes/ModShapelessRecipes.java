@@ -910,15 +910,15 @@ public final class ModShapelessRecipes {
         shapeless(NS, "rtg_recover_neptunium", ItemIds.billet_neptunium, 3, ItemIds.pellet_rtg_depleted_neptunium);
         shapeless(NS, "rtg_recover_zirconium", ItemIds.billet_zirconium, 3, ItemIds.pellet_rtg_depleted_zirconium);
         shapeless(NS, "rune_dagaz", ItemIds.rune_dagaz,
-                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity);
+                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_standard);
         shapeless(NS, "rune_hagalaz", ItemIds.rune_hagalaz,
-                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_super_heated);
+                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_proto);
         shapeless(NS, "rune_isa", ItemIds.rune_isa,
-                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_counter_resonant);
+                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.crystal_xen);
         shapeless(NS, "rune_jera", ItemIds.rune_jera,
                 ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_spark);
         shapeless(NS, "rune_thurisaz", ItemIds.rune_thurisaz,
-                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.black_hole);
+                ItemIds.rune_blank, ItemIds.powder_spark_mix, ItemIds.singularity_bhole);
         shapeless(NS, "sand_boron", ItemIds.sand_boron, 8,
                 TagIds.sands, TagIds.sands, TagIds.sands, TagIds.sands,
                 TagIds.sands, TagIds.sands, TagIds.sands, TagIds.sands,
