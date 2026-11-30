@@ -9,6 +9,16 @@ Requires Golem Core 1.0.7. Use GemRender 0.1.22; older versions are refused. Fab
 1.20.1 Fabric the client needs Indium (with Sodium), or cables, poles, barrels and painted blocks are invisible (GitHub
 issue 212).
 
+Follows 1.7 X5894 (was X5863). Server owners should update: X5894's security fixes apply here too (below).
+
+### Security
+- The jigsaw, tandem and structure wands accepted settings from any player. They now take them only from creative
+  players within 15 blocks, as in X5894. Wands are unbreakable outside creative and drop nothing, and neither do
+  structure air and the logic blocks, so survival players can no longer take them out of generated structures.
+- A debug network payload stored every value a client sent and could fill the server's memory; it is capped.
+- X5894's other exploit fixes (control packets reaching far-away machines, unchecked radar and fluid identifier data)
+  were already covered in the port.
+
 ### Added
 - The Spinny Light from 1.12.2: a rotating warning light that mounts on any face, turns while powered and takes its
   colour from a dye. With GemRender it casts real spot lights; without GemRender or under a shader pack it draws 1.12.2's
@@ -31,6 +41,20 @@ issue 212).
 - Addon hooks: `EntityNukeExplosionMK5.RAY` (another mod's crater ray for a nuclear blast), `ExplosionCreator.INTERCEPT`
   (another mod draws the small, standard and large explosion effects) and `Configuration.override` (another mod's value
   for any `hbm.cfg` key, never written to the file). Suggested by pull request 235.
+- From 1.7 X5894:
+  - The ASAT satellite and its ammo; satellite positions (`getpositiondata`); the satellite tracking radar (three
+    linked over RoR produce targeting data); satellites breaking up in the sky; `/ntmclientdbg sat`.
+  - The RoR calculation relay.
+  - Bog dirt in swamps, peat briquettes, the anthrax chain and the 12 gauge anthrax shell, estradiol from the red pill.
+  - The singularity rework: four singularities made from super dense matter.
+  - Red rooms: shaft bricks, the trapped pedestal, the altar structure and what waits there; the red key is made at the
+    pedestal.
+  - Three CORRUPTED guns (Henry counter, hell minigun, laser missile launcher), unlocked by picking up ten secret globs,
+    and the sword beam under estradiol.
+  - The modular jetpack (unfinished in 1.7 as well); its cycle key is H by default, since 1.7's F swaps hands.
+  - Recipes: press and anvil plates from the material list, flue gas and CO2 hydrotreating, the zirconium pile rod.
+  - Shift-click for barrels, tanks, the mixer, the solidifier and the liquefactor; capacity tooltips on tanks;
+    descriptions for the network separator and flow control pump; the REDD priority tooltip; 46 QMAW page changes.
 - Modelled suits follow limbs that a body animation mod bends through Golem Core's `BodyAnimations.BENDS`: arms, legs
   and the chest are cut at the elbow, knee and waist only while such a mod is installed. `ArmorRenderLayer.submitSleeves`
   draws a chestplate's sleeves on a first-person view's own arms.
@@ -59,7 +83,18 @@ issue 212).
 - Moss blocks turn to sellafite and moss carpets burn away in fallout (GitHub issue 219).
 - DE world import follows NTM: DE 1.0.0-beta.15 and DE: Space 0.1.0-beta.5.
 
+- From 1.7 X5894: RBMK panels round non-integer RoR signals; the chemical factory's top ports are one block lower; the
+  Hephaestus takes radioactive lava; the recipe selector opens with its search focused; the panzerschreck reloads in
+  50 ticks; flamers give fire resistance, and the shielded ones explosion resistance. The drone crate keeps the
+  direction of GitHub issue 248's fix, which X5894 would swap back.
+
+### Removed
+- From 1.7 X5894: plate fuels and their wastes, coil strength stats and the pyrolysis syngas recipe. The research
+  reactor is inert and its remote control a plain block. Seven legacy blocks left the creative tab. Removed items
+  disappear from worlds.
+
 ### Fixed
+- ZIRNOX waste could be destroyed when dropped; it is protected like other nuclear waste, as in 1.7.
 - Coal dust, asbestos dust, chlorine, carbon monoxide, radon and meltdown gas drift and dissipate at 1.7's speed again:
   coal dust is gone in seconds instead of lingering for many minutes (GitHub issue 256). Meltdown gas seeds dense radon
   and irradiates open-sky chunks as in 1.7. Flammable and explosive gas pockets stay in place until a fire source
