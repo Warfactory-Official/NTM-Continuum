@@ -79,14 +79,13 @@ public class ItemDetonator extends CompatItem {
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         ServerLevel server = (ServerLevel) level;
-        var chunk = server.getChunkSource().getChunkNow(bound.getX() >> 4, bound.getZ() >> 4);
-        if (chunk == null) {
+        if (server.getChunkSource().getChunkNow(bound.getX() >> 4, bound.getZ() >> 4) == null) {
             PendingDetonations.queue(server, bound, player.getUUID());
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
-        if (!(chunk.getBlockState(bound).getBlock() instanceof IBomb bomb)) {
+        if (!(server.getBlockState(bound).getBlock() instanceof IBomb bomb)) {
             player.sendSystemMessage(prefix().append(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
                     .withStyle(ChatFormatting.RED)));
             return InteractionResult.TRY_WITH_EMPTY_HAND;

@@ -33,5 +33,6 @@ public final class HbmHarnessQueries {
         TurretHarnessQueries.register();
         ClientMotionHarnessQueries.register();
         PlayerHarnessQueries.register();
+        OffThreadLoadHarnessQueries.register();
     }
 }

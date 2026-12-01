@@ -11,6 +11,7 @@ import com.hbm.inventory.recipes.AssemblyMachineRecipes;
 import com.hbm.inventory.recipes.ParticleAcceleratorRecipes;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModItems;
+import com.hbm.items.ModSingularityItems;
 import com.hbm.items.machine.ItemPACoil;
 import com.hbm.lib.DirPos;
 import com.hbm.lib.ForgeDirection;
@@ -386,6 +387,39 @@ public final class AlbionGameTests {
         helper.assertTrue(source.state == PAState.CRASH_NORECIPE,
                 "An unmatched pair must crash with no recipe; state " + source.state);
         helper.succeed();
+    }
+
+    // Super dense matter's container is full nuclear waste: without it the run still reports SUCCESS and yields nothing (1.7).
+    public static void detectorSuperDenseMatter(GameTestHelper helper) {
+        ForgeDirection beam = beam();
+        TileEntityPASource source = place(helper, new BlockPos(18, 4, 7), ModMachineBlocks.pa_source.get(), TileEntityPASource.class);
+        TileEntityPADetector detector = place(helper, new BlockPos(7, 4, 7), ModMachineBlocks.pa_detector.get(), TileEntityPADetector.class);
+        BlockPos entry = detector.getBlockPos().offset(-beam.offsetX * 4, -beam.offsetY * 4, -beam.offsetZ * 4);
+        chill(detector);
+        detector.power = detector.getMaxPower();
+
+        detector.inventory.setStackInSlot(1, new ItemStack(ModItems.particle_empty.get()));
+        detector.onEnter(superDense(source, entry, beam), beam);
+        helper.assertTrue(source.state == PAState.SUCCESS && detector.inventory.getStackInSlot(3).isEmpty(),
+                "Without nuclear waste the run succeeds with no product; state " + source.state
+                        + ", output " + detector.inventory.getStackInSlot(3));
+
+        detector.power = detector.getMaxPower();
+        detector.inventory.setStackInSlot(1, new ItemStack(ModItems.nuclear_waste.get()));
+        detector.onEnter(superDense(source, entry, beam), beam);
+        helper.assertTrue(detector.inventory.getStackInSlot(3).is(ModSingularityItems.singularity_proto.get())
+                        && detector.inventory.getStackInSlot(4).is(ModItems.nuclear_waste_tiny.get())
+                        && detector.inventory.getStackInSlot(1).isEmpty(),
+                "Copper and a U-238 billet at 10,000 make super dense matter from nuclear waste; got "
+                        + detector.inventory.getStackInSlot(3) + " and " + detector.inventory.getStackInSlot(4));
+        helper.succeed();
+    }
+
+    private static Particle superDense(TileEntityPASource source, BlockPos pos, ForgeDirection dir) {
+        Particle particle = new Particle(source, pos, dir,
+                new ItemStack(ModItems.particle_copper.get()), new ItemStack(ModItems.billet_u238.get()));
+        particle.momentum = 10_000;
+        return particle;
     }
 
     private static Particle collision(TileEntityPASource source, BlockPos pos, ForgeDirection dir) {
