@@ -1,0 +1,11 @@
+{
+	"name": "FM Radio",
+	"icon": ["hbm:radiorec", 1, 0],
+	"trigger": [["hbm:radiorec"]],
+	"title": {
+		"en_us": "FM Radio"
+	},
+	"content": {
+		"en_us": "A [[redstone over radio|Redstone over Radio]] receiving device, reads a text radio signal and tries to interpret it as a noteblock sound. The format for playing sounds is:<br><instrument [0-21]>:<note [0-11]>:<octave [0-2]><br><br>Instruments 0 - 4 are from 1.7 version, 5 - 15 are the new instruments and 16 - 21 are mob sounds. Multiple sounds can be played in the same tick by separating them with '-'.<br><br>Examples:<br>* 0:3:1 plays mid A on a piano<br>* 4:1:0-2:0:0 plays low G on bass and a snare drum<br>* 8:6:0-8:10:0-8:1:1 plays a C major chord on a guitar"
+	}
+}
