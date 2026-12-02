@@ -2,6 +2,7 @@ package com.hbm.items.weapon.sedna;
 
 import dev.golem.core.world.Protection;
 import com.hbm.Constants;
+import com.hbm.blocks.bomb.BlockDetonatable;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityBulletBeamBase;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
@@ -73,6 +74,10 @@ public final class BulletImpact {
             level.destroyBlock(pos, false);
             bullet.setPos(hit.getLocation());
             return;
+        }
+
+        if (state.getBlock() instanceof BlockDetonatable detonatable) {
+            detonatable.onShot(level, pos);
         }
 
         Direction face = blockHit.getDirection();
