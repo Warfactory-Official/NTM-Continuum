@@ -35,6 +35,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -303,7 +305,10 @@ public class ItemToolAbility extends CompatToolItem implements IDepthRockTool, H
         ItemStack before = itemstack.copy();
         boolean canHarvest = player.hasCorrectToolForDrops(state);
 
+        int itemsBefore = world.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(0.75D)).size();
         block.playerWillDestroy(world, pos, state, player);
+        // Some blocks drop themselves here (CC: Tweaked computers and turtles); rolling their loot again duplicated them
+        boolean droppedItself = world.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(0.75D)).size() > itemsBefore;
         boolean removed = world.removeBlock(pos, false);
         if (removed) block.destroy(world, pos, state);
 
@@ -315,8 +320,10 @@ public class ItemToolAbility extends CompatToolItem implements IDepthRockTool, H
             player.awardStat(Stats.BLOCK_MINED.get(block));
             player.causeFoodExhaustion(0.005F);
             ItemStack rollWith = harvestTool.isEmpty() ? before : harvestTool;
-            for (ItemStack drop : Block.getDrops(state, world, pos, blockEntity, player, rollWith)) {
-                Block.popResource(world, dropPos, drop);
+            if (!droppedItself) {
+                for (ItemStack drop : Block.getDrops(state, world, pos, blockEntity, player, rollWith)) {
+                    Block.popResource(world, dropPos, drop);
+                }
             }
             Harvests.afterBreak(world, pos, state, blockEntity, player, rollWith);
         }
