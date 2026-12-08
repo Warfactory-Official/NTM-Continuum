@@ -13,10 +13,13 @@ import com.hbm.entity.mob.glyphid.EntityGlyphidScout;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModBedrockOreItems;
+import com.hbm.items.ModEntityItems;
 import com.hbm.items.ModUtilityToolItems;
 import com.hbm.items.machine.ItemFluidIDMulti;
 import com.hbm.items.special.BedrockOreType;
 import com.hbm.items.special.ItemBedrockOreGraded.Grade;
+import com.hbm.items.tool.ItemDrone.EnumDroneType;
+import com.hbm.items.tool.ItemModMinecart.EnumMinecart;
 import com.hbm.module.ModulePatternMatcher;
 import com.hbm.packet.HbmPackets;
 import com.hbm.tileentity.machine.TileEntityHeaterOilburner;
@@ -26,6 +29,7 @@ import com.hbm.tileentity.machine.TileEntityMachineTurbineGas;
 import com.hbm.tileentity.network.TileEntityFluidPipeAnchor;
 import dev.golem.core.gametest.GameTestHelpers;
 import dev.golem.core.gametest.GameTests;
+import dev.golem.core.gui.Menus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -62,7 +66,31 @@ public final class Gh191To197GameTests {
     public static final GameTests.Function SCOUT_GROUND =
             TESTS.function("gh197_scout_spawn_land_rule", 20, () -> Gh191To197GameTests::scoutGround);
 
+    public static final GameTests.Function GH263_DEFAULT_MODES =
+            TESTS.function("gh263_filter_default_modes_follow_1_7", 20, () -> Gh191To197GameTests::filterDefaultModes);
+
     public static void init() {}
+
+    /** 1.7 starts a subtype item's filter in exact mode, so one drone type does not pass the others. */
+    private static void filterDefaultModes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ItemStack filter = ModEntityItems.drone.stack(EnumDroneType.PATROL);
+        ItemStack other = ModEntityItems.drone.stack(EnumDroneType.PATROL_EXPRESS);
+        ModulePatternMatcher matcher = new ModulePatternMatcher(3);
+        matcher.initPatternStandard(level, filter, 0);
+        matcher.initPatternSmart(level, filter, 1);
+        helper.assertTrue(ModulePatternMatcher.MODE_EXACT.equals(matcher.modes[0])
+                && ModulePatternMatcher.MODE_EXACT.equals(matcher.modes[1]), "a drone filter starts in exact mode, got " + matcher.modes[0]);
+        helper.assertTrue(matcher.isValidForFilter(filter, 0, filter.copy()), "exact mode passes the same drone");
+        helper.assertFalse(matcher.isValidForFilter(filter, 0, other), "exact mode refuses another drone type");
+        matcher.initPatternStandard(level, new ItemStack(Items.STICK), 2);
+        helper.assertTrue(ModulePatternMatcher.MODE_WILDCARD.equals(matcher.modes[2]), "a plain item starts in wildcard mode");
+        ItemStack cart = ModEntityItems.cart.stack(EnumMinecart.EMPTY);
+        matcher.initPatternStandard(level, cart, 2);
+        helper.assertTrue(ModulePatternMatcher.MODE_WILDCARD.equals(matcher.modes[2]), "1.7 carts have no subtypes, got " + matcher.modes[2]);
+        helper.assertTrue(matcher.isValidForFilter(cart, 2, ModEntityItems.cart.stack(EnumMinecart.SEMTEX)), "a cart filter passes every cart");
+        helper.succeed();
+    }
 
     private static void bedrockFilter(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -136,7 +164,7 @@ public final class Gh191To197GameTests {
 
         HbmPackets.handleControl(player, engine.getBlockPos(), tag("setting", 30));
         helper.assertTrue(engine.setting == 0, "a control packet without the engine's menu changed the throttle");
-        player.openMenu(engine);
+        Menus.openWithPos(player, engine, engine.getBlockPos());
         boolean on = engine.isOn;
         HbmPackets.handleControl(player, engine.getBlockPos(), tag("setting", 30));
         helper.assertTrue(engine.setting == 30, "throttle 30 arrived as " + engine.setting);
@@ -146,13 +174,13 @@ public final class Gh191To197GameTests {
                 "a 1000+ button still sets the throttle");
         player.closeContainer();
 
-        player.openMenu(burner);
+        Menus.openWithPos(player, burner, burner.getBlockPos());
         HbmPackets.handleControl(player, burner.getBlockPos(), tag("burnRate", TileEntityHeaterOilburner.MAX_SLIDER_RATE));
         helper.assertTrue(burner.burnRate == TileEntityHeaterOilburner.MAX_SLIDER_RATE, "burn rate arrived as " + burner.burnRate);
         player.closeContainer();
 
         turbine.state = 1;
-        player.openMenu(turbine);
+        Menus.openWithPos(player, turbine, turbine.getBlockPos());
         HbmPackets.handleControl(player, turbine.getBlockPos(), tag("slidPos", 60));
         helper.assertTrue(turbine.powerSliderPos == 60 && turbine.state == 1, "slider 60 arrived as " + turbine.powerSliderPos);
         player.closeContainer();

@@ -16,6 +16,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.ModRBMKItems;
 import com.hbm.items.machine.ItemRBMKLid;
 import com.hbm.lib.ForgeDirection;
+import com.hbm.tileentity.TileEntityProxyCell;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKBase;
 import com.hbm.tileentity.machine.rbmk.IRBMKTicking;
 import com.hbm.tileentity.machine.rbmk.RBMKDials;
@@ -76,7 +77,10 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
     public boolean hasOwnLid() { return false; }
     protected abstract BlockEntityType<? extends BlockEntityRBMKBase> beType();
     protected abstract BlockEntityRBMKBase createCore(BlockPos pos, BlockState state);
-    @Override public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return state.getValue(PART) == Part.CORE ? createCore(pos, state) : null; }
+    @Override public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (state.getValue(PART) == Part.CORE) return createCore(pos, state);
+        return state.getValue(PART) == Part.TOP ? TileEntityProxyCell.forComputers(pos, state) : null;
+    }
     @Override public boolean canConnect(FluidType type, BlockGetter world, int x, int y, int z, ForgeDirection dir) {
         if (!(world instanceof Level level) || dir == ForgeDirection.UNKNOWN) return false;
         BlockPos surface = new BlockPos(x, y, z), core = MultiblockSurface.coreOfAny(level, surface);

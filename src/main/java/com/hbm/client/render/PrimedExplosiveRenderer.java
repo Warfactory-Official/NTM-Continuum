@@ -2,7 +2,10 @@ package com.hbm.client.render;
 
 import com.hbm.Constants;
 import com.hbm.blocks.bomb.BlockTNTBase;
+import com.hbm.blocks.generic.BlockBarrelDeco;
+import com.hbm.client.model.WavefrontObj;
 import com.hbm.entity.explosive.EntityPrimedExplosive;
+import dev.golem.core.Ids;
 import dev.golem.core.render.gem.Gem;
 import dev.golem.core.render.gem.GemEntityRenderer;
 import dev.golem.core.render.gem.Geometry;
@@ -13,7 +16,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
 
-/** Block-textured primed renderer with the legacy final-ten-tick swelling and white flash. */
+/**
+ * Block-textured primed renderer with the legacy final-ten-tick swelling and white flash. Barrels draw
+ * 1.7 {@code RenderBarrel.renderInventoryBlock}'s drum, since 1.7 renders the primed block as its item.
+ */
 public class PrimedExplosiveRenderer
         extends GemEntityRenderer<EntityPrimedExplosive, PrimedExplosiveRenderState> {
 
@@ -29,7 +35,11 @@ public class PrimedExplosiveRenderer
     private static final Geometry CUBE =
             bottom(top(sides(Quads.named(Constants.MOD_ID + ":primed_cube")))).build();
 
+    private static final Geometry BARREL =
+            WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/barrel.obj")).part("Barrel");
+
     private static final Map<String, Surface[]> SKINS = new ConcurrentHashMap<>();
+    private static final Map<String, Surface> BARREL_SKINS = new ConcurrentHashMap<>();
 
     public PrimedExplosiveRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -39,6 +49,7 @@ public class PrimedExplosiveRenderer
     @Override
     protected void setup(Gem.Model<PrimedExplosiveRenderState> declaration) {
         Gem.Part<PrimedExplosiveRenderState> charge = declaration.joint()
+                .visibleIf(state -> !state.barrel)
                 .translate(0F, 0.5F, 0F)
                 .stretch(state -> swell(state.fuse))
                 .rotate(Gem.Axes.Y, -90F)
@@ -56,6 +67,23 @@ public class PrimedExplosiveRenderer
                 .translate(0.5F, 0.5F, 0.5F)
                 .scale(1.006F)
                 .translate(-0.5F, -0.5F, -0.5F);
+
+        // The drum's origin is its bottom centre; 1.7 scales the flash by 1.01 about the entity centre
+        Gem.Part<PrimedExplosiveRenderState> drum = declaration.joint()
+                .visibleIf(state -> state.barrel)
+                .translate(0F, 0.5F, 0F)
+                .stretch(state -> swell(state.fuse))
+                .rotate(Gem.Axes.Y, -90F);
+        drum.child(BARREL, barrelSkin("barrel_red"))
+                .skin(state -> barrelSkin(state.textureName))
+                .translate(0F, -0.5F, 0F);
+        drum.child(BARREL, FLASH)
+                .order(1)
+                .visibleIf(state -> ((int) state.fuse) / 5 % 2 == 0)
+                .tint(state -> flash(state.fuse))
+                .light(state -> FULL_BRIGHT)
+                .scale(1.01F)
+                .translate(0F, -0.5F, 0F);
     }
 
     @Override
@@ -68,6 +96,7 @@ public class PrimedExplosiveRenderer
         state.fuse = entity.getFuse() - partialTicks + 1.0F;
         if (entity.getExplosiveState().getBlock() instanceof BlockTNTBase explosive) {
             state.textureName = explosive.textureName();
+            state.barrel = explosive instanceof BlockBarrelDeco;
         }
     }
 
@@ -89,6 +118,10 @@ public class PrimedExplosiveRenderer
         return SKINS.computeIfAbsent(name, base -> new Surface[] {
                 cutout(base + "_side"), cutout(base + "_top"), cutout(base + "_bottom")
         });
+    }
+
+    private static Surface barrelSkin(String name) {
+        return BARREL_SKINS.computeIfAbsent(name, PrimedExplosiveRenderer::cutout);
     }
 
     private static Surface cutout(String name) {

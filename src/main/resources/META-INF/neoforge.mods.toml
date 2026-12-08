@@ -8,7 +8,9 @@ modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "@golem.homepage@"
+# logoFile for NeoForge 26.1 and older, iconFile for newer ones (which warn when logoFile has neither iconFile nor bannerFile beside it).
 logoFile = "assets/${mod_id}/icon.png"
+iconFile = "assets/${mod_id}/icon.png"
 authors = "${mod_author}"
 description = '''${mod_description}@golem.credits@'''
 

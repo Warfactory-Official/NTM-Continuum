@@ -25,8 +25,11 @@ sourceSets["main"].java {
 }
 
 // The NeoForge this build runs on: deps.neoforge, or deps.neoforge_kubejs in a -Pkubejs.run=true dev run (KubeJS may need
-// an older build; see versions/*/gradle.properties). Release jars always use deps.neoforge.
-val neoforgeVersion = propOrNull("deps.neoforge_kubejs")?.takeIf { propOrNull("kubejs.run") == "true" } ?: prop("deps.neoforge")
+// an older build), or deps.neoforge_earthplatform in a -Pearthplatform.run=true one (Earth Platform needs a newer one; see
+// versions/*/gradle.properties). Release jars always use deps.neoforge.
+val neoforgeVersion = propOrNull("deps.neoforge_kubejs")?.takeIf { propOrNull("kubejs.run") == "true" }
+    ?: propOrNull("deps.neoforge_earthplatform")?.takeIf { propOrNull("earthplatform.run") == "true" }
+    ?: prop("deps.neoforge")
 // The oldest NeoForge the jar accepts (neoforge.mods.toml): deps.neoforge_floor where a node sets one, else the build's.
 val neoforgeFloor = propOrNull("deps.neoforge_floor") ?: neoforgeVersion
 
@@ -301,6 +304,12 @@ dependencies {
     // Holo Inventory Modern, client dev runs only (`-Pholoinventory.run=true`): reads HBM blocks through the item capability.
     if (propOrNull("holoinventory.run") == "true") {
         propOrNull("deps.holoinventory")?.let { devModJar("curse.maven:holo-inventory-modern-1720961:$it") }
+    }
+
+    // Earth Platform, client dev runs only (`-Pearthplatform.run=true`): its Earth world keeps blocks in cubes, not in
+    // chunk sections, which Golem Core's dev.golem.core.world.BlockStorage reports.
+    if (propOrNull("earthplatform.run") == "true") {
+        propOrNull("deps.earthplatform")?.let { devModJar("curse.maven:earth-platform-1810265:$it") }
     }
 
     // Mo' Bends, client dev runs only (`-Pmobends.run=true`), with the Architectury API it requires. HBM's armour follows

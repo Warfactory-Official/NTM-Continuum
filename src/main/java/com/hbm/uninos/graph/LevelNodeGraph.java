@@ -24,6 +24,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -71,6 +72,9 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             Codec.INT.fieldOf("d").forGetter(SegmentEntry::dataIdx),
             LONGS.fieldOf("cells").forGetter(SegmentEntry::interior)
     ).apply(i, SegmentEntry::new));
+    // Built once per provider: DFU names every codec it wraps by eager string concatenation, and each graph
+    // lookup (several per machine tick) asks for one.
+    private static final Map<IGraphProvider<?>, Codec<?>> CODECS = new ConcurrentHashMap<>();
     private static volatile Consumer<Runnable> COMPILER = defaultCompiler();
     private final IGraphProvider<D> provider;
     private final Long2ObjectOpenHashMap<GraphNode<D>> nodesByPos = new Long2ObjectOpenHashMap<>();
@@ -378,8 +382,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         }
     }
 
+    @SuppressWarnings("unchecked")
     public static <D> Codec<LevelNodeGraph<D>> codec(IGraphProvider<D> provider) {
-        return graphDataCodec(provider).xmap(gd -> fromData(gd, provider), LevelNodeGraph::toData);
+        return (Codec<LevelNodeGraph<D>>) CODECS.computeIfAbsent(provider, key ->
+                graphDataCodec(provider).xmap(gd -> fromData(gd, provider), LevelNodeGraph::toData));
     }
 
     private static <D> Codec<GraphData<D>> graphDataCodec(IGraphProvider<D> provider) {

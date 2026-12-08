@@ -236,6 +236,9 @@ public final class AbilityToolGameTests {
     public static final GameTests.Function ORE_XP =
             TESTS.function("gh145_ability_tools_drop_ore_xp", 60, 14, () -> AbilityToolGameTests::oreXp);
 
+    public static final GameTests.Function BLOCK_HARVEST =
+            TESTS.function("ability_tool_runs_block_harvest", 60, 14, () -> AbilityToolGameTests::blockHarvest);
+
     public static final GameTests.Function RC_DEFUSER =
             TESTS.function("rc_tool_defuser_creeper", 60, () -> AbilityToolGameTests::rcDefuser);
 
@@ -291,6 +294,35 @@ public final class AbilityToolGameTests {
             boolean silk = presets[i].harvestAbility == IToolHarvestAbility.SILK;
             helper.assertTrue(silk == (xp == 0), "preset " + i + " dropped orbs worth " + xp + " xp");
         }
+        helper.succeed();
+    }
+
+    /**
+     * The block's own harvest runs as 1.7's harvestBlock did: ice melts without silk touch, and a vein of silk-touched
+     * ice drops one item per block, all at the mined block.
+     */
+    public static void blockHarvest(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        BlockPos at = helper.absolutePos(new BlockPos(4, 4, 6));
+        for (int x = 0; x < 3; x++) helper.getLevel().setBlock(at.east(x).below(), Blocks.STONE.defaultBlockState(), 3);
+
+        holding(player, ModAbilityToolItems.cobalt_pickaxe.get(),
+                new ToolPreset(IToolAreaAbility.NONE, 0, IToolHarvestAbility.NONE, 0));
+        helper.getLevel().setBlock(at, Blocks.ICE.defaultBlockState(), 3);
+        player.gameMode.destroyBlock(at);
+        helper.assertTrue(helper.getLevel().getBlockState(at).is(Blocks.WATER), "ice broken without silk touch melts");
+
+        clearDrops(helper, at);
+        holding(player, ModAbilityToolItems.cobalt_pickaxe.get(),
+                new ToolPreset(IToolAreaAbility.RECURSION, 0, IToolHarvestAbility.SILK, 0));
+        for (int x = 0; x < 3; x++) helper.getLevel().setBlock(at.east(x), Blocks.ICE.defaultBlockState(), 3);
+        player.gameMode.destroyBlock(at);
+        int atRef = 0;
+        for (ItemEntity e : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(0.5))) {
+            if (e.getItem().is(Items.ICE)) atRef += e.getItem().getCount();
+        }
+        helper.assertTrue(dropped(helper, at, Items.ICE) == 3, "three ice dropped, got " + dropped(helper, at, Items.ICE));
+        helper.assertTrue(atRef == 3, "every drop lands on the mined block, " + atRef + " did");
         helper.succeed();
     }
 

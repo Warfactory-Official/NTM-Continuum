@@ -206,6 +206,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -554,6 +556,11 @@ public final class HbmClientRegistrations {
         PlayerRenderHooks.POSE.register("hbm:player",
                 JetpackClientVisuals::applyPlayerPose);
         PlayerRenderHooks.flightPose(JetpackClientVisuals::directionalRenderPose);
+        // 1.7 ModEventHandlerClient: invisibility above level I (the stealth boy) hides armour and held items too.
+        PlayerRenderHooks.hide(player -> {
+            MobEffectInstance invisibility = player.getEffect(MobEffects.INVISIBILITY);
+            return invisibility != null && invisibility.getAmplifier() > 0;
+        });
         PlayerRenderHooks.POSE.register("hbm:player", (player, pose, partialTick) -> ModelMan.posing(player));
         PlayerRenderHooks.MODEL.addPhaseOrdering("hbm:player", Hook.DEFAULT_PHASE);
         PlayerRenderHooks.MODEL.register("hbm:player", parts -> {

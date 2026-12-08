@@ -269,18 +269,21 @@ public class TileEntityPneumoTube extends TileEntityMachineBase
         this.insertionDir = insertion;
         this.ejectionDir = ejection;
         this.airMask = air;
-        if (changed && level != null && level.isClientSide()) {
-            // 1.7 onDataPacket: "that's right, we're gonna cheat" - the shape depends on tile state
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
-        }
+        // 1.7 onDataPacket: "that's right, we're gonna cheat" - the shape depends on tile state
+        if (changed) remesh();
     }
 
     @Override
     protected void loadData(DataIn input) {
         super.loadData(input);
+        Direction insertion = this.insertionDir;
+        Direction ejection = this.ejectionDir;
+        byte air = this.airMask;
         this.insertionDir = dirFromIndex(input.getByteOr("insertionDir", (byte) 6));
         this.ejectionDir = dirFromIndex(input.getByteOr("ejectionDir", (byte) 6));
         this.airMask = input.getByteOr("airMask", (byte) 0);
+        // the screwdriver's block update reaches the client here, before the sync payload that would see a change
+        if (insertion != insertionDir || ejection != ejectionDir || air != airMask) remesh();
         this.compair.readFromNBT(input, "tank");
         this.pattern.load(input);
 

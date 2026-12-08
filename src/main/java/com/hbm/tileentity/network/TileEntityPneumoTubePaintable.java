@@ -51,9 +51,7 @@ public class TileEntityPneumoTubePaintable extends TileEntityPneumoTube {
         BlockState old = camo;
         int id = buf.readInt();
         this.camo = id < 0 ? null : Block.stateById(id);
-        if (old != camo && level != null && level.isClientSide()) {
-            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 0);
-        }
+        if (old != camo) remesh();
     }
 
     @Override
@@ -75,7 +73,9 @@ public class TileEntityPneumoTubePaintable extends TileEntityPneumoTube {
     @Override
     protected void loadData(DataIn input) {
         super.loadData(input);
+        BlockState old = camo;
         this.camo = input.read("camo", BlockState.CODEC).orElse(null);
+        if (old != camo) remesh();
     }
 
     @Override

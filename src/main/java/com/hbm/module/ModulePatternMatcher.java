@@ -2,6 +2,7 @@ package com.hbm.module;
 
 import dev.golem.core.data.Tags;
 import com.hbm.items.ItemFamily;
+import com.hbm.items.ModEntityItems;
 import com.hbm.items.special.ItemBedrockOreGraded;
 
 import dev.golem.core.data.DataIn;
@@ -53,8 +54,7 @@ public final class ModulePatternMatcher {
         if (iterateAndCheck(names, index, "nugget")) return;
         if (iterateAndCheck(names, index, "plate")) return;
 
-        // Modern variant items have their old metadata identity in the item/components themselves.
-        modes[index] = isBedrockOre(stack) ? MODE_BEDROCK : MODE_WILDCARD;
+        modes[index] = defaultMode(stack);
     }
 
     public void initPatternStandard(Level level, ItemStack stack, int index) {
@@ -63,7 +63,15 @@ public final class ModulePatternMatcher {
             modes[index] = null;
             return;
         }
-        modes[index] = isBedrockOre(stack) ? MODE_BEDROCK : MODE_WILDCARD;
+        modes[index] = defaultMode(stack);
+    }
+
+    /** 1.7: bedrock ore by grade, an item with subtypes (an {@link ItemFamily} member here) exactly, the rest by item. */
+    private static String defaultMode(ItemStack stack) {
+        if (isBedrockOre(stack)) return MODE_BEDROCK;
+        var family = ItemFamily.of(stack.getItem());
+        // 1.7 ItemModMinecart never set hasSubtypes, so a cart filter passes every cart
+        return family != null && family != ModEntityItems.cart ? MODE_EXACT : MODE_WILDCARD;
     }
 
     public void nextMode(Level level, ItemStack pattern, int index) {

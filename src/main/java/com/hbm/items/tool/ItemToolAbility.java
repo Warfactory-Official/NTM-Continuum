@@ -29,12 +29,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,6 +44,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -312,13 +314,17 @@ public class ItemToolAbility extends CompatToolItem implements IDepthRockTool, H
         }
 
         if (removed && canHarvest) {
-            player.awardStat(Stats.BLOCK_MINED.get(block));
-            player.causeFoodExhaustion(0.005F);
+            // 1.7 captured what harvestBlock dropped and spawned it at dropPos
+            AABB cell = new AABB(pos);
+            List<ItemEntity> present = world.getEntitiesOfClass(ItemEntity.class, cell);
             ItemStack rollWith = harvestTool.isEmpty() ? before : harvestTool;
-            for (ItemStack drop : Block.getDrops(state, world, pos, blockEntity, player, rollWith)) {
-                Block.popResource(world, dropPos, drop);
+            Harvests.playerDestroy(world, player, pos, state, blockEntity, rollWith);
+            if (!pos.equals(dropPos)) {
+                Vec3 shift = Vec3.atLowerCornerOf(dropPos.subtract(pos));
+                for (ItemEntity drop : world.getEntitiesOfClass(ItemEntity.class, cell, e -> !present.contains(e))) {
+                    drop.setPos(drop.position().add(shift));
+                }
             }
-            Harvests.afterBreak(world, pos, state, blockEntity, player, rollWith);
         }
     }
 

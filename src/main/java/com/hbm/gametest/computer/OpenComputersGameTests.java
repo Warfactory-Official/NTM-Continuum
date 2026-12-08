@@ -3,8 +3,14 @@ package com.hbm.gametest.computer;
 import com.hbm.Constants;
 import com.hbm.blocks.ModProductionBlocks;
 import com.hbm.blocks.machine.ModMachineBlocks;
+import com.hbm.blocks.machine.rbmk.ModRBMKBlocks;
+import com.hbm.blocks.multiblock.BlockMultiblockCore;
+import com.hbm.compat.computer.Peripherals;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
+import com.hbm.tileentity.machine.TileEntityReactorZirnox;
+import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKBoiler;
+import com.hbm.tileentity.machine.rbmk.RBMKDials;
 import dev.golem.core.computer.Computers;
 import dev.golem.core.dejson.BlockStates;
 import dev.golem.core.gametest.GameTestHelpers;
@@ -12,7 +18,10 @@ import dev.golem.core.gametest.GameTests;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -25,6 +34,8 @@ public final class OpenComputersGameTests {
 
     public static final GameTests.Suite TESTS = GameTests.suite(Constants.MOD_ID);
 
+    private static final int ZIRNOX_PADDING = 10;
+
     public static final GameTests.Function CABLE_GEIGER = TESTS.function(
             "oc_cable_geiger", 60, () -> OpenComputersGameTests::cableGeiger);
     public static final GameTests.Function CABLE_MICROWAVE = TESTS.function(
@@ -33,6 +44,10 @@ public final class OpenComputersGameTests {
             "oc_cable_rad_sensor", 60, () -> OpenComputersGameTests::cableRadSensor);
     public static final GameTests.Function ADAPTER_GEIGER = TESTS.function(
             "oc_adapter_geiger", 60, () -> OpenComputersGameTests::adapterGeiger);
+    public static final GameTests.Function CABLE_ZIRNOX = TESTS.function(
+            "oc_cable_zirnox", 60, ZIRNOX_PADDING, () -> OpenComputersGameTests::cableZirnox);
+    public static final GameTests.Function CABLE_RBMK_BOILER = TESTS.function(
+            "oc_cable_rbmk_boiler", 60, 5, () -> OpenComputersGameTests::cableRbmkBoiler);
 
     private static final BlockPos MACHINE = new BlockPos(1, 1, 1);
     private static final BlockPos NEXT = new BlockPos(2, 1, 1);
@@ -95,6 +110,51 @@ public final class OpenComputersGameTests {
         });
     }
 
+    /** 1.7 proxies a ZIRNOX's flank ports to OC; a plain cell of the same machine stays dark. */
+    private static void cableZirnox(GameTestHelper helper) {
+        BlockPos core = GameTests.paddedCentre(ZIRNOX_PADDING, 1);
+        Block block = ModMachineBlocks.machine_zirnox.get();
+        helper.setBlock(core, block.defaultBlockState().setValue(BlockMultiblockCore.FACING, Direction.NORTH));
+        ((BlockMultiblockCore) block).fillSpace(helper.getLevel(), helper.absolutePos(core), Direction.NORTH);
+        int flank = Peripherals.isProxyCell(helper.getLevel(), helper.absolutePos(core.offset(2, 1, 0))) ? 1 : -1;
+        helper.assertTrue(Peripherals.isProxyCell(helper.getLevel(), helper.absolutePos(core.offset(2 * flank, 1, 0))),
+                "no ZIRNOX port on either flank at y+1");
+        BlockPos port = core.offset(3 * flank, 1, 0);
+        BlockPos plain = core.offset(0, 1, -3);
+        helper.setBlock(port, oc("cable").defaultBlockState());
+        helper.setBlock(plain, oc("cable").defaultBlockState());
+        TileEntityReactorZirnox be = GameTestHelpers.blockEntity(helper, core, TileEntityReactorZirnox.class);
+        be.water.setFill(1234);
+        helper.runAfterDelay(10, () -> {
+            expectReached(helper, port, "zirnox_reactor");
+            List<String> dark = Computers.openComputersReach(helper.getLevel(), helper.absolutePos(plain));
+            helper.assertTrue(!dark.contains("zirnox_reactor"), "a plain ZIRNOX cell reached " + dark);
+            Object[] water = call(helper, port, "zirnox_reactor", "getWater");
+            helper.assertTrue(PeripheralTestSupport.number(helper, water, 0) == 1234, "getWater " + Arrays.toString(water));
+            call(helper, port, "zirnox_reactor", "setActive", true);
+            helper.assertTrue(be.isOn, "setActive(true) through the cable");
+            helper.succeed();
+        });
+    }
+
+    /** 1.7 promotes an RBMK column's top block alone to an OC proxy. */
+    private static void cableRbmkBoiler(GameTestHelper helper) {
+        Block block = ModRBMKBlocks.rbmk_boiler.get();
+        helper.setBlock(MACHINE, block.defaultBlockState());
+        block.setPlacedBy(helper.getLevel(), helper.absolutePos(MACHINE), block.defaultBlockState(),
+                GameTestHelpers.mockPlayer(helper, GameType.SURVIVAL), new ItemStack(block));
+        BlockPos above = MACHINE.above(RBMKDials.getColumnHeight(helper.getLevel()) + 1);
+        helper.setBlock(above, oc("cable").defaultBlockState());
+        BlockEntityRBMKBoiler be = GameTestHelpers.blockEntity(helper, MACHINE, BlockEntityRBMKBoiler.class);
+        be.feed.setFill(1234);
+        helper.runAfterDelay(10, () -> {
+            expectReached(helper, above, "rbmk_boiler");
+            Object[] water = call(helper, above, "rbmk_boiler", "getWater");
+            helper.assertTrue(PeripheralTestSupport.number(helper, water, 0) == 1234, "getWater " + Arrays.toString(water));
+            helper.succeed();
+        });
+    }
+
     private static Block oc(String path) {
         Block block = BlockStates.block(Computers.OPENCOMPUTERS + ":" + path);
         if (block == null) throw new IllegalStateException("no block opencomputers:" + path);
@@ -102,13 +162,22 @@ public final class OpenComputersGameTests {
     }
 
     private static void expectReached(GameTestHelper helper, String name) {
-        List<String> reached = Computers.openComputersReach(helper.getLevel(), helper.absolutePos(NEXT));
+        expectReached(helper, NEXT, name);
+    }
+
+    private static void expectReached(GameTestHelper helper, BlockPos from, String name) {
+        List<String> reached = Computers.openComputersReach(helper.getLevel(), helper.absolutePos(from));
         helper.assertTrue(reached.contains(name), "OC reaches " + reached + ", expected " + name);
     }
 
     private static Object[] call(GameTestHelper helper, String component, String method, Object... arguments) {
+        return call(helper, NEXT, component, method, arguments);
+    }
+
+    private static Object[] call(GameTestHelper helper, BlockPos from, String component, String method,
+                                 Object... arguments) {
         try {
-            Object[] result = Computers.openComputersCall(helper.getLevel(), helper.absolutePos(NEXT), component,
+            Object[] result = Computers.openComputersCall(helper.getLevel(), helper.absolutePos(from), component,
                     method, arguments);
             return result == null ? new Object[0] : result;
         } catch (IllegalArgumentException e) {

@@ -157,6 +157,7 @@ public final class TagIds {
     public static final String crops_sugar_cane = "#c:crops/sugar_cane";
     public static final String crops_wheat = "#c:crops/wheat";
     public static final String crystals_aluminium = "#c:crystals/aluminium";
+    public static final String crystals_aluminum = "#c:crystals/aluminum";
     public static final String crystals_asbestos = "#c:crystals/asbestos";
     public static final String crystals_beryllium = "#c:crystals/beryllium";
     public static final String crystals_charred = "#c:crystals/charred";
@@ -179,8 +180,10 @@ public final class TagIds {
     public static final String crystals_phosphorus = "#c:crystals/phosphorus";
     public static final String crystals_plutonium = "#c:crystals/plutonium";
     public static final String crystals_rare = "#c:crystals/rare";
+    public static final String crystals_rare_earth = "#c:crystals/rare_earth";
     public static final String crystals_red_phosphorus = "#c:crystals/red_phosphorus";
     public static final String crystals_redstone = "#c:crystals/redstone";
+    public static final String crystals_saltpeter = "#c:crystals/saltpeter";
     public static final String crystals_schrabidium = "#c:crystals/schrabidium";
     public static final String crystals_schraranium = "#c:crystals/schraranium";
     public static final String crystals_starmetal = "#c:crystals/starmetal";
@@ -202,6 +205,7 @@ public final class TagIds {
     public static final String dusts_actinium = "#c:dusts/actinium";
     public static final String dusts_actinium_tiny = "#c:dusts/actinium_tiny";
     public static final String dusts_aluminium = "#c:dusts/aluminium";
+    public static final String dusts_aluminum = "#c:dusts/aluminum";
     public static final String dusts_any_plastic = "#c:dusts/any_plastic";
     public static final String dusts_any_propellant = "#c:dusts/any_propellant";
     public static final String dusts_any_resistant_alloy = "#c:dusts/any_resistant_alloy";
@@ -257,6 +261,7 @@ public final class TagIds {
     public static final String dusts_iron = "#c:dusts/iron";
     public static final String dusts_lanthanium = "#c:dusts/lanthanium";
     public static final String dusts_lanthanium_tiny = "#c:dusts/lanthanium_tiny";
+    public static final String dusts_lanthanum = "#c:dusts/lanthanum";
     public static final String dusts_lapis = "#c:dusts/lapis";
     public static final String dusts_lead = "#c:dusts/lead";
     public static final String dusts_lignite = "#c:dusts/lignite";
@@ -286,6 +291,7 @@ public final class TagIds {
     public static final String dusts_red_phosphorus = "#c:dusts/red_phosphorus";
     public static final String dusts_redstone = "#c:dusts/redstone";
     public static final String dusts_reiium = "#c:dusts/reiium";
+    public static final String dusts_saltpeter = "#c:dusts/saltpeter";
     public static final String dusts_sawdust = "#c:dusts/sawdust";
     public static final String dusts_schrabidate = "#c:dusts/schrabidate";
     public static final String dusts_schrabidium = "#c:dusts/schrabidium";
@@ -298,6 +304,7 @@ public final class TagIds {
     public static final String dusts_strontium = "#c:dusts/strontium";
     public static final String dusts_sulfur = "#c:dusts/sulfur";
     public static final String dusts_tantalium = "#c:dusts/tantalium";
+    public static final String dusts_tantalum = "#c:dusts/tantalum";
     public static final String dusts_tcalloy = "#c:dusts/tcalloy";
     public static final String dusts_tektite = "#c:dusts/tektite";
     public static final String dusts_tennessine = "#c:dusts/tennessine";
@@ -315,6 +322,7 @@ public final class TagIds {
     public static final String dusts_tiny_i131 = "#c:dusts_tiny/i131";
     public static final String dusts_tiny_iodine = "#c:dusts_tiny/iodine";
     public static final String dusts_tiny_lanthanium = "#c:dusts_tiny/lanthanium";
+    public static final String dusts_tiny_lanthanum = "#c:dusts_tiny/lanthanum";
     public static final String dusts_tiny_lithium = "#c:dusts_tiny/lithium";
     public static final String dusts_tiny_meteorite = "#c:dusts_tiny/meteorite";
     public static final String dusts_tiny_neodymium = "#c:dusts_tiny/neodymium";
@@ -399,6 +407,7 @@ public final class TagIds {
     public static final String foods_vegetable = "#c:foods/vegetable";
     public static final String fragments_actinium = "#c:fragments/actinium";
     public static final String fragments_aluminium = "#c:fragments/aluminium";
+    public static final String fragments_aluminum = "#c:fragments/aluminum";
     public static final String fragments_asbestos = "#c:fragments/asbestos";
     public static final String fragments_bauxite = "#c:fragments/bauxite";
     public static final String fragments_beryllium = "#c:fragments/beryllium";
@@ -420,6 +429,7 @@ public final class TagIds {
     public static final String fragments_ilmenite = "#c:fragments/ilmenite";
     public static final String fragments_iron = "#c:fragments/iron";
     public static final String fragments_lanthanium = "#c:fragments/lanthanium";
+    public static final String fragments_lanthanum = "#c:fragments/lanthanum";
     public static final String fragments_lead = "#c:fragments/lead";
     public static final String fragments_lignite = "#c:fragments/lignite";
     public static final String fragments_lithium = "#c:fragments/lithium";
@@ -431,14 +441,17 @@ public final class TagIds {
     public static final String fragments_polonium = "#c:fragments/polonium";
     public static final String fragments_ra226 = "#c:fragments/ra226";
     public static final String fragments_rare = "#c:fragments/rare";
+    public static final String fragments_rare_earth = "#c:fragments/rare_earth";
     public static final String fragments_red_phosphorus = "#c:fragments/red_phosphorus";
     public static final String fragments_redstone = "#c:fragments/redstone";
+    public static final String fragments_saltpeter = "#c:fragments/saltpeter";
     public static final String fragments_silicon = "#c:fragments/silicon";
     public static final String fragments_sodalite = "#c:fragments/sodalite";
     public static final String fragments_sodium = "#c:fragments/sodium";
     public static final String fragments_strontium = "#c:fragments/strontium";
     public static final String fragments_sulfur = "#c:fragments/sulfur";
     public static final String fragments_tantalium = "#c:fragments/tantalium";
+    public static final String fragments_tantalum = "#c:fragments/tantalum";
     public static final String fragments_technetium = "#c:fragments/technetium";
     public static final String fragments_thorium = "#c:fragments/thorium";
     public static final String fragments_titanium = "#c:fragments/titanium";
@@ -466,6 +479,7 @@ public final class TagIds {
     public static final String gems_rad = "#c:gems/rad";
     public static final String gems_sodalite = "#c:gems/sodalite";
     public static final String gems_tantalium = "#c:gems/tantalium";
+    public static final String gems_tantalum = "#c:gems/tantalum";
     public static final String gems_volcanic = "#c:gems/volcanic";
     public static final String glass_blocks = "#c:glass_blocks";
     public static final String glass_blocks_cheap = "#c:glass_blocks/cheap";
@@ -560,6 +574,7 @@ public final class TagIds {
     public static final String ingots = "#c:ingots";
     public static final String ingots_actinium = "#c:ingots/actinium";
     public static final String ingots_aluminium = "#c:ingots/aluminium";
+    public static final String ingots_aluminum = "#c:ingots/aluminum";
     public static final String ingots_am241 = "#c:ingots/am241";
     public static final String ingots_am242 = "#c:ingots/am242";
     public static final String ingots_am_mix = "#c:ingots/am_mix";
@@ -619,6 +634,7 @@ public final class TagIds {
     public static final String ingots_iodine = "#c:ingots/iodine";
     public static final String ingots_iron = "#c:ingots/iron";
     public static final String ingots_lanthanium = "#c:ingots/lanthanium";
+    public static final String ingots_lanthanum = "#c:ingots/lanthanum";
     public static final String ingots_latex = "#c:ingots/latex";
     public static final String ingots_lead = "#c:ingots/lead";
     public static final String ingots_les = "#c:ingots/les";
@@ -648,6 +664,7 @@ public final class TagIds {
     public static final String ingots_pvc = "#c:ingots/pvc";
     public static final String ingots_ra226 = "#c:ingots/ra226";
     public static final String ingots_rare = "#c:ingots/rare";
+    public static final String ingots_rare_earth = "#c:ingots/rare_earth";
     public static final String ingots_red_copper = "#c:ingots/red_copper";
     public static final String ingots_redstone = "#c:ingots/redstone";
     public static final String ingots_reiium = "#c:ingots/reiium";
@@ -666,6 +683,7 @@ public final class TagIds {
     public static final String ingots_steel = "#c:ingots/steel";
     public static final String ingots_strontium = "#c:ingots/strontium";
     public static final String ingots_tantalium = "#c:ingots/tantalium";
+    public static final String ingots_tantalum = "#c:ingots/tantalum";
     public static final String ingots_tcalloy = "#c:ingots/tcalloy";
     public static final String ingots_technetium = "#c:ingots/technetium";
     public static final String ingots_tennessine = "#c:ingots/tennessine";
@@ -908,6 +926,7 @@ public final class TagIds {
     public static final String nuggets = "#c:nuggets";
     public static final String nuggets_actinium = "#c:nuggets/actinium";
     public static final String nuggets_aluminium = "#c:nuggets/aluminium";
+    public static final String nuggets_aluminum = "#c:nuggets/aluminum";
     public static final String nuggets_am241 = "#c:nuggets/am241";
     public static final String nuggets_am242 = "#c:nuggets/am242";
     public static final String nuggets_am_mix = "#c:nuggets/am_mix";
@@ -935,6 +954,7 @@ public final class TagIds {
     public static final String nuggets_hes = "#c:nuggets/hes";
     public static final String nuggets_iron = "#c:nuggets/iron";
     public static final String nuggets_lanthanium = "#c:nuggets/lanthanium";
+    public static final String nuggets_lanthanum = "#c:nuggets/lanthanum";
     public static final String nuggets_lead = "#c:nuggets/lead";
     public static final String nuggets_les = "#c:nuggets/les";
     public static final String nuggets_lithium = "#c:nuggets/lithium";
@@ -965,6 +985,7 @@ public final class TagIds {
     public static final String nuggets_sr90 = "#c:nuggets/sr90";
     public static final String nuggets_strontium = "#c:nuggets/strontium";
     public static final String nuggets_tantalium = "#c:nuggets/tantalium";
+    public static final String nuggets_tantalum = "#c:nuggets/tantalum";
     public static final String nuggets_technetium = "#c:nuggets/technetium";
     public static final String nuggets_th232 = "#c:nuggets/th232";
     public static final String nuggets_thorium = "#c:nuggets/thorium";
@@ -993,6 +1014,7 @@ public final class TagIds {
     public static final String ore_rates_sparse = "#c:ore_rates/sparse";
     public static final String ores = "#c:ores";
     public static final String ores_aluminium = "#c:ores/aluminium";
+    public static final String ores_aluminum = "#c:ores/aluminum";
     public static final String ores_asbestos = "#c:ores/asbestos";
     public static final String ores_australium = "#c:ores/australium";
     public static final String ores_bauxite = "#c:ores/bauxite";
@@ -1027,7 +1049,9 @@ public final class TagIds {
     public static final String ores_plutonium = "#c:ores/plutonium";
     public static final String ores_quartz = "#c:ores/quartz";
     public static final String ores_rare = "#c:ores/rare";
+    public static final String ores_rare_earth = "#c:ores/rare_earth";
     public static final String ores_redstone = "#c:ores/redstone";
+    public static final String ores_saltpeter = "#c:ores/saltpeter";
     public static final String ores_schrabidium = "#c:ores/schrabidium";
     public static final String ores_smoldering = "#c:ores/smoldering";
     public static final String ores_sulfur = "#c:ores/sulfur";
@@ -1038,6 +1062,7 @@ public final class TagIds {
     public static final String ores_uranium = "#c:ores/uranium";
     public static final String ores_zirconium = "#c:ores/zirconium";
     public static final String pipes_aluminium = "#c:pipes/aluminium";
+    public static final String pipes_aluminum = "#c:pipes/aluminum";
     public static final String pipes_copper = "#c:pipes/copper";
     public static final String pipes_dura_steel = "#c:pipes/dura_steel";
     public static final String pipes_iron = "#c:pipes/iron";
@@ -1045,6 +1070,7 @@ public final class TagIds {
     public static final String pipes_rubber = "#c:pipes/rubber";
     public static final String pipes_steel = "#c:pipes/steel";
     public static final String plates_aluminium = "#c:plates/aluminium";
+    public static final String plates_aluminum = "#c:plates/aluminum";
     public static final String plates_armor_ajr = "#c:plates/armor_ajr";
     public static final String plates_armor_dnt = "#c:plates/armor_dnt";
     public static final String plates_armor_fau = "#c:plates/armor_fau";
@@ -1053,6 +1079,7 @@ public final class TagIds {
     public static final String plates_armor_titanium = "#c:plates/armor_titanium";
     public static final String plates_bismuth = "#c:plates/bismuth";
     public static final String plates_cast_aluminium = "#c:plates_cast/aluminium";
+    public static final String plates_cast_aluminum = "#c:plates_cast/aluminum";
     public static final String plates_cast_any_bismoid_bronze = "#c:plates_cast/any_bismoid_bronze";
     public static final String plates_cast_any_resistant_alloy = "#c:plates_cast/any_resistant_alloy";
     public static final String plates_cast_arsenic_bronze = "#c:plates_cast/arsenic_bronze";
@@ -1098,6 +1125,7 @@ public final class TagIds {
     public static final String plates_titanium = "#c:plates/titanium";
     public static final String plates_weaponsteel = "#c:plates/weaponsteel";
     public static final String plates_welded_aluminium = "#c:plates_welded/aluminium";
+    public static final String plates_welded_aluminum = "#c:plates_welded/aluminum";
     public static final String plates_welded_any_resistant_alloy = "#c:plates_welded/any_resistant_alloy";
     public static final String plates_welded_cdalloy = "#c:plates_welded/cdalloy";
     public static final String plates_welded_combine_steel = "#c:plates_welded/combine_steel";
@@ -1119,6 +1147,7 @@ public final class TagIds {
     public static final String pumpkins_normal = "#c:pumpkins/normal";
     public static final String raw_materials = "#c:raw_materials";
     public static final String raw_materials_aluminium = "#c:raw_materials/aluminium";
+    public static final String raw_materials_aluminum = "#c:raw_materials/aluminum";
     public static final String raw_materials_beryllium = "#c:raw_materials/beryllium";
     public static final String raw_materials_cobalt = "#c:raw_materials/cobalt";
     public static final String raw_materials_copper = "#c:raw_materials/copper";
@@ -1179,6 +1208,7 @@ public final class TagIds {
     public static final String seeds_torchflower = "#c:seeds/torchflower";
     public static final String seeds_wheat = "#c:seeds/wheat";
     public static final String shells_aluminium = "#c:shells/aluminium";
+    public static final String shells_aluminum = "#c:shells/aluminum";
     public static final String shells_copper = "#c:shells/copper";
     public static final String shells_saturnite = "#c:shells/saturnite";
     public static final String shells_steel = "#c:shells/steel";
@@ -1201,6 +1231,7 @@ public final class TagIds {
     public static final String storage_blocks = "#c:storage_blocks";
     public static final String storage_blocks_actinium = "#c:storage_blocks/actinium";
     public static final String storage_blocks_aluminium = "#c:storage_blocks/aluminium";
+    public static final String storage_blocks_aluminum = "#c:storage_blocks/aluminum";
     public static final String storage_blocks_any_bismoid = "#c:storage_blocks/any_bismoid";
     public static final String storage_blocks_any_plastic = "#c:storage_blocks/any_plastic";
     public static final String storage_blocks_asbestos = "#c:storage_blocks/asbestos";
@@ -1231,6 +1262,7 @@ public final class TagIds {
     public static final String storage_blocks_graphite = "#c:storage_blocks/graphite";
     public static final String storage_blocks_iron = "#c:storage_blocks/iron";
     public static final String storage_blocks_lanthanium = "#c:storage_blocks/lanthanium";
+    public static final String storage_blocks_lanthanum = "#c:storage_blocks/lanthanum";
     public static final String storage_blocks_lapis = "#c:storage_blocks/lapis";
     public static final String storage_blocks_lead = "#c:storage_blocks/lead";
     public static final String storage_blocks_lithium = "#c:storage_blocks/lithium";
@@ -1257,6 +1289,7 @@ public final class TagIds {
     public static final String storage_blocks_redstone = "#c:storage_blocks/redstone";
     public static final String storage_blocks_resin = "#c:storage_blocks/resin";
     public static final String storage_blocks_rubber = "#c:storage_blocks/rubber";
+    public static final String storage_blocks_saltpeter = "#c:storage_blocks/saltpeter";
     public static final String storage_blocks_saturnite = "#c:storage_blocks/saturnite";
     public static final String storage_blocks_schrabidate = "#c:storage_blocks/schrabidate";
     public static final String storage_blocks_schrabidium = "#c:storage_blocks/schrabidium";
@@ -1268,6 +1301,7 @@ public final class TagIds {
     public static final String storage_blocks_steel = "#c:storage_blocks/steel";
     public static final String storage_blocks_sulfur = "#c:storage_blocks/sulfur";
     public static final String storage_blocks_tantalium = "#c:storage_blocks/tantalium";
+    public static final String storage_blocks_tantalum = "#c:storage_blocks/tantalum";
     public static final String storage_blocks_tcalloy = "#c:storage_blocks/tcalloy";
     public static final String storage_blocks_thorium = "#c:storage_blocks/thorium";
     public static final String storage_blocks_titanium = "#c:storage_blocks/titanium";
@@ -1299,6 +1333,7 @@ public final class TagIds {
     public static final String tools_wrench = "#c:tools/wrench";
     public static final String villager_job_sites = "#c:villager_job_sites";
     public static final String wires_aluminium = "#c:wires/aluminium";
+    public static final String wires_aluminum = "#c:wires/aluminum";
     public static final String wires_carbon = "#c:wires/carbon";
     public static final String wires_copper = "#c:wires/copper";
     public static final String wires_dense_bscco = "#c:wires_dense/bscco";

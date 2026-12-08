@@ -2,6 +2,7 @@ package com.hbm.inventory.material;
 
 import dev.golem.core.dejson.Tags;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -70,6 +71,7 @@ public final class ModMaterialTags {
             Tags.member("item", NS, "ores/" + ore, "hbm:ore_" + ore + "_deepslate");
         }
         oreConventions();
+        oreDictSpellings();
         tag("cobblestones", "minecraft:cobblestone");
         tag("cokes", "hbm:coke_coal", "hbm:coke_lignite", "hbm:coke_petroleum");
         tag("concretes", "hbm:concrete", "hbm:concrete_smooth", "hbm:concrete_asbestos", "hbm:ducrete",
@@ -195,6 +197,48 @@ public final class ModMaterialTags {
         }
         both("ore_rates/dense", dense.toArray(String[]::new));
         both("ore_rates/singular", singular.toArray(String[]::new));
+    }
+
+    /**
+     * 1.7's ore names for these materials ({@code dustAluminum}, {@code dustSaltpeter}) are the spellings other
+     * mods' tags use, while the port's tags keep its own material names. Each of our tags takes the 1.7 spelling's
+     * tag in, and our items join that tag; {@code Gh268GameTests} fails when a member is missing here.
+     */
+    private static void oreDictSpellings() {
+        spelling("aluminium", "aluminum",
+                "crystals", "hbm:crystal_aluminium", "dusts", "hbm:powder_aluminium",
+                "fragments", "hbm:bedrock_ore_fragment_aluminium", "ingots", "hbm:ingot_aluminium",
+                "nuggets", "hbm:nugget_raw_aluminium", "ores", "hbm:ore_aluminium", "ores", "hbm:ore_aluminium_deepslate",
+                "pipes", "hbm:pipe_aluminium", "plates", "hbm:plate_aluminium", "plates_cast", "hbm:plate_cast_aluminium",
+                "plates_welded", "hbm:plate_welded_aluminium", "raw_materials", "hbm:raw_aluminium",
+                "shells", "hbm:shell_aluminium", "storage_blocks", "hbm:block_aluminium", "wires", "hbm:wire_fine_aluminium");
+        spelling("lanthanium", "lanthanum",
+                "dusts", "hbm:powder_lanthanium", "dusts_tiny", "hbm:powder_lanthanium_tiny",
+                "fragments", "hbm:bedrock_ore_fragment_lanthanium", "fragments", "hbm:fragment_lanthanium",
+                "ingots", "hbm:ingot_lanthanium", "nuggets", "hbm:fragment_lanthanium",
+                "storage_blocks", "hbm:block_lanthanium");
+        spelling("tantalium", "tantalum",
+                "dusts", "hbm:powder_tantalium", "fragments", "hbm:bedrock_ore_fragment_tantalium",
+                "gems", "hbm:gem_tantalium", "ingots", "hbm:ingot_tantalium", "nuggets", "hbm:nugget_tantalium",
+                "storage_blocks", "hbm:block_tantalium");
+        spelling("niter", "saltpeter",
+                "crystals", "hbm:crystal_niter", "dusts", "hbm:niter", "fragments", "hbm:bedrock_ore_fragment_niter",
+                "ores", "hbm:ore_niter", "ores", "hbm:ore_niter_deepslate", "storage_blocks", "hbm:block_niter");
+        spelling("rare", "rare_earth",
+                "crystals", "hbm:crystal_rare", "fragments", "hbm:bedrock_ore_fragment_rare", "ingots", "hbm:chunk_ore_rare",
+                "ores", "hbm:ore_rare", "ores", "hbm:ore_gneiss_rare", "ores", "hbm:ore_rare_deepslate");
+    }
+
+    /** {@code pluralsAndMembers} alternates a tag plural and one of our items in it. */
+    private static void spelling(String ours, String oreDict, String... pluralsAndMembers) {
+        Set<String> included = new HashSet<>();
+        for (int i = 0; i < pluralsAndMembers.length; i += 2) {
+            String plural = pluralsAndMembers[i];
+            Tags.member("item", NS, plural + "/" + oreDict, pluralsAndMembers[i + 1]);
+            if (included.add(plural)) {
+                Tags.member("item", NS, plural + "/" + ours, "#" + NS + ":" + plural + "/" + oreDict);
+            }
+        }
     }
 
     private static void both(String path, String... values) {
