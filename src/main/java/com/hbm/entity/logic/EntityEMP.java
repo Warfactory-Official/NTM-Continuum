@@ -6,6 +6,7 @@ import dev.golem.core.data.CompatEntity;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.SynchedData;
+import dev.golem.core.hook.Hook;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,17 @@ import net.minecraft.world.level.Level;
 
 /** Long-lived HBM-energy EMP field, ported from the old reusable {@code EntityEMP}. */
 public class EntityEMP extends CompatEntity implements IChunkLoader {
+
+    /** Told what the field reaches; a listener applies the pulse to its own systems. */
+    public interface Listener {
+        /** Every server tick the field lives, with its centre and {@code radius}. */
+        default void area(ServerLevel level, double x, double y, double z, int radius) {}
+
+        /** Once per resident block entity within the radius, when the field first scans. */
+        default void block(ServerLevel level, BlockPos pos, BlockEntity blockEntity) {}
+    }
+
+    public static final Hook<Listener> LISTENERS = Hook.notifying();
 
     private static final int RADIUS = 100;
     private static final int LIFE = 10 * 60 * 20;
@@ -39,6 +51,9 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
         chunkLoader.tick();
         if (machines == null) allocate();
         else shock();
+        if (!LISTENERS.isEmpty() && level() instanceof ServerLevel server) {
+            for (Listener listener : LISTENERS) listener.area(server, getX(), getY(), getZ(), RADIUS);
+        }
 
         if (tickCount > LIFE) discard();
     }
@@ -67,7 +82,10 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
                     int x = pos.getX() - centerX;
                     int y = pos.getY() - centerY;
                     int z = pos.getZ() - centerZ;
-                    if (x * x + y * y + z * z <= RADIUS * RADIUS) add(pos);
+                    if (x * x + y * y + z * z <= RADIUS * RADIUS) {
+                        add(pos);
+                        for (Listener listener : LISTENERS) listener.block(server, pos, blockEntity);
+                    }
                 }
             }
         }

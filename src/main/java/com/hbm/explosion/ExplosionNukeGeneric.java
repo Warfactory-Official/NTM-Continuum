@@ -10,6 +10,7 @@ import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityCombineBallNT;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.ModDamageSources;
+import dev.golem.core.hook.Hook;
 import com.hbm.util.EntityDamageUtil;
 import dev.golem.core.world.EnergyCompat;
 import dev.golem.core.world.EnergyView;
@@ -54,6 +55,20 @@ public final class ExplosionNukeGeneric {
 
     private ExplosionNukeGeneric() {}
 
+    @FunctionalInterface
+    public interface EntityBlast {
+        /** True when the listener dealt with {@code entity} itself; HBM's damage, ignition and knockback are then skipped. */
+        boolean handle(Level level, Entity entity, double x, double y, double z, double distance, double radius, float damage);
+    }
+
+    /** Lets another mod handle an entity a nuclear blast reaches. The first listener to return true wins. */
+    public static final Hook<EntityBlast> ENTITY = Hook.of(listeners -> (level, entity, x, y, z, distance, radius, damage) -> {
+        for (EntityBlast listener : listeners) {
+            if (listener.handle(level, entity, x, y, z, distance, radius, damage)) return true;
+        }
+        return false;
+    });
+
     public static void dealDamage(Level world, List<Entity> list, double x, double y, double z, double radius) {
         dealDamage(world, list, x, y, z, radius, 250F);
     }
@@ -88,6 +103,7 @@ public final class ExplosionNukeGeneric {
 
             boolean doKnockback = true;
             double damage = maxDamage * (radius - dist) / radius;
+            if (!ENTITY.isEmpty() && ENTITY.invoker().handle(world, e, x, y, z, dist, radius, (float) damage)) continue;
             if (e instanceof LivingEntity living && living.isAlive()) {
                 doKnockback = EntityDamageUtil.attackEntityFromNT(living, source, (float) damage, true, true, 0, 100F, 0);
                 // 1.7:88 gores only what the blast KILLED; balefire/TOM re-damage every tick

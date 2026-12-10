@@ -35,7 +35,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import dev.golem.core.hook.Hook;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import dev.golem.core.world.EntityInterpolation;
@@ -304,6 +307,21 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
         }
     }
 
+    @FunctionalInterface
+    public interface EntityCollision {
+        /** The entity struck on the swept step from {@code from} to {@code to} (already cut at any block hit), or null. */
+        @Nullable EntityHitResult hit(EntityMissileBaseNT missile, Vec3 from, Vec3 to);
+    }
+
+    /** Lets another mod report an entity hit along a missile's step. The first non-null answer wins; the missile detonates there. */
+    public static final Hook<EntityCollision> ENTITY_HIT = Hook.of(listeners -> (missile, from, to) -> {
+        for (EntityCollision listener : listeners) {
+            EntityHitResult result = listener.hit(missile, from, to);
+            if (result != null) return result;
+        }
+        return null;
+    });
+
     /**
      * The movement half of upstream's {@code EntityThrowableNT}, reduced to what a missile uses: no
      * gravity, no drag, no entity collision ({@code doesImpactEntities} is false for every missile:
@@ -315,6 +333,17 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
 
         BlockHitResult hit = level().clip(new ClipContext(from, to,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+
+        if (!ENTITY_HIT.isEmpty()) {
+            EntityHitResult entityHit = ENTITY_HIT.invoker().hit(this, from, hit.getType() == HitResult.Type.MISS ? to : hit.getLocation());
+            if (entityHit != null) {
+                setPos(entityHit.getLocation());
+                HbmEvents.missileImpact(this, BlockPos.containing(entityHit.getLocation()), targetX, targetZ, thrower);
+                this.onMissileImpact(entityHit);
+                discard();
+                return;
+            }
+        }
 
         if (hit.getType() != HitResult.Type.MISS) {
             HbmEvents.missileImpact(this, hit.getBlockPos(), targetX, targetZ, thrower);

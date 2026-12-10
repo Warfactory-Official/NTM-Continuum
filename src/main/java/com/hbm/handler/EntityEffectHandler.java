@@ -26,10 +26,12 @@ import dev.golem.core.registry.Entities;
 import dev.golem.core.world.Effects;
 
 import dev.golem.core.world.Compat;
+import dev.golem.core.hook.Hook;
 import java.util.Iterator;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 import com.hbm.capability.HbmLivingProps;
 import com.hbm.config.GeneralConfig;
@@ -93,13 +95,25 @@ public class EntityEffectHandler {
     private static final int SYNC_INTERVAL = 5;
     private static final Set<String> BAD_RESULTS = ConcurrentHashMap.newKeySet();
 
+    /** Any listener returning true skips the radiation, contamination, digamma and lung disease handlers for that entity. */
+    public static final Hook<Predicate<LivingEntity>> SKIP_DOSE_HANDLERS = Hook.notifying();
+
+    private static boolean skipDose(LivingEntity entity) {
+        if (SKIP_DOSE_HANDLERS.isEmpty()) return false;
+        for (Predicate<LivingEntity> listener : SKIP_DOSE_HANDLERS) {
+            if (listener.test(entity)) return true;
+        }
+        return false;
+    }
+
     public static void onUpdate(LivingEntity entity) {
 
         // 1.7 ran the armor-module loop in the same living update, just before EntityEffectHandler.
         ArmorModEvents.onLivingUpdate(entity);
 
         // Placed first to prevent picking up transient radiation from the handlers below.
-        handleRadiationEffect(entity);
+        boolean skipDose = skipDose(entity);
+        if (!skipDose) handleRadiationEffect(entity);
 
         // Full-set armour. Runs on both sides because the footstep sound is client-side and the charge
         // drain is server-side; this is the port's stand-in for 1.12's PlayerTickEvent + onArmorTick.
@@ -132,11 +146,13 @@ public class EntityEffectHandler {
 
             HazardSystem.tickEntity(entity);
 
-            handleContamination(entity);
+            if (!skipDose) handleContamination(entity);
             handleAnthrax(entity);
-            handleRadiation(entity);
-            handleDigamma(entity);
-            handleLungDisease(entity);
+            if (!skipDose) {
+                handleRadiation(entity);
+                handleDigamma(entity);
+                handleLungDisease(entity);
+            }
             handleContagion(entity);
             handleOil(entity);
             handlePollution(entity);

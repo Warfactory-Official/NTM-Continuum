@@ -67,7 +67,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         if (parts.invisible) return;
 
         ItemStack helmet = worn.get(ArmorSlot.HELMET);
-        if (!helmet.isEmpty()) {
+        if (!helmet.isEmpty() && ArmorRenderer.draws(parts.player(), ArmorSlot.HELMET, "mask")) {
             boolean filter = !ArmorUtil.getGasMaskFilterRecursively(helmet).isEmpty();
             if (helmet.getItem() instanceof ArmorLiquidatorMask) m65(pose, sink, light, parts, LIQUIDATOR, filter);
             // 1.7 ArmorGasMask.getArmorModel: ModelGasMask for the gas mask, ModelM65 for the M65, olde and mono masks.
@@ -86,6 +86,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
 
         ItemStack chest = worn.chest();
         if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
+                && ArmorRenderer.draws(parts.player(), ArmorSlot.CHESTPLATE, "jetpack")
                 && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof JetpackModular) {
             boolean crouching = parts.sneaking && !JetpackClientVisuals.freezesPlayerPose(parts.player());
             HumanoidPose armorPose = crouching == parts.sneaking ? parts
@@ -96,6 +97,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
             pose.popPose();
         }
         if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
+                && ArmorRenderer.draws(parts.player(), ArmorSlot.CHESTPLATE, "tesla")
                 && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof ItemModTesla) {
             ArmorRenderer tesla = ArmorRenderers.get("back_tesla");
             if (tesla == null) return;

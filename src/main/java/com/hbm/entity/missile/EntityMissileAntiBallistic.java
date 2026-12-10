@@ -18,6 +18,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import dev.golem.core.hook.Hook;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -139,6 +142,9 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
         this.setXRot(pitch);
     }
 
+    /** Adds entities an ABM may engage beyond the radar's missile list; each is judged like a radar blip. */
+    public static final Hook<BiConsumer<EntityMissileAntiBallistic, Consumer<Entity>>> EXTRA_TARGETS = Hook.notifying();
+
     /** 1.7 never updates {@code dist} in the loop, so the last missile under 1000 blocks wins, not the nearest. */
     private void targetMissile() {
         Entity closest = null;
@@ -151,6 +157,18 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
 
             double length = new Vec3(e.getX() - getX(), e.getY() - getY(), e.getZ() - getZ()).length();
             if (length < dist) closest = e;
+        }
+
+        if (!EXTRA_TARGETS.isEmpty()) {
+            Entity[] pick = {closest};
+            for (BiConsumer<EntityMissileAntiBallistic, Consumer<Entity>> listener : EXTRA_TARGETS) {
+                listener.accept(this, e -> {
+                    if (e.level() != level() || !e.isAlive() || e == this) return;
+                    double length = new Vec3(e.getX() - getX(), e.getY() - getY(), e.getZ() - getZ()).length();
+                    if (length < dist) pick[0] = e;
+                });
+            }
+            closest = pick[0];
         }
 
         this.tracking = closest;

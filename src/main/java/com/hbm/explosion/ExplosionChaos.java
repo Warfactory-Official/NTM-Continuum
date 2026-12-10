@@ -81,7 +81,8 @@ public final class ExplosionChaos {
 
         for (Entity entity : level.getEntities((Entity) null, box, e -> true)) {
             if (entity.distanceToSqr(center.getX(), center.getY(), center.getZ())
-                    > (double) doubled * doubled) continue;
+                    > (double) doubled * doubled
+                    || !Protection.mayHarm(level, entity, Protection.Source.NONE, Protection.Hazard.BLAST)) continue;
 
             // 1.7 asks EntityLiving, which is the mob half alone - a player is moved but never renamed
             if (entity instanceof Sheep sheep) {

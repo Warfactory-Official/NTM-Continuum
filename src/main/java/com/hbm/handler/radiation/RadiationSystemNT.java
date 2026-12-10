@@ -7,6 +7,7 @@ import dev.golem.core.world.Compat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -99,23 +100,52 @@ public final class RadiationSystemNT {
     /** Increments once per executed simulation step. Selects the sweep permutation and pass flips (fork's workEpoch). */
     static long workEpoch;
 
+    private static volatile RadiationBackend backend;
+
+    /** Replaces the field: HBM's own stops ticking, loading and saving; every entry point delegates to {@code replacement}. */
+    public static void installBackend(RadiationBackend replacement) {
+        if (backend != null) throw new IllegalStateException("A radiation backend is already installed");
+        backend = Objects.requireNonNull(replacement);
+    }
+
+    public static RadiationBackend backend() {
+        return backend;
+    }
+
     // Public API (called via ChunkRadiationManager.proxy)
 
     public static double getRadForCoord(ServerLevel level, BlockPos pos) {
+        RadiationBackend b = backend;
+        if (b != null) return b.getRadiation(level, pos);
         WorldRadiationData data = worldMap.get(level);
         if (data == null) return 0D;
         return data.getDensity(pos);
     }
 
     public static void setRadForCoord(ServerLevel level, BlockPos pos, double amount) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.setRadiation(level, pos, amount);
+            return;
+        }
         get(level).setDensity(pos, Math.max(0D, amount));
     }
 
     public static void incrementRad(ServerLevel level, BlockPos pos, double amount, double max) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.incrementRad(level, pos, amount, max);
+            return;
+        }
         get(level).incrementDensity(pos, amount, max);
     }
 
     public static void decrementRad(ServerLevel level, BlockPos pos, double amount) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.decrementRad(level, pos, amount);
+            return;
+        }
         get(level).incrementDensity(pos, -amount, Double.MAX_VALUE);
     }
 
@@ -130,6 +160,11 @@ public final class RadiationSystemNT {
      * Server thread only; changes nothing in the simulation.
      */
     public static void forEachChunkMax(ServerLevel level, ChunkMaxConsumer consumer) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.forEachChunkMax(level, consumer);
+            return;
+        }
         WorldRadiationData data = worldMap.get(level);
         if (data == null) return;
         for (ChunkRad cr : data.chunks.values()) {
@@ -141,12 +176,22 @@ public final class RadiationSystemNT {
 
     /** A rad-resistant block was placed/removed: rebuild that section's pockets on next access. */
     public static void markSectionForRebuild(ServerLevel level, BlockPos pos) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.markSectionForRebuild(level, pos);
+            return;
+        }
         WorldRadiationData data = worldMap.get(level);
         if (data != null) data.markDirty(pos);
     }
 
     /** What counts as a wall changed everywhere (a datapack reload): rebuild every loaded section on next access. */
     public static void markAllForRebuild() {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.markAllForRebuild();
+            return;
+        }
         for (WorldRadiationData data : worldMap.values()) {
             for (ChunkRad cr : data.chunks.values()) {
                 for (SectionRad sr : cr.sections) if (sr != null) sr.dirty = true;
@@ -163,6 +208,7 @@ public final class RadiationSystemNT {
      * parallel phase).
      */
     public static void tickServer(MinecraftServer server) {
+        if (backend != null) return;
         // 1.7 RADIATION_01_enableChunkRads gated the chunk system's tick (ChunkRadiationManager); only the switch is
         // ported, the engine is unchanged
         if (!GeneralConfig.enableRads || !RadiationConfig.enableChunkRads) return;
@@ -217,10 +263,12 @@ public final class RadiationSystemNT {
     }
 
     public static void onChunkLoaded(ServerLevel level, LevelChunk chunk) {
+        if (backend != null) return;
         get(level).onChunkLoaded(chunk.getPos());
     }
 
     public static void onChunkUnloaded(ServerLevel level, LevelChunk chunk) {
+        if (backend != null) return;
         WorldRadiationData data = worldMap.get(level);
         if (data != null) data.onChunkUnloaded(chunk.getPos());
     }
@@ -230,6 +278,7 @@ public final class RadiationSystemNT {
      * {@code flush} waits for the disk, exactly as vanilla's own chunk save does with the same flag.
      */
     public static void flushForSave(ServerLevel level, boolean flush) {
+        if (backend != null) return;
         WorldRadiationData data = worldMap.get(level);
         if (data != null) data.flushForSave(flush);
     }
@@ -249,6 +298,11 @@ public final class RadiationSystemNT {
      * indistinguishable from erasing radiation. It is not, once a chunk can read its own back.
      */
     public static void clearWorld(ServerLevel level) {
+        RadiationBackend b = backend;
+        if (b != null) {
+            b.clear(level);
+            return;
+        }
         WorldRadiationData data = worldMap.get(level);
         if (data != null) data.clearRadiation();
     }

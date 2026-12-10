@@ -45,6 +45,7 @@ public class WornModelRenderLayer extends CompatHumanoidLayer {
         if (parts.invisible) return;
         ItemStack head = worn.get(ArmorSlot.HELMET);
         if (!(head.getItem() instanceof IWornModel model)) return;
+        if (!ArmorRenderer.draws(parts.player(), ArmorSlot.HELMET, model.wornModel())) return;
 
         if ("goggles".equals(model.wornModel())) {
             goggles(pose, sink, light, parts);

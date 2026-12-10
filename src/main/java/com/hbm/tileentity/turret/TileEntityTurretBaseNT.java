@@ -45,6 +45,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffects;
+import dev.golem.core.hook.Hook;
+import dev.golem.core.hook.Verdict;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -234,7 +236,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(pos, pos).inflate(range))) {
             double dist = getEntityPos(entity).subtract(pos).length();
             if (dist > range) continue;
-            if (!entityAcceptableTarget(entity)) continue;
+            if (!acceptsTarget(entity)) continue;
             if (!entityInLOS(entity)) continue;
 
             if (dist < closest) {
@@ -361,6 +363,23 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
 
     protected boolean isObstructedOpaque(Vec3 from, Vec3 to) {
         return Raycasts.isObstructed(level, from, to, null);
+    }
+
+    @FunctionalInterface
+    public interface TargetVerdict {
+        Verdict judge(TileEntityTurretBaseNT turret, Entity entity);
+    }
+
+    /** Asked before {@link #entityAcceptableTarget}: the first non-{@code PASS} verdict decides ({@code ALLOW} accepts, {@code DENY} refuses). */
+    public static final Hook<TargetVerdict> TARGET = Hook.of(listeners -> (turret, entity) -> Verdict.first(listeners, l -> l.judge(turret, entity)));
+
+    /** {@link #entityAcceptableTarget} behind the {@link #TARGET} hook; every target selection goes through here. */
+    public final boolean acceptsTarget(Entity e) {
+        if (!TARGET.isEmpty()) {
+            Verdict verdict = TARGET.invoker().judge(this, e);
+            if (verdict != Verdict.PASS) return verdict == Verdict.ALLOW;
+        }
+        return entityAcceptableTarget(e);
     }
 
     public boolean entityAcceptableTarget(Entity e) {

@@ -1,6 +1,7 @@
 package com.hbm.handler;
 
 import com.google.gson.Gson;
+import dev.golem.core.hook.Hook;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.stream.JsonWriter;
@@ -167,6 +168,14 @@ public class HazmatRegistry {
         return null;
     }
 
+    @FunctionalInterface
+    public interface ResistanceContribution {
+        float of(LivingEntity entity);
+    }
+
+    /** Each listener's value is added after HBM's own sum. */
+    public static final Hook<ResistanceContribution> CONTRIBUTIONS = Hook.notifying();
+
     public static float getResistance(LivingEntity entity) {
         float res = 0.0F;
 
@@ -181,6 +190,10 @@ public class HazmatRegistry {
         }
 
         if (Effects.hasRegistered(entity, ModEffects.RADX.get())) res += 0.2F;
+
+        if (!CONTRIBUTIONS.isEmpty()) {
+            for (ResistanceContribution listener : CONTRIBUTIONS) res += listener.of(entity);
+        }
 
         return res;
     }

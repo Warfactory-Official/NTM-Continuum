@@ -26,7 +26,7 @@ public abstract class TileEntityTurretRadarCommandBase extends TileEntityTurretB
 
         // 1.7 sets this before the checks, so a refused blip still lifts the range limit for the next target
         radarDesignatedTarget = true;
-        if (!entityAcceptableTarget(target) || !entityInLOS(target)) return false;
+        if (!acceptsTarget(target) || !entityInLOS(target)) return false;
 
         Vec3 ent = getEntityPos(target);
         if (getTurretPos().distanceTo(ent) > getDetectorRange() * 4) {

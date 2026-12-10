@@ -441,6 +441,11 @@ public final class Environment {
     @FunctionalInterface
     public interface NuclearBlast {
         void blast(ServerLevel level, double x, double z, float radius);
+
+        /** The blast with its height and strength ({@code 2 * radius} for the standard blast); defaults to {@link #blast(ServerLevel, double, double, float)}. */
+        default void blast(ServerLevel level, double x, double y, double z, float radius, int strength) {
+            blast(level, x, z, radius);
+        }
     }
 
     /**
@@ -452,8 +457,8 @@ public final class Environment {
     public static final Hook<NuclearBlast> NUCLEAR_BLAST = Hook.notifying();
 
     /** Runs {@link #NUCLEAR_BLAST}. */
-    public static void nuclearBlast(ServerLevel level, double x, double z, float radius) {
-        for (NuclearBlast listener : NUCLEAR_BLAST) listener.blast(level, x, z, radius);
+    public static void nuclearBlast(ServerLevel level, double x, double y, double z, float radius, int strength) {
+        for (NuclearBlast listener : NUCLEAR_BLAST) listener.blast(level, x, y, z, radius, strength);
     }
 
     // Satellites (hbm-space SatelliteSavedData.getData(world, x, z), XSatelliteRegistry.getTargetDimensionId)

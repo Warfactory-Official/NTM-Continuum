@@ -2,7 +2,9 @@ package com.hbm.client.render.weapon;
 
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import dev.golem.core.client.FrameTime;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.render.HumanoidPose;
+import java.util.function.Predicate;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 public final class GunPlayerPose {
 
     private GunPlayerPose() {}
+
+    /** Any true answer skips the gun arm pose for that player. */
+    public static final Hook<Predicate<Player>> SUPPRESS = Hook.notifying();
 
     /**
      * Equivalent of 1.7's {@code ModEventHandlerRenderer.onRenderHeldGun}.
@@ -23,6 +28,11 @@ public final class GunPlayerPose {
     public static void apply(HumanoidPose parts) {
         Player player = parts.player();
         if (player == null) return;
+        if (!SUPPRESS.isEmpty()) {
+            for (Predicate<Player> listener : SUPPRESS) {
+                if (listener.test(player)) return;
+            }
+        }
 
         ItemStack held = heldGun(player);
         if (held.isEmpty()) return;

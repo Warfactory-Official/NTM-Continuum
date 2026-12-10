@@ -18,7 +18,9 @@ import com.hbm.main.MainRegistry;
 import com.hbm.particle.helper.EntityEffects;
 import com.hbm.saveddata.satellites.SatelliteDetector;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.registry.TickingBlock;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,6 +61,23 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     public static boolean safeMode = false;
 
+    @FunctionalInterface
+    public interface Gate {
+        boolean allows(Level level, BlockPos pos, Landmine mine);
+    }
+
+    /** Any false answer vetoes placement, arming and every trigger except an explicit {@link #explode}. */
+    public static final Hook<Gate> ACTIVE = Hook.of(listeners -> (level, pos, mine) -> {
+        for (Gate listener : listeners) {
+            if (!listener.allows(level, pos, mine)) return false;
+        }
+        return true;
+    });
+
+    public static boolean isActive(Level level, BlockPos pos, Landmine mine) {
+        return ACTIVE.isEmpty() || ACTIVE.invoker().allows(level, pos, mine);
+    }
+
     private static final VoxelShape SHAPE_AP = Block.box(5, 0, 5, 11, 1, 11);
     private static final VoxelShape SHAPE_HE = Block.box(4, 0, 4, 12, 2, 12);
     private static final VoxelShape SHAPE_FAT = Block.box(5, 0, 4, 11, 6, 12);
@@ -82,6 +101,11 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TileEntityLandmine(pos, state);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        return isActive(context.getLevel(), context.getClickedPos(), this) ? super.getStateForPlacement(context) : null;
     }
 
     @Override
@@ -110,11 +134,12 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
     protected void onNeighborChanged(BlockState state, Level level, BlockPos pos, Block neighbourBlock,
                                      boolean movedByPiston) {
         if (level.isClientSide()) return;
-        if (level.hasNeighborSignal(pos)) {
+        boolean active = isActive(level, pos, this);
+        if (active && level.hasNeighborSignal(pos)) {
             explode(level, pos, null);
         }
         if (level.getBlockState(pos).is(this) && !hasSupport(level, pos)) {
-            if (!safeMode) {
+            if (!safeMode && active) {
                 explode(level, pos, null);
             } else {
                 level.removeBlock(pos, false);
@@ -124,7 +149,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     @Override
     protected void onPlayerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide() && !safeMode) {
+        if (!level.isClientSide() && !safeMode && isActive(level, pos, this)) {
             explode(level, pos, player);
         }
     }

@@ -16,6 +16,7 @@ import com.hbm.explosion.vanillant.standard.EntityProcessorStandard;
 import com.hbm.explosion.vanillant.standard.ExplosionEffectAmat;
 import com.hbm.explosion.vanillant.standard.ExplosionEffectStandard;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.world.Explosions;
 import dev.golem.core.world.Protection;
 import dev.golem.core.world.SubLevels;
@@ -41,6 +42,20 @@ import org.jspecify.annotations.Nullable;
  * The shared explosion context preserves this blast's identity across native entity and block callbacks.
  */
 public class ExplosionVNT extends Explosions.Context {
+
+    @FunctionalInterface
+    public interface Backend {
+        /** True when the listener ran {@code explosion} itself; HBM's own allocation, processing and effects are then skipped. */
+        boolean explode(ExplosionVNT explosion);
+    }
+
+    /** Lets another mod take over a configured blast. The first listener to return true wins. */
+    public static final Hook<Backend> BACKEND = Hook.of(listeners -> explosion -> {
+        for (Backend listener : listeners) {
+            if (listener.explode(explosion)) return true;
+        }
+        return false;
+    });
 
     private @Nullable IBlockAllocator blockAllocator;
     private @Nullable IEntityProcessor entityProcessor;
@@ -100,7 +115,14 @@ public class ExplosionVNT extends Explosions.Context {
     @Override public boolean canTriggerBlocks() { return false; }
     @Override public boolean shouldAffectBlocklikeEntities() { return true; }
 
+    public @Nullable IBlockAllocator getBlockAllocator() { return blockAllocator; }
+    public @Nullable IEntityProcessor getEntityProcessor() { return entityProcessor; }
+    public @Nullable IBlockProcessor getBlockProcessor() { return blockProcessor; }
+    public @Nullable IPlayerProcessor getPlayerProcessor() { return playerProcessor; }
+    public IExplosionSFX @Nullable [] getSFX() { return sfx; }
+
     public void explode() {
+        if (!BACKEND.isEmpty() && BACKEND.invoker().explode(this)) return;
 
         gate = Protection.gate(world, source, Protection.Cause.EXPLOSION);
         boolean processBlocks = blockAllocator != null && blockProcessor != null;
@@ -147,7 +169,7 @@ public class ExplosionVNT extends Explosions.Context {
             }
         }
 
-        HbmEvents.explosion(world, seen.x, seen.y, seen.z, size, exploder, "vnt");
+        HbmEvents.explosion(world, seen.x, seen.y, seen.z, size, exploder, "vnt", this);
     }
 
     /** port: the block half of the blast around {@code at}, the centre as the world or one sub-level sees it. */

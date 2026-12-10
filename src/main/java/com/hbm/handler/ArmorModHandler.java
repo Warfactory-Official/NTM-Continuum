@@ -6,6 +6,7 @@ import com.hbm.items.armor.ItemArmorMod;
 import com.hbm.items.armor.JetpackBase;
 import com.hbm.items.armor.JetpackGlider;
 import dev.golem.core.data.ItemContents;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.world.ArmorSlot;
 import dev.golem.core.world.Armors;
 import java.util.ArrayList;
@@ -44,12 +45,25 @@ public final class ArmorModHandler {
 
     private ArmorModHandler() {}
 
+    @FunctionalInterface
+    public interface ModVeto {
+        boolean refuses(ItemStack armor, ItemStack mod);
+    }
+
+    /** Any true answer makes {@link #isApplicable} false. */
+    public static final Hook<ModVeto> MOD_VETO = Hook.notifying();
+
     /**
      * 1.7 {@code isApplicable}: any armour piece ({@code instanceof ItemArmor} - vanilla's, another mod's or HBM's, through
      * Golem Core's {@link Armors}) takes a module whose flags allow that piece. The direct-wear jetpacks are armour in the
      * port but not module carriers.
      */
     public static boolean isApplicable(ItemStack armor, ItemStack mod) {
+        if (armor != null && mod != null) {
+            for (ModVeto veto : MOD_VETO) {
+                if (veto.refuses(armor, mod)) return false;
+            }
+        }
         if (armor == null || armor.isEmpty() || armor.getItem() instanceof JetpackBase) return false;
         ArmorSlot slot = Armors.slotOf(armor);
         if (slot == null) return false;

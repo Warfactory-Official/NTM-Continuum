@@ -279,6 +279,24 @@ public class ArmorUtil {
 
     /** 1.7 {@code isWearingEmptyMask}: a worn gas mask, or a helmet's gas-mask module, holds no filter. */
     public static boolean isWearingEmptyMask(LivingEntity entity) {
+        if (isWearingEmptyHelmetMask(entity)) return true;
+        if (EXTRA_RESPIRATOR.isEmpty()) return false;
+        for (ExtraRespirator listener : EXTRA_RESPIRATOR) {
+            if (listener.isEmpty(entity)) return true;
+        }
+        return false;
+    }
+
+    public interface ExtraRespirator {
+        boolean isEmpty(LivingEntity entity);
+
+        void damageFilter(LivingEntity entity, int damage);
+    }
+
+    /** Worn respirators outside the head slot: empty-filter query and filter wear. */
+    public static final Hook<ExtraRespirator> EXTRA_RESPIRATOR = Hook.notifying();
+
+    private static boolean isWearingEmptyHelmetMask(LivingEntity entity) {
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.isEmpty()) return false;
         if (helmet.getItem() instanceof IGasMask mask) return mask.getFilter(helmet).isEmpty();
@@ -288,6 +306,13 @@ public class ArmorUtil {
 
     /** Damages the installed filter of a filterable helmet, removing it once exhausted. */
     public static void damageGasMaskFilter(LivingEntity entity, int damage) {
+        damageHelmetMaskFilter(entity, damage);
+        if (!EXTRA_RESPIRATOR.isEmpty()) {
+            for (ExtraRespirator listener : EXTRA_RESPIRATOR) listener.damageFilter(entity, damage);
+        }
+    }
+
+    private static void damageHelmetMaskFilter(LivingEntity entity, int damage) {
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.getItem() instanceof IGasMask mask) {
             mask.damageFilter(helmet, damage);

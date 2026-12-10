@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.api.entity.ProjectileHits;
 import java.util.UUID;
 import com.hbm.util.Owners;
 import dev.golem.core.data.Tags;
@@ -130,7 +131,8 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
         Vec3 offset = new Vec3(sideOffset, heightOffset, frontOffset)
                 .xRot(-pitch * ((float) Math.PI / 180F))
                 .yRot(-yaw * ((float) Math.PI / 180F));
-        setPos(shooter.getX() + offset.x, shooter.getEyeY() + offset.y, shooter.getZ() + offset.z);
+        Vec3 eye = shooter.getEyePosition();
+        setPos(eye.x + offset.x, eye.y + offset.y, eye.z + offset.z);
 
         double headingX = -Math.sin(yaw * Math.PI / 180D) * Math.cos(pitch * Math.PI / 180D);
         double headingZ = Math.cos(yaw * Math.PI / 180D) * Math.cos(pitch * Math.PI / 180D);
@@ -402,8 +404,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     private List<EntityHitResult> entitiesAlong(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         for (Entity entity : candidates(from, to)) {
-            AABB box = entity.getBoundingBox().inflate(HITBOX_GRACE);
-            Optional<Vec3> clip = box.clip(from, to);
+            Optional<Vec3> clip = ProjectileHits.clip(this, entity, HITBOX_GRACE, from, to);
             if (clip.isPresent()) hits.add(new EntityHitResult(entity, clip.get()));
         }
         hits.sort((a, b) -> Double.compare(a.getLocation().distanceToSqr(from),

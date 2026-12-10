@@ -3,6 +3,7 @@ package com.hbm.items.weapon.sedna.factory;
 import com.hbm.lib.ModDamageSources.DamageClass;
 import com.hbm.particle.helper.ParticleEffects;
 import com.hbm.sound.ModGunSounds;
+import dev.golem.core.hook.Hook;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -14,6 +15,25 @@ import net.minecraft.world.level.Level;
 /** The 1.7 death-only target effects used by Sedna ammunition. */
 public final class ConfettiUtil {
     private ConfettiUtil() {}
+
+    public enum Kind { PULVERIZE, CREMATE, GIB }
+
+    @FunctionalInterface
+    public interface Listener {
+        /** Called before the effect of {@code kind} plays on {@code entity}; false vetoes it. */
+        boolean allow(LivingEntity entity, Kind kind);
+    }
+
+    /** Notified of and able to veto each disintegration or gib effect; any false answer vetoes, all listeners are called. */
+    public static final Hook<Listener> CONFETTI = Hook.of(listeners -> (entity, kind) -> {
+        boolean allowed = true;
+        for (Listener listener : listeners) allowed &= listener.allow(entity, kind);
+        return allowed;
+    });
+
+    private static boolean allowed(LivingEntity entity, Kind kind) {
+        return CONFETTI.isEmpty() || CONFETTI.invoker().allow(entity, kind);
+    }
 
     /** Chooses the source-authored disintegration, cremation, or gib effect after a confirmed kill. */
     public static void decideConfetti(LivingEntity entity, DamageSource source) {
@@ -34,6 +54,7 @@ public final class ConfettiUtil {
     }
 
     public static void pulverize(LivingEntity entity) {
+        if (!allowed(entity, Kind.PULVERIZE)) return;
         int amount = amount(entity);
         ParticleEffects.ashes(entity.level(), entity, amount, 0.125F);
         ParticleEffects.skeleton(entity.level(), entity, 1F);
@@ -41,6 +62,7 @@ public final class ConfettiUtil {
     }
 
     public static void cremate(LivingEntity entity) {
+        if (!allowed(entity, Kind.CREMATE)) return;
         int amount = amount(entity);
         ParticleEffects.ashes(entity.level(), entity, amount, 0.125F);
         ParticleEffects.skeleton(entity.level(), entity, 0.25F);
@@ -48,6 +70,7 @@ public final class ConfettiUtil {
     }
 
     public static void gib(LivingEntity entity) {
+        if (!allowed(entity, Kind.GIB)) return;
         // This is the source's explicit ocelot exception, not a generic animal rule.
         if (entity.getType() == EntityType.OCELOT) return;
 

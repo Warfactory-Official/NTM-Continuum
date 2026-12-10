@@ -2,6 +2,7 @@ package com.hbm.lib;
 
 import com.hbm.Constants;
 import dev.golem.core.Ids;
+import dev.golem.core.hook.Hook;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -190,8 +191,28 @@ public final class ModDamageSources {
     /** A bullet hit: {@code direct} is the projectile, {@code attacker} whoever fired it (may be null). */
     public static DamageSource bullet(Level level, ResourceKey<DamageType> key,
             net.minecraft.world.entity.Entity direct, net.minecraft.world.entity.Entity attacker) {
+        if (!BULLET_SOURCE.isEmpty()) {
+            DamageSource custom = BULLET_SOURCE.invoker().create(level, key, direct, attacker);
+            if (custom != null) return custom;
+        }
         return source(level, key, direct, attacker);
     }
+
+    @FunctionalInterface
+    public interface BulletSourceFactory {
+        /** A replacement bullet source (e.g. a {@link DamageSource} subclass carrying hit segment), or null to defer. */
+        @org.jspecify.annotations.Nullable DamageSource create(Level level, ResourceKey<DamageType> key,
+                @org.jspecify.annotations.Nullable Entity direct, @org.jspecify.annotations.Nullable Entity attacker);
+    }
+
+    /** Supplies the {@link DamageSource} for {@link #bullet}; first non-null answer wins, none = {@link #source}. */
+    public static final Hook<BulletSourceFactory> BULLET_SOURCE = Hook.of(listeners -> (level, key, direct, attacker) -> {
+        for (BulletSourceFactory listener : listeners) {
+            DamageSource result = listener.create(level, key, direct, attacker);
+            if (result != null) return result;
+        }
+        return null;
+    });
 
     /** 1.7's sedna classes and the indirect sources whose 1.7 message differs once an attacker is known. */
     private static Map<ResourceKey<DamageType>, String> attackerMessages() {

@@ -2,6 +2,7 @@ package com.hbm.client.render.armor;
 
 import com.hbm.client.model.WavefrontObj;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.render.BodyAnimations;
 import dev.golem.core.render.BodyAnimations.Limb;
 import dev.golem.core.render.HumanoidPose;
@@ -13,6 +14,7 @@ import dev.golem.core.render.gem.Surface;
 import dev.golem.core.world.ArmorSlot;
 import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
@@ -29,6 +31,22 @@ import org.jspecify.annotations.Nullable;
 public abstract class ArmorRenderer {
 
     private static final float UNIT = 1F / 16F;
+
+    /** Veto on drawing a worn part: {@code part} is a bone name, or a worn-model name for non-suit layers. */
+    public interface PartFilter {
+        boolean draws(@Nullable Player wearer, ArmorSlot slot, String part);
+    }
+
+    /** Any false answer hides the part. */
+    public static final Hook<PartFilter> PART_FILTER = Hook.notifying();
+
+    public static boolean draws(@Nullable Player wearer, ArmorSlot slot, String part) {
+        if (PART_FILTER.isEmpty()) return true;
+        for (PartFilter filter : PART_FILTER) {
+            if (!filter.draws(wearer, slot, part)) return false;
+        }
+        return true;
+    }
 
     /** A bone, the rest pivot the OBJ was authored around, and the crouched height that replaces it. */
     protected enum Pivot {
@@ -172,7 +190,8 @@ public abstract class ArmorRenderer {
         boolean sleeve = slot == ArmorSlot.CHESTPLATE && (pivot == Pivot.RIGHT_ARM || pivot == Pivot.LEFT_ARM);
         return declaration.part(geometry, surface)
                 .visibleIf(state -> state.slot == slot
-                        && (state.arms == null || sleeve && state.arms.frame(pivot, false) != null))
+                        && (state.arms == null || sleeve && state.arms.frame(pivot, false) != null)
+                        && (state.wearer == null || draws(state.wearer.player(), slot, pivot.name())))
                 .pose(state -> {
                     if (state.arms != null) {
                         Matrix4fc lower = bent ? state.arms.frame(pivot, true) : null;
