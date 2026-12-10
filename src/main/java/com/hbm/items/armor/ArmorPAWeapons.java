@@ -4,7 +4,6 @@ import com.hbm.client.ClientPlayerAccess;
 import com.hbm.items.ModArmorItems;
 import java.util.IdentityHashMap;
 import java.util.Map;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
@@ -19,13 +18,13 @@ public final class ArmorPAWeapons {
     public static void registerRanged(Item chest, IPARanged component) { RANGED.put(chest, component); }
 
     public static IPAMelee melee(Player player) {
-        if (!hasPowerArmorSet(player)) return null;
-        return MELEE.get(player.getItemBySlot(EquipmentSlot.CHEST).getItem());
+        Item chest = powerArmorChest(player);
+        return chest == null ? null : MELEE.get(chest);
     }
 
     public static IPARanged ranged(Player player) {
-        if (!hasPowerArmorSet(player)) return null;
-        return RANGED.get(player.getItemBySlot(EquipmentSlot.CHEST).getItem());
+        Item chest = powerArmorChest(player);
+        return chest == null ? null : RANGED.get(chest);
     }
 
     // Client-only callers. The lookup goes through ClientPlayerAccess so this common class carries no
@@ -41,9 +40,8 @@ public final class ArmorPAWeapons {
         return player == null ? null : ranged(player);
     }
 
-    private static boolean hasPowerArmorSet(Player player) {
-        if (!ArmorFSB.hasFSBArmorIgnoreCharge(player)) return false;
-        Item chest = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
-        return chest == ModArmorItems.rpa_plate.get() || chest == ModArmorItems.ncrpa_plate.get();
+    private static Item powerArmorChest(Player player) {
+        ArmorFSB chest = player == null ? null : ArmorFSB.worn(player, false);
+        return chest == ModArmorItems.rpa_plate.get() || chest == ModArmorItems.ncrpa_plate.get() ? chest : null;
     }
 }

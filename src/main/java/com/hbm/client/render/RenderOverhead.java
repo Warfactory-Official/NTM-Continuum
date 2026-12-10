@@ -11,7 +11,6 @@ import com.hbm.items.armor.ArmorFSB;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -190,8 +189,7 @@ public final class RenderOverhead {
         lastThermalBoxes = 0;
         lastHealthTags = 0;
         if (player == null || mc.level == null || !HbmLivingProps.getEnableHUD(player)) return;
-        ArmorFSB set = ArmorFSB.hasFSBArmor(player)
-                && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorFSB chestplate ? chestplate : null;
+        ArmorFSB set = ArmorFSB.worn(player, true);
         boolean thermal = set != null && set.thermal;
         ItemStack held = player.getMainHandItem();
         if (held.getItem() instanceof ItemGunBaseNT gun && ItemGunBaseNT.aimingProgress == 1F) {

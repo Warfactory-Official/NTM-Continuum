@@ -14,6 +14,7 @@ import com.hbm.util.ArmorRegistry.HazardClass;
 import com.hbm.util.ContaminationUtil;
 import com.hbm.util.DamageResistanceHandler;
 import com.hbm.util.ShadyUtil;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.render.Worn;
 import dev.golem.core.world.ArmorSlot;
 import dev.golem.core.world.Compat;
@@ -250,6 +251,29 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         return true;
     }
 
+    /** A full set this class cannot see (another mod's armour standing in for an FSB suit). */
+    public interface SetView {
+        /** @return the suit's chestplate config, or null when {@code entity} wears no such set */
+        @org.jspecify.annotations.Nullable ArmorFSB view(LivingEntity entity, boolean requireEnabled);
+    }
+
+    public static final Hook<SetView> SET_VIEW = Hook.notifying();
+
+    /**
+     * Chestplate config of the worn full set ({@code requireEnabled}: working, as {@link #hasFSBArmor}): a real FSB set,
+     * else the first {@link #SET_VIEW} answer. Feature flags (VATS, thermal, sounds, landing, dash, geiger, PA weapons)
+     * read this; effects, step size and resistance stay real-FSB only.
+     */
+    public static @org.jspecify.annotations.Nullable ArmorFSB worn(LivingEntity entity, boolean requireEnabled) {
+        if (entity == null) return null;
+        if (hasSet(entity, requireEnabled)) return chestplate(entity);
+        for (SetView view : SET_VIEW) {
+            ArmorFSB fsb = view.view(entity, requireEnabled);
+            if (fsb != null) return fsb;
+        }
+        return null;
+    }
+
     /** The worn chestplate if it is an {@link ArmorFSB}, else null. */
     public static ArmorFSB chestplate(LivingEntity player) {
         return player != null && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorFSB fsb
@@ -300,16 +324,16 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
             }
         }
 
-        if (!hasFSBArmor(player)) return;
+        if (hasFSBArmor(player)) applyEffects(player, chestplate(player));
 
-        ArmorFSB chestplate = chestplate(player);
-        if (chestplate == null) return;
-        applyEffects(player, chestplate);
-
-        if (step && chestplate.step != null && player.level().isClientSide() && player.onGround()
+        ArmorFSB set = worn(player, true);
+        if (set == null) return;
+        if (step && set.step != null && player.level().isClientSide() && player.onGround()
                 && !player.isShiftKeyDown()) {
-            steppy(player, chestplate.step.get());
+            steppy(player, set.step.get());
         }
+        // a real FSB chestplate clicks from its own armorTick
+        if (chestplate(player) == null && set.geigerSound) geiger(player.level(), player);
     }
 
     /** port: {@code 1.94_mobSetBonuses}, a full set's effects and step size on a mob; 1.7 ran them for players only. */
@@ -375,8 +399,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
 
     /** The jump sound, from the vanilla jump path. */
     public static void handleJump(Player entity) {
-        if (!hasFSBArmor(entity)) return;
-        ArmorFSB chestplate = chestplate(entity);
+        ArmorFSB chestplate = worn(entity, true);
         if (chestplate != null && chestplate.jump != null) {
             entity.playSound(chestplate.jump.get(), 1.0F, 1.0F);
         }
@@ -399,9 +422,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
      * multiplying by {@code -2} pushes outward.
      */
     public static void handleFall(Player player, float fallDistance) {
-        if (!hasFSBArmor(player)) return;
-
-        ArmorFSB chestplate = chestplate(player);
+        ArmorFSB chestplate = worn(player, true);
         if (chestplate == null) return;
 
         if (chestplate.hardLanding && fallDistance > 10 && player.level() instanceof ServerLevel level) {
@@ -439,6 +460,10 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
     public void armorTick(Level level, Player entity, ItemStack stack) {
         if (this.slot != ArmorSlot.CHESTPLATE) return;
         if (!hasFSBArmor(entity) || !this.geigerSound) return;
+        geiger(level, entity);
+    }
+
+    private static void geiger(Level level, Player entity) {
         if (carriesCounter(entity)) return;
         if (!TickPhase.every(entity, 5)) return;
 

@@ -105,7 +105,7 @@ public class ArmorDNT extends ArmorFSBPowered {
         }
     }
 
-    private static void playThrustSound(Level level, Player player) {
+    public static void playThrustSound(Level level, Player player) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.IMMOLATOR_SHOOT.get(), SoundSource.PLAYERS,
                 0.125F, 1.5F);
