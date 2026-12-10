@@ -38,4 +38,6 @@ public class BlockProcessorNoDamage implements IBlockProcessor {
         }
         affectedBlocks.clear();
     }
+
+    public @Nullable IBlockMutator convert() { return convert; }
 }

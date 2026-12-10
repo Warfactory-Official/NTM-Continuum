@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -269,8 +270,12 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
     }
 
     /** Adds a projectile fired from the turret, carrying the velocity of the sub-level the turret stands on. */
+    /** Told of every projectile a turret fires, before it enters the world. */
+    public static final Hook<BiConsumer<TileEntityTurretBaseNT, Entity>> FIRED = Hook.notifying();
+
     protected void fire(Entity projectile) {
         if (onSubLevel()) projectile.setDeltaMovement(projectile.getDeltaMovement().add(platformVelocity()));
+        for (BiConsumer<TileEntityTurretBaseNT, Entity> listener : FIRED) listener.accept(this, projectile);
         level.addFreshEntity(projectile);
     }
 

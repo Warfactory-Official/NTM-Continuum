@@ -78,6 +78,7 @@ public class TileEntityGlyphidSpawner extends TileEntityLoadedBase {
 
     private void update(ServerLevel level, BlockState state) {
         if (!(initialSpawn || level.getGameTime() % MobConfig.swarmCooldown == 0)) return;
+        if (!EntityGlyphid.spawns(level, worldPosition)) return;
 
         initialSpawn = false;
         setChanged();

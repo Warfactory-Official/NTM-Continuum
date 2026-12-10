@@ -51,7 +51,7 @@ public class ItemLaserDetonator extends CompatItem {
         BlockPos pos = hit instanceof BlockHitResult block ? block.getBlockPos() : BlockPos.containing(hit.getLocation());
 
         if (!level.isClientSide()) {
-            if (level.getBlockState(pos).getBlock() instanceof IBomb bomb) {
+            if (IBomb.at(level, pos, level.getBlockState(pos)) instanceof IBomb bomb) {
                 BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
                 if (GeneralConfig.enableExtendedLogging) {
                     Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),

@@ -87,7 +87,7 @@ public class ItemMultiDetonator extends CompatItem {
             int succ = 0;
             if (!level.isClientSide()) {
                 for (BlockPos pos : locations) {
-                    if (level.getBlockState(pos).getBlock() instanceof IBomb bomb) {
+                    if (IBomb.at(level, pos, level.getBlockState(pos)) instanceof IBomb bomb) {
                         BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
                         if (ret.wasSuccessful()) succ++;
                         if (GeneralConfig.enableExtendedLogging) {

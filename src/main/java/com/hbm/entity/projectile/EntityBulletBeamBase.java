@@ -338,7 +338,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
     private List<EntityHitResult> entityHits(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         AABB search = new AABB(from, to).inflate(1D);
-        for (Entity entity : level().getEntities(this, search, candidate -> candidate.isPickable()
+        for (Entity entity : level().getEntities(this, search, candidate -> ProjectileHits.shootable(candidate)
                 && candidate != thrower && candidate.isAlive())) {
             ProjectileHits.clip(this, entity, 0.3D, from, to)
                     .ifPresent(location -> hits.add(new EntityHitResult(entity, location)));

@@ -199,7 +199,7 @@ public class EntityGlyphidScout extends EntityGlyphid {
 
                     } else if (timer >= 5) {
 
-                        if (level() instanceof ServerLevel serverLevel) {
+                        if (level() instanceof ServerLevel serverLevel && spawns(serverLevel, blockPosition())) {
                             Explosions.explode(serverLevel, this, getX(), getY(), getZ(), 5F, Level.ExplosionInteraction.NONE);
                             // 1.7: the scout builds the same small hive the world generator does, infested unless it is
                             // a normal glyphid, and without the hive loot

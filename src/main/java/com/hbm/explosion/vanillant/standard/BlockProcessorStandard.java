@@ -130,4 +130,9 @@ public class BlockProcessorStandard implements IBlockProcessor {
         this.fortune = (explosion, block, x, y, z) -> fortune;
         return this;
     }
+
+    public @Nullable IDropChanceMutator chance() { return chance; }
+    public @Nullable IFortuneMutator fortune() { return fortune; }
+    public @Nullable IBlockMutator convert() { return convert; }
+    public @Nullable Map<Block, Block> erosion() { return erosion; }
 }

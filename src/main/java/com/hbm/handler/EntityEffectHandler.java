@@ -1,5 +1,6 @@
 package com.hbm.handler;
 
+import org.jspecify.annotations.Nullable;
 import dev.golem.core.world.Explosions;
 import com.hbm.Constants;
 import com.hbm.advancement.HbmCriteria;
@@ -390,13 +391,8 @@ public class EntityEffectHandler {
                 player.getZ(), data);
     }
 
-    private static void handleRadiation(LivingEntity entity) {
-
-        if (ContaminationUtil.isRadImmune(entity))
-            return;
-
-        Level level = entity.level();
-        BlockPos pos = entity.blockPosition();
+    /** RAD/s at {@code pos}: chunk field raised to the nether, dimension and environment floors. */
+    public static double fieldDose(Level level, BlockPos pos, @Nullable LivingEntity entity) {
         double offset = ChunkRadiationManager.proxy.getRadiation(level, pos);
         // 1.7 handleRadiationFX: the nether's ambient floor (hellRad, 0.1 RAD/s) under the chunk value
         if (level.dimension() == Level.NETHER && RadiationConfig.hellRad > 0 && offset < RadiationConfig.hellRad)
@@ -405,9 +401,21 @@ public class EntityEffectHandler {
         if (dimension != null && offset < dimension) offset = dimension;
         // hbm-space: unshielded sunlight on its planets and in orbit raises the floor further
         // (com.hbm.api.environment.Environment.AMBIENT_RADIATION; none on plain HBM)
-        float floor = Environment.ambientRadiationFloor(level, pos, entity);
-        if (floor > 0F && floor > offset) offset = floor;
-        double radD = Math.max(0D, offset);
+        if (entity != null) {
+            float floor = Environment.ambientRadiationFloor(level, pos, entity);
+            if (floor > 0F && floor > offset) offset = floor;
+        }
+        return Math.max(0D, offset);
+    }
+
+    private static void handleRadiation(LivingEntity entity) {
+
+        if (ContaminationUtil.isRadImmune(entity))
+            return;
+
+        Level level = entity.level();
+        BlockPos pos = entity.blockPosition();
+        double radD = fieldDose(level, pos, entity);
         if (radD > 0D) {
             ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, radD / 20D);
         }

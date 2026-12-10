@@ -271,7 +271,7 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
         List<EntityHitResult> hits = new ArrayList<>();
         for (Entity entity : level().getEntities(this, getBoundingBox().expandTowards(to.subtract(from))
                 .inflate(1.0D))) {
-            if (!entity.isPickable() || !entity.isAlive()) continue;
+            if (!ProjectileHits.shootable(entity) || !entity.isAlive()) continue;
             if (entity == this.thrower && this.ticksInAir < selfDamageDelay()) continue;
             ProjectileHits.clip(this, entity, 0.3D, from, to)
                     .ifPresent(where -> hits.add(new EntityHitResult(entity, where)));

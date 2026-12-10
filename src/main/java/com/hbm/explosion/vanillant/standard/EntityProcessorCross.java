@@ -229,4 +229,10 @@ public class EntityProcessorCross implements IEntityProcessor {
     public static DamageSource damageSource(Level level, @Nullable Entity exploder) {
         return level.damageSources().explosion(exploder, exploder);
     }
+
+    public double nodeDist() { return nodeDist; }
+    public @Nullable IEntityRangeMutator range() { return range; }
+    public @Nullable ICustomDamageHandler damage() { return damage; }
+    public double knockbackMult() { return knockbackMult; }
+    public boolean allowsSelfDamage() { return allowSelfDamage; }
 }

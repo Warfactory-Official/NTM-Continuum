@@ -73,4 +73,9 @@ public class EntityProcessorCrossSmooth extends EntityProcessorCross {
         if (density < 0.125) return 0;
         return (float) (fixedDamage * (1 - distanceScaled));
     }
+
+    public float fixedDamage() { return fixedDamage; }
+    public float pierceDT() { return pierceDT; }
+    public float pierceDR() { return pierceDR; }
+    public DamageClass damageClass() { return clazz; }
 }

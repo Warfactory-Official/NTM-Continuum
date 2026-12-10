@@ -177,7 +177,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
         return true;
     }
 
-    public boolean isWaterAbove(Level level, BlockPos pos) {
+    public static boolean isWaterAbove(Level level, BlockPos pos) {
         for (int xo = -1; xo <= 1; xo++) {
             for (int zo = -1; zo <= 1; zo++) {
                 var fluid = level.getFluidState(pos.offset(xo, 1, zo));
@@ -191,16 +191,21 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
     public BombReturnCode explode(Level level, BlockPos pos, @Nullable Entity detonator) {
         if (level.isClientSide()) return BombReturnCode.DETONATED;
 
-        int x = pos.getX();
-        int y = pos.getY();
-        int z = pos.getZ();
-
         Protection.Source source = Owners.source(level.getBlockEntity(pos));
         if (source.player() == null) source = Owners.sourceOf(detonator);
         safeMode = true;
         level.destroyBlock(pos, false);
         safeMode = false;
 
+        detonate(level, pos, type, source);
+        return BombReturnCode.DETONATED;
+    }
+
+    /** {@code type}'s blast at {@code pos} (the mine's block), no block or block entity needed. */
+    public static void detonate(Level level, BlockPos pos, Type type, Protection.Source source) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
         switch (type) {
             case AP -> {
                 ExplosionVNT vnt = new ExplosionVNT(level, x + 0.5, y + 0.5, z + 0.5, 3F);
@@ -266,6 +271,5 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
                         25.0F, 0.9F); // upstream: "this has to be the single worst solution ever"
             }
         }
-        return BombReturnCode.DETONATED;
     }
 }

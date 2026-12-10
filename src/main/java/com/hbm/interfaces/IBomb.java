@@ -1,10 +1,12 @@
 package com.hbm.interfaces;
 
 import com.hbm.util.Owners;
+import dev.golem.core.hook.Hook;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,6 +15,27 @@ import org.jspecify.annotations.Nullable;
  * whether it went off, was missing parts, etc.
  */
 public interface IBomb {
+
+    @FunctionalInterface
+    interface Resolver {
+        /** Another mod's detonatable at {@code pos} as a bomb, or null. */
+        @Nullable IBomb resolve(Level level, BlockPos pos, BlockState state);
+    }
+
+    /** Asked for blocks that are not {@link IBomb}s; the first non-null answer is the bomb. */
+    Hook<Resolver> RESOLVE = Hook.of(listeners -> (level, pos, state) -> {
+        for (Resolver listener : listeners) {
+            IBomb bomb = listener.resolve(level, pos, state);
+            if (bomb != null) return bomb;
+        }
+        return null;
+    });
+
+    /** What every detonator fires at {@code pos}: the block itself, else a {@link #RESOLVE} answer. */
+    static @Nullable IBomb at(Level level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof IBomb bomb) return bomb;
+        return RESOLVE.isEmpty() ? null : RESOLVE.invoker().resolve(level, pos, state);
+    }
 
     BombReturnCode explode(Level level, BlockPos pos, @Nullable Entity detonator);
 

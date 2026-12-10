@@ -77,4 +77,6 @@ public class BlockAllocatorWater implements IBlockAllocator {
 
         return affectedBlocks;
     }
+
+    public int resolution() { return resolution; }
 }

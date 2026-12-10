@@ -420,7 +420,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     private List<Entity> candidates(Vec3 from, Vec3 to) {
         // The shooter is only exempt for the first few ticks, so a bullet can still hit its own firer
         // once it has had time to travel, which is how upstream's ricochets can come back at you.
-        Predicate<Entity> filter = entity -> entity.isPickable()
+        Predicate<Entity> filter = entity -> ProjectileHits.shootable(entity)
                 && !(entity == thrower && tickCount < config.selfDamageDelay);
         return level().getEntities(this, new AABB(from, to).inflate(1.0D), filter);
     }

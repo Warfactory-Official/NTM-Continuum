@@ -27,4 +27,6 @@ public class CustomDamageHandlerAmat implements ICustomDamageHandler {
                     (float) (radiation * (1D - distanceScaled) * explosion.size));
         }
     }
+
+    public float radiation() { return radiation; }
 }
