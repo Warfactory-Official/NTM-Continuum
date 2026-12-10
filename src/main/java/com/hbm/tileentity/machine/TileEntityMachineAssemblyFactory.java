@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.api.fluidmk2.IFluidMultiUserMK2;
 import dev.golem.core.data.Tags;
 
@@ -54,7 +55,7 @@ import com.hbm.uninos.networkproviders.FluidNetProvider;
 /** The four-lane Assembly Factory controller, ported from the 1.12.2 tile entity. */
 public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase implements MenuProvider,
         IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer,
-        IUpgradeInfoProvider, IRORValueProvider, IFluidMultiUserMK2 {
+        IUpgradeInfoProvider, IRORValueProvider, IFluidMultiUserMK2, ModuleMachineBase.Holder {
 
     /**
      * 1.7: a duct at a coolant position reached the coolant {@code delegate} (water in, low-pressure steam out), not
@@ -663,4 +664,9 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
 
     public enum AFArmState { WORKING, RETIRING, SLIDING }
     public enum ArmState { REPOSITION, EXTEND, CUT, RETRACT, RETIRE, WAIT }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return assemblerModule;
+    }
 }

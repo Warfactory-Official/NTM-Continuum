@@ -335,8 +335,23 @@ public final class ExplosionNukeGeneric {
         return 250;
     }
 
+    @FunctionalInterface
+    public interface EmpBlast {
+        /** True takes the whole blast over: HBM drains and scraps nothing. */
+        boolean claim(Level level, Protection.Source source, BlockPos center, int radius);
+    }
+
+    /** The first claiming listener replaces {@link #empBlast}. */
+    public static final Hook<EmpBlast> EMP_BLAST = Hook.of(listeners -> (level, source, center, radius) -> {
+        for (EmpBlast listener : listeners) {
+            if (listener.claim(level, source, center, radius)) return true;
+        }
+        return false;
+    });
+
     public static void empBlast(Level world, Protection.Source source, BlockPos center, int bombStartStrength) {
         if (world.isClientSide()) return;
+        if (!EMP_BLAST.isEmpty() && EMP_BLAST.invoker().claim(world, source, center, bombStartStrength)) return;
         int radius = bombStartStrength;
         int threshold = radius * radius / 2;
         Protection.Gate gate = Protection.gate(world, source, Protection.Cause.EXPLOSION);

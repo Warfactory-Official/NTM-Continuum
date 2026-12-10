@@ -30,6 +30,19 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
 
     public static final Hook<Listener> LISTENERS = Hook.notifying();
 
+    @FunctionalInterface
+    public interface Takeover {
+        /** True replaces the field before it scans: it is discarded and drains nothing itself. */
+        boolean claim(ServerLevel level, double x, double y, double z, int radius, int lifeTicks);
+    }
+
+    public static final Hook<Takeover> TAKEOVER = Hook.of(listeners -> (level, x, y, z, radius, life) -> {
+        for (Takeover listener : listeners) {
+            if (listener.claim(level, x, y, z, radius, life)) return true;
+        }
+        return false;
+    });
+
     private static final int RADIUS = 100;
     private static final int LIFE = 10 * 60 * 20;
 
@@ -48,6 +61,11 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
         super.tick();
         if (level().isClientSide()) return;
 
+        if (machines == null && !TAKEOVER.isEmpty() && level() instanceof ServerLevel server
+                && TAKEOVER.invoker().claim(server, getX(), getY(), getZ(), RADIUS, LIFE)) {
+            discard();
+            return;
+        }
         chunkLoader.tick();
         if (machines == null) allocate();
         else shock();

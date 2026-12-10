@@ -35,6 +35,11 @@ import java.util.List;
  */
 public abstract class ModuleMachineBase {
 
+    /** A machine whose recipe work is done by modules. */
+    public interface Holder {
+        ModuleMachineBase[] machineModules();
+    }
+
     public final int index;
     public final IEnergyHandlerMK2 battery;
     public final NTMItemHandler inventory;

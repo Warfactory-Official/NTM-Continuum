@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import java.util.stream.IntStream;
 import com.hbm.api.fluidmk2.IFluidStandardTransceiverMK2;
 import com.hbm.inventory.fluid.Fluids;
@@ -59,7 +60,7 @@ import com.hbm.tileentity.TilePortShapes;
  * SPEED/POWER/OVERDRIVE) and hopper/pipe access to the 12 inputs and the output.
  */
 public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase implements MenuProvider, IEnergyReceiverMK2,
-        IFluidStandardTransceiverMK2, WorldlyContainer, IControlReceiver, IUpgradeInfoProvider, IRORValueProvider, IRORInteractive {
+        IFluidStandardTransceiverMK2, WorldlyContainer, IControlReceiver, IUpgradeInfoProvider, IRORValueProvider, IRORInteractive, ModuleMachineBase.Holder {
 
     public static final int SLOT_INPUT_START = 4;
     public static final int SLOT_OUTPUT = 16;
@@ -446,5 +447,10 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
         private static double lerp(double prev, double now, float f) {
             return prev + (now - prev) * f;
         }
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {assemblerModule};
     }
 }

@@ -1,6 +1,7 @@
 package com.hbm.capability;
 
 import com.hbm.Constants;
+import com.hbm.api.energymk2.EnergyLocks;
 import com.hbm.api.energymk2.ForeignEnergyBridge;
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
 import com.hbm.api.energymk2.IEnergyHandlerMK2;
@@ -151,8 +152,8 @@ public final class MachineEnergyExposure implements EnergySource {
             this.level = level; this.pos = pos; this.side = side;
         }
         private boolean valid() { return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos()); }
-        private boolean receives() { return valid() && at(level, pos, side, CapRole.POWER_IN) == machine; }
-        private boolean provides() { return valid() && at(level, pos, side, CapRole.POWER_OUT) == machine; }
+        private boolean receives() { return valid() && at(level, pos, side, CapRole.POWER_IN) == machine && !EnergyLocks.locked(machine); }
+        private boolean provides() { return valid() && at(level, pos, side, CapRole.POWER_OUT) == machine && !EnergyLocks.locked(machine); }
         private boolean active() { return receives() || provides(); }
         private MachineEnergyStaging tick() { staging.at(level.getGameTime()); return staging; }
         @Override public Object transactionKey() { return staging; }
