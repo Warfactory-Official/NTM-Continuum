@@ -3,6 +3,9 @@ package com.hbm.client.jetpack;
 import com.hbm.client.model.WavefrontObj;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.golem.core.Ids;
+import dev.golem.core.render.BodyAnimations;
+import dev.golem.core.render.BodyAnimations.Bone;
+import dev.golem.core.render.HumanoidPose;
 import dev.golem.core.render.SubmitSink;
 import dev.golem.core.render.gem.Gem;
 import dev.golem.core.render.gem.Surface;
@@ -11,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -48,6 +52,7 @@ public final class JetpackWornModels {
     /** What a worn body reads: the torso bone it rides, the flap angles, and which pack this is. */
     public static final class Pose {
         public ModelPart bone;
+        public @Nullable Matrix4fc frame;
         public Surface skin = BJ;
         public float sweep;
         public float trail;
@@ -112,17 +117,18 @@ public final class JetpackWornModels {
         }));
     }
 
-    public void submit(PoseStack poseStack, SubmitSink sink, int light, ModelPart bone) {
-        submit(poseStack, sink, light, bone, BJ, 0F, 0F);
+    public void submit(PoseStack poseStack, SubmitSink sink, int light, HumanoidPose wearer) {
+        submit(poseStack, sink, light, wearer, BJ, 0F, 0F);
     }
 
-    public void submit(PoseStack poseStack, SubmitSink sink, int light, ModelPart bone, Surface skin) {
-        submit(poseStack, sink, light, bone, skin, 0F, 0F);
+    public void submit(PoseStack poseStack, SubmitSink sink, int light, HumanoidPose wearer, Surface skin) {
+        submit(poseStack, sink, light, wearer, skin, 0F, 0F);
     }
 
-    public void submit(PoseStack poseStack, SubmitSink sink, int light, ModelPart bone, Surface skin,
+    public void submit(PoseStack poseStack, SubmitSink sink, int light, HumanoidPose wearer, Surface skin,
             float sweep, float trail) {
-        pose.bone = bone;
+        pose.bone = wearer.body();
+        pose.frame = BodyAnimations.frame(wearer, Bone.CHEST);
         pose.skin = skin;
         pose.sweep = sweep;
         pose.trail = trail;
@@ -133,7 +139,9 @@ public final class JetpackWornModels {
      * {@code ModelRenderer}'s rooted form: the geometry is local to the bone, so the pivot is not
      * translated back after the rotation the way an absolute armour part's is.
      */
-    private static Matrix4f rooted(ModelPart bone) {
+    private static Matrix4f rooted(Pose state) {
+        if (state.frame != null) return new Matrix4f(state.frame);
+        ModelPart bone = state.bone;
         return new Matrix4f()
                 .translate(bone.x * PIXEL, bone.y * PIXEL, bone.z * PIXEL)
                 .rotateZ(bone.zRot)
@@ -147,7 +155,7 @@ public final class JetpackWornModels {
         declaration.part(obj.all(), pack("standard"))
                 .skin(state -> state.skin)
                 .visibleIf(state -> state.bone.visible)
-                .pose(state -> rooted(state.bone))
+                .pose(state -> rooted(state))
                 .scale(PIXEL);
         return declaration.seal();
     }
@@ -156,7 +164,7 @@ public final class JetpackWornModels {
         WavefrontObj obj = WavefrontObj.load(JetpackClientVisuals.BJ_MODEL);
         Gem.Model<Pose> declaration = Gem.model();
         declaration.part(obj.part("Jetpack"), BJ)
-                .pose(state -> rooted(state.bone))
+                .pose(state -> rooted(state))
                 .translate(0F, 0F, -0.1F)
                 .scale(PIXEL);
         return declaration.seal();
@@ -167,7 +175,7 @@ public final class JetpackWornModels {
         WavefrontObj obj = WavefrontObj.load(model);
         Gem.Model<Pose> declaration = Gem.model();
         declaration.part(obj.all(), surface)
-                .pose(state -> rooted(state.bone))
+                .pose(state -> rooted(state))
                 .scale(PIXEL);
         return declaration.seal();
     }
@@ -176,7 +184,7 @@ public final class JetpackWornModels {
         WavefrontObj obj = WavefrontObj.load(JetpackClientVisuals.WINGS_MODEL);
         Gem.Model<Pose> declaration = Gem.model();
         Gem.Part<Pose> back = declaration.joint()
-                .pose(state -> rooted(state.bone))
+                .pose(state -> rooted(state))
                 .translate(0F, -2F * PIXEL, 0F);
         wing(back, obj, 1, "Left");
         wing(back, obj, -1, "Right");

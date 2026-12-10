@@ -4,6 +4,7 @@ import com.hbm.client.model.WavefrontObj;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.golem.core.hook.Hook;
 import dev.golem.core.render.BodyAnimations;
+import dev.golem.core.render.BodyAnimations.Bone;
 import dev.golem.core.render.BodyAnimations.Limb;
 import dev.golem.core.render.HumanoidPose;
 import dev.golem.core.render.SubmitSink;
@@ -50,22 +51,25 @@ public abstract class ArmorRenderer {
 
     /** A bone, the rest pivot the OBJ was authored around, and the crouched height that replaces it. */
     protected enum Pivot {
-        HEAD(HumanoidPose::head, 0F, 0F, 0F, 1F, null),
-        BODY(HumanoidPose::body, 0F, 0F, 0F, 0F, Limb.BODY),
-        LEFT_ARM(HumanoidPose::leftArm, 5F, 2F, 0F, 2F, Limb.LEFT_ARM),
-        RIGHT_ARM(HumanoidPose::rightArm, -5F, 2F, 0F, 2F, Limb.RIGHT_ARM),
-        LEFT_LEG(HumanoidPose::leftLeg, 1.9F, 12F, 0F, 9F, Limb.LEFT_LEG),
-        RIGHT_LEG(HumanoidPose::rightLeg, -1.9F, 12F, 0F, 9F, Limb.RIGHT_LEG);
+        HEAD(HumanoidPose::head, Bone.HEAD, 0F, 0F, 0F, 1F, null),
+        BODY(HumanoidPose::body, Bone.BODY, 0F, 0F, 0F, 0F, Limb.BODY),
+        LEFT_ARM(HumanoidPose::leftArm, Bone.LEFT_ARM, 5F, 2F, 0F, 2F, Limb.LEFT_ARM),
+        RIGHT_ARM(HumanoidPose::rightArm, Bone.RIGHT_ARM, -5F, 2F, 0F, 2F, Limb.RIGHT_ARM),
+        LEFT_LEG(HumanoidPose::leftLeg, Bone.LEFT_LEG, 1.9F, 12F, 0F, 9F, Limb.LEFT_LEG),
+        RIGHT_LEG(HumanoidPose::rightLeg, Bone.RIGHT_LEG, -1.9F, 12F, 0F, 9F, Limb.RIGHT_LEG);
 
         private final Function<HumanoidPose, ModelPart> bone;
+        private final Bone frame;
         private final float x;
         private final float y;
         private final float z;
         private final float crouchY;
         private final @Nullable Limb limb;
 
-        Pivot(Function<HumanoidPose, ModelPart> bone, float x, float y, float z, float crouchY, @Nullable Limb limb) {
+        Pivot(Function<HumanoidPose, ModelPart> bone, Bone frame, float x, float y, float z, float crouchY,
+                @Nullable Limb limb) {
             this.bone = bone;
+            this.frame = frame;
             this.x = x;
             this.y = y;
             this.z = z;
@@ -89,12 +93,18 @@ public abstract class ArmorRenderer {
 
         /** As {@link #pose(HumanoidPose)}, with {@code bend} applied in the bone's frame after the bone. */
         Matrix4f pose(HumanoidPose wearer, @Nullable Matrix4fc bend) {
-            ModelPart part = bone(wearer);
-            Matrix4f m = new Matrix4f()
-                    .translate(part.x * UNIT, (wearer.sneaking ? crouchY : part.y) * UNIT, part.z * UNIT)
-                    .rotateZ(part.zRot)
-                    .rotateY(part.yRot)
-                    .rotateX(part.xRot);
+            Matrix4fc framed = BodyAnimations.frame(wearer, frame);
+            Matrix4f m;
+            if (framed != null) {
+                m = new Matrix4f(framed);
+            } else {
+                ModelPart part = bone(wearer);
+                m = new Matrix4f()
+                        .translate(part.x * UNIT, (wearer.sneaking ? crouchY : part.y) * UNIT, part.z * UNIT)
+                        .rotateZ(part.zRot)
+                        .rotateY(part.yRot)
+                        .rotateX(part.xRot);
+            }
             if (bend != null) m.mul(bend);
             return m.translate(-x * UNIT, -y * UNIT, -z * UNIT);
         }

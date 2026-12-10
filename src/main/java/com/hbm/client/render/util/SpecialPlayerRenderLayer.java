@@ -57,10 +57,10 @@ public final class SpecialPlayerRenderLayer extends CompatHumanoidLayer {
         if (bob) JetpackClientVisuals.submitWings(pose, sink, light, parts, JetpackWornModels.WINGS_BOB);
         if (ncr) JetpackClientVisuals.submitWings(pose, sink, light, parts, JetpackWornModels.WINGS_BLACK);
         if (pheo) {
-            JetpackWornModels.axePack().submit(pose, sink, light, parts.body());
+            JetpackWornModels.axePack().submit(pose, sink, light, parts);
             submitFlames(pose, sink, parts.sneaking);
         }
-        if (peep) JetpackWornModels.tail().submit(pose, sink, light, parts.body());
+        if (peep) JetpackWornModels.tail().submit(pose, sink, light, parts);
         pose.popPose();
     }
 
