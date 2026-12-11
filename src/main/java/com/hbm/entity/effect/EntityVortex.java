@@ -5,7 +5,7 @@ import dev.golem.core.data.DataOut;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
-/** A normal vortex, shrinking at the legacy fixed rate. */
+/** A non-growing black hole that shrinks by {@code shrinkRate} per tick and vanishes at size 0. */
 public class EntityVortex extends EntityBlackHole {
     protected float shrinkRate = 0.0025F;
 
@@ -24,7 +24,7 @@ public class EntityVortex extends EntityBlackHole {
 
     @Override
     public void tick() {
-        setSize(getSize() - 0.0025F);
+        setSize(getSize() - shrinkRate);
         if (getSize() <= 0F) {
             discard();
             return;

@@ -18,6 +18,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
@@ -81,13 +82,17 @@ public final class RadiationSystemNT {
     static final long NOTHING_STORED = 0L;
 
     /**
-     * The diffusion pool, mirroring the fork's {@code RAD_POOL = ForkJoinPool.commonPool()}. Each tick the
-     * server thread launches the parallel diffusion sweep here and <b>joins</b>, so the server thread is
-     * quiescent during the parallel phase and no other tick logic races the density arrays. Section
-     * building (which reads block state) is done on the server thread <i>before</i> the sweep, so the
-     * off-thread phase only touches plain numeric arrays (safer than the fork, which flood-fills off-thread).
+     * The diffusion pool; the server thread joins each sweep, so nothing races the density arrays. Not the common
+     * pool, where the join would wait behind a crater's ray batches and other mods' tasks.
      */
-    static final ForkJoinPool RAD_POOL = ForkJoinPool.commonPool();
+    private static final AtomicInteger RAD_THREADS = new AtomicInteger();
+    static final ForkJoinPool RAD_POOL = new ForkJoinPool(Math.max(1, Runtime.getRuntime().availableProcessors() - 1),
+            pool -> {
+                ForkJoinWorkerThread thread = ForkJoinPool.defaultForkJoinWorkerThreadFactory.newThread(pool);
+                thread.setName("HBM Radiation " + RAD_THREADS.incrementAndGet());
+                thread.setDaemon(true);
+                return thread;
+            }, null, false);
 
     // Tuning (derived from RadiationConfig, mirroring the fork's updateConfigValues)
     static double dT() { return RadiationConfig.radTickRate / 20.0D; }
