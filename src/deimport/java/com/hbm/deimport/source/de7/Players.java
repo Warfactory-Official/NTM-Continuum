@@ -1,6 +1,6 @@
 package com.hbm.deimport.source.de7;
 
-import com.hbm.deimport.engine.Ctx;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.delegacy.de7.Entities;
 import com.hbm.delegacy.de7.Walker;
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +9,7 @@ import net.minecraft.nbt.CompoundTag;
 public final class Players {
     private Players() {}
 
-    public static void convert(CompoundTag player, Walker walker, Ctx ctx, String where) {
+    public static void convert(CompoundTag player, Walker walker, DeCtx ctx, String where) {
         Entities.living(player, ctx, where);
         walker.walk(player, where);
         ctx.playerConverted(player, where);

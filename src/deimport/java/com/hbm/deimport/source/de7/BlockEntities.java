@@ -1,6 +1,6 @@
 package com.hbm.deimport.source.de7;
 
-import com.hbm.deimport.engine.Ctx;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.delegacy.DeAddons;
 import com.hbm.delegacy.de7.Tables;
 import com.hbm.delegacy.de7.Walker;
@@ -42,7 +42,7 @@ public final class BlockEntities {
             "hbm:pile_loader", tag -> firstSlotTo(tag, "inventory", "stack"),
             "hbm:mass_storage", tag -> rename(tag, "stockpile", "stack"));
 
-    private static final Map<String, BiConsumer<CompoundTag, Ctx>> MAPPERS = Map.ofEntries(
+    private static final Map<String, BiConsumer<CompoundTag, DeCtx>> MAPPERS = Map.ofEntries(
             Map.entry("hbm:crucible", (tag, ctx) -> {
                 materialPairs(tag, "rec", ctx);
                 materialPairs(tag, "was", ctx);
@@ -65,14 +65,12 @@ public final class BlockEntities {
             Map.entry("hbm:precass", (tag, ctx) -> renames(tag, "tankIn", "i", "tankOut", "o")),
             Map.entry("hbm:acidomatic", (tag, ctx) -> rename(tag, "tank", "tankNew")),
             Map.entry("hbm:launchpad_soyuz", (tag, ctx) -> {
-                renames(tag, "fuel", "tank0", "oxidizer", "tank1");
-                spread(tag, "positions", "p");
-                spread(tag, "speed", "s");
-                spread(tag, "target", "t");
+                rocketPad(tag);
                 // derived: the loaded payload and the previous strut positions are recomputed every tick
                 tag.remove("loadedType");
                 tag.remove("prevPositions");
             }),
+            Map.entry("hbm:launchpad_lambda", (tag, ctx) -> rocketPad(tag)),
             Map.entry("hbm:launch1", BlockEntities::launchPad),
             Map.entry("hbm:launchpad_large", (tag, ctx) -> {
                 launchPad(tag, ctx);
@@ -167,6 +165,10 @@ public final class BlockEntities {
             }),
             Map.entry("hbm:rbmk_cooler", (tag, ctx) -> renames(tag, "t0", "cold", "t1", "hot")),
             Map.entry("hbm:pipe_pump", BlockEntities::pump),
+            Map.entry("hbm:flow_control_pump", (tag, ctx) -> ordinalToName(tag, "p", PRIORITY)),
+            Map.entry("hbm:network_separator", (tag, ctx) -> ordinalToName(tag, "p", PRIORITY)),
+            Map.entry("hbm:rtty_relay", BlockEntities::relay),
+            Map.entry("hbm:pedestal", (tag, ctx) -> rename(tag, "bait", "trapped")),
             Map.entry("hbm:pipe_paintable", (tag, ctx) -> {
                 if (tag.get("camo") instanceof CompoundTag camo) tag.put("paint", BlockStates.convert(camo, ctx.target).entry());
                 tag.remove("camo");
@@ -229,10 +231,10 @@ public final class BlockEntities {
     private BlockEntities() {}
 
     /** Converts {@code de} in place for a block whose Continuum block entity is {@code type}; a null walker leaves its stacks. */
-    public static void convert(CompoundTag de, String type, Ctx ctx, @Nullable Walker walker, String where) {
+    public static void convert(CompoundTag de, String type, DeCtx ctx, @Nullable Walker walker, String where) {
         String deId = de.getString("id");
         de.putString("id", type);
-        BiConsumer<CompoundTag, Ctx> mapper = MAPPERS.get(deId);
+        BiConsumer<CompoundTag, DeCtx> mapper = MAPPERS.get(deId);
         LAYOUTS.getOrDefault(deId, tag -> {}).accept(de);
         ctx.at(where);
         try {
@@ -254,7 +256,7 @@ public final class BlockEntities {
     }
 
     /** DE's {@code [id, amount, id, amount, ...]} to Continuum's {@code [{mat, amount}]}; an unknown material is parked. */
-    public static void materialPairs(CompoundTag tag, String key, Ctx ctx) {
+    public static void materialPairs(CompoundTag tag, String key, DeCtx ctx) {
         if (!tag.contains(key, Tag.TAG_INT_ARRAY)) return;
         int[] pairs = tag.getIntArray(key);
         ListTag out = new ListTag();
@@ -272,7 +274,7 @@ public final class BlockEntities {
         tag.put(key, out);
     }
 
-    private static void arcFurnace(CompoundTag tag, Ctx ctx) {
+    private static void arcFurnace(CompoundTag tag, DeCtx ctx) {
         int[] mats = tag.getIntArray("liquidMats"), amounts = tag.getIntArray("liquidAmounts");
         int count = 0;
         for (int i = 0; i < mats.length && i < amounts.length; i++) {
@@ -291,7 +293,7 @@ public final class BlockEntities {
     }
 
     /** DE keeps the pellet each Watz slot is locked to as a stack; Continuum as the pellet's item id. */
-    private static void watzLocks(CompoundTag tag, Ctx ctx) {
+    private static void watzLocks(CompoundTag tag, DeCtx ctx) {
         for (Tag t : tag.getCompound("locks").getList("Items", Tag.TAG_COMPOUND)) {
             CompoundTag stack = (CompoundTag) t;
             tag.putString("lock" + (stack.getByte("Slot") & 255), stack.getString("id"));
@@ -300,7 +302,7 @@ public final class BlockEntities {
     }
 
     /** DE's fuel and oxidizer tanks are Continuum's {@code t0} and {@code t1}; DE's reload counter is Continuum's delay. */
-    private static void launchPad(CompoundTag tag, Ctx ctx) {
+    private static void launchPad(CompoundTag tag, DeCtx ctx) {
         rename(tag, "fuel", "t0");
         rename(tag, "oxidizer", "t1");
         rename(tag, "reloadDelay", "delay");
@@ -323,7 +325,7 @@ public final class BlockEntities {
     }
 
     /** DE's material id (-1 for none) to Continuum's name; an id with no name is parked. */
-    private static void material(CompoundTag tag, String key, Ctx ctx) {
+    private static void material(CompoundTag tag, String key, DeCtx ctx) {
         if (!tag.contains(key, Tag.TAG_ANY_NUMERIC)) return;
         int id = tag.getInt(key);
         tag.remove(key);
@@ -355,7 +357,7 @@ public final class BlockEntities {
         tag.remove(inventory);
     }
 
-    private static void silex(CompoundTag tag, Ctx ctx) {
+    private static void silex(CompoundTag tag, DeCtx ctx) {
         rename(tag, "tank", "tankNew");
         if (tag.get("current") instanceof CompoundTag current) {
             new Walker(ctx).walk(current, "silex");
@@ -369,7 +371,7 @@ public final class BlockEntities {
     }
 
     /** DE names a fluid pack recipe after its file ({@code ass.package.air}), Continuum {@code ass.packagehbmfluid.air}. */
-    private static void packRecipes(CompoundTag tag, Ctx ctx) {
+    private static void packRecipes(CompoundTag tag, DeCtx ctx) {
         for (int i = 0; i < 4; i++) {
             String recipe = tag.getString("recipe" + i);
             boolean unpack = recipe.startsWith("ass.unpackage.");
@@ -383,7 +385,7 @@ public final class BlockEntities {
     }
 
     /** DE saves the mixer's choice as an index into the recipes for its output fluid; Continuum by the recipe's name. */
-    private static void mixer(CompoundTag tag, Ctx ctx) {
+    private static void mixer(CompoundTag tag, DeCtx ctx) {
         renames(tag, "t0", "tank0", "t1", "tank1", "t2", "tank2");
         if (!tag.contains("recipe", Tag.TAG_ANY_NUMERIC)) return;
         CompoundTag out = tag.getCompound("tank2");
@@ -398,7 +400,7 @@ public final class BlockEntities {
 
 
     /** DE numbers every channel's fields ({@code f0_x}, {@code f0item2}); Continuum keeps one list per channel kind. */
-    private static void pileCore(CompoundTag tag, Ctx ctx) {
+    private static void pileCore(CompoundTag tag, DeCtx ctx) {
         ordinalToName(tag, "orientation", new String[]{"NORTH_SOUTH", "EAST_WEST", "NEITHER"});
         tag.put("fuelChannels", pileChannels(tag, "f", "fc", List.of("heat", "neutrons")));
         tag.put("ventChannels", pileChannels(tag, "v", "vc", List.of("air")));
@@ -434,7 +436,7 @@ public final class BlockEntities {
         return out;
     }
 
-    private static void radGen(CompoundTag tag, Ctx ctx) {
+    private static void radGen(CompoundTag tag, DeCtx ctx) {
         ListTag out = new ListTag();
         for (Tag t : tag.getCompound("processing").getList("Items", Tag.TAG_COMPOUND)) {
             CompoundTag stack = (CompoundTag) t;
@@ -448,7 +450,7 @@ public final class BlockEntities {
     }
 
     /** DE's Base64 height map to Continuum's four bytes per int. */
-    private static void radarMap(CompoundTag tag, Ctx ctx) {
+    private static void radarMap(CompoundTag tag, DeCtx ctx) {
         if (!tag.contains("map", Tag.TAG_STRING)) return;
         byte[] bytes = Base64.getDecoder().decode(tag.getString("map"));
         int[] out = new int[(bytes.length + 3) / 4];
@@ -456,7 +458,7 @@ public final class BlockEntities {
         tag.putIntArray("map", out);
     }
 
-    private static void particleSource(CompoundTag tag, Ctx ctx) {
+    private static void particleSource(CompoundTag tag, DeCtx ctx) {
         if (!(tag.get("particle") instanceof CompoundTag particle)) return;
         int[] pos = particle.getIntArray("pos");
         if (pos.length == 3) {
@@ -470,7 +472,13 @@ public final class BlockEntities {
     }
 
     /** DE's pump keeps fluid, pressure, rate and stock loose; Continuum one tank {@code t} sized to the rate. */
-    private static void pump(CompoundTag tag, Ctx ctx) {
+    private static void pump(CompoundTag tag, DeCtx ctx) {
+        // a newer DE save keeps only the fluid type of its deprecated pump, which takes Continuum's default buffer
+        if (!tag.contains("rate", Tag.TAG_ANY_NUMERIC)) {
+            if (tag.contains("type")) tag.putString("t_type", Tables.get().fluid(tag.getString("type")));
+            tag.remove("type");
+            return;
+        }
         int rate = tag.getInt("rate");
         tag.putInt("buffer", rate);
         tag.putInt("t_max", rate);
@@ -481,13 +489,31 @@ public final class BlockEntities {
         ordinalToName(tag, "p", PRIORITY);
     }
 
-    private static void radioTorch(CompoundTag tag, Ctx ctx) {
+    /** The Soyuz and Lambda pads: fuel and oxidizer tanks, and strut positions as lists. */
+    private static void rocketPad(CompoundTag tag) {
+        renames(tag, "fuel", "tank0", "oxidizer", "tank1");
+        spread(tag, "positions", "p");
+        spread(tag, "speed", "s");
+        spread(tag, "target", "t");
+    }
+
+    /** DE keeps the relay's last result as text (its concat mode); Continuum holds 1.7's number. */
+    private static void relay(CompoundTag tag, DeCtx ctx) {
+        if (!tag.contains("l", Tag.TAG_STRING)) return;
+        try {
+            tag.putDouble("l", Double.parseDouble(tag.getString("l")));
+        } catch (NumberFormatException e) {
+            // a text result has no 1.7 counterpart; the round trip parks it
+        }
+    }
+
+    private static void radioTorch(CompoundTag tag, DeCtx ctx) {
         renames(tag, "p", "isPolling", "m", "hasMapping", "l", "lastPower", "u", "lastTime", "c", "channel");
         for (int i = 0; i < 16; i++) rename(tag, "m" + i, "mapping" + i);
     }
 
     /** DE names the concrete in a rebar by block id; Continuum holds that block's item. */
-    private static void rebar(CompoundTag tag, Ctx ctx) {
+    private static void rebar(CompoundTag tag, DeCtx ctx) {
         if (!tag.contains("block", Tag.TAG_STRING)) return;
         CompoundTag probe = new CompoundTag();
         probe.putString("Name", tag.getString("block"));
@@ -501,7 +527,7 @@ public final class BlockEntities {
         }
     }
 
-    private static void steelFurnace(CompoundTag tag, Ctx ctx) {
+    private static void steelFurnace(CompoundTag tag, DeCtx ctx) {
         CompoundTag last = tag.getCompound("lastItems");
         ListTag out = new ListTag();
         for (int i = 0; i < 3; i++) {
@@ -604,7 +630,7 @@ public final class BlockEntities {
      * DE saves heat as longs under 1.7's names, the loaded fuel as an ordinal and ports and rods as position lists.
      * Continuum rebuilds the casing on assembly, so the reactor comes back unassembled with its rods fully in.
      */
-    private static void pwr(CompoundTag tag, Ctx ctx) {
+    private static void pwr(CompoundTag tag, DeCtx ctx) {
         for (String key : List.of("coreHeat", "hullHeat", "coreHeatCapacity")) {
             if (tag.contains(key, Tag.TAG_LONG)) {
                 tag.putLong(key + "L", tag.getLong(key));

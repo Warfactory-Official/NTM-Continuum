@@ -17,6 +17,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,6 +58,11 @@ final class Components {
             CompoundTag multi = new CompoundTag();
             multi.putString("fluid1", Tables.get().fluid(id.getString("primary")));
             multi.putString("fluid2", Tables.get().fluid(id.getString("secondary")));
+            if (id.contains("bookmarks", Tag.TAG_LIST)) {
+                ListTag bookmarks = new ListTag();
+                for (Tag t : id.getList("bookmarks", Tag.TAG_STRING)) bookmarks.add(StringTag.valueOf(Tables.get().fluid(t.getAsString())));
+                multi.put("bookmarks", bookmarks);
+            }
             c.put("hbm:fluid_multi", multi);
             c.remove("hbm:fluid_identifier");
         }

@@ -1,9 +1,9 @@
 package com.hbm.delegacy.legacy;
 
-import com.hbm.delegacy.AtomicNbt;
 import com.hbm.delegacy.ContinuumStacks;
 import com.hbm.delegacy.de7.StackContext;
 import com.hbm.delegacy.de7.Walker;
+import com.hbm.portimport.engine.AtomicNbt;
 import com.mojang.logging.LogUtils;
 import dev.golem.core.data.ItemContents;
 import java.io.IOException;

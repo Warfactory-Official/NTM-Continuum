@@ -1,8 +1,9 @@
 package com.hbm.gametest.deimport;
 
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
-import com.hbm.deimport.engine.ChunkBlocks;
-import com.hbm.deimport.engine.RegionIo;
+import com.hbm.portimport.engine.ChunkBlocks;
+import com.hbm.portimport.engine.RegionIo;
+import dev.golem.core.platform.Platform;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -15,6 +16,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
@@ -41,6 +43,9 @@ import net.minecraft.world.level.chunk.storage.RegionFile;
  */
 public final class DeFixtures {
     public static final String DE_VERSION = "1.0.0-beta.14";
+    /** An importer's own files and folders in a world ({@code Names}): notes, states, journals, reports, leftovers. */
+    private static final Pattern IMPORTER_FILE = Pattern.compile("hbm_[a-z]+_(seen\\.txt|import\\.json(\\.prev)?|import\\.journal|import_report\\.txt"
+            + "|backup\\.txt|releases\\.dat|leftovers\\.dat|pending|converted|live|deferred_[a-z]+\\.dat)");
     /** The fixture world's AES key for DE's sealed crates. */
     static final byte[] KEY = new byte[32];
 
@@ -334,18 +339,29 @@ public final class DeFixtures {
         }
     }
 
-    /** Copies a world folder (not its lock) so a fixture can be made from a world the game has saved. */
+    /**
+     * Copies a world folder (not its lock) so a fixture can be made from a world the game has saved. Dimensions of mods
+     * this game does not load stay behind: their live work would wait for a level that never comes. So do the importers'
+     * own files (notes, states, journals, reports, leftovers): the copy is a port's world no importer has seen yet.
+     */
     public static void copyWorld(Path from, Path to) throws IOException {
         Files.walkFileTree(from, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                Files.createDirectories(to.resolve(from.relativize(dir).toString()));
+                Path relative = from.relativize(dir);
+                if (IMPORTER_FILE.matcher(dir.getFileName().toString()).matches()) return FileVisitResult.SKIP_SUBTREE;
+                if (relative.getNameCount() == 2 && relative.getName(0).toString().equals("dimensions")) {
+                    String ns = relative.getName(1).toString();
+                    if (!ns.equals("minecraft") && !Platform.isModLoaded(ns)) return FileVisitResult.SKIP_SUBTREE;
+                }
+                Files.createDirectories(to.resolve(relative.toString()));
                 return FileVisitResult.CONTINUE;
             }
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                if (!file.getFileName().toString().equals("session.lock"))
+                String name = file.getFileName().toString();
+                if (!name.equals("session.lock") && !IMPORTER_FILE.matcher(name).matches())
                     Files.copy(file, to.resolve(from.relativize(file).toString()));
                 return FileVisitResult.CONTINUE;
             }

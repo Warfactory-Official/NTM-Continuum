@@ -2,10 +2,10 @@ package com.hbm.deimport.steps;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Datapacks;
-import com.hbm.deimport.engine.Step;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.target.ContinuumTarget;
+import com.hbm.portimport.engine.Datapacks;
+import com.hbm.portimport.engine.Step;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  * defaults are both 1.7's, so only a world datapack that overrides DE's {@code rbmk} entry needs carrying over; a
  * different column height would otherwise misalign every column's cells. Runs before the live phase rebuilds any.
  */
-public final class RbmkDialsStep implements Step {
+public final class RbmkDialsStep implements Step<DeCtx> {
     private static final String CONFIGS = "data/hbm/hbm/machine_config/";
 
     @Override
@@ -34,12 +34,12 @@ public final class RbmkDialsStep implements Step {
     }
 
     @Override
-    public boolean applies(Ctx ctx) {
+    public boolean applies(DeCtx ctx) {
         return Files.isDirectory(ctx.world.resolve("datapacks"));
     }
 
     @Override
-    public boolean run(Ctx ctx, @Nullable MinecraftServer server) throws IOException {
+    public boolean run(DeCtx ctx, @Nullable MinecraftServer server) throws IOException {
         JsonObject dials = ctx.rbmkDials();
         if (dials != null) {
             for (Map.Entry<String, JsonElement> e : dials.entrySet()) {
@@ -64,7 +64,7 @@ public final class RbmkDialsStep implements Step {
             try {
                 for (String name : Datapacks.list(pack, CONFIGS)) if (name.endsWith(".json") && !name.equals("rbmk.json")) others.add(name);
             } catch (IOException | RuntimeException e) {
-                // reported once by Ctx.rbmkDials, which read the same packs
+                // reported once by DeCtx.rbmkDials, which read the same packs
             }
         }
         if (!others.isEmpty())

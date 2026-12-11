@@ -7,18 +7,7 @@ import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.blocks.multiblock.ImportedCells;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
 import com.hbm.deimport.DeImport;
-import com.hbm.deimport.engine.ChunkBlocks;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Journal;
-import com.hbm.deimport.engine.NbtDiff;
-import com.hbm.deimport.engine.PackedSection;
-import com.hbm.deimport.engine.Parking;
-import com.hbm.deimport.engine.Pipeline;
-import com.hbm.deimport.engine.RegionIo;
-import com.hbm.deimport.engine.Report;
-import com.hbm.deimport.engine.Step;
-import com.hbm.deimport.engine.Unit;
-import com.hbm.deimport.gate.ImportState;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.gate.Signature;
 import com.hbm.deimport.source.de7.Airships;
 import com.hbm.deimport.source.de7.BackupMerge;
@@ -26,12 +15,9 @@ import com.hbm.deimport.source.de7.BlockEntities;
 import com.hbm.deimport.source.de7.BlockStates;
 import com.hbm.deimport.source.de7.ChunkConverter;
 import com.hbm.deimport.source.de7.Radiation;
-import com.hbm.deimport.steps.LiveStep;
-import com.hbm.deimport.steps.PlayerFilesStep;
-import com.hbm.deimport.steps.PlayersStep;
 import com.hbm.deimport.steps.RbmkDialsStep;
-import com.hbm.deimport.steps.RegionsStep;
 import com.hbm.deimport.steps.SavedDataStep;
+import com.hbm.deimport.steps.Steps;
 import com.hbm.deimport.steps.SubLevelsStep;
 import com.hbm.deimport.target.ContinuumTarget;
 import com.hbm.delegacy.DeAddons;
@@ -40,6 +26,19 @@ import com.hbm.delegacy.de7.Walker;
 import com.hbm.handler.pollution.PollutionSavedData;
 import com.hbm.handler.pollution.PollutionType;
 import com.hbm.handler.radiation.RadiationSystemNT;
+import com.hbm.portimport.Env;
+import com.hbm.portimport.PortImport;
+import com.hbm.portimport.engine.ChunkBlocks;
+import com.hbm.portimport.engine.ImportState;
+import com.hbm.portimport.engine.Journal;
+import com.hbm.portimport.engine.NbtDiff;
+import com.hbm.portimport.engine.PackedSection;
+import com.hbm.portimport.engine.Parking;
+import com.hbm.portimport.engine.Pipeline;
+import com.hbm.portimport.engine.RegionIo;
+import com.hbm.portimport.engine.Report;
+import com.hbm.portimport.engine.Step;
+import com.hbm.portimport.engine.Unit;
 import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellites.Satellite;
 import com.hbm.saveddata.satellites.SatelliteType;
@@ -162,8 +161,8 @@ public final class DeImportGameTests {
         helper.succeed();
     }
 
-    static Ctx ctx(Path world, @Nullable MinecraftServer server) throws IOException {
-        return new Ctx(world, new ContinuumTarget(server), new Parking(world), new Report(), new Journal(world));
+    static DeCtx ctx(Path world, @Nullable MinecraftServer server) throws IOException {
+        return new DeCtx(world, new ContinuumTarget(server), new Parking(world, DeImport.NAMES), new Report(), new Journal(world, DeImport.NAMES));
     }
 
     private static void chunkConversion(GameTestHelper helper) {
@@ -173,7 +172,7 @@ public final class DeImportGameTests {
             DeFixtures.writeKey(world);
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             DeFixtures.standardContent(chunk, origin);
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             CompoundTag out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             helper.assertTrue(out != null && !out.contains(ChunkConverter.STAMP), "the chunk is converted and unstamped");
 
@@ -325,6 +324,15 @@ public final class DeImportGameTests {
             writeChunk(world, newer);
             helper.assertTrue(Signature.check(world, DeFixtures.DE_VERSION).dataVersion() > Signature.NEWEST_DATA_VERSION,
                     "a newer DE data version is seen, so the world is refused");
+            // a note from a skipped start while the world was at data version 7 does not hide the newer save
+            Files.writeString(world.resolve(DeImport.NAMES.seen()), DeFixtures.DE_VERSION + "\n7\nnoted");
+            boolean refused = false;
+            try {
+                PortImport.start(DeImport.SOURCE, world, helper.getLevel().getServer(), new Env(id -> false, Map.of(), "test"));
+            } catch (IllegalStateException e) {
+                refused = e.getMessage().contains("newer");
+            }
+            helper.assertTrue(refused && !Files.exists(world.resolve(DeImport.NAMES.stateFile())), "a world now at data version 8 is refused despite the note");
             helper.succeed();
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -367,12 +375,12 @@ public final class DeImportGameTests {
             Files.writeString(stats, "{\"stats\":{\"minecraft:mined\":{\"hbm:concrete_black\":3,\"hbm:concrete_colored\":2},"
                     + "\"minecraft:custom\":{\"hbm:legendary\":1,\"minecraft:jump\":9}},\"DataVersion\":3955}");
 
-            List<Step> steps = List.of(new RegionsStep(), new PlayersStep(), new PlayerFilesStep(), new SavedDataStep());
+            List<Step<? super DeCtx>> steps = List.of(Steps.regions(), Steps.players(), Steps.playerFiles(), new SavedDataStep());
             for (int run = 0; run < 2; run++) {
-                ImportState state = ImportState.exists(world) ? ImportState.read(world)
-                        : ImportState.create(world, DeFixtures.DE_VERSION, 7, "test");
-                Ctx ctx = ctx(world, helper.getLevel().getServer());
-                Pipeline pipeline = new Pipeline(steps, id -> true);
+                ImportState state = ImportState.exists(world, DeImport.NAMES) ? ImportState.read(world, DeImport.NAMES)
+                        : ImportState.create(world, DeImport.NAMES, DeFixtures.DE_VERSION, 7, "test");
+                DeCtx ctx = ctx(world, helper.getLevel().getServer());
+                Pipeline pipeline = new Pipeline<>(steps, id -> true);
                 pipeline.run(Step.Phase.FILES, state, ctx, null);
                 pipeline.finish(state, ctx, world);
                 helper.assertTrue(state.status().equals("done"), "status after run " + run + ": " + state.status());
@@ -385,7 +393,7 @@ public final class DeImportGameTests {
             CompoundTag props = converted.getCompound("neoforge:attachments").getCompound("hbm:living_props");
             helper.assertTrue(props.getDouble("rads") == 250.0 && props.getFloat("shield") == 5F && props.getInt("asbestos") == 40,
                     "DE's two props attachments merged: " + props);
-            helper.assertTrue(!new Parking(world).records().isEmpty(), "parked data kept (in the shards until the live phase is done)");
+            helper.assertTrue(!new Parking(world, DeImport.NAMES).records().isEmpty(), "parked data kept (in the shards until the live phase is done)");
             String adv = Files.readString(advancements);
             helper.assertTrue(adv.contains("hbm:boss_creeper") && adv.contains("nuclear_creeper") && !adv.contains("bosscreeper")
                     && adv.contains("minecraft:story/root"), "a completed DE advancement stays complete under its new name: " + adv);
@@ -430,7 +438,7 @@ public final class DeImportGameTests {
     private static void blockEntityMappers(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             Walker walker = new Walker(ctx);
             CompoundTag crucible = DeFixtures.blockEntity("hbm:crucible", BlockPos.ZERO);
             crucible.putIntArray("rec", new int[]{30, 72});
@@ -485,7 +493,7 @@ public final class DeImportGameTests {
         }
     }
 
-    private static String roundTrip(GameTestHelper helper, CompoundTag de, String block, Ctx ctx, Walker walker) {
+    private static String roundTrip(GameTestHelper helper, CompoundTag de, String block, DeCtx ctx, Walker walker) {
         CompoundTag state = DeFixtures.block(block);
         String type = ctx.target.blockEntityType(block, new CompoundTag());
         helper.assertTrue(type != null, block + " has a block entity");
@@ -501,7 +509,7 @@ public final class DeImportGameTests {
             Path file = world.resolve("datapacks/rbmk_tweaks/data/hbm/hbm/machine_config/rbmk.json");
             Files.createDirectories(file.getParent());
             Files.writeString(file, "{\"column_height\": 6, \"disable_meltdowns\": true, \"unknown_key\": 1}");
-            Ctx ctx = ctx(world, server);
+            DeCtx ctx = ctx(world, server);
             new RbmkDialsStep().run(ctx, server);
             helper.assertTrue(RBMKDials.COLUMN_HEIGHT.get(helper.getLevel()) == 6, "column height from the datapack");
             helper.assertTrue(RBMKDials.DISABLE_MELTDOWNS.get(helper.getLevel()), "meltdowns off from the datapack");
@@ -522,7 +530,7 @@ public final class DeImportGameTests {
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             BlockPos cable = new BlockPos(3, 70, 3);
             DeFixtures.setBlock(chunk, cable, DeFixtures.block("hbm:cable"));
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             helper.assertTrue(ctx.conductors.size() == 1 && ctx.conductors.get(0).getLong("pos") == cable.asLong(),
                     "the converted cable is listed for the live step: " + ctx.conductors);
@@ -568,7 +576,7 @@ public final class DeImportGameTests {
             own.put("data", annihilator);
             Files.createDirectories(world.resolve("data"));
             NbtIo.writeCompressed(own, world.resolve("data/hbm_annihilator.dat"));
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             new SavedDataStep().run(ctx, null);
             helper.assertTrue(Files.isRegularFile(world.resolve("data/hbm_annihilator.dat")), "Continuum's own annihilator stays");
             helper.assertTrue(!Files.exists(world.resolve("dimensions/somemod/orbit/data/hbm_annihilator.dat")), "DE's is parked");
@@ -578,7 +586,7 @@ public final class DeImportGameTests {
             helper.assertTrue(ctx.parking.counts().getOrDefault("satellite", 0) == 1, "and parked: " + ctx.parking.counts());
             ctx.flushGlobal();
             CompoundTag parkedOriginal = null;
-            for (Tag t : new Parking(world).records()) {
+            for (Tag t : new Parking(world, DeImport.NAMES).records()) {
                 CompoundTag record = (CompoundTag) t;
                 if (record.getString("where").equals("somemod:orbit hbm_satellites") && record.getString("kind").equals("saved_data")) parkedOriginal = record;
             }
@@ -608,7 +616,7 @@ public final class DeImportGameTests {
     private static void jigsawPieces(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             String house = "minecraft:village/plains/houses/plains_small_house_1";
             CompoundTag starts = new CompoundTag();
@@ -670,12 +678,12 @@ public final class DeImportGameTests {
             data.put("sats", new ListTag());
             writeWrapped(mun, "hbm_satellites", data);
             Files.createDirectories(mun.resolve("sublevels"));
-            ImportState state = ImportState.create(world, DeFixtures.DE_VERSION, 7, "test");
+            ImportState state = ImportState.create(world, DeImport.NAMES, DeFixtures.DE_VERSION, 7, "test");
             state.put("deferred_addons", "testaddon");
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             DeImport.deferred(state, ctx);
             helper.assertTrue(ctx.deferredAddons.contains("testaddon"), "the addon is still left for later: " + ctx.deferredAddons);
-            new RegionsStep().run(ctx, null);
+            Steps.regions().run(ctx, null);
             new SavedDataStep().run(ctx, null);
             SubLevelsStep airships = new SubLevelsStep();
             airships.run(ctx, null);
@@ -727,7 +735,7 @@ public final class DeImportGameTests {
     private static void lateWalkerAndRecords(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             CompoundTag box = new CompoundTag();
             box.putString("id", "testaddon:box");
             ListTag items = new ListTag();
@@ -751,12 +759,12 @@ public final class DeImportGameTests {
             ctx.add("conductors", cable);
             ctx.commit(unit);
             ctx.flushGlobal();
-            Ctx next = ctx(world, null);
+            DeCtx next = ctx(world, null);
             int dropped = next.dropEarlier((kind, t) -> t.getString("dim").equals("testaddon:duna") && kind.equals("plotcells"));
-            Ctx after = ctx(world, null);
+            DeCtx after = ctx(world, null);
             helper.assertTrue(dropped == 1 && after.list("plotcells").isEmpty() && after.list("conductors").size() == 1,
                     "the stale record leaves its unit's shard, the other stays: " + dropped + " " + after.list("conductors"));
-            helper.assertTrue(new Parking(world).records().stream().anyMatch(t -> ((CompoundTag) t).getString("kind").equals("live_record")),
+            helper.assertTrue(new Parking(world, DeImport.NAMES).records().stream().anyMatch(t -> ((CompoundTag) t).getString("kind").equals("live_record")),
                     "and is kept in the leftovers");
             helper.succeed();
         } catch (IOException e) {
@@ -774,7 +782,7 @@ public final class DeImportGameTests {
     private static void backupMerge(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             Predicate<String> addon = id -> id.startsWith("testaddon:");
             BlockPos lost = new BlockPos(1, 70, 1), built = new BlockPos(2, 70, 2), own = new BlockPos(3, 70, 3), chest = new BlockPos(4, 70, 4);
             CompoundTag backed = DeFixtures.emptyChunk(0, 0);
@@ -1003,7 +1011,7 @@ public final class DeImportGameTests {
     private static void backupMergeCells(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             BlockPos core = new BlockPos((10000 << 7 << 4) + 2, 70, (10000 << 7 << 4) + 2);
             CompoundTag machine = DeFixtures.block("hbm:machine_centrifuge", "facing", "north");
             CompoundTag converted = BlockStates.convert(machine, ctx.target).entry();
@@ -1043,7 +1051,7 @@ public final class DeImportGameTests {
     private static void airshipPlotPositions(GameTestHelper helper) {
         Path world = tempWorld();
         try {
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             DeFixtures.setBlock(chunk, new BlockPos(1, 64, 1), DeFixtures.block("hbm:cable"));
             CompoundTag ship = DeFixtures.ship(chunk);
@@ -1106,7 +1114,7 @@ public final class DeImportGameTests {
             satellites.put("sats", sats);
             writeWrapped(world, "hbm_satellites", satellites);
 
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             new SavedDataStep().run(ctx, null);
             CompoundTag p = NbtIo.readCompressed(world.resolve("data/hbm_pollution.dat"), NbtAccounter.unlimitedHeap()).getCompound("data");
             PollutionSavedData decoded = PollutionSavedData.CODEC.parse(NbtOps.INSTANCE, p).getOrThrow();
@@ -1158,7 +1166,7 @@ public final class DeImportGameTests {
             cargo.add(DeFixtures.stack("hbm:wire_fine_mingrade", 5));
             ship.put("cargo", cargo);
 
-            Ctx ctx = ctx(world, null);
+            DeCtx ctx = ctx(world, null);
             Airships.convert(ctx, "minecraft:overworld", ship, "test airship");
             CompoundTag out = ship.getCompound("plot").getCompound("chunks").getCompound(Long.toString(new ChunkPos(0, 0).toLong()));
             helper.assertTrue(!out.contains("xPos") && out.get("sections") instanceof CompoundTag,
@@ -1217,7 +1225,7 @@ public final class DeImportGameTests {
             chunkAttachments.put("hbm:de_only", unknown.copy());
             chunk.put("neoforge:attachments", chunkAttachments);
 
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             CompoundTag out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             Map<String, List<String>> parked = new HashMap<>();
             for (Tag t : ctx.parking.records()) {
@@ -1295,7 +1303,7 @@ public final class DeImportGameTests {
                     DeFixtures.slot(2, DeFixtures.stack("hbm:create_motor_desh", 3))));
             DeFixtures.addBlockEntity(chunk, centrifuge);
 
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             String out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk).toString();
             List<String> parked = new ArrayList<>();
             for (Tag t : ctx.parking.records()) {
@@ -1334,11 +1342,11 @@ public final class DeImportGameTests {
             vanilla.remove(ChunkConverter.STAMP);
             DeFixtures.setBlock(vanilla, new BlockPos(18, 70, 2), DeFixtures.block("minecraft:stone"));
 
-            Ctx older = ctx(world, helper.getLevel().getServer());
+            DeCtx older = ctx(world, helper.getLevel().getServer());
             helper.assertTrue(new ChunkConverter(older, "minecraft:overworld").convert(de.copy()) == null,
                     "an import an older importer began keeps skipping unstamped chunks");
 
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             ctx.unstampedChunks = true;
             ChunkConverter converter = new ChunkConverter(ctx, "minecraft:overworld");
             helper.assertTrue(converter.convert(vanilla) == null, "an unstamped chunk without DE ids is left as it is");
@@ -1415,7 +1423,7 @@ public final class DeImportGameTests {
             entities.add(debris);
             chunk.put("entities", entities);
 
-            Ctx ctx = ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = ctx(world, helper.getLevel().getServer());
             CompoundTag out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             List<String> parked = new ArrayList<>();
             for (Tag rec : ctx.parking.records()) parked.add(((CompoundTag) rec).getString("kind") + " " + ((CompoundTag) rec).getString("where"));
@@ -1534,7 +1542,7 @@ public final class DeImportGameTests {
             entities.add(falling);
             chunk.put("entities", entities);
 
-            Ctx ctx = ctx(world, server);
+            DeCtx ctx = ctx(world, server);
             CompoundTag out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             Map<BlockPos, CompoundTag> bes = new HashMap<>();
             for (Tag t : out.getList("block_entities", Tag.TAG_COMPOUND)) {
@@ -1564,7 +1572,7 @@ public final class DeImportGameTests {
             BlockPos live = helper.absolutePos(new BlockPos(1, 1, 1));
             helper.getLevel().setBlockAndUpdate(live, ModDecoCrateBlocks.safe.get().defaultBlockState());
             ctx.loot.get(0).putLong("pos", live.asLong());
-            new LiveStep().run(ctx, server);
+            Steps.live().run(ctx, server);
             helper.assertTrue(helper.getLevel().getBlockEntity(live) instanceof Container rolled && !rolled.isEmpty(),
                     "the live phase rolls the safe's loot into Continuum's safe");
 

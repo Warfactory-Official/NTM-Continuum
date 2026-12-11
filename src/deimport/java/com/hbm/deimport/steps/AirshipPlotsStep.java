@@ -1,9 +1,9 @@
 package com.hbm.deimport.steps;
 
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Dimensions;
-import com.hbm.deimport.engine.Step;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.source.de7.Airships;
+import com.hbm.portimport.engine.Dimensions;
+import com.hbm.portimport.engine.Step;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  * folder it converted, in worlds imported before, their block entities, pile links and live records are set right
  * ({@link SableAirships#repair}). Folders this importer converts are marked done as it converts them.
  */
-public final class AirshipPlotsStep implements Step {
+public final class AirshipPlotsStep implements Step<DeCtx> {
     public static final String ID = "airshipplots@1";
     private final Set<String> unfinished = new LinkedHashSet<>();
 
@@ -37,12 +37,12 @@ public final class AirshipPlotsStep implements Step {
     }
 
     @Override
-    public boolean applies(Ctx ctx) throws IOException {
+    public boolean applies(DeCtx ctx) throws IOException {
         return !folders(ctx).isEmpty();
     }
 
     @Override
-    public boolean run(Ctx ctx, @Nullable MinecraftServer server) throws IOException {
+    public boolean run(DeCtx ctx, @Nullable MinecraftServer server) throws IOException {
         unfinished.clear();
         // an older run cut short before its live phase left its records at the plot place too
         int dropped = ctx.dropEarlier((kind, t) -> (kind.equals("plotcells") || kind.equals("conductors") && t.getBoolean("plot"))
@@ -62,11 +62,11 @@ public final class AirshipPlotsStep implements Step {
     }
 
     @Override
-    public @Nullable String waitsFor(Ctx ctx) {
+    public @Nullable String waitsFor(DeCtx ctx) {
         return unfinished.isEmpty() ? null : "airships that could not be read or written now: " + String.join(", ", unfinished);
     }
 
-    private static Map<String, Path> folders(Ctx ctx) throws IOException {
+    private static Map<String, Path> folders(DeCtx ctx) throws IOException {
         Map<String, Path> out = new LinkedHashMap<>();
         for (Map.Entry<String, Path> dim : Dimensions.all(ctx.world).entrySet()) {
             Path folder = dim.getValue().resolve("sublevels");
@@ -76,7 +76,7 @@ public final class AirshipPlotsStep implements Step {
     }
 
     /** Importers before this one marked each storage file they converted, not the folder. */
-    static boolean converted(Ctx ctx, Path folder) throws IOException {
+    static boolean converted(DeCtx ctx, Path folder) throws IOException {
         if (ctx.journal.done("sublevels@1", ctx.world, folder)) return true;
         try (Stream<Path> files = Files.list(folder)) {
             return files.anyMatch(f -> ctx.journal.done("sublevels@1", ctx.world, f));

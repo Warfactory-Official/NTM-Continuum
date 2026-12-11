@@ -1,0 +1,9 @@
+port_id	port_state	action	continuum_id	continuum_state	note
+portprobe:steel_block	*	map	hbm:block_steel		plain rename
+portprobe:lamp	lit=true	map	minecraft:redstone_lamp	lit=$lit	state copied
+portprobe:lamp	*	map	minecraft:redstone_lamp		default state
+portprobe:chest	*	map	minecraft:chest	facing=$facing,waterlogged=maybe	bad value falls back
+portprobe:press	type=core	core	hbm:machine_press	facing=$facing	multiblock core
+portprobe:press	*	cell			multiblock cell
+portprobe:mystery	*	refund	hbm:ingot_steel		no Continuum block
+portprobe:relic	*	park			kept in the leftovers

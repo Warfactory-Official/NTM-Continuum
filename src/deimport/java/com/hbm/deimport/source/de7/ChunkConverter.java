@@ -1,11 +1,11 @@
 package com.hbm.deimport.source.de7;
 
-import com.hbm.deimport.engine.ChunkBlocks;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.delegacy.de7.Walker;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.delegacy.DeAddons;
 import com.hbm.delegacy.de7.Tables;
-import com.hbm.deimport.engine.PackedSection;
+import com.hbm.delegacy.de7.Walker;
+import com.hbm.portimport.engine.ChunkBlocks;
+import com.hbm.portimport.engine.PackedSection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -61,7 +61,7 @@ public final class ChunkConverter {
             Map.entry("hbm:lab2_piece", "hbm:ntmlab2"), Map.entry("hbm:rural_house1_piece", "hbm:ntmruralhouse1"),
             Map.entry("hbm:silo_piece", "hbm:ntmsilocomponent"));
 
-    private final Ctx ctx;
+    private final DeCtx ctx;
     private final Walker walker;
     private final String dim;
     private final boolean plot;
@@ -76,22 +76,22 @@ public final class ChunkConverter {
 
     private record Refund(BlockPos pos, List<CompoundTag> items, String why) {}
 
-    public ChunkConverter(Ctx ctx, String dim) {
+    public ChunkConverter(DeCtx ctx, String dim) {
         this(ctx, dim, false);
     }
 
     /** {@code plot}: a Sable airship's chunk, which DE does not stamp and whose positions are not world blocks. */
-    public ChunkConverter(Ctx ctx, String dim, boolean plot) {
+    public ChunkConverter(DeCtx ctx, String dim, boolean plot) {
         this(ctx, dim, plot, DeAddons::isSource);
     }
 
     /** Converts only the ids {@code only} accepts, in a chunk an import without their converter took DE's stamp off. */
-    public ChunkConverter(Ctx ctx, String dim, Predicate<String> only) {
+    public ChunkConverter(DeCtx ctx, String dim, Predicate<String> only) {
         this(ctx, dim, false, only, false);
     }
 
     /** Converts only the blocks {@code only} accepts; {@code pristine}: DE's own copy, so what they hold converts whole. */
-    public ChunkConverter(Ctx ctx, String dim, boolean plot, Predicate<String> only, boolean pristine) {
+    public ChunkConverter(DeCtx ctx, String dim, boolean plot, Predicate<String> only, boolean pristine) {
         this.ctx = ctx;
         this.walker = pristine ? new Walker(ctx) : new Walker(ctx, only);
         this.dim = dim;
@@ -100,7 +100,7 @@ public final class ChunkConverter {
         this.late = true;
     }
 
-    private ChunkConverter(Ctx ctx, String dim, boolean plot, Predicate<String> source) {
+    private ChunkConverter(DeCtx ctx, String dim, boolean plot, Predicate<String> source) {
         this.ctx = ctx;
         this.walker = new Walker(ctx);
         this.dim = dim;
@@ -263,7 +263,6 @@ public final class ChunkConverter {
         return chunk;
     }
 
-    /** DE keeps a pylon's wires in its power graph; Continuum on the pylon as {@code conCount} and {@code con<i>}. */
     /** Any string in the chunk is an id this converter takes: a block, a block entity, a stack or a structure. */
     private boolean namesSource(Tag tag) {
         if (tag instanceof StringTag s) return source.test(s.getAsString());
@@ -275,6 +274,7 @@ public final class ChunkConverter {
         return false;
     }
 
+    /** DE keeps pylon wires and anchor links in its graphs; Continuum on the block entity as {@code conCount} and {@code con<i>}. */
     private void wires(CompoundTag be, BlockPos pos) {
         long[] links = ctx.wires(dim).get(pos.asLong());
         if (links == null || be.contains("conCount")) return;
@@ -283,7 +283,7 @@ public final class ChunkConverter {
             BlockPos to = BlockPos.of(links[i]);
             be.putIntArray("con" + i, new int[]{to.getX(), to.getY(), to.getZ()});
         }
-        ctx.report.count("pylon wires restored", links.length);
+        ctx.report.count("wires and anchor links restored", links.length);
     }
 
     /** A DE block entity with no Continuum block entity to go to: parked if it holds anything beyond its position. */

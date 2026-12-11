@@ -14,6 +14,7 @@ block_graphite_plutonium	shrouded>aluminum
 block_graphite_rod	shrouded>aluminum;withdrawn>out
 block_graphite_source	shrouded>aluminum
 block_graphite_tritium	shrouded>aluminum
+brick_red	face>facing:6=north+plain=true,7=north+plain=true,8=north+plain=true,9=north+plain=true,10=north+plain=true,11=north+plain=true,12=north+plain=true,13=north+plain=true,14=north+plain=true,15=north+plain=true+shaft=true
 cable_detector	open>on
 cable_switch	open>on
 crate_tungsten	lit>hot

@@ -1,8 +1,8 @@
 package com.hbm.deimport.steps;
 
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Dimensions;
-import com.hbm.deimport.engine.Step;
+import com.hbm.deimport.engine.DeCtx;
+import com.hbm.portimport.engine.Dimensions;
+import com.hbm.portimport.engine.Step;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  * blocks into air; once Sable is installed they are moved back and converted. Each folder is converted once: Sable
  * adds its own files there afterwards. The airships of a DE addon left for later are its converter's ({@link #convert}).
  */
-public final class SubLevelsStep implements Step {
+public final class SubLevelsStep implements Step<DeCtx> {
     public static final String PENDING = "sublevels.de-pending";
     private static final String RETRY = "airshipretry@1";
     private @Nullable String aside;
@@ -36,13 +36,13 @@ public final class SubLevelsStep implements Step {
     }
 
     @Override
-    public boolean applies(Ctx ctx) throws IOException {
+    public boolean applies(DeCtx ctx) throws IOException {
         for (Path dim : Dimensions.all(ctx.world).values()) if (hasAirships(dim)) return true;
         return false;
     }
 
     @Override
-    public boolean run(Ctx ctx, @Nullable MinecraftServer server) throws IOException {
+    public boolean run(DeCtx ctx, @Nullable MinecraftServer server) throws IOException {
         aside = null;
         for (Map.Entry<String, Path> dim : Dimensions.without(Dimensions.all(ctx.world), ctx.deferredAddons).entrySet()) {
             Path folder = dim.getValue().resolve("sublevels");
@@ -75,7 +75,7 @@ public final class SubLevelsStep implements Step {
     }
 
     /** One dimension's airships moved in after this step ran; false while Sable, which alone can rewrite them, is missing. */
-    public static boolean convert(Ctx ctx, String dim, Path folder) throws IOException {
+    public static boolean convert(DeCtx ctx, String dim, Path folder) throws IOException {
         if (!ModList.get().isLoaded("sable")) return false;
         once(ctx, dim, folder);
         return true;
@@ -85,7 +85,7 @@ public final class SubLevelsStep implements Step {
      * {@code folder}'s airships get back the blocks of {@code only}'s ids from DE's copy; how many, or -1 without Sable
      * or when a ship could not be written, so that the folder is merged again on the next start.
      */
-    public static int merge(Ctx ctx, String dim, Path folder, Path backup, Predicate<String> only) throws IOException {
+    public static int merge(DeCtx ctx, String dim, Path folder, Path backup, Predicate<String> only) throws IOException {
         if (!ModList.get().isLoaded("sable")) return -1;
         return SableAirships.merge(ctx, dim, folder, backup, only);
     }
@@ -97,7 +97,7 @@ public final class SubLevelsStep implements Step {
     }
 
     /** Whether work on {@code key} that could not be done now gets another start: three, then it is left as it is. */
-    public static boolean retry(Ctx ctx, Path key, String what) throws IOException {
+    public static boolean retry(DeCtx ctx, Path key, String what) throws IOException {
         for (int k = 1; k <= 3; k++) {
             Path attempt = key.resolveSibling(key.getFileName() + ".try" + k);
             if (ctx.journal.done(RETRY, ctx.world, attempt)) continue;
@@ -108,7 +108,7 @@ public final class SubLevelsStep implements Step {
         return false;
     }
 
-    private static void once(Ctx ctx, String dim, Path folder) throws IOException {
+    private static void once(DeCtx ctx, String dim, Path folder) throws IOException {
         // ships an earlier run converted may be an older importer's, which the plot repair looks at
         boolean earlier = AirshipPlotsStep.converted(ctx, folder) || SableAirships.anyConverted(folder);
         SableAirships.convert(ctx, dim, folder);
@@ -117,12 +117,12 @@ public final class SubLevelsStep implements Step {
     }
 
     @Override
-    public @Nullable String waitsFor(Ctx ctx) {
+    public @Nullable String waitsFor(DeCtx ctx) {
         return aside == null ? null : "airships in " + aside;
     }
 
     @Override
-    public void defer(Ctx ctx) throws IOException {
+    public void defer(DeCtx ctx) throws IOException {
         for (Path dim : Dimensions.all(ctx.world).values()) {
             Path from = dim.resolve("sublevels");
             Path to = dim.resolve(PENDING);

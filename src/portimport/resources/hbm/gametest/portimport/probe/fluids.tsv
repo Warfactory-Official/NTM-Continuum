@@ -1,0 +1,4 @@
+# version	port_id	port_name	continuum_fluid
+1.0	3	oil_crude	hbm:oil
+2.0	3	water	minecraft:water
+*	0	none	minecraft:empty

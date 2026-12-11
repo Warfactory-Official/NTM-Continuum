@@ -1,9 +1,9 @@
 package com.hbm.deimport.source.de7;
 
-import com.hbm.deimport.engine.ChunkBlocks;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.PackedSection;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.delegacy.de7.Walker;
+import com.hbm.portimport.engine.ChunkBlocks;
+import com.hbm.portimport.engine.PackedSection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,7 +45,7 @@ public final class BackupMerge {
     }
 
     /** The addon's blocks of {@code backed}, DE's copy of {@code live}'s chunk, where {@code live} has room; returns how many. */
-    public static int blocks(Ctx ctx, String dim, CompoundTag live, CompoundTag backed, Predicate<String> only) {
+    public static int blocks(DeCtx ctx, String dim, CompoundTag live, CompoundTag backed, Predicate<String> only) {
         CompoundTag masked = backed.copy();
         Map<Integer, CompoundTag> now = new HashMap<>();
         for (Tag t : live.getList("sections", Tag.TAG_COMPOUND)) now.put((int) ((CompoundTag) t).getByte("Y"), (CompoundTag) t);
@@ -77,7 +77,7 @@ public final class BackupMerge {
      * The addon's stacks of {@code backed}'s block entities, DE's copy of {@code live}'s chunk, back into the same
      * containers: only where the same block stands, so a container replaced since takes nothing.
      */
-    public static int containers(Ctx ctx, CompoundTag live, CompoundTag backed, Walker walker, Predicate<String> only, String where) {
+    public static int containers(DeCtx ctx, CompoundTag live, CompoundTag backed, Walker walker, Predicate<String> only, String where) {
         Map<Long, CompoundTag> now = new HashMap<>();
         for (Tag t : live.getList("block_entities", Tag.TAG_COMPOUND)) now.put(key((CompoundTag) t), (CompoundTag) t);
         int restored = 0;
@@ -91,7 +91,7 @@ public final class BackupMerge {
     }
 
     /** The addon's blocks and stacks of {@code backed}, DE's copy of the airship {@code live}, where it has room; returns how many. */
-    public static int ship(Ctx ctx, String dim, CompoundTag live, CompoundTag backed, Predicate<String> only, String where) {
+    public static int ship(DeCtx ctx, String dim, CompoundTag live, CompoundTag backed, Predicate<String> only, String where) {
         CompoundTag livePlot = live.getCompound("plot"), backedPlot = backed.getCompound("plot");
         // Sable loads a ship back into the plot it saved, so a ship with the same id has the same one
         for (String key : List.of("log_size", "plot_x", "plot_z")) if (livePlot.getInt(key) != backedPlot.getInt(key)) return 0;
@@ -266,7 +266,7 @@ public final class BackupMerge {
     }
 
     /** The block standing now is the one DE's copy converts to, so the slots there mean the same. */
-    private static boolean same(Ctx ctx, @Nullable CompoundTag now, @Nullable CompoundTag before) {
+    private static boolean same(DeCtx ctx, @Nullable CompoundTag now, @Nullable CompoundTag before) {
         return now != null && before != null && now.getString("Name").equals(BlockStates.convert(before, ctx.target).entry().getString("Name"));
     }
 
