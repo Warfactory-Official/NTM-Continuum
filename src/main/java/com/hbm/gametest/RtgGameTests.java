@@ -52,6 +52,8 @@ public final class RtgGameTests {
     public static final GameTests.Function SLOTS_OUTPUT = TESTS.function("rtg_slots_output", 40, () -> RtgGameTests::slotsAndOutput);
     public static final GameTests.Function PERSISTENCE_SYNC = TESTS.function("rtg_persistence_sync", 40, () -> RtgGameTests::persistenceAndSync);
     public static final GameTests.Function MENU = TESTS.function("rtg_menu", 20, () -> RtgGameTests::menu);
+    public static final GameTests.Function LOAD_CLEARS = TESTS.function("inventory_load_clears_emptied_slots", 20,
+            () -> RtgGameTests::loadClearsEmptiedSlots);
     public static final GameTests.Function HAZARDS = TESTS.function("rtg_hazards", 20, () -> RtgGameTests::hazards);
     public static final GameTests.Function ASSETS = TESTS.function("rtg_assets", 20, () -> RtgGameTests::assets);
     public static final GameTests.Function RECIPES = TESTS.function("rtg_recipes", 20, () -> RtgGameTests::recipes);
@@ -172,6 +174,16 @@ public final class RtgGameTests {
         buffer.release();
         helper.assertTrue(synced.heat == original.heat && synced.power == original.power,
                 "Grey RTG heat/power sync did not round-trip");
+        helper.succeed();
+    }
+
+    public static void loadClearsEmptiedSlots(GameTestHelper helper) {
+        TileEntityMachineRTG rtg = place(helper, new BlockPos(1, 1, 1));
+        CompoundTag empty = BlockEntities.saveWithoutMetadata(rtg, helper.getLevel().registryAccess());
+        rtg.inventory.setStackInSlot(7, new ItemStack(ModRtgContent.PELLET_RTG.get()));
+        BlockEntities.loadCustomOnly(rtg, empty, helper.getLevel().registryAccess());
+        helper.assertTrue(rtg.inventory.getStackInSlot(7).isEmpty(),
+                "loading a save with an empty slot left " + rtg.inventory.getStackInSlot(7));
         helper.succeed();
     }
 

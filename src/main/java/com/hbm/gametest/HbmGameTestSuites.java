@@ -64,6 +64,8 @@ public final class HbmGameTestSuites {
             list.add(Gh256GameTests.TESTS);
             list.add(Gh276GameTests.TESTS);
             list.add(Gh278GameTests.TESTS);
+            list.add(Gh283GameTests.TESTS);
+            list.add(Gh266GameTests.TESTS);
             list.add(Gh267GameTests.TESTS);
             list.add(Gh268GameTests.TESTS);
             list.add(Gh249To252GameTests.TESTS);
@@ -220,6 +222,8 @@ public final class HbmGameTestSuites {
         Gh256GameTests.init();
         Gh276GameTests.init();
         Gh278GameTests.init();
+        Gh283GameTests.init();
+        Gh266GameTests.init();
         Gh267GameTests.init();
         Gh268GameTests.init();
         Gh249To252GameTests.init();

@@ -13,21 +13,27 @@ public interface IFluidStandardSenderMK2 extends IFluidProviderMK2 {
     default long getFluidAvailable(FluidType type, int pressure) {
         long amount = 0;
         for (FluidTankNTM tank : getSendingTanks()) {
-            if (tank.provides(type) && tank.getPressure() == pressure) amount += tank.getFill();
+            if (servesAt(tank, type, pressure)) amount += tank.getFill();
         }
         return amount;
+    }
+
+    /** A tank serves its own pressure, and every lower one while {@link #providesToLowerPressure} holds. */
+    private boolean servesAt(FluidTankNTM tank, FluidType type, int pressure) {
+        if (!tank.provides(type)) return false;
+        return tank.getPressure() == pressure || tank.getPressure() > pressure && providesToLowerPressure(type);
     }
 
     @Override
     default void useUpFluid(FluidType type, int pressure, long amount) {
         int tanks = 0;
         for (FluidTankNTM tank : getSendingTanks()) {
-            if (tank.provides(type) && tank.getPressure() == pressure) tanks++;
+            if (servesAt(tank, type, pressure)) tanks++;
         }
         if (tanks > 1) {
             int firstRound = (int) Math.floor((double) amount / (double) tanks);
             for (FluidTankNTM tank : getSendingTanks()) {
-                if (tank.provides(type) && tank.getPressure() == pressure) {
+                if (servesAt(tank, type, pressure)) {
                     int toRem = Math.min(firstRound, tank.getFill());
                     tank.setFill(tank.getFill() - toRem);
                     amount -= toRem;
@@ -35,7 +41,7 @@ public interface IFluidStandardSenderMK2 extends IFluidProviderMK2 {
             }
         }
         if (amount > 0) for (FluidTankNTM tank : getSendingTanks()) {
-            if (tank.provides(type) && tank.getPressure() == pressure) {
+            if (servesAt(tank, type, pressure)) {
                 int toRem = (int) Math.min(amount, tank.getFill());
                 tank.setFill(tank.getFill() - toRem);
                 amount -= toRem;
@@ -55,6 +61,7 @@ public interface IFluidStandardSenderMK2 extends IFluidProviderMK2 {
             }
         }
 
+        if (lowest <= highest && providesToLowerPressure(type)) lowest = 0;
         return lowest <= highest ? new int[]{lowest, highest} : DEFAULT_PRESSURE_RANGE;
     }
 

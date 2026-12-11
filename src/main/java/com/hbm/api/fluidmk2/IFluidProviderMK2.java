@@ -15,4 +15,10 @@ public interface IFluidProviderMK2 extends IFluidUserMK2 {
     long getFluidAvailable(FluidType type, int pressure);
 
     default int[] getProvidingPressureRange(FluidType type) { return DEFAULT_PRESSURE_RANGE; }
+
+    /**
+     * Port-only, for addons: whether fluid held at one pressure may also feed receivers at every lower pressure. The
+     * network then re-reads {@link #getFluidAvailable} before each pressure round, so one stock is never served twice.
+     */
+    default boolean providesToLowerPressure(FluidType type) { return false; }
 }
