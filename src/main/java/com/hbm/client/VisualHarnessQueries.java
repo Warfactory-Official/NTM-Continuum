@@ -3,6 +3,7 @@ package com.hbm.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hbm.client.particle.ParticleHaze;
+import com.hbm.client.particle.ParticleRadiationFog;
 import com.hbm.client.render.LensBenchmark;
 import com.hbm.client.render.armor.ArmorRenderers;
 import com.hbm.entity.effect.EntityNukeTorex;
@@ -77,13 +78,17 @@ public final class VisualHarnessQueries {
         return json;
     }
 
-    /** Spawns 1.7's white-phosphorus haze at x/y/z, already {@code age} ticks old (default 200, its peak). */
+    /**
+     * Spawns 1.7's white-phosphorus haze at x/y/z, already {@code age} ticks old (default 200, its peak), or with
+     * {@code radfog} a new radiation fog cloud (peak at 200 ticks).
+     */
     private static JsonObject haze(Minecraft mc, JsonObject params) {
         JsonObject json = new JsonObject();
         if (mc.level == null) return json;
         int age = params.has("age") ? params.get("age").getAsInt() : 200;
-        Particles.add(new ParticleHaze(mc.level,
-                params.get("x").getAsDouble(), params.get("y").getAsDouble(), params.get("z").getAsDouble()).aged(age));
+        double x = params.get("x").getAsDouble(), y = params.get("y").getAsDouble(), z = params.get("z").getAsDouble();
+        Particles.add(params.has("radfog") ? new ParticleRadiationFog(mc.level, x, y, z)
+                : new ParticleHaze(mc.level, x, y, z).aged(age));
         json.addProperty("spawned", true);
         return json;
     }

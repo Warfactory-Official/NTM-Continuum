@@ -81,7 +81,7 @@ final class ItemGem {
         private final Map<Gem.Part<ItemPose>, float[][]> boxes = new IdentityHashMap<>();
 
         private Builder() {
-            declaration.overlay(state -> state.overlay);
+            declaration.overlay(state -> state.overlay).resident();
         }
 
         Gem.Part<ItemPose> part(Geometry geometry, Surface surface, float @Nullable [][] box) {
