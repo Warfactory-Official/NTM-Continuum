@@ -16,6 +16,7 @@ import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.MachineCore;
 import com.hbm.uninos.PortNodes;
 import com.hbm.uninos.networkproviders.PowerNetProvider;
+import dev.golem.core.info.BlockInfo;
 import dev.golem.core.world.EnergyExposure;
 import dev.golem.core.world.EnergySource;
 import java.lang.ref.WeakReference;
@@ -43,12 +44,21 @@ public final class MachineEnergyExposure implements EnergySource {
     /** Game time each machine last committed FE pushed into one of its faces. */
     private static final Map<BlockEntity, Long> FOREIGN_INPUT = new WeakHashMap<>();
     private static boolean started;
+    private static volatile @Nullable Set<Block> carrierSet;
     private MachineEnergyExposure() {}
 
     public static void init() {
         if (started) return;
         started = true;
         EnergyExposure.expose(INSTANCE, MachineEnergyExposure::carriers);
+        // the side-less view is for Energy Control; overlays keep showing only HBM's own readout
+        BlockInfo.ownEnergy(BlockEntity.class, be -> isCarrier(be.getBlockState().getBlock()));
+    }
+
+    private static boolean isCarrier(Block block) {
+        var set = carrierSet;
+        if (set == null) carrierSet = set = Set.of(carriers());
+        return set.contains(block);
     }
 
     /**

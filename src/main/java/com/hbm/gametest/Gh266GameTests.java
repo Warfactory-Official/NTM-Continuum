@@ -9,6 +9,7 @@ import com.hbm.tileentity.machine.storage.TileEntityBatterySocket;
 import dev.golem.core.Ids;
 import dev.golem.core.gametest.GameTestHelpers;
 import dev.golem.core.gametest.GameTests;
+import dev.golem.core.info.BlockInfo;
 import dev.golem.core.world.EnergyCompat;
 import dev.golem.core.world.EnergyView;
 import net.minecraft.core.BlockPos;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * GitHub issue 266: Energy Control's cards ask a block for its energy without naming a face. An HBM machine answers
- * with its buffer in FE, read only, at its core and at its cells.
+ * with its buffer in FE, read only, at its core and at its cells. Overlays (Jade) keep showing only HBM's own readout.
  */
 public final class Gh266GameTests {
 
@@ -47,6 +48,7 @@ public final class Gh266GameTests {
         socket.inventory.setStackInSlot(0, stack);
         socket.setChanged();
         helper.setBlock(core.above(4), Blocks.STONE);
+        helper.setBlock(core.above(5), Blocks.FURNACE);
 
         helper.runAfterDelay(2, () -> {
             long power = socket.getPower();
@@ -73,6 +75,9 @@ public final class Gh266GameTests {
                     "a side-less query at a cell does not read the socket's buffer");
             helper.assertTrue(EnergyCompat.find(helper.getLevel(), helper.absolutePos(core.above(4)), null) == null,
                     "a plain block answers a side-less energy query");
+            helper.assertTrue(BlockInfo.ownsEnergy(socket), "overlays would draw a generic FE bar on the socket");
+            helper.assertTrue(!BlockInfo.ownsEnergy(helper.getLevel().getBlockEntity(helper.absolutePos(core.above(5)))),
+                    "a vanilla furnace claims an HBM energy readout");
             helper.succeed();
         });
     }
