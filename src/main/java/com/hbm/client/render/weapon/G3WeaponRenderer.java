@@ -10,8 +10,12 @@ import dev.golem.core.render.gem.Gem;
 import dev.golem.core.render.gem.Surface;
 import net.minecraft.world.item.ItemStack;
 
-/** The unmodified G3 renderer; optional weapon-mod geometry is not claimed. */
+/** 1.7 {@code ItemRenderG3} for the plain G3, polymer furniture skins included. */
 public final class G3WeaponRenderer extends WeaponRenderer {
+
+    private static final Surface BODY = Surface.cutout("hbm:textures/models/weapons/g3.png");
+    private static final Surface GREEN = Surface.cutout("hbm:textures/models/weapons/g3_polymer_green.png");
+    private static final Surface BLACK = Surface.cutout("hbm:textures/models/weapons/g3_polymer_black.png");
 
     private WavefrontObj model;
 
@@ -47,7 +51,7 @@ public final class G3WeaponRenderer extends WeaponRenderer {
     @Override
     protected void setup(Gem.Model<WeaponPose> declaration) {
         WavefrontObj obj = model();
-        Surface body = Surface.cutout("hbm:textures/models/weapons/g3.png");
+        Gem.SurfaceOf<WeaponPose> skin = G3WeaponRenderer::skin;
 
         Gem.Part<WeaponPose> gun = declaration.joint()
                 .stretch(state -> state.animated ? 0.375F : 1F)
@@ -57,7 +61,7 @@ public final class G3WeaponRenderer extends WeaponRenderer {
 
         for (String part : G3StaticLayout.PARTS) {
             if (part.equals("Magazine") || part.equals("Guide_And_Bolt") || part.equals("Handle")) continue;
-            Gem.Part<WeaponPose> piece = gun.child(obj.part(part), body);
+            Gem.Part<WeaponPose> piece = gun.child(obj.part(part), BODY).skin(skin);
             if (part.equals("Stock")) piece.visibleIf(state -> hasStock(state.stack));
             if (part.equals("Flash_Hider")) piece.visibleIf(state -> !hasSilencer(state.stack));
         }
@@ -70,11 +74,11 @@ public final class G3WeaponRenderer extends WeaponRenderer {
                 .angle(Gem.Axes.Z, state -> (float) state.bus("SPEEN")[2])
                 .angle(Gem.Axes.Y, state -> (float) state.bus("SPEEN")[1])
                 .translate(0F, 1.75F, 0.5F);
-        magazine.child(obj.part("Magazine"), body);
-        magazine.child(obj.part("Bullet"), body)
+        magazine.child(obj.part("Magazine"), BODY).skin(skin);
+        magazine.child(obj.part("Bullet"), BODY).skin(skin)
                 .visibleIf(state -> state.animated && state.bus("BULLET")[0] == 0);
 
-        gun.child(obj.part("Guide_And_Bolt"), body)
+        gun.child(obj.part("Guide_And_Bolt"), BODY).skin(skin)
                 .slide(Gem.Axes.Z, state -> (float) state.bus("BOLT")[2]);
 
         Gem.Part<WeaponPose> plug = gun.joint()
@@ -82,7 +86,7 @@ public final class G3WeaponRenderer extends WeaponRenderer {
                 .slide(Gem.Axes.Z, state -> (float) state.bus("PLUG")[2])
                 .angle(Gem.Axes.Z, state -> (float) state.bus("HANDLE")[2])
                 .translate(0F, -0.625F, 0F);
-        plug.child(obj.part("Plug"), body).visibleIf(state -> state.animated);
+        plug.child(obj.part("Plug"), BODY).skin(skin).visibleIf(state -> state.animated);
 
         plug.joint()
                 .translate(0F, 0.625F, 5.25F)
@@ -90,9 +94,9 @@ public final class G3WeaponRenderer extends WeaponRenderer {
                 .angle(Gem.Axes.Y, state -> (float) state.bus("HANDLE")[1])
                 .rotate(Gem.Axes.Z, -22.5F)
                 .translate(0F, -0.625F, -5.25F)
-                .child(obj.part("Handle"), body);
+                .child(obj.part("Handle"), BODY).skin(skin);
 
-        gun.child(obj.part("Selector"), body)
+        gun.child(obj.part("Selector"), BODY).skin(skin)
                 .spin(Gem.Axes.X, 0F, -0.875F, -3.5F, state -> state.animated
                         ? -30F * (1 - ItemGunBaseNT.getMode(state.stack, 0))
                         : -30F);
@@ -124,6 +128,13 @@ public final class G3WeaponRenderer extends WeaponRenderer {
         super.setupThirdPerson(pose, stack);
         pose.scale(1F, 1F, 1F);
         pose.translate(0F, 2F, 4F);
+    }
+
+    /** 1.7 {@code ItemRenderG3.getTexture}: the polymer furniture reskins the whole rifle, attachments aside. */
+    private static Surface skin(WeaponPose state) {
+        if (XWeaponModManager.hasUpgrade(state.stack, 0, XWeaponModManager.ID_FURNITURE_GREEN)) return GREEN;
+        if (XWeaponModManager.hasUpgrade(state.stack, 0, XWeaponModManager.ID_FURNITURE_BLACK)) return BLACK;
+        return BODY;
     }
 
     static boolean hasStock(ItemStack stack) {

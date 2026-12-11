@@ -24,6 +24,7 @@ import com.hbm.items.weapon.sedna.mags.IMagazine;
 import com.hbm.items.weapon.sedna.impl.ItemGunDrill;
 import com.hbm.items.weapon.sedna.mags.MagazineElectricEngine;
 import com.hbm.items.weapon.sedna.mags.MagazineLiquidEngine;
+import com.hbm.items.weapon.sedna.mods.WeaponModPolymerFurniture;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
 import com.hbm.util.EntityDamageUtil;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
@@ -120,8 +121,28 @@ public final class WeaponTableGameTests {
     public static final GameTests.Function GRENADE_HELD_COUNTER = TESTS.function(
             "grenade_universal_held_counter", 60,
             () -> WeaponTableGameTests::grenadeHeldCounter);
+    public static final GameTests.Function G3_POLYMER_FURNITURE = TESTS.function(
+            "weapon_table_g3_polymer_furniture", 20,
+            () -> WeaponTableGameTests::g3PolymerFurniture);
 
     public static void init() {}
+
+    /** 1.7: either polymer furniture installs on the G3 and halves its recoil (cfg 0). */
+    private static void g3PolymerFurniture(GameTestHelper helper) {
+        for (EnumModSpecial furniture : new EnumModSpecial[] {EnumModSpecial.FURNITURE_GREEN, EnumModSpecial.FURNITURE_BLACK}) {
+            ItemStack gun = new ItemStack(ModGunItems.gun_g3.get());
+            ItemGunBaseNT item = (ItemGunBaseNT) gun.getItem();
+            helper.assertTrue(item.getConfig(gun, 0).getReceivers(gun)[0].getRecoil(gun)
+                    != WeaponModPolymerFurniture.LAMBDA_RECOIL_G3, "a bare G3 keeps its own recoil");
+            XWeaponModManager.install(gun, 0, ModWeaponModItems.weapon_mod_special.stack(furniture));
+            int id = furniture == EnumModSpecial.FURNITURE_GREEN
+                    ? XWeaponModManager.ID_FURNITURE_GREEN : XWeaponModManager.ID_FURNITURE_BLACK;
+            helper.assertTrue(XWeaponModManager.hasUpgrade(gun, 0, id), furniture + " installs on gun_g3");
+            helper.assertTrue(item.getConfig(gun, 0).getReceivers(gun)[0].getRecoil(gun)
+                    == WeaponModPolymerFurniture.LAMBDA_RECOIL_G3, furniture + " swaps in the furniture recoil");
+        }
+        helper.succeed();
+    }
 
     /**
      * 1.7 ItemGrenadeUniversal: getSubItems lists every compatible shell/filling/fuze(/extra) combination
