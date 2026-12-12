@@ -54,6 +54,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Full-set-bonus armour: the base every modelled HBM suit is built on.
@@ -253,25 +254,23 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
 
     /** A full set this class cannot see (another mod's armour standing in for an FSB suit). */
     public interface SetView {
-        /** @return the suit's chestplate config, or null when {@code entity} wears no such set */
-        @org.jspecify.annotations.Nullable ArmorFSB view(LivingEntity entity, boolean requireEnabled);
+        @Nullable ArmorFSB view(LivingEntity entity, boolean requireEnabled);
     }
 
-    public static final Hook<SetView> SET_VIEW = Hook.notifying();
-
-    /**
-     * Chestplate config of the worn full set ({@code requireEnabled}: working, as {@link #hasFSBArmor}): a real FSB set,
-     * else the first {@link #SET_VIEW} answer. Feature flags (VATS, thermal, sounds, landing, dash, geiger, PA weapons)
-     * read this; effects, step size and resistance stay real-FSB only.
-     */
-    public static @org.jspecify.annotations.Nullable ArmorFSB worn(LivingEntity entity, boolean requireEnabled) {
-        if (entity == null) return null;
-        if (hasSet(entity, requireEnabled)) return chestplate(entity);
-        for (SetView view : SET_VIEW) {
+    /** The suit's chestplate config, or null when the entity wears no such set; the first non-null answer wins. */
+    public static final Hook<SetView> SET_VIEW = Hook.of(listeners -> (entity, requireEnabled) -> {
+        for (SetView view : listeners) {
             ArmorFSB fsb = view.view(entity, requireEnabled);
             if (fsb != null) return fsb;
         }
         return null;
+    });
+
+    /** The worn full set's chestplate config, real or from SET_VIEW; effects, step size and resistance read real sets only. */
+    public static @Nullable ArmorFSB worn(LivingEntity entity, boolean requireEnabled) {
+        if (entity == null) return null;
+        if (hasSet(entity, requireEnabled)) return chestplate(entity);
+        return SET_VIEW.isEmpty() ? null : SET_VIEW.invoker().view(entity, requireEnabled);
     }
 
     /** The worn chestplate if it is an {@link ArmorFSB}, else null. */
@@ -324,16 +323,17 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
             }
         }
 
-        if (hasFSBArmor(player)) applyEffects(player, chestplate(player));
+        boolean real = hasFSBArmor(player);
+        if (real) applyEffects(player, chestplate(player));
 
-        ArmorFSB set = worn(player, true);
+        ArmorFSB set = real ? chestplate(player) : worn(player, true);
         if (set == null) return;
         if (step && set.step != null && player.level().isClientSide() && player.onGround()
                 && !player.isShiftKeyDown()) {
             steppy(player, set.step.get());
         }
-        // a real FSB chestplate clicks from its own armorTick
-        if (chestplate(player) == null && set.geigerSound) geiger(player.level(), player);
+        // a real set clicks from its own armorTick
+        if (!real && set.geigerSound) geiger(player.level(), player);
     }
 
     /** port: {@code 1.94_mobSetBonuses}, a full set's effects and step size on a mob; 1.7 ran them for players only. */

@@ -6,15 +6,20 @@ import com.hbm.util.ShadyUtil;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.golem.core.render.BodyAnimations;
+import dev.golem.core.render.BodyAnimations.Bone;
 import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.CompatHumanoidLayer;
 import dev.golem.core.render.CompatRenderTypes;
 import dev.golem.core.render.HumanoidPose;
+import dev.golem.core.render.Poses;
 import dev.golem.core.render.SubmitSink;
 import dev.golem.core.render.Vertexes;
 import dev.golem.core.render.Worn;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.world.entity.player.Player;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 /**
  * 1.7 {@code ModEventHandlerClient.onRenderArmorEvent}'s accessory branch: with no chestplate and not invisible,
@@ -58,7 +63,7 @@ public final class SpecialPlayerRenderLayer extends CompatHumanoidLayer {
         if (ncr) JetpackClientVisuals.submitWings(pose, sink, light, parts, JetpackWornModels.WINGS_BLACK);
         if (pheo) {
             JetpackWornModels.axePack().submit(pose, sink, light, parts);
-            submitFlames(pose, sink, parts.sneaking);
+            submitFlames(pose, sink, parts);
         }
         if (peep) JetpackWornModels.tail().submit(pose, sink, light, parts);
         pose.popPose();
@@ -66,11 +71,14 @@ public final class SpecialPlayerRenderLayer extends CompatHumanoidLayer {
 
     /**
      * {@code ModelArmorWingsPheo}'s six flames: untextured, fullbright, additive ({@code SRC_ALPHA, ONE}) cones in the
-     * model's root frame, tipped forward by the body's crouch angle (0.5 rad) when sneaking.
+     * model's root frame, tipped forward by the body's crouch angle (0.5 rad) when sneaking. A posing mod's chest frame
+     * replaces the tilt, so the flames stay on the pack.
      */
-    private static void submitFlames(PoseStack pose, SubmitSink sink, boolean sneaking) {
+    private static void submitFlames(PoseStack pose, SubmitSink sink, HumanoidPose parts) {
         pose.pushPose();
-        if (sneaking) pose.mulPose(Axis.XP.rotationDegrees(28.6479F));
+        Matrix4fc frame = BodyAnimations.frame(parts, Bone.CHEST);
+        if (frame != null) Poses.mulPose(pose, new Matrix4f(frame));
+        else if (parts.sneaking) pose.mulPose(Axis.XP.rotationDegrees(28.6479F));
         // 1.7 order: the left group (-25, -90), then the right; each starts with the same centre flame, drawn twice
         for (int side = 1; side >= -1; side -= 2) {
             pose.pushPose();

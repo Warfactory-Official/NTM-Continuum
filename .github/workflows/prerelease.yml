@@ -35,6 +35,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # Read by the snapshot step's condition; a step-level if cannot read secrets.
+    env:
+      WARFACTORY_MAVEN_USER: ${{ secrets.WARFACTORY_MAVEN_USER }}
+      WARFACTORY_MAVEN_TOKEN: ${{ secrets.WARFACTORY_MAVEN_TOKEN }}
     steps:
       # settings.gradle.kts includes ../Golem-Core as a composite build, so the two repos are checked
       # out side by side exactly as in the development layout.
@@ -98,15 +102,6 @@ jobs:
           CI: "false"
         working-directory: NTM-Continuum
         run: bash ./gradlew chiseledBuild --no-daemon --stacktrace
-
-      # HBM's NeoForge nodes as <mod.version>-SNAPSHOT -> repo.warfactory.co/snapshots; Golem Core publishes its own.
-      - name: Publish snapshots
-        env:
-          CI: "false"
-          WARFACTORY_MAVEN_USER: ${{ secrets.WARFACTORY_MAVEN_USER }}
-          WARFACTORY_MAVEN_TOKEN: ${{ secrets.WARFACTORY_MAVEN_TOKEN }}
-        working-directory: NTM-Continuum
-        run: bash ./gradlew publish --no-daemon --stacktrace
 
       # Builds count from 1 for each mod.version: the next number follows the newest pre-release of the same version
       # (the last step keeps only the newest), so a version bump starts again at build 1.
@@ -179,6 +174,17 @@ jobs:
                 echo "Deleting pre-release $tag"
                 gh release delete "$tag" --repo "$REPO" --cleanup-tag --yes
               done
+
+      # HBM's NeoForge nodes as <mod.version>-SNAPSHOT to repo.warfactory.co/snapshots; Golem Core publishes its own.
+      # After the pre-release and before the requirements commit checks out main; skipped without credentials or for
+      # a build against another Golem Core ref, and never fatal.
+      - name: Publish snapshots
+        if: env.WARFACTORY_MAVEN_TOKEN != '' && (inputs.golem_ref || 'main') == 'main'
+        continue-on-error: true
+        env:
+          CI: "false"
+        working-directory: NTM-Continuum
+        run: bash ./gradlew publish --no-daemon --stacktrace
 
       # Write the requirements this build used into main, when it was built against the upstream main branches.
       # Pushes made with the workflow token start no workflow, so this does not build again.

@@ -2,7 +2,6 @@ package com.hbm.client.render.projectile;
 
 import com.hbm.entity.projectile.EntityChemical;
 import com.hbm.inventory.fluid.FluidType;
-import net.minecraft.world.entity.Entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,6 +17,7 @@ import java.awt.Color;
 import java.util.Random;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
