@@ -592,12 +592,12 @@ public final class ObjItemDeclarations {
                 .definition(MachineObjModel.of("hbm:models/fusion/klystron.obj", "hbm:textures/models/fusion/klystron.png").scale(0.5)
                         .ty(0.0).yaw(90.0).guiScale(3.5).guiYaw(90.0).rawLegacyTransform()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
-                        .guiTranslate(0.0, -3.0, 1.0)).oversizedInGui().register();
+                        .guiTranslate(0.0, -3.0, 1.0).exclude("Pipes")).oversizedInGui().register();
         Dejson.item(NS, "fusion_klystron_creative")
                 .definition(MachineObjModel.of("hbm:models/fusion/klystron.obj", "hbm:textures/models/fusion/klystron_creative.png")
                         .scale(0.5).ty(0.0).yaw(90.0).guiScale(3.5).guiYaw(90.0).rawLegacyTransform()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
-                        .guiTranslate(0.0, -3.0, 1.0)).oversizedInGui().register();
+                        .guiTranslate(0.0, -3.0, 1.0).exclude("Pipes")).oversizedInGui().register();
         Dejson.item(NS, "fusion_mhdt")
                 .definition(MachineObjModel.of("hbm:models/fusion/mhdt.obj", "hbm:textures/models/fusion/mhdt.png").scale(0.5).ty(0.0)
                         .yaw(90.0).guiScale(2.5).guiYaw(90.0).rawLegacyTransform()
@@ -611,7 +611,7 @@ public final class ObjItemDeclarations {
         Dejson.item(NS, "fusion_torus")
                 .definition(MachineObjModel.of("hbm:models/fusion/torus.obj", "hbm:textures/models/fusion/torus.png").scale(0.5).ty(0.0)
                         .yaw(90.0).guiScale(2.0).rawLegacyTransform().itemTranslate(0.0, 0.0, 0.0)
-                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, 0.0, 0.0)).oversizedInGui().register();
+                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, 0.0, 0.0).parts("Torus", "Magnet")).oversizedInGui().register();
         // 1.7 ItemRenderLibrary gear_large / sawblade: renderInventory T(0,-7,0) S(6) Ry(-45)
         // Rx(30), then a Z spin about the hub T(0,1.375,0) Rz(millis % 3600 * k) T(0,-1.375,0) (k = 0.1 gear, 0.2 saw),
         // all GUI-only; renderCommonWithStack T(0,0,-0.875) and one part (stirling Cog by damage, sawmill Blade).
@@ -646,7 +646,7 @@ public final class ObjItemDeclarations {
         Dejson.item(NS, "heater_firebox")
                 .definition(MachineObjModel.of("hbm:models/machines/firebox.obj", "hbm:textures/models/machines/firebox.png").scale(1.0)
                         .ty(0.0).yaw(0.0).guiScale(3.25).rawLegacyTransform().itemTranslate(0.0, 0.0, 0.0)
-                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -1.0, 0.0)).oversizedInGui().register();
+                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -1.0, 0.0).parts("Main", "Door")).oversizedInGui().register();
         Dejson.item(NS, "heater_heatex")
                 .definition(MachineObjModel.of("hbm:models/machines/heatex.obj", "hbm:textures/models/machines/heater_heatex.png")
                         .scale(1.0).ty(0.0).yaw(0.0).guiScale(3.25).rawLegacyTransform()
@@ -661,7 +661,7 @@ public final class ObjItemDeclarations {
                 .definition(MachineObjModel.of("hbm:models/machines/heating_oven.obj", "hbm:textures/models/machines/heating_oven.png")
                         .scale(1.0).ty(0.0).yaw(0.0).guiScale(3.25).rawLegacyTransform()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
-                        .guiTranslate(0.0, -1.0, 0.0)).oversizedInGui().register();
+                        .guiTranslate(0.0, -1.0, 0.0).parts("Main", "Door")).oversizedInGui().register();
         Dejson.item(NS, "hev_battery_block")
                 // 1.7: an ISBRH block item, so every slot is the vanilla 3D block-item pose (RenderItem's GUI chain, the
                 // block hand/ground poses) around RenderBattery.renderInventoryBlock T(0,-0.625,0) S(3): the "block"
@@ -735,7 +735,7 @@ public final class ObjItemDeclarations {
                 .definition(MachineObjModel.of("hbm:models/machines/assembly_machine.obj", "hbm:textures/models/machines/assembly_machine.png")
                         .scale(0.75).ty(0.0).yaw(90.0).guiScale(4.5).rawLegacyTransform()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
-                        .guiTranslate(0.0, -2.75, 0.0).exclude("Ring2")).oversizedInGui().register();
+                        .guiTranslate(0.0, -2.75, 0.0)).oversizedInGui().register();
         Dejson.item(NS, "machine_autosaw")
                 .definition(MachineObjModel.of("hbm:models/machines/autosaw.obj", "hbm:textures/models/machines/autosaw.png").scale(0.5)
                         .ty(0.0).yaw(-90.0).guiScale(5.0).rawLegacyTransform().itemTranslate(0.0, 0.0, 0.0)
@@ -958,9 +958,11 @@ public final class ObjItemDeclarations {
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
                         .guiTranslate(0.0, 0.0, 0.0)).oversizedInGui().register();
         Dejson.item(NS, "machine_large_turbine")
-                // 1.7 ItemRenderLibrary: inv translate(0, -1, 0) scale(2.5); common rotate(90, Y)
+                // 1.7 ItemRenderLibrary: inv translate(0, -1, 0) scale(2.5); common rotate(90, Y), unculled, Blades in universal_bright
                 .definition(MachineObjModel.of("hbm:models/machines/turbine.obj", "hbm:textures/models/machines/turbine.png")
-                        .scale(1.0).ty(0.0).yaw(90.0).guiScale(2.5).rawLegacyTransform().overlayTexture("hbm:textures/models/machines/turbofan_blades.png")
+                        .scale(1.0).ty(0.0).yaw(90.0).guiScale(2.5).rawLegacyTransform().noCull()
+                        .partTextures("Body", "hbm:textures/models/machines/turbine.png",
+                                "Blades", "hbm:textures/models/machines/turbofan_blades.png")
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -1.0, 0.0)).oversizedInGui().register();
         Dejson.item(NS, "machine_liquefactor")
                 // 1.7 ItemRenderLibrary: inv translate(0, -2.5, 0) scale(3); common renderPart(Main)
@@ -1000,7 +1002,7 @@ public final class ObjItemDeclarations {
                 .definition(MachineObjModel.of("hbm:models/machines/assembly_machine.obj", "hbm:textures/models/machines/precass.png")
                         .scale(0.75).ty(0.0).yaw(90.0).guiScale(4.5).rawLegacyTransform()
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0)
-                        .guiTranslate(0.0, -2.75, 0.0)).oversizedInGui().register();
+                        .guiTranslate(0.0, -2.75, 0.0).animation("precass")).oversizedInGui().register();
         Dejson.item(NS, "machine_press")
                 // 1.7 ItemRenderLibrary: inv translate(0, -4, 0) scale(4.5); common press_body, translate(0, 0.5, 0) press_head
                 .definition(MachineObjModel.of("hbm:models/press_body.obj", "hbm:textures/models/machines/press_body.png")
@@ -1594,7 +1596,7 @@ public final class ObjItemDeclarations {
                 // 1.7 ItemRenderLibrary: inv translate(0, -3, 0) scale(3.5)
                 .models(Models.parented("hbm:block/machine_dummy_empty", Slots.EMPTY))
                 .definition(MachineObjModel.of("hbm:models/rbmk/crane_console.obj", "hbm:textures/models/machines/rbmk_crane_console.png")
-                        .scale(1.0).ty(0.0).yaw(0.0).guiScale(3.5).rawLegacyTransform().exclude("Shotgun", "Shotgun1", "MiniNuke")
+                        .scale(1.0).ty(0.0).yaw(0.0).guiScale(3.5).rawLegacyTransform().exclude("Shotgun", "Shotgun1", "MiniNuke", "Lamp1", "Lamp2")
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -3.0, 0.0)).oversizedInGui().register();
         Dejson.item(NS, "rbmk_debris")
                 // 1.7 RenderPribris.renderInventoryBlock: translate(0, -0.5, 0), renderWithIcon(rbmk_debris = models/rbmk/debris.obj, rot 0)
@@ -2141,7 +2143,7 @@ public final class ObjItemDeclarations {
         Dejson.item(NS, "refueler")
                 .definition(MachineObjModel.of("hbm:models/machines/refueler.obj", "hbm:textures/models/machines/refueler.png").scale(2.0)
                         .ty(0.0).yaw(0.0).guiScale(6.0).rawLegacyTransform().itemTranslate(1.0, 0.0, 0.0)
-                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -3.0, 0.0)).oversizedInGui().register();
+                        .itemPreTranslate(0.0, 0.0, 0.0).guiTranslate(0.0, -3.0, 0.0).parts("Fueler")).oversizedInGui().register();
         Dejson.item(NS, "round_airlock_door")
                 .definition(MachineObjModel.of("hbm:models/pheodoors/airlock_door.obj", "hbm:textures/models/pheodoors/airlock_door.png")
                         .scale(1.0).ty(0.0).yaw(0.0).guiScale(3.0).rawLegacyTransform().noCull().animation("door_skins/round_airlock_door")

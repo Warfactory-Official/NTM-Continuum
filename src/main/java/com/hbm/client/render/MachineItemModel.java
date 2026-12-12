@@ -368,6 +368,8 @@ public final class MachineItemModel {
             lantern(builder);
         } else if ("thresher".equals(animation)) {
             thresher(builder);
+        } else if ("precass".equals(animation)) {
+            precass(builder);
         } else if ("rbmk_gauge".equals(animation)) {
             RBMKGaugeIcon.declare(builder, model, surface, partSurfaces);
         } else if (RBMKPanelIcon.handles(animation)) {
@@ -465,6 +467,26 @@ public final class MachineItemModel {
                 .angle(Gem.Axes.Y, state -> -state.animation)
                 .translate(0F, -1.75F, 10F);
         segment(builder, blade, "Sawblade");
+    }
+
+    /**
+     * 1.7 {@code RenderPrecAss}'s item: base, frame and both rings, then {@code renderArm({45, -30, 45}, 0)} (arm set 1
+     * only) drawn four times a quarter turn apart.
+     */
+    private void precass(ItemGem.Builder builder) {
+        for (String part : List.of("Base", "Frame", "Ring", "Ring2")) named(builder, part, surface);
+        for (int i = 0; i < 4; i++) {
+            Gem.Part<ItemPose> lower = builder.joint().rotate(Gem.Axes.Y, i * 90F)
+                    .translate(0F, 1.625F, 0.9375F).rotate(Gem.Axes.X, 45F).translate(0F, -1.625F, -0.9375F);
+            segment(builder, lower, "ArmLower1");
+            Gem.Part<ItemPose> upper = lower.joint()
+                    .translate(0F, 2.375F, 0.9375F).rotate(Gem.Axes.X, -30F).translate(0F, -2.375F, -0.9375F);
+            segment(builder, upper, "ArmUpper1");
+            Gem.Part<ItemPose> head = upper.joint()
+                    .translate(0F, 2.375F, 0.4375F).rotate(Gem.Axes.X, 45F).translate(0F, -2.375F, -0.4375F);
+            segment(builder, head, "Head1");
+            segment(builder, head, "Spike1");
+        }
     }
 
     /**
