@@ -3,6 +3,110 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.8
+
+Requires Golem Core 1.0.8. Built and tested with GemRender 0.2.0 (0.1.22 also works). Fabric needs Fabric Loader 0.20.1,
+and on 1.20.1 Fabric the client needs Indium (with Sodium).
+
+Follows 1.7 X5896 (was X5894).
+
+### Highlights
+- Worlds from four other HBM ports convert on first start: Neo Edition, Reinhardt's port, Modernized and Rebirth.
+- Guns shoot through iron bars, grates and fence arms, as in 1.7 X5896.
+- Inventories full of machine and gun icons draw up to eight times faster on 1.20.1 and 1.21.1.
+- Nukes and the detonator work in Earth Platform's Earth world.
+- Bullets set off red and pink barrels.
+- The RoR calculation relay can join text without calculating it.
+- Energy Control and other mods can read HBM machines' energy.
+- Modelled armour, jetpacks and masks follow body animation mods.
+- Many new addon hooks, from radiation and explosions to turrets, guns, armour and EMPs.
+
+### Added
+- World importers for four other HBM ports. A world converts on its first start in NTM - Continuum while that port is
+  not installed; it is backed up first, and whatever has no place here is kept in `data/hbm_<port>_leftovers.dat`,
+  never deleted. `/hbm import status` reports progress.
+  - Neo Edition 128A, 188A and 198A, and Reinhardt's NeoForge port (R26112201, R26120201) on 1.21.1 NeoForge. Reinhardt's
+    planets, stations and Dyson swarms move to NTM: Space (install it first).
+  - Modernized 0.2.0 and 0.2.1-alpha, and Rebirth 0.5.0 and 0.5.6 on 1.20.1 Forge.
+  - Machines keep their inventories, tanks, energy and settings where NTM - Continuum has them; port-only blocks and
+    items become the closest NTM - Continuum item, never worth more than the original, or are kept aside.
+- Nukes and the detonator work in Earth Platform's Earth world, whose terrain lies outside normal chunk sections (GitHub
+  issue 260). Fallout and radiation do not reach that terrain yet.
+- A bullet hitting a red or pink barrel sets it off, as in 1.7 (pull request 265, sushio4).
+- The rock mill crushes blackstone, with basalt's results (GitHub issue 282).
+- Other mods can read an HBM machine's energy without naming a side, as Energy Control's cards do; this view never moves
+  energy and never loads a chunk (GitHub issue 266).
+- A manual page for the FM radio receiver (pull request 264, sushio4), and Chinese for the RoR panel pages.
+- From 1.7 X5896:
+  - Bullets and beams pass iron bars, both steel grates and metal fences without a post; vanilla fences stop them only
+    at their posts.
+  - The RoR calculation relay's concatenate mode sends the text with variables filled in, uncalculated. A failed
+    calculation sends "0".
+  - The mass storage unit's count is drawn red while it outputs.
+  - The FEL's loop sound stops when it unloads.
+- Modelled armour, jetpacks, the Egon pack and head masks follow the bone frames a body animation mod reports through
+  Golem Core's `BodyAnimations.FRAMES`.
+- Addon hooks (each does nothing until another mod registers):
+  - Radiation: `RadiationSystemNT.BACKEND` (another mod's radiation field) and `HbmLivingProps.DOSE_STORE` (another
+    mod's dose store); the first registered wins. Also resistance, respirator, hazmat and field dose contributions.
+  - Explosions and EMPs: the VNT explosion backend, nuke entity blast height and strength, `ExplosionNukeGeneric.EMP_BLAST`,
+    `EntityEMP.TAKEOVER`, EMP listeners and `EnergyLocks.LOCKED` (an EMP-locked machine is cut off from cables and other
+    mods' energy), explosion protection sources.
+  - Weapons: projectile hits (`ProjectileHits.SHOOTABLE`), bullet damage sources, the muzzle origin, ammo predicates, gun
+    input claims, gun pose suppression, `EntityChemical.Splash` (spray behaviour for any carrier), landmines
+    (`Landmine.detonate`).
+  - Missiles and turrets: launch pad `MISSILE_OVERRIDE`, ABM targets, missile entity hits, `IBomb.RESOLVE`, turret target
+    verdicts, `FIRED`, `REPLACE` and `STRUCK` (hit-scan), artillery and HIMARS fire through `fire()`.
+  - Armour: `ArmorFSB.SET_VIEW` and `worn()` (another mod's armour can stand in for a full-set suit's features such as
+    VATS, thermal vision, the geiger click and dash), `ArmorModHandler.STORAGE` (another mod's storage for the nine
+    module slots), an armour mod veto, a worn-part filter.
+  - Also the glyphid spawn gate, the pollution scout gate, fire permission and a gib hook.
+  - `IFluidProviderMK2.providesToLowerPressure`: a provider that opts in feeds its own pressure first, then every lower
+    one. HBM's own machines keep 1.7's rule.
+  - `LevelNodeGraph.getOrCreate` takes a namespaced id (`mymod:thing_graph`), so an addon's network saves under its own
+    namespace; bare names stay `hbm:` and existing networks are unchanged.
+- Snapshot builds are published as `<mod.version>-SNAPSHOT` to repo.warfactory.co/snapshots.
+
+### Changed
+- An OBJ item draws only the parts 1.7's item renderer draws: no pipes on the klystron, no plasma on the fusion torus, and
+  the right parts for the large turbine, RBMK crane console, assembly machine, fireboxes, oven and refueling station.
+  The precision assembler's item shows its arms posed as in 1.7 (GitHub issue 286).
+- The G3 takes its green or black polymer texture with the polymer furniture, as in 1.7 (Discord report).
+- The fluid burner's manual page names the burn-rate slider; 1.7 X5860 removed the screwdriver (Discord report).
+- The Tsar Bomba's and Gadget's lenses are named "Array of High-Explosive Lenses" as in 1.7, so a recipe viewer search
+  finds them (GitHub issue 275). The heat boiler is "Boiler" again.
+- A filter of a subtype item starts in exact mode and a bedrock ore filter in grade mode, as in 1.7 (GitHub issue 263).
+- HBM material tags also answer to 1.7's ore spellings (`aluminum`, `lanthanum`, `tantalum`, `saltpeter`, `rare_earth`),
+  so other mods' items meet HBM's (GitHub issue 268).
+- The gluon gun's assembler recipe takes one lithium battery pack, since they do not stack (GitHub issue 267).
+- A primed radioactive barrel is drawn as the barrel, not a cube (GitHub issue 271).
+- From 1.7 X5896: RBMK consoles and the manual rod screen round fuel and rod values; both rod screens' tooltips are 1.7's.
+  The anvil's 13 duplicate ingot-to-plate rows are gone.
+- The gas turbine rig and other large networks spend less server time rebuilding their graph (GitHub issue 262).
+- For addons: Golem Core's `BodyAnimations.install` is replaced by `BodyAnimations.ANIMATED.register`, and
+  `RadiationSystemNT.installBackend` / `HbmLivingProps.installDoseStore` by the hooks above.
+
+### Fixed
+- Tools with abilities (vein miner, hammer) duplicated CC: Tweaked computers and turtles with their contents; they now
+  run the block's own harvest.
+- A Tsar Bomba fired with the detonator from far away could hang the server inside the bomb chunk's load, seen with
+  Distant Horizons (GitHub issue 276). Queued detonations fire on the next tick, waits for crater chunks are bounded, and
+  radiation runs on a pool of its own.
+- Eating canned singularities left a vortex four times as long as in 1.7 (GitHub issue 278).
+- 61 recipes (concrete, metal plates, deco pipes, drone waypoints and crates, posters and more) took only vanilla dyes,
+  not chemical dye, crayons or other HBM dyes (GitHub issue 283).
+- Radiation fog flashed black for a frame when an item was picked up (GitHub issue 285).
+- Machine and gun icons were rebuilt on the CPU every frame in inventories before 26.1 (GitHub issue 189).
+- The AMAT's bipod folded flat after the equip animation (GitHub issue 257).
+- The detonator refused targets in worlds that keep terrain outside chunk sections (GitHub issue 260).
+- Painting a coated duct or setting a pipe anchor's fluid crashed with Krypton Hybrid (GitHub issue 261).
+- OpenComputers: Rebooted did not connect to the ZIRNOX, RBMK tops and other multiblocks outside 1.20.1 Forge (GitHub
+  issue 270).
+- The stealth boy showed worn armour; the whole player is hidden above Invisibility I, as in 1.7 (GitHub issue 273).
+- A pneumatic tube connection set with the screwdriver stayed invisible until the chunk reloaded (GitHub issue 274).
+- A machine's slot emptied on the server kept drawing its old item on the client until the chunk reloaded.
+- Jade showed a generic FE bar beside HBM's own energy readout.
+
 ## 1.0.7
 
 Requires Golem Core 1.0.7. Use GemRender 0.1.22; older versions are refused. Fabric needs Fabric Loader 0.20.1, and on
