@@ -5,6 +5,7 @@ import com.hbm.packet.ControlEventPayload;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKControl;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKControlManual;
 import com.hbm.tileentity.machine.rbmk.RBMKColor;
+import com.hbm.util.BobMathUtil;
 import dev.golem.core.Ids;
 import dev.golem.core.gui.GuiDraw;
 import dev.golem.core.gui.MouseInput;
@@ -41,9 +42,9 @@ public final class ScreenRBMKControl extends RBMKContainerScreen<MenuRBMKControl
         BlockEntityRBMKControl control = menu.blockEntity();
         if (control == null) return;
         if (region(71, 29, 16, 56, mouseX, mouseY)) {
-            tooltip(graphics, List.of(Component.literal((int) (control.level * 100) + "% withdrawn")), mouseX, mouseY);
+            tooltip(graphics, List.of(Component.literal((int) Math.round(control.level * 100) + "%")), mouseX, mouseY);
         } else if (control.isPowered() && region(87, 21, 16, 16, mouseX, mouseY)) {
-            tooltip(graphics, List.of(Component.literal(control.power + " / " + BlockEntityRBMKControl.maxPower + " HE")), mouseX, mouseY);
+            tooltip(graphics, List.of(Component.literal(BobMathUtil.getShortNumber(control.power) + " / " + BobMathUtil.getShortNumber(BlockEntityRBMKControl.maxPower) + "HE")), mouseX, mouseY);
         } else if (control instanceof BlockEntityRBMKControlManual) {
             for (int i = 0; i < 5; i++) if (region(28, 26 + i * 11, 12, 10, mouseX, mouseY)) {
                 tooltip(graphics, List.of(Component.literal("Assign colour group " + (i + 1))), mouseX, mouseY);

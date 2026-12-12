@@ -167,7 +167,6 @@ public final class BlockEntities {
             Map.entry("hbm:pipe_pump", BlockEntities::pump),
             Map.entry("hbm:flow_control_pump", (tag, ctx) -> ordinalToName(tag, "p", PRIORITY)),
             Map.entry("hbm:network_separator", (tag, ctx) -> ordinalToName(tag, "p", PRIORITY)),
-            Map.entry("hbm:rtty_relay", BlockEntities::relay),
             Map.entry("hbm:pedestal", (tag, ctx) -> rename(tag, "bait", "trapped")),
             Map.entry("hbm:pipe_paintable", (tag, ctx) -> {
                 if (tag.get("camo") instanceof CompoundTag camo) tag.put("paint", BlockStates.convert(camo, ctx.target).entry());
@@ -495,16 +494,6 @@ public final class BlockEntities {
         spread(tag, "positions", "p");
         spread(tag, "speed", "s");
         spread(tag, "target", "t");
-    }
-
-    /** DE keeps the relay's last result as text (its concat mode); Continuum holds 1.7's number. */
-    private static void relay(CompoundTag tag, DeCtx ctx) {
-        if (!tag.contains("l", Tag.TAG_STRING)) return;
-        try {
-            tag.putDouble("l", Double.parseDouble(tag.getString("l")));
-        } catch (NumberFormatException e) {
-            // a text result has no 1.7 counterpart; the round trip parks it
-        }
     }
 
     private static void radioTorch(CompoundTag tag, DeCtx ctx) {

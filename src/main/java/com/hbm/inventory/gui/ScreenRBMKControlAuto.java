@@ -4,6 +4,7 @@ import com.hbm.inventory.container.MenuRBMKControlAuto;
 import com.hbm.packet.ControlEventPayload;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKControl;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKControlAuto;
+import com.hbm.util.BobMathUtil;
 import dev.golem.core.Ids;
 import dev.golem.core.gui.GuiDraw;
 import dev.golem.core.gui.MouseInput;
@@ -61,14 +62,14 @@ public final class ScreenRBMKControlAuto extends RBMKContainerScreen<MenuRBMKCon
         if (region(58, 26, 28, 19, mouseX, mouseY)) {
             String function = switch (control.function) { case LINEAR -> "Linear"; case QUAD_UP -> "Quadratic"; case QUAD_DOWN -> "Inverse Quadratic"; };
             tooltip(graphics, List.of(Component.literal("Function: " + function)), mouseX, mouseY);
-        } else if (region(124, 29, 8, 56, mouseX, mouseY)) {
-            tooltip(graphics, List.of(Component.literal((int) (control.level * 100) + "% withdrawn")), mouseX, mouseY);
         } else if (control.isPowered() && region(136, 21, 16, 16, mouseX, mouseY)) {
-            tooltip(graphics, List.of(Component.literal(control.power + " / " + BlockEntityRBMKControl.maxPower + " HE")), mouseX, mouseY);
+            tooltip(graphics, List.of(Component.literal(BobMathUtil.getShortNumber(control.power) + " / " + BobMathUtil.getShortNumber(BlockEntityRBMKControl.maxPower) + "HE")), mouseX, mouseY);
+        } else if (region(124, 29, 16, 56, mouseX, mouseY)) {
+            tooltip(graphics, List.of(Component.literal((int) (control.level * 100) + "%")), mouseX, mouseY);
         } else if (region(28, 26, 30, 10, mouseX, mouseY)) {
             tooltip(graphics, List.of(Component.literal("Level at max heat"), Component.literal("Should be smaller than level at min heat")), mouseX, mouseY);
         } else if (region(28, 37, 30, 10, mouseX, mouseY)) {
-            tooltip(graphics, List.of(Component.literal("Level at min heat"), Component.literal("Should be larger than level at min heat")), mouseX, mouseY);
+            tooltip(graphics, List.of(Component.literal("Level at min heat"), Component.literal("Should be larger than level at max heat")), mouseX, mouseY);
         } else if (region(28, 48, 30, 10, mouseX, mouseY)) {
             tooltip(graphics, List.of(Component.literal("Max heat"), Component.literal("Must be larger than min heat")), mouseX, mouseY);
         } else if (region(28, 59, 30, 10, mouseX, mouseY)) {

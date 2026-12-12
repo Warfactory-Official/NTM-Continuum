@@ -2,7 +2,6 @@ package com.hbm.tileentity.machine;
 
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
-import com.hbm.client.sound.FELSoundHandler;
 import dev.golem.core.data.Tags;
 
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
@@ -19,6 +18,9 @@ import com.hbm.main.MainRegistry;
 import com.hbm.tileentity.MachineCore;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.TileEntityMachineBase;
+import com.hbm.sound.AudioWrapper;
+import com.hbm.sound.MachineAudio;
+import com.hbm.sound.ModSounds;
 import com.hbm.util.ContaminationUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,6 +48,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import com.hbm.tileentity.TilePort.PortDef;
 
 /**
@@ -94,6 +97,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     // client-only
     private int prevDistance;
     public int audioDuration;
+    private @Nullable AudioWrapper audio;
 
     public TileEntityFEL(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_FEL.get(), pos, state, 2);
@@ -338,7 +342,17 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
         boolean firing = te.power > powerReq * Math.pow(2, te.mode.strength())
                 && te.isOn && te.mode != EnumWavelengths.NULL && te.distance - 3 > 0;
         te.audioDuration = Mth.clamp(te.audioDuration + (firing ? 2 : -3), 0, 60);
-        FELSoundHandler.tickLoop(te);
+        te.audio = MachineAudio.tick(te.audio, te.isAudioPlaying(), ModSounds.FEL.get(), SoundSource.BLOCKS, pos,
+                te.getVolume(2F), 10F, te.audioPitch(), 10);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (audio != null) {
+            audio.stopSound();
+            audio = null;
+        }
     }
 
     public boolean isAudioPlaying() { return audioDuration > 10; }

@@ -1,6 +1,7 @@
 package com.hbm.entity.projectile;
 
 import java.util.UUID;
+import com.hbm.util.HitscanUtil;
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
 import com.hbm.Constants;
@@ -30,7 +31,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -197,9 +197,8 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         Vec3 to = from.add(headingX, headingY, headingZ);
         HitResult block = null;
         if (!isSpectral()) {
-            BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, this));
-            if (hit.getType() != HitResult.Type.MISS) {
+            BlockHitResult hit = HitscanUtil.hitscanBlocks(level(), from, to, 300, this);
+            if (hit != null) {
                 block = hit;
                 to = hit.getLocation();
             }

@@ -1,6 +1,7 @@
 package com.hbm.entity.projectile;
 
 import java.util.UUID;
+import com.hbm.util.HitscanUtil;
 import com.hbm.util.Owners;
 import dev.golem.core.data.Tags;
 
@@ -30,7 +31,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -309,9 +309,8 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
         // bullet cannot reach through a wall to something standing behind it.
         HitResult hit = null;
         if (!config.isSpectral) {
-            BlockHitResult blockHit = level().clip(new ClipContext(from, to,
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (blockHit.getType() != HitResult.Type.MISS) {
+            BlockHitResult blockHit = HitscanUtil.hitscanBlocks(level(), from, to, 200, this);
+            if (blockHit != null) {
                 hit = blockHit;
                 to = blockHit.getLocation();
             }

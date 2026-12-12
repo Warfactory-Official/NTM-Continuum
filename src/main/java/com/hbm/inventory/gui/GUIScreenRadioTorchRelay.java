@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Inventory;
 import java.util.List;
 import java.util.Optional;
 
-/** 1.7 {@code GUIScreenRadioTorchRelay}: the relay's channel, its expression, polling and save. */
+/** 1.7 {@code GUIScreenRadioTorchRelay}: the relay's channel, its expression, concatenate, polling and save. */
 public final class GUIScreenRadioTorchRelay extends CompatContainerScreen<RadioRelayMenu> {
 
     private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_rtty_relay.png");
@@ -54,10 +54,15 @@ public final class GUIScreenRadioTorchRelay extends CompatContainerScreen<RadioR
         return menu.relay() != null && menu.relay().polling;
     }
 
+    private boolean concat() {
+        return menu.relay() != null && menu.relay().concat;
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int x, int y, float tick) {
         GuiDraw.blit(graphics, TEXTURE, leftPos, topPos, 0, 0, 256, 78, 256, 256);
         if (polling()) GuiDraw.blit(graphics, TEXTURE, leftPos + 173, topPos + 17, 0, 78, 18, 18, 256, 256);
+        if (concat()) GuiDraw.blit(graphics, TEXTURE, leftPos + 137, topPos + 17, 18, 78, 18, 18, 256, 256);
     }
 
     @Override
@@ -67,7 +72,8 @@ public final class GUIScreenRadioTorchRelay extends CompatContainerScreen<RadioR
 
     @Override
     protected void extractOwnTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (over(mouseX, mouseY, 173)) tooltip(graphics, polling() ? "Polling" : "State Change", mouseX, mouseY);
+        if (over(mouseX, mouseY, 137)) tooltip(graphics, concat() ? "Concatenate" : "Calculate", mouseX, mouseY);
+        else if (over(mouseX, mouseY, 173)) tooltip(graphics, polling() ? "Polling" : "State Change", mouseX, mouseY);
         else if (over(mouseX, mouseY, 209)) tooltip(graphics, "Save Settings", mouseX, mouseY);
     }
 
@@ -77,6 +83,13 @@ public final class GUIScreenRadioTorchRelay extends CompatContainerScreen<RadioR
 
     @Override
     protected boolean mouseClicked(MouseInput event, boolean doubleClick) {
+        if (over(event.x(), event.y(), 137)) {
+            RadioScreenUtil.click();
+            CompoundTag data = new CompoundTag();
+            data.putBoolean("m", !concat());
+            send(data);
+            return true;
+        }
         if (over(event.x(), event.y(), 173)) {
             RadioScreenUtil.click();
             CompoundTag data = new CompoundTag();

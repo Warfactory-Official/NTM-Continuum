@@ -141,13 +141,13 @@ public abstract class RBMKColumn {
         @Override
         public List<Component> getFancyStats() {
             List<Component> stats = super.getFancyStats();
-            stats.add(Component.translatable("rbmk.rod.depletion", ((int) (((1D - enrichment) * 100000)) / 1000D) + "%")
+            stats.add(Component.translatable("rbmk.rod.depletion", ((int) Math.round(((1D - enrichment) * 100000)) / 1000D) + "%")
                                .withStyle(ChatFormatting.GREEN));
-            stats.add(Component.translatable("rbmk.rod.xenon", ((int) ((xenon * 1000D)) / 1000D) + "%")
+            stats.add(Component.translatable("rbmk.rod.xenon", ((int) Math.round((xenon * 1000D)) / 1000D) + "%")
                                .withStyle(ChatFormatting.DARK_PURPLE));
-            stats.add(Component.translatable("rbmk.rod.coreTemp", ((int) (c_coreHeat * 10D)) / 10D + "°C")
+            stats.add(Component.translatable("rbmk.rod.coreTemp", ((int) Math.round(c_coreHeat * 10D)) / 10D + "°C")
                                .withStyle(ChatFormatting.DARK_RED));
-            stats.add(Component.translatable("rbmk.rod.skinTemp", ((int) (c_heat * 10D)) / 10D + "°C",
+            stats.add(Component.translatable("rbmk.rod.skinTemp", ((int) Math.round(c_heat * 10D)) / 10D + "°C",
                     ((int) (c_maxHeat * 10D)) / 10D + "°C").withStyle(ChatFormatting.RED));
             return stats;
         }
@@ -225,7 +225,7 @@ public abstract class RBMKColumn {
                         Component.translatable("rbmk.control." + RBMKColor.VALUES[color].name().toLowerCase(Locale.US))
                                  .withStyle(ChatFormatting.YELLOW));
             }
-            stats.add(Component.translatable("rbmk.control.level", ((int) (level * 100D)) + "%")
+            stats.add(Component.translatable("rbmk.control.level", ((int) Math.round(level * 100D)) + "%")
                                .withStyle(ChatFormatting.YELLOW));
             return stats;
         }

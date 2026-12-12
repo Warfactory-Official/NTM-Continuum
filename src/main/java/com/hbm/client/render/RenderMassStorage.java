@@ -28,14 +28,13 @@ import org.joml.Matrix3f;
 
 /**
  * 1.7 {@code RenderMassStorage}: the unit's front panel, the stored type drawn as a GUI icon, its
- * abbreviated count in green, and a red-to-green fill bar, laid flat on the block's front face in the
+ * abbreviated count in green (red while output is on), and a red-to-green fill bar, laid flat on the block's front face in the
  * face's own 16-pixel space, pushed 0.005 out of it against z-fighting. Everything is full-bright (1.7
  * sets the lightmap to 240/240).
  */
 public final class RenderMassStorage implements CompatBER<TileEntityMassStorage, RenderMassStorage.State> {
 
     private static final int FULL_BRIGHT = 0xF000F0;
-    private static final int TEXT_COLOR = 0xFF00FF00;
     /** 1.7 draws the bar with texturing and lighting off; a white sprite on a flat, unlit sheet is that. */
     private static final Identifier WHITE =
             Ids.of(Constants.MOD_ID, "textures/models/misc/white.png");
@@ -65,6 +64,7 @@ public final class RenderMassStorage implements CompatBER<TileEntityMassStorage,
         state.item.extract(storage.getLevel(), type, ItemDisplayContext.GUI);
         state.facing = storage.getBlockState().hasProperty(BlockMassStorage.FACING)
                 ? storage.getBlockState().getValue(BlockMassStorage.FACING) : Direction.NORTH;
+        state.output = storage.output;
         state.fraction = (double) storage.getStockpile() / (double) storage.getCapacity();
         state.count = getTextForCount(storage.getStockpile(),
                 Minecraft.getInstance().options.forceUnicodeFont().get());
@@ -101,7 +101,7 @@ public final class RenderMassStorage implements CompatBER<TileEntityMassStorage,
         // 1.7 draws its own shadow one pixel down-right at a quarter brightness, then the text; vanilla's
         // shadowed text is that same pair.
         sink.submitText(pose, font, textX, textY, FormattedCharSequence.forward(state.count, Style.EMPTY),
-                true, Font.DisplayMode.NORMAL, FULL_BRIGHT, TEXT_COLOR, 0);
+                true, Font.DisplayMode.NORMAL, FULL_BRIGHT, state.output ? 0xFFFF0000 : 0xFF00FF00, 0);
         pose.popPose();
 
         float fraction = (float) state.fraction;
@@ -165,6 +165,7 @@ public final class RenderMassStorage implements CompatBER<TileEntityMassStorage,
         final CompatItemRenderState item = new CompatItemRenderState();
         boolean visible;
         Direction facing = Direction.NORTH;
+        boolean output;
         double fraction;
         String count = "0";
     }

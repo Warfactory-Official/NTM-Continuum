@@ -67,6 +67,16 @@ public class BlockMetalFence extends CompatBlock implements SimpleWaterloggedBlo
         return forcePost;
     }
 
+    /** 1.7 {@code hasPost}: the post variant, or anything but a straight run. */
+    public boolean hasPost(BlockState state) {
+        if (forcePost) return true;
+        boolean hasX = state.getValue(WEST) || state.getValue(EAST);
+        boolean hasZ = state.getValue(NORTH) || state.getValue(SOUTH);
+        boolean straightX = !hasZ && state.getValue(WEST) && state.getValue(EAST);
+        boolean straightZ = !hasX && state.getValue(NORTH) && state.getValue(SOUTH);
+        return !straightX && !straightZ;
+    }
+
     /**
      * Blocks another mod adds to the fence's connections (block tag {@code hbm:metal_fence_connects}; HBM puts nothing
      * in it): hbm-space's chain-link fence gate, which its {@code canConnectFenceTo} named. A holder, so the tag key is

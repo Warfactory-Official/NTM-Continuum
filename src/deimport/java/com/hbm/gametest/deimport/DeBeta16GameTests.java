@@ -94,9 +94,11 @@ public final class DeBeta16GameTests {
             relay.putBoolean("p", true);
             relay.putString("c", "chan");
             relay.putString("e", "a + 1");
-            relay.putString("l", "42.5");
+            relay.putString("l", "hello 42.5");
+            relay.putBoolean("m", true);
             saved = roundTrip(helper, relay, "hbm:radio_torch_relay", ctx, walker);
-            helper.assertTrue(saved.contains("l:42.5d") && saved.contains("c:\"chan\""), "the relay's last result is a number: " + saved);
+            helper.assertTrue(saved.contains("l:\"hello 42.5\"") && saved.contains("m:1b") && saved.contains("c:\"chan\""),
+                    "the relay keeps its text result and concatenate flag: " + saved);
 
             CompoundTag pedestal = DeFixtures.blockEntity("hbm:pedestal", BlockPos.ZERO);
             pedestal.putBoolean("bait", true);
