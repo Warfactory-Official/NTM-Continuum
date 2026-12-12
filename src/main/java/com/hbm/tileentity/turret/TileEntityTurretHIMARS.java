@@ -293,7 +293,7 @@ public class TileEntityTurretHIMARS extends TileEntityTurretBaseArtillery {
         else rocket.setTarget(tPos.x, tPos.y, tPos.z);
 
         rocket.setType(type);
-        level.addFreshEntity(rocket);
+        fire(rocket);
     }
 
     @Override

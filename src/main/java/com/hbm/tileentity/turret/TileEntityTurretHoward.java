@@ -166,8 +166,8 @@ public class TileEntityTurretHoward extends TileEntityTurretRadarCommandBase {
         loaded--;
 
         if (level.getRandom().nextInt(100) + 1 <= WeaponConfig.ciwsHitrate && target != null) {
-            EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.shrapnel(level),
-                    getBaseDamage() + level.getRandom().nextInt(2));
+            float damage = getBaseDamage() + level.getRandom().nextInt(2);
+            if (!struck(target, damage)) EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.shrapnel(level), damage);
         }
 
         Vec3 tip = barrelTip();

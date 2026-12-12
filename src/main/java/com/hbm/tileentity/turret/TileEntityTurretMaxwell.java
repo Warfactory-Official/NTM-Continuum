@@ -201,8 +201,8 @@ public class TileEntityTurretMaxwell extends TileEntityTurretBaseNT implements I
             player.addEffect(Effects.instanceRegistered(
                     ModEffects.DEATH.get(), 30 * 60 * 20, 0, true, true));
         } else {
-            EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.microwave(level),
-                    (overdrive * 10 + speed + 1F) * getBaseDamage());
+            float damage = (overdrive * 10 + speed + 1F) * getBaseDamage();
+            if (!struck(target, damage)) EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.microwave(level), damage);
         }
 
         if (afterburn > 0) Effects.ignite(target, afterburn * 3);

@@ -1,6 +1,8 @@
 package com.hbm.client.render.projectile;
 
 import com.hbm.entity.projectile.EntityChemical;
+import com.hbm.inventory.fluid.FluidType;
+import net.minecraft.world.entity.Entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -19,15 +21,32 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-/** Submit-API port of 1.7's RenderChemical. */
-public final class ChemicalProjectileRenderer
-        extends GemEntityRenderer<EntityChemical, ChemicalProjectileRenderer.State> {
+/** Submit-API port of 1.7's RenderChemical; any carrier entity (another mod's spray stream) via {@link Carrier}. */
+public final class ChemicalProjectileRenderer<E extends Entity>
+        extends GemEntityRenderer<E, ChemicalProjectileRenderer.State> {
+
+    public interface Carrier<E> {
+        FluidType fluid(E entity);
+
+        int maxAge(E entity);
+    }
 
     private static final Identifier PARTICLE_TEXTURE =
             Ids.of("hbm", "textures/particle/particle_base.png");
 
-    public ChemicalProjectileRenderer(EntityRendererProvider.Context context) {
+    private final Carrier<E> carrier;
+
+    public ChemicalProjectileRenderer(EntityRendererProvider.Context context, Carrier<E> carrier) {
         super(context);
+        this.carrier = carrier;
+    }
+
+    public static ChemicalProjectileRenderer<EntityChemical> chemical(EntityRendererProvider.Context context) {
+        return new ChemicalProjectileRenderer<>(context, new Carrier<>() {
+            @Override public FluidType fluid(EntityChemical entity) { return entity.getFluid(); }
+
+            @Override public int maxAge(EntityChemical entity) { return entity.getMaxAge(); }
+        });
     }
 
     @Override protected void setup(Gem.Model<State> declaration) {
@@ -37,11 +56,12 @@ public final class ChemicalProjectileRenderer
 
     @Override public State createRenderState() { return new State(); }
 
-    @Override public void extract(EntityChemical entity, State state, float partialTicks) {
-        state.style = entity.style();
-        state.fluidColor = entity.getFluid().clientMetadata().getColor();
+    @Override public void extract(E entity, State state, float partialTicks) {
+        FluidType fluid = carrier.fluid(entity);
+        state.style = EntityChemical.getStyleFromType(fluid);
+        state.fluidColor = fluid.clientMetadata().getColor();
         state.age = entity.tickCount;
-        state.maxAge = entity.getMaxAge();
+        state.maxAge = carrier.maxAge(entity);
         state.motion = entity.getDeltaMovement();
         state.entityId = entity.getId();
         state.partialTicks = partialTicks;

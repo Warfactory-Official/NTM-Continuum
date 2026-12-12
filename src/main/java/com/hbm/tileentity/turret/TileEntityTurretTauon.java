@@ -133,8 +133,8 @@ public class TileEntityTurretTauon extends TileEntityTurretBaseNT {
         BulletConfig conf = getFirstConfigLoaded();
         if (conf == null || target == null || !(level instanceof ServerLevel server)) return;
 
-        Compat.hurt(target, server, ModDamageSources.bullet(level, DamageClass.SUBATOMIC.type(), null, null),
-                getBaseDamage() * (1 + level.getRandom().nextFloat() / 3F));
+        float damage = getBaseDamage() * (1 + level.getRandom().nextFloat() / 3F);
+        if (!struck(target, damage)) Compat.hurt(target, server, ModDamageSources.bullet(level, DamageClass.SUBATOMIC.type(), null, null), damage);
         consumeAmmo(conf);
         level.playSound(null, worldPosition, ModSounds.WEAPON_TAU_SHOOT.get(), SoundSource.BLOCKS, 4.0F,
                 0.9F + level.getRandom().nextFloat() * 0.3F);

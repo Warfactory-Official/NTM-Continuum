@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -138,7 +139,14 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
 
     protected abstract @Nullable List<BulletConfig> getAmmoList();
 
+    /** First thing each server tick; true = a listener replaced the turret (block gone), tick skipped. */
+    public static final Hook<Predicate<TileEntityTurretBaseNT>> REPLACE = Hook.of(listeners -> turret -> {
+        for (Predicate<TileEntityTurretBaseNT> l : listeners) if (l.test(turret)) return true;
+        return false;
+    });
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityTurretBaseNT turret) {
+        if (!REPLACE.isEmpty() && REPLACE.invoker().test(turret)) return;
         turret.tickServer();
     }
 
@@ -269,7 +277,6 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         return SubLevels.velocity(level, Vec3.atCenterOf(worldPosition));
     }
 
-    /** Adds a projectile fired from the turret, carrying the velocity of the sub-level the turret stands on. */
     /** Told of every projectile a turret fires, before it enters the world. */
     public static final Hook<BiConsumer<TileEntityTurretBaseNT, Entity>> FIRED = Hook.notifying();
 
@@ -277,6 +284,22 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         if (onSubLevel()) projectile.setDeltaMovement(projectile.getDeltaMovement().add(platformVelocity()));
         for (BiConsumer<TileEntityTurretBaseNT, Entity> listener : FIRED) listener.accept(this, projectile);
         level.addFreshEntity(projectile);
+    }
+
+    @FunctionalInterface
+    public interface Strike {
+        /** @return true = damage applied by the listener */
+        boolean strike(TileEntityTurretBaseNT turret, Entity target, float amount);
+    }
+
+    /** Hit-scan damage about to land (no projectile, so {@link #FIRED} never sees it); first listener returning true applies it. */
+    public static final Hook<Strike> STRUCK = Hook.of(listeners -> (turret, target, amount) -> {
+        for (Strike l : listeners) if (l.strike(turret, target, amount)) return true;
+        return false;
+    });
+
+    protected final boolean struck(Entity target, float amount) {
+        return !STRUCK.isEmpty() && STRUCK.invoker().strike(this, target, amount);
     }
 
     public void turnTowards(Vec3 ent) {
