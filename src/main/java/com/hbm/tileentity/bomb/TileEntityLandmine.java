@@ -55,6 +55,7 @@ public class TileEntityLandmine extends CompatBlockEntity implements Owners.Plac
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityLandmine mine) {
         if (level.isClientSide()) return;
         if (!(state.getBlock() instanceof Landmine landmine)) return;
+        if (!Landmine.isActive(level, pos, landmine)) return;
 
         double range = landmine.range;
         double height = landmine.height;

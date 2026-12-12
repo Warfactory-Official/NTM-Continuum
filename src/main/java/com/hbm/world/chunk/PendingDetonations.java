@@ -131,7 +131,8 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
         for (Entry entry : ready) {
             BlockPos pos = BlockPos.of(entry.pos());
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.detonator());
-            if (!(chunk.getBlockState(pos).getBlock() instanceof IBomb bomb)) {
+            IBomb bomb = IBomb.at(level, pos, chunk.getBlockState(pos));
+            if (bomb == null) {
                 if (player != null) {
                     player.sendSystemMessage(Component.translatable("chat.postoofarerror")
                             .withStyle(ChatFormatting.RED));

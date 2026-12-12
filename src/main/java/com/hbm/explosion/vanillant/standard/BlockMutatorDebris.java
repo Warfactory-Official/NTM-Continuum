@@ -42,4 +42,6 @@ public class BlockMutatorDebris implements IBlockMutator {
             }
         }
     }
+
+    public BlockState target() { return target.get(); }
 }

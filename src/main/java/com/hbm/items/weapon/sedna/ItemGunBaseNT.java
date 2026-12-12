@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna;
 
+import dev.golem.core.hook.Hook;
 import com.hbm.config.GeneralConfig;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.client.ClientPlayerAccess;
@@ -368,6 +369,20 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         handleKeybind(player, player.getInventory(), stack, keybind, newState);
     }
 
+    @FunctionalInterface
+    public interface FirePermission {
+        /** Whether {@code entity} may press a fire key (primary/secondary/tertiary) on {@code stack}. */
+        boolean allowed(LivingEntity entity, ItemStack stack);
+    }
+
+    /** Vetoes fire-key presses; any false answer blocks. Releases and reload are never gated. */
+    public static final Hook<FirePermission> FIRE_PERMISSION = Hook.of(listeners -> (entity, stack) -> {
+        for (FirePermission listener : listeners) {
+            if (!listener.allowed(entity, stack)) return false;
+        }
+        return true;
+    });
+
     /**
      * Routes one key edge to the matching press/release lambda on every config.
      *
@@ -379,6 +394,8 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
             EnumKeybind keybind, boolean newState) {
         if (!GeneralConfig.enableGuns) return; // 1.7 1.20_enableGuns
         if (!isUsable(stack)) return;
+        if (newState && keybind != EnumKeybind.RELOAD && !FIRE_PERMISSION.isEmpty()
+                && !FIRE_PERMISSION.invoker().allowed(entity, stack)) return;
         for (int i = 0; i < configs_DNA.length; i++) {
             GunConfig config = getConfig(stack, i);
             LambdaContext ctx = new LambdaContext(config, entity, inventory, handOf(entity, stack), i);

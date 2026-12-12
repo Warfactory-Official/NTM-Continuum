@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.fusion;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.Minecraft;
 import com.hbm.api.redstoneoverradio.IRORInteractive;
@@ -68,7 +69,7 @@ import com.hbm.tileentity.TilePort.PortDef;
  * <p>Not ported: the tilt check (the accelerator's structural-stress system, which no ported machine has yet).
  */
 public class TileEntityFusionTorus extends TileEntityCooledBase implements MenuProvider, IControlReceiver, IRORValueProvider,
-        IRORInteractive, WorldlyContainer {
+        IRORInteractive, WorldlyContainer, ModuleMachineBase.Holder {
 
     public static final int SLOTS = 3;
     /** Slot 0 battery, slot 1 blueprint, slot 2 product. */
@@ -430,5 +431,10 @@ public class TileEntityFusionTorus extends TileEntityCooledBase implements MenuP
 
     @Override public FluidTankNTM[] getAllTanks() {
         return new FluidTankNTM[]{coolantTanks[0], coolantTanks[1], tanks[0], tanks[1], tanks[2], tanks[3]};
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {fusionModule};
     }
 }

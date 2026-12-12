@@ -85,7 +85,8 @@ public class ItemDetonator extends CompatItem {
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
-        if (!(server.getBlockState(bound).getBlock() instanceof IBomb bomb)) {
+        IBomb bomb = IBomb.at(server, bound, server.getBlockState(bound));
+        if (bomb == null) {
             player.sendSystemMessage(prefix().append(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
                     .withStyle(ChatFormatting.RED)));
             return InteractionResult.TRY_WITH_EMPTY_HAND;

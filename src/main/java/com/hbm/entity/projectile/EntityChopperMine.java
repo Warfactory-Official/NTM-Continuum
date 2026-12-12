@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.api.entity.ProjectileHits;
 import com.hbm.entity.ModNtmEntities;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.data.CompatEntity;
@@ -96,8 +97,7 @@ public class EntityChopperMine extends CompatEntity {
                 // the surviving canBeCollidedWith(Entity) is a collision-push test no LivingEntity opts into.
                 if (candidate.isPickable() && candidate != this.shooter) {
                     float slack = 0.3F;
-                    AABB box = candidate.getBoundingBox().inflate(slack, slack, slack);
-                    Vec3 hitVec = box.clip(from, to).orElse(null);
+                    Vec3 hitVec = ProjectileHits.clip(this, candidate, slack, from, to).orElse(null);
 
                     if (hitVec != null) {
                         double dist = from.distanceTo(hitVec);

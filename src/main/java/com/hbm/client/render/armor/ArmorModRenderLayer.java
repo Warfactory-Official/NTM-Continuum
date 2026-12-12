@@ -9,7 +9,6 @@ import com.hbm.items.armor.ItemModTesla;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.ModGearItems;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.golem.core.Ids;
 import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.CompatHumanoidLayer;
@@ -67,7 +66,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         if (parts.invisible) return;
 
         ItemStack helmet = worn.get(ArmorSlot.HELMET);
-        if (!helmet.isEmpty()) {
+        if (!helmet.isEmpty() && ArmorRenderer.draws(parts.player(), ArmorSlot.HELMET, "mask")) {
             boolean filter = !ArmorUtil.getGasMaskFilterRecursively(helmet).isEmpty();
             if (helmet.getItem() instanceof ArmorLiquidatorMask) m65(pose, sink, light, parts, LIQUIDATOR, filter);
             // 1.7 ArmorGasMask.getArmorModel: ModelGasMask for the gas mask, ModelM65 for the M65, olde and mono masks.
@@ -86,6 +85,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
 
         ItemStack chest = worn.chest();
         if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
+                && ArmorRenderer.draws(parts.player(), ArmorSlot.CHESTPLATE, "jetpack")
                 && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof JetpackModular) {
             boolean crouching = parts.sneaking && !JetpackClientVisuals.freezesPlayerPose(parts.player());
             HumanoidPose armorPose = crouching == parts.sneaking ? parts
@@ -96,6 +96,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
             pose.popPose();
         }
         if (!chest.isEmpty() && ArmorModHandler.hasMods(chest)
+                && ArmorRenderer.draws(parts.player(), ArmorSlot.CHESTPLATE, "tesla")
                 && ArmorModHandler.pryMod(chest, ArmorModHandler.plate_only).getItem() instanceof ItemModTesla) {
             ArmorRenderer tesla = ArmorRenderers.get("back_tesla");
             if (tesla == null) return;
@@ -124,9 +125,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         } else {
             pose.scale(GAS_MASK_SCALE, GAS_MASK_SCALE, GAS_MASK_SCALE);
         }
-        pose.translate(head.x / 16F, head.y / 16F, 0F);
-        pose.mulPose(Axis.YP.rotation(head.yRot));
-        pose.mulPose(Axis.XP.rotation(head.xRot));
+        WornModelRenderLayer.copyHead(pose, parts);
         ModelParts.submit(sink, pose, CompatRenderTypes.entityCutoutNoCull(GAS_MASK), ModelGasMask.MASK, light,
                 OverlayTexture.NO_OVERLAY);
         pose.popPose();
@@ -144,9 +143,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         }
         pose.scale(M65_SCALE, M65_SCALE, M65_SCALE);
         // setRotationAngles copied the head's X/Y point and yaw/pitch onto the mask; Z and roll never were.
-        pose.translate(head.x / 16F, head.y / 16F, 0F);
-        pose.mulPose(Axis.YP.rotation(head.yRot));
-        pose.mulPose(Axis.XP.rotation(head.xRot));
+        WornModelRenderLayer.copyHead(pose, parts);
         var type = CompatRenderTypes.entityCutoutNoCull(texture);
         ModelParts.submit(sink, pose, type, ModelM65.MASK, light, OverlayTexture.NO_OVERLAY);
         if (filter) ModelParts.submit(sink, pose, type, ModelM65.FILTER, light, OverlayTexture.NO_OVERLAY);

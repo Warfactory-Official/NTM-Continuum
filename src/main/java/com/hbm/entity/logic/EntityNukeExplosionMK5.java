@@ -163,7 +163,7 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
         if (!announced) {
             announced = true;
             if (level() instanceof ServerLevel server) {
-                Environment.nuclearBlast(server, getX(), getZ(), radius);
+                Environment.nuclearBlast(server, getX(), getY(), getZ(), radius, strength);
             }
         }
 

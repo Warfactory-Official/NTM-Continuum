@@ -13,6 +13,7 @@ import java.util.Map;
 import com.hbm.api.data.ArmorDataMaps;
 import com.hbm.handler.ArmorUtil;
 import com.hbm.api.item.IGasMask;
+import dev.golem.core.hook.Hook;
 import com.hbm.blocks.StandardInfo;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -45,24 +46,61 @@ public class ArmorRegistry {
         for (HazardClass hazard : hazards) if (!list.contains(hazard)) list.add(hazard);
     }
 
+    @FunctionalInterface
+    public interface ExtraProtection {
+        boolean grants(LivingEntity entity, EquipmentSlot slot, HazardClass clazz);
+    }
+
+    /** Asked per class after the slot's own piece fails to grant it; any true answer grants. */
+    public static final Hook<ExtraProtection> EXTRA_PROTECTION = Hook.notifying();
+
+    private static boolean extraGrants(LivingEntity entity, EquipmentSlot slot, HazardClass clazz) {
+        for (ExtraProtection listener : EXTRA_PROTECTION) {
+            if (listener.grants(entity, slot, clazz)) return true;
+        }
+        return false;
+    }
+
+    private static List<HazardClass> own(LivingEntity entity, EquipmentSlot slot) {
+        return ArmorUtil.checkArmorNull(entity, slot) ? List.of() : getProtectionFromItem(entity.getItemBySlot(slot));
+    }
+
     public static boolean hasAllProtection(LivingEntity entity, EquipmentSlot slot, HazardClass... clazz) {
-        if (ArmorUtil.checkArmorNull(entity, slot)) return false;
-        List<HazardClass> list = getProtectionFromItem(entity.getItemBySlot(slot));
-        return list.containsAll(Arrays.asList(clazz));
+        if (EXTRA_PROTECTION.isEmpty()) {
+            if (ArmorUtil.checkArmorNull(entity, slot)) return false;
+            List<HazardClass> list = getProtectionFromItem(entity.getItemBySlot(slot));
+            return list.containsAll(Arrays.asList(clazz));
+        }
+        if (clazz.length == 0) return !ArmorUtil.checkArmorNull(entity, slot);
+        List<HazardClass> list = own(entity, slot);
+        for (HazardClass haz : clazz) {
+            if (!list.contains(haz) && !extraGrants(entity, slot, haz)) return false;
+        }
+        return true;
     }
 
     public static boolean hasAnyProtection(LivingEntity entity, EquipmentSlot slot, HazardClass... clazz) {
-        if (ArmorUtil.checkArmorNull(entity, slot)) return false;
-        List<HazardClass> list = getProtectionFromItem(entity.getItemBySlot(slot));
+        if (EXTRA_PROTECTION.isEmpty()) {
+            if (ArmorUtil.checkArmorNull(entity, slot)) return false;
+            List<HazardClass> list = getProtectionFromItem(entity.getItemBySlot(slot));
+            for (HazardClass haz : clazz) {
+                if (list.contains(haz)) return true;
+            }
+            return false;
+        }
+        List<HazardClass> list = own(entity, slot);
         for (HazardClass haz : clazz) {
-            if (list.contains(haz)) return true;
+            if (list.contains(haz) || extraGrants(entity, slot, haz)) return true;
         }
         return false;
     }
 
     public static boolean hasProtection(LivingEntity entity, EquipmentSlot slot, HazardClass clazz) {
-        if (ArmorUtil.checkArmorNull(entity, slot)) return false;
-        return getProtectionFromItem(entity.getItemBySlot(slot)).contains(clazz);
+        if (EXTRA_PROTECTION.isEmpty()) {
+            if (ArmorUtil.checkArmorNull(entity, slot)) return false;
+            return getProtectionFromItem(entity.getItemBySlot(slot)).contains(clazz);
+        }
+        return own(entity, slot).contains(clazz) || extraGrants(entity, slot, clazz);
     }
 
     /** What {@code item} itself protects against: the data map's classes, then the code-registered ones. */

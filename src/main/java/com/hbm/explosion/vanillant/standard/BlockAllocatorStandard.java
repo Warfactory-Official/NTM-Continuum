@@ -101,4 +101,7 @@ public class BlockAllocatorStandard implements IBlockAllocator {
 
         return affectedBlocks;
     }
+
+    public int resolution() { return resolution; }
+    public @Nullable Map<Block, Block> erosion() { return erosion; }
 }

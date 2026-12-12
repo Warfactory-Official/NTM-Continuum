@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.api.entity.ProjectileHits;
 import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 import com.hbm.util.Owners;
@@ -359,8 +360,7 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
 
                 if (entity1.isPickable() && (entity1 != this.shootingEntity || this.ticksInAir >= 5)) {
                     float f1 = 0.3F;
-                    AABB aabb = entity1.getBoundingBox().inflate(f1, f1, f1);
-                    Vec3 hitVec = aabb.clip(vec31, vec3).orElse(null);
+                    Vec3 hitVec = ProjectileHits.clip(this, entity1, f1, vec31, vec3).orElse(null);
 
                     if (hitVec != null) {
                         double d1 = vec31.distanceTo(hitVec);

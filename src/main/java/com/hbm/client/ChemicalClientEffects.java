@@ -1,6 +1,7 @@
 package com.hbm.client;
 
 import com.hbm.entity.projectile.EntityChemical;
+import net.minecraft.world.entity.Entity;
 import com.hbm.inventory.fluid.FluidType;
 import dev.golem.core.render.Particles;
 import java.awt.Color;
@@ -12,12 +13,12 @@ public final class ChemicalClientEffects {
 
     private ChemicalClientEffects() {}
 
-    public static void tick(EntityChemical chemical) {
+    /** @param chemical any carrier: {@link EntityChemical} or another mod's spray stream */
+    public static void tick(Entity chemical, FluidType type) {
         if (!(chemical.level() instanceof ClientLevel level)) return;
 
-        EntityChemical.ChemicalStyle style = chemical.style();
+        EntityChemical.ChemicalStyle style = EntityChemical.getStyleFromType(type);
         if (style == EntityChemical.ChemicalStyle.LIQUID) {
-            FluidType type = chemical.getFluid();
             Color color = new Color(type.clientMetadata().getColor());
             Particles.dust(level, chemical.getX(), chemical.getY(), chemical.getZ(),
                     color.getRed() / 255F, color.getGreen() / 255F, color.getBlue() / 255F, 1F,

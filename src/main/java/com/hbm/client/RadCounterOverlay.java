@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -72,8 +71,8 @@ public final class RadCounterOverlay {
 
     /** A full set with its own geiger display (the HEV) hides this one. */
     private static boolean hasCustomGeiger(Player player) {
-        return ArmorFSB.hasFSBArmor(player)
-                && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ArmorFSB chest && chest.customGeiger;
+        ArmorFSB set = ArmorFSB.worn(player, true);
+        return set != null && set.customGeiger;
     }
 
     private static int getScaled(double cur, double max, double scale) {

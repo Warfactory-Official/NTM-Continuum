@@ -10,6 +10,7 @@ import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.entity.projectile.EntityCombineBallNT;
 import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.ModDamageSources;
+import dev.golem.core.hook.Hook;
 import com.hbm.util.EntityDamageUtil;
 import dev.golem.core.world.EnergyCompat;
 import dev.golem.core.world.EnergyView;
@@ -54,6 +55,20 @@ public final class ExplosionNukeGeneric {
 
     private ExplosionNukeGeneric() {}
 
+    @FunctionalInterface
+    public interface EntityBlast {
+        /** True when the listener dealt with {@code entity} itself; HBM's damage, ignition and knockback are then skipped. */
+        boolean handle(Level level, Entity entity, double x, double y, double z, double distance, double radius, float damage);
+    }
+
+    /** Lets another mod handle an entity a nuclear blast reaches. The first listener to return true wins. */
+    public static final Hook<EntityBlast> ENTITY = Hook.of(listeners -> (level, entity, x, y, z, distance, radius, damage) -> {
+        for (EntityBlast listener : listeners) {
+            if (listener.handle(level, entity, x, y, z, distance, radius, damage)) return true;
+        }
+        return false;
+    });
+
     public static void dealDamage(Level world, List<Entity> list, double x, double y, double z, double radius) {
         dealDamage(world, list, x, y, z, radius, 250F);
     }
@@ -88,6 +103,7 @@ public final class ExplosionNukeGeneric {
 
             boolean doKnockback = true;
             double damage = maxDamage * (radius - dist) / radius;
+            if (!ENTITY.isEmpty() && ENTITY.invoker().handle(world, e, x, y, z, dist, radius, (float) damage)) continue;
             if (e instanceof LivingEntity living && living.isAlive()) {
                 doKnockback = EntityDamageUtil.attackEntityFromNT(living, source, (float) damage, true, true, 0, 100F, 0);
                 // 1.7:88 gores only what the blast KILLED; balefire/TOM re-damage every tick
@@ -319,8 +335,23 @@ public final class ExplosionNukeGeneric {
         return 250;
     }
 
+    @FunctionalInterface
+    public interface EmpBlast {
+        /** True takes the whole blast over: HBM drains and scraps nothing. */
+        boolean claim(Level level, Protection.Source source, BlockPos center, int radius);
+    }
+
+    /** The first claiming listener replaces {@link #empBlast}. */
+    public static final Hook<EmpBlast> EMP_BLAST = Hook.of(listeners -> (level, source, center, radius) -> {
+        for (EmpBlast listener : listeners) {
+            if (listener.claim(level, source, center, radius)) return true;
+        }
+        return false;
+    });
+
     public static void empBlast(Level world, Protection.Source source, BlockPos center, int bombStartStrength) {
         if (world.isClientSide()) return;
+        if (!EMP_BLAST.isEmpty() && EMP_BLAST.invoker().claim(world, source, center, bombStartStrength)) return;
         int radius = bombStartStrength;
         int threshold = radius * radius / 2;
         Protection.Gate gate = Protection.gate(world, source, Protection.Cause.EXPLOSION);

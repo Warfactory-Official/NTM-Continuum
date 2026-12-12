@@ -143,7 +143,7 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
 
     private int loadFromStack(ItemStack stack, ItemStack source, int loadLimit, boolean infinite) {
         BulletConfig config = getAmount(stack, null) == 0 ? acceptedConfig(source) : getType(stack, null);
-        if (config == null || config.ammoItem() != source.getItem()) return 0;
+        if (config == null || !config.matchesAmmo(source)) return 0;
         if (getAmount(stack, null) == 0) setType(stack, config);
         int wantsToLoad = (int) Math.ceil((double) (getCapacity(stack) - getAmount(stack, null))
                 / config.ammoReloadCount);
@@ -154,7 +154,7 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
     }
 
     private BulletConfig acceptedConfig(ItemStack source) {
-        for (BulletConfig config : acceptedBullets) if (config.ammoItem() == source.getItem()) return config;
+        for (BulletConfig config : acceptedBullets) if (config.matchesAmmo(source)) return config;
         return null;
     }
 
@@ -166,14 +166,14 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
             ItemStack slot = inventory.getItem(i);
             if (slot.isEmpty()) continue;
             BulletConfig direct = getAmount(stack, null) == 0 ? acceptedConfig(slot) : getType(stack, null);
-            if (direct != null && direct.ammoItem() == slot.getItem()) return direct;
+            if (direct != null && direct.matchesAmmo(slot)) return direct;
             if (slot.getItem() instanceof ItemAmmoBag) {
                 ItemAmmoBag.InventoryAmmoBag contents = new ItemAmmoBag.InventoryAmmoBag(slot);
                 for (int j = 0; j < contents.getSlots(); j++) {
                     ItemStack nested = contents.getStackInSlot(j);
                     if (nested.isEmpty()) continue;
                     BulletConfig config = getAmount(stack, null) == 0 ? acceptedConfig(nested) : getType(stack, null);
-                    if (config != null && config.ammoItem() == nested.getItem()) return config;
+                    if (config != null && config.matchesAmmo(nested)) return config;
                 }
             }
         }

@@ -17,4 +17,6 @@ public class DropChanceMutatorStandard implements IDropChanceMutator {
     public float mutateDropChance(ExplosionVNT explosion, Block block, int x, int y, int z, float dropChance) {
         return this.chance;
     }
+
+    public float chance() { return chance; }
 }

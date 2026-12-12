@@ -1,5 +1,6 @@
 package com.hbm.world.feature;
 
+import com.hbm.entity.mob.glyphid.EntityGlyphid;
 import com.hbm.config.MobConfig;
 import com.hbm.itempool.ItemPools;
 import com.hbm.world.gen.ConfigPlacement;
@@ -47,6 +48,7 @@ public class GlyphidHiveFeature extends Feature<GlyphidHiveFeature.Config> {
     public boolean place(FeaturePlaceContext<Config> context) {
         if (!MobConfig.enableHives || ConfigPlacement.value(WorldgenKeys.HIVE_SPAWN) <= 0) return false;
         WorldGenLevel level = context.level();
+        if (!EntityGlyphid.spawns(level.getLevel(), context.origin())) return false;
         // 1.7 HbmWorldGen enableDungeons (config 2 = the world's Generate Structures option)
         if (!DungeonBlockFeature.dungeonsEnabled(level)) return false;
         Config c = context.config();

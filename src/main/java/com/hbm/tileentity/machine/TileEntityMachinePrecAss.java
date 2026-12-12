@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.Tags;
@@ -44,7 +45,7 @@ import com.hbm.tileentity.TilePortShapes;
 
 /** Precision assembler tile entity, ported from the old four-striker machine. */
 public class TileEntityMachinePrecAss extends TileEntityMachineBase implements MenuProvider,
-        IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider {
+        IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider, ModuleMachineBase.Holder {
 
     private static final int[] IO_SLOTS = {
             4, 5, 6, 7, 8, 9, 10, 11, 12,
@@ -330,5 +331,10 @@ public class TileEntityMachinePrecAss extends TileEntityMachineBase implements M
         power = input.getLongOr("power", 0L);
         maxPower = input.getLongOr("maxPower", 100_000L);
         assemblerModule.load(input);
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {assemblerModule};
     }
 }

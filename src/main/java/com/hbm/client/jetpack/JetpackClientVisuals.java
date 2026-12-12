@@ -409,11 +409,11 @@ public final class JetpackClientVisuals {
 
     public static void submitStandard(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts,
             String kind) {
-        JetpackWornModels.standard().submit(pose, sink, light, parts.body(), JetpackWornModels.pack(kind));
+        JetpackWornModels.standard().submit(pose, sink, light, parts, JetpackWornModels.pack(kind));
     }
 
     public static void submitBJ(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
-        JetpackWornModels.bj().submit(pose, sink, light, parts.body());
+        JetpackWornModels.bj().submit(pose, sink, light, parts);
     }
 
     /**
@@ -445,7 +445,7 @@ public final class JetpackClientVisuals {
                 trail = 20F;
             }
         }
-        JetpackWornModels.wings().submit(pose, sink, light, parts.body(), null, sweep, trail);
+        JetpackWornModels.wings().submit(pose, sink, light, parts, null, sweep, trail);
     }
 
     /**
@@ -462,7 +462,7 @@ public final class JetpackClientVisuals {
             sweep = 20F;
             trail = 160F;
         }
-        JetpackWornModels.wings().submit(pose, sink, light, parts.body(), skin, sweep, trail);
+        JetpackWornModels.wings().submit(pose, sink, light, parts, skin, sweep, trail);
     }
 
     /**

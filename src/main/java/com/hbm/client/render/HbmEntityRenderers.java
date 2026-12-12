@@ -69,7 +69,7 @@ public final class HbmEntityRenderers {
         // The per-ammo LegoClient styles are resolved by the client-owned ID registry.
         regGem(sink, ModEntities.BULLET_MK4.get(), BulletProjectileRenderer::new);
         regGem(sink, ModEntities.BULLET_MK4_CL.get(), BulletProjectileRenderer::new);
-        regGem(sink, ModEntities.CHEMICAL.get(), ChemicalProjectileRenderer::new);
+        regGem(sink, ModEntities.CHEMICAL.get(), ChemicalProjectileRenderer::chemical);
         sink.register(ModEntities.BEAM_BOMB.get(), RenderBeamBomb::new);
         regGem(sink, ModEntities.BEAM_MK4.get(), BeamProjectileRenderer::new);
         regGem(sink, ModEntities.COIN.get(), CoinProjectileRenderer::new);

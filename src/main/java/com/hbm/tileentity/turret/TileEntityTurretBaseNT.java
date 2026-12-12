@@ -34,6 +34,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -45,6 +47,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffects;
+import dev.golem.core.hook.Hook;
+import dev.golem.core.hook.Verdict;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -135,7 +139,14 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
 
     protected abstract @Nullable List<BulletConfig> getAmmoList();
 
+    /** First thing each server tick; true = a listener replaced the turret (block gone), tick skipped. */
+    public static final Hook<Predicate<TileEntityTurretBaseNT>> REPLACE = Hook.of(listeners -> turret -> {
+        for (Predicate<TileEntityTurretBaseNT> l : listeners) if (l.test(turret)) return true;
+        return false;
+    });
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityTurretBaseNT turret) {
+        if (!REPLACE.isEmpty() && REPLACE.invoker().test(turret)) return;
         turret.tickServer();
     }
 
@@ -234,7 +245,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(pos, pos).inflate(range))) {
             double dist = getEntityPos(entity).subtract(pos).length();
             if (dist > range) continue;
-            if (!entityAcceptableTarget(entity)) continue;
+            if (!acceptsTarget(entity)) continue;
             if (!entityInLOS(entity)) continue;
 
             if (dist < closest) {
@@ -266,10 +277,29 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         return SubLevels.velocity(level, Vec3.atCenterOf(worldPosition));
     }
 
-    /** Adds a projectile fired from the turret, carrying the velocity of the sub-level the turret stands on. */
+    /** Told of every projectile a turret fires, before it enters the world. */
+    public static final Hook<BiConsumer<TileEntityTurretBaseNT, Entity>> FIRED = Hook.notifying();
+
     protected void fire(Entity projectile) {
         if (onSubLevel()) projectile.setDeltaMovement(projectile.getDeltaMovement().add(platformVelocity()));
+        for (BiConsumer<TileEntityTurretBaseNT, Entity> listener : FIRED) listener.accept(this, projectile);
         level.addFreshEntity(projectile);
+    }
+
+    @FunctionalInterface
+    public interface Strike {
+        /** @return true = damage applied by the listener */
+        boolean strike(TileEntityTurretBaseNT turret, Entity target, float amount);
+    }
+
+    /** Hit-scan damage about to land (no projectile, so {@link #FIRED} never sees it); first listener returning true applies it. */
+    public static final Hook<Strike> STRUCK = Hook.of(listeners -> (turret, target, amount) -> {
+        for (Strike l : listeners) if (l.strike(turret, target, amount)) return true;
+        return false;
+    });
+
+    protected final boolean struck(Entity target, float amount) {
+        return !STRUCK.isEmpty() && STRUCK.invoker().strike(this, target, amount);
     }
 
     public void turnTowards(Vec3 ent) {
@@ -361,6 +391,23 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
 
     protected boolean isObstructedOpaque(Vec3 from, Vec3 to) {
         return Raycasts.isObstructed(level, from, to, null);
+    }
+
+    @FunctionalInterface
+    public interface TargetVerdict {
+        Verdict judge(TileEntityTurretBaseNT turret, Entity entity);
+    }
+
+    /** Asked before {@link #entityAcceptableTarget}: the first non-{@code PASS} verdict decides ({@code ALLOW} accepts, {@code DENY} refuses). */
+    public static final Hook<TargetVerdict> TARGET = Hook.of(listeners -> (turret, entity) -> Verdict.first(listeners, l -> l.judge(turret, entity)));
+
+    /** {@link #entityAcceptableTarget} behind the {@link #TARGET} hook; every target selection goes through here. */
+    public final boolean acceptsTarget(Entity e) {
+        if (!TARGET.isEmpty()) {
+            Verdict verdict = TARGET.invoker().judge(this, e);
+            if (verdict != Verdict.PASS) return verdict == Verdict.ALLOW;
+        }
+        return entityAcceptableTarget(e);
     }
 
     public boolean entityAcceptableTarget(Entity e) {

@@ -37,7 +37,8 @@ public class EntityBulletBaseMK4CL extends EntityBulletBaseMK4 implements IChunk
         var offset = new Vec3(sideOffset, heightOffset, frontOffset)
                 .xRot(-pitch * ((float) Math.PI / 180F))
                 .yRot(-yaw * ((float) Math.PI / 180F));
-        setPos(shooter.getX() + offset.x, shooter.getEyeY() + offset.y, shooter.getZ() + offset.z);
+        Vec3 eye = shooter.getEyePosition();
+        setPos(eye.x + offset.x, eye.y + offset.y, eye.z + offset.z);
 
         double x = -Math.sin(yaw * Math.PI / 180D) * Math.cos(pitch * Math.PI / 180D);
         double z = Math.cos(yaw * Math.PI / 180D) * Math.cos(pitch * Math.PI / 180D);

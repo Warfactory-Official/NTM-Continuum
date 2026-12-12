@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine.fusion;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.api.data.MachinePartDataMaps;
 import com.hbm.capability.MachineCaps;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
@@ -51,7 +52,7 @@ import com.hbm.tileentity.TilePort.PortDef;
 /** Functional plasma-forge controller: plasma receiver/provider, item processing and one fluid inlet. */
 public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardReceiverMK2, IFusionPowerReceiver,
-        IControlReceiver, WorldlyContainer, IRORValueProvider {
+        IControlReceiver, WorldlyContainer, IRORValueProvider, ModuleMachineBase.Holder {
 
     private static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 
@@ -429,5 +430,10 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
     /** Where this forge's outgoing beam lands, one further out than its node. */
     private static BlockPos beam(BlockPos pos, ForgeDirection side) {
         return pos.offset(side.offsetX * 6, 2, side.offsetZ * 6);
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {plasmaModule};
     }
 }

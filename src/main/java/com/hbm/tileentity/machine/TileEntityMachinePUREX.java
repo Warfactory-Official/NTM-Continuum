@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import dev.golem.core.data.Tags;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.fluidmk2.IFluidStandardTransceiverMK2;
@@ -65,7 +66,7 @@ import com.hbm.tileentity.TilePortShapes;
  */
 public class TileEntityMachinePUREX extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver,
-        IUpgradeInfoProvider, WorldlyContainer, IRORValueProvider {
+        IUpgradeInfoProvider, WorldlyContainer, IRORValueProvider, ModuleMachineBase.Holder {
 
     /** Slots automation may touch: the three item inputs and the six outputs. */
     private static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9, 10, 11, 12};
@@ -299,5 +300,10 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase
         outputTanks[0].readFromNBT(input, "o0");
         power = input.getLongOr("power", 0L); maxPower = input.getLongOr("maxPower", BASE_MAX_POWER);
         purexModule.load(input);
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {purexModule};
     }
 }

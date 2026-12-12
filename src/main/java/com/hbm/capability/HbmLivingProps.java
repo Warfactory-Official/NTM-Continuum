@@ -10,6 +10,7 @@ import dev.golem.core.data.EntityData;
 import dev.golem.core.net.GolemNetwork;
 import dev.golem.core.world.Compat;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.ChatFormatting;
 
 import com.hbm.Constants;
@@ -56,14 +57,22 @@ public class HbmLivingProps {
         return DATA.get(entity);
     }
 
+    private static volatile LivingDoseStore doseStore = LivingDoseStore.HBM;
+
+    /** Replaces where rads, radEnv, radBuf, digamma, asbestos, blacklung and contamination live. */
+    public static void installDoseStore(LivingDoseStore store) {
+        if (doseStore != LivingDoseStore.HBM) throw new IllegalStateException("A dose store is already installed");
+        doseStore = Objects.requireNonNull(store);
+    }
+
     /// RADIATION ///
     public static double getRadiation(LivingEntity entity) {
         if (!RadiationConfig.enableContamination) return 0;
-        return getData(entity).getRads();
+        return doseStore.rads(entity);
     }
 
     public static void setRadiation(LivingEntity entity, double rad) {
-        if (RadiationConfig.enableContamination) getData(entity).setRads(rad);
+        if (RadiationConfig.enableContamination) doseStore.setRads(entity, rad);
     }
 
     public static void incrementRadiation(LivingEntity entity, double rad) {
@@ -94,30 +103,30 @@ public class HbmLivingProps {
 
     /// RAD ENV ///
     public static double getRadEnv(LivingEntity entity) {
-        return getData(entity).getRadsEnv();
+        return doseStore.radEnv(entity);
     }
 
     public static void setRadEnv(LivingEntity entity, double rad) {
-        getData(entity).setRadsEnv(rad);
+        doseStore.setRadEnv(entity, rad);
     }
 
     /// RAD BUF ///
     public static double getRadBuf(LivingEntity entity) {
-        return getData(entity).getRadBuf();
+        return doseStore.radBuf(entity);
     }
 
     public static void setRadBuf(LivingEntity entity, double rad) {
-        getData(entity).setRadBuf(rad);
+        doseStore.setRadBuf(entity, rad);
     }
 
     /// DIGAMMA ///
     public static double getDigamma(LivingEntity entity) {
-        return getData(entity).getDigamma();
+        return doseStore.digamma(entity);
     }
 
     public static void setDigamma(LivingEntity entity, double digamma) {
 
-        getData(entity).setDigamma(digamma);
+        doseStore.setDigamma(entity, digamma);
 
         // max health *= 0.5^digamma (the modifier value is the delta, ADD_MULTIPLIED_TOTAL)
         double healthMod = Math.pow(0.5, digamma) - 1D;
@@ -166,16 +175,15 @@ public class HbmLivingProps {
     /// ASBESTOS ///
     public static int getAsbestos(LivingEntity entity) {
         if (RadiationConfig.disableAsbestos) return 0;
-        return getData(entity).getAsbestos();
+        return doseStore.asbestos(entity);
     }
 
     public static void setAsbestos(LivingEntity entity, int asbestos) {
         if (RadiationConfig.disableAsbestos) return;
-        EntityHbmProps props = getData(entity);
-        props.setAsbestos(asbestos);
+        doseStore.setAsbestos(entity, asbestos);
 
         if (asbestos >= EntityHbmProps.MAX_ASBESTOS && entity.level() instanceof ServerLevel serverLevel) {
-            props.setAsbestos(0);
+            doseStore.setAsbestos(entity, 0);
             Compat.hurt(entity, serverLevel, ModDamageSources.asbestos(serverLevel), 1000);
         }
     }
@@ -245,22 +253,21 @@ public class HbmLivingProps {
     }
 
     public static void addCont(LivingEntity entity, ContaminationEffect cont) {
-        getData(entity).getContaminationEffectList().add(cont);
+        doseStore.contamination(entity).add(cont);
     }
 
     /// BLACK LUNG DISEASE ///
     public static int getBlackLung(LivingEntity entity) {
         if (RadiationConfig.disableCoal) return 0;
-        return getData(entity).getBlacklung();
+        return doseStore.blackLung(entity);
     }
 
     public static void setBlackLung(LivingEntity entity, int blacklung) {
         if (RadiationConfig.disableCoal) return;
-        EntityHbmProps props = getData(entity);
-        props.setBlacklung(blacklung);
+        doseStore.setBlackLung(entity, blacklung);
 
         if (blacklung >= EntityHbmProps.MAX_BLACKLUNG && entity.level() instanceof ServerLevel serverLevel) {
-            props.setBlacklung(0);
+            doseStore.setBlackLung(entity, 0);
             Compat.hurt(entity, serverLevel, ModDamageSources.blacklung(serverLevel), 1000);
         }
     }
@@ -282,7 +289,7 @@ public class HbmLivingProps {
     }
 
     public static List<ContaminationEffect> getCont(LivingEntity e) {
-        return getData(e).getContaminationEffectList();
+        return doseStore.contamination(e);
     }
 
     /// OIL ///

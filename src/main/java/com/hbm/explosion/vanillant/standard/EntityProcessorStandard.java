@@ -14,6 +14,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 @Deprecated
@@ -119,4 +120,8 @@ public class EntityProcessorStandard implements IEntityProcessor {
         this.allowSelfDamage = true;
         return this;
     }
+
+    public @Nullable IEntityRangeMutator range() { return range; }
+    public @Nullable ICustomDamageHandler damage() { return damage; }
+    public boolean allowsSelfDamage() { return allowSelfDamage; }
 }

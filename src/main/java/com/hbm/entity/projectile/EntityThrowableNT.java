@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.api.entity.ProjectileHits;
 import java.util.UUID;
 import com.hbm.util.Owners;
 import dev.golem.core.data.Tags;
@@ -270,9 +271,9 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
         List<EntityHitResult> hits = new ArrayList<>();
         for (Entity entity : level().getEntities(this, getBoundingBox().expandTowards(to.subtract(from))
                 .inflate(1.0D))) {
-            if (!entity.isPickable() || !entity.isAlive()) continue;
+            if (!ProjectileHits.shootable(entity) || !entity.isAlive()) continue;
             if (entity == this.thrower && this.ticksInAir < selfDamageDelay()) continue;
-            entity.getBoundingBox().inflate(0.3D).clip(from, to)
+            ProjectileHits.clip(this, entity, 0.3D, from, to)
                     .ifPresent(where -> hits.add(new EntityHitResult(entity, where)));
         }
         hits.sort((a, b) -> Double.compare(a.getLocation().distanceToSqr(from),

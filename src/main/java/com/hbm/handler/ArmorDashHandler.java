@@ -71,10 +71,8 @@ public final class ArmorDashHandler {
         int armorDashCount = 0;
         int armorModDashCount = 0;
 
-        if (ArmorFSB.hasFSBArmor(player)) {
-            ArmorFSB chestplate = ArmorFSB.chestplate(player);
-            if (chestplate != null) armorDashCount = chestplate.dashCount;
-        }
+        ArmorFSB set = ArmorFSB.worn(player, true);
+        if (set != null) armorDashCount = set.dashCount;
 
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
                 EquipmentSlot.HEAD}) {

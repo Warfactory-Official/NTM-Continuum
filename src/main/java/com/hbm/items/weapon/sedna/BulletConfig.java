@@ -8,6 +8,7 @@ import com.hbm.lib.ModDamageSources.DamageClass;
 import com.hbm.particle.SpentCasing;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -59,6 +60,8 @@ public class BulletConfig {
      * ResourceKey[minecraft:item …]".
      */
     public Supplier<Item> ammo;
+    /** Replaces item identity in {@link #matchesAmmo}; null = identity with {@link #ammoItem()}. Never sees an empty stack. */
+    public Predicate<ItemStack> ammoTest;
     /** Spent casing item and the number of shots represented by one casing drop. */
     public ItemStack casingItem;
     private Supplier<ItemStack> casingSupplier;
@@ -155,6 +158,7 @@ public class BulletConfig {
     public BulletConfig setOnRicochet(BiConsumer<EntityBulletBaseMK4, HitResult> lambda) { this.onRicochet = lambda; return this; }
     public BulletConfig setOnImpact(BiConsumer<EntityBulletBaseMK4, HitResult> lambda) { this.onImpact = lambda; return this; }
     public BulletConfig setOnBeamImpact(BiConsumer<EntityBulletBeamBase, HitResult> lambda) { this.onImpactBeam = lambda; return this; }
+    public BulletConfig setAmmoTest(Predicate<ItemStack> test) { this.ammoTest = test; return this; }
     public BulletConfig setOnEntityHit(BiConsumer<EntityBulletBaseMK4, HitResult> lambda) { this.onEntityHit = lambda; return this; }
 
     /**
@@ -163,7 +167,7 @@ public class BulletConfig {
      */
     public BulletConfig copy() {
         BulletConfig c = new BulletConfig();
-        c.ammo = ammo; c.casingItem = casingItem; c.casingSupplier = casingSupplier; c.casingAmount = casingAmount;
+        c.ammo = ammo; c.ammoTest = ammoTest; c.casingItem = casingItem; c.casingSupplier = casingSupplier; c.casingAmount = casingAmount;
         c.casingProfile = casingProfile; c.casing = casing; c.ammoReloadCount = ammoReloadCount;
         c.velocity = velocity; c.spread = spread; c.wear = wear; c.projectilesMin = projectilesMin;
         c.projectilesMax = projectilesMax; c.pType = pType; c.damageMult = damageMult;
@@ -187,7 +191,8 @@ public class BulletConfig {
      * {@code ComparableStack}; here each variant is its own item, so item identity is the whole test.
      */
     public boolean matchesAmmo(ItemStack slot) {
-        return !slot.isEmpty() && slot.getItem() == ammoItem();
+        if (slot.isEmpty()) return false;
+        return ammoTest == null ? slot.getItem() == ammoItem() : ammoTest.test(slot);
     }
 
     /** One round of this type, for tooltips and the ammo HUD. */

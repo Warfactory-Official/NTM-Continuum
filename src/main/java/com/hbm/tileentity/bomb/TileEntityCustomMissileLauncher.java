@@ -32,6 +32,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
+import dev.golem.core.hook.Hook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -176,6 +177,22 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
         }
     }
 
+    @FunctionalInterface
+    public interface CustomMissileOverride {
+        /** The entity to launch for the custom missile {@code stack} instead of HBM's, or null for HBM's. */
+        @Nullable Entity create(TileEntityCustomMissileLauncher launcher, ItemStack stack, @Nullable MissileStruct struct,
+                                Vec3 spawn, int targetX, int targetZ);
+    }
+
+    /** Lets another mod build the entity for a custom missile. The first non-null answer wins. */
+    public static final Hook<CustomMissileOverride> CUSTOM_MISSILE_OVERRIDE = Hook.of(listeners -> (launcher, stack, struct, spawn, targetX, targetZ) -> {
+        for (CustomMissileOverride listener : listeners) {
+            Entity entity = listener.create(launcher, stack, struct, spawn, targetX, targetZ);
+            if (entity != null) return entity;
+        }
+        return null;
+    });
+
     public void launchTo(int tX, int tZ) {
         level.playSound(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                 ModSounds.MISSILE_TAKEOFF.get(), SoundSource.BLOCKS, 10.0F, 1.0F);
@@ -199,6 +216,19 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
         Vec3 target = new Vec3((x - tX) * c * f, 0, (z - tZ) * c * f);
         // 1.7 Vec3.rotateAroundY takes radians; upstream fed it nextFloat() * 360 anyway.
         target = target.yRot(level.getRandom().nextFloat() * 360);
+
+        if (!CUSTOM_MISSILE_OVERRIDE.isEmpty()) {
+            int overrideX = tX + (int) target.x, overrideZ = tZ + (int) target.z;
+            Entity override = CUSTOM_MISSILE_OVERRIDE.invoker().create(this, missileStack, struct, spawn, overrideX, overrideZ);
+            if (override != null) {
+                level.addFreshEntity(Owners.give(override, placer()));
+                HbmEvents.missileLaunched(level, worldPosition, override, overrideX, overrideZ, null);
+                subtractFuel();
+                inventory.setStackInSlot(SLOT_MISSILE, ItemStack.EMPTY);
+                setChanged();
+                return;
+            }
+        }
 
         ItemCustomMissile.Parts parts = ItemCustomMissile.parts(missileStack);
         EntityMissileCustom missile = new EntityMissileCustom(level, (float) spawn.x, (float) spawn.y, (float) spawn.z,

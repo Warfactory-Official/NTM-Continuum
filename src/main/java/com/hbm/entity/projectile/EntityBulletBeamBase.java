@@ -1,5 +1,6 @@
 package com.hbm.entity.projectile;
 
+import com.hbm.api.entity.ProjectileHits;
 import java.util.UUID;
 import com.hbm.util.HitscanUtil;
 import com.hbm.util.Owners;
@@ -93,7 +94,8 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         Vec3 offset = new Vec3(sideOffset, heightOffset, frontOffset)
                 .xRot(-pitch * ((float) Math.PI / 180F))
                 .yRot(-yaw * ((float) Math.PI / 180F));
-        setPos(shooter.getX() + offset.x, shooter.getEyeY() + offset.y, shooter.getZ() + offset.z);
+        Vec3 eye = shooter.getEyePosition();
+        setPos(eye.x + offset.x, eye.y + offset.y, eye.z + offset.z);
 
         Vec3 direction = directionFromRotations(yaw, pitch).scale(DEFAULT_BEAM_RANGE);
         headingX = direction.x;
@@ -264,7 +266,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         double distance = Double.MAX_VALUE;
         for (Entity entity : level().getEntities(this, new AABB(from, to).inflate(1D),
                 candidate -> candidate instanceof EntityCoin && candidate.isAlive())) {
-            Vec3 location = entity.getBoundingBox().inflate(0.3D).clip(from, to).orElse(null);
+            Vec3 location = ProjectileHits.clip(this, entity, 0.3D, from, to).orElse(null);
             if (location == null) continue;
             double candidateDistance = from.distanceToSqr(location);
             if (candidateDistance < distance) {
@@ -335,9 +337,9 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
     private List<EntityHitResult> entityHits(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         AABB search = new AABB(from, to).inflate(1D);
-        for (Entity entity : level().getEntities(this, search, candidate -> candidate.isPickable()
+        for (Entity entity : level().getEntities(this, search, candidate -> ProjectileHits.shootable(candidate)
                 && candidate != thrower && candidate.isAlive())) {
-            entity.getBoundingBox().inflate(0.3D).clip(from, to)
+            ProjectileHits.clip(this, entity, 0.3D, from, to)
                     .ifPresent(location -> hits.add(new EntityHitResult(entity, location)));
         }
         hits.sort(Comparator.comparingDouble(hit -> hit.getLocation().distanceToSqr(from)));

@@ -78,8 +78,8 @@ public class TileEntityTurretHowardDamaged extends TileEntityTurretHoward {
         spawnCasing();
 
         if (level.getRandom().nextInt(100) + 1 <= WeaponConfig.ciwsHitrate * 0.5D && target != null) {
-            EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.shrapnel(level),
-                    getBaseDamage() + level.getRandom().nextInt(2));
+            float damage = getBaseDamage() + level.getRandom().nextInt(2);
+            if (!struck(target, damage)) EntityDamageUtil.attackEntityFromIgnoreIFrame(target, ModDamageSources.shrapnel(level), damage);
         }
 
         muzzleFlash(barrelTip().add(alongBarrel(0, 0.25, 0)), 1.5F, 1);

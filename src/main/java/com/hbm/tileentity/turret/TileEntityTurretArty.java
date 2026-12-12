@@ -213,7 +213,7 @@ public class TileEntityTurretArty extends TileEntityTurretBaseArtillery {
         // Only the lobbed shots announce themselves; a flat cannon round arrives before the sound would.
         if (mode != MODE_CANNON) shell.setWhistle(true);
 
-        level.addFreshEntity(shell);
+        fire(shell);
         casingDelay = casingDelay();
     }
 

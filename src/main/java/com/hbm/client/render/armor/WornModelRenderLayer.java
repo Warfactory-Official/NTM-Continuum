@@ -6,11 +6,14 @@ import com.hbm.items.armor.IWornModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.golem.core.Ids;
+import dev.golem.core.render.BodyAnimations;
+import dev.golem.core.render.BodyAnimations.Bone;
 import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.CompatHumanoidLayer;
 import dev.golem.core.render.CompatRenderTypes;
 import dev.golem.core.render.HumanoidPose;
 import dev.golem.core.render.ModelParts;
+import dev.golem.core.render.Poses;
 import dev.golem.core.render.SubmitSink;
 import dev.golem.core.render.Worn;
 import dev.golem.core.world.ArmorSlot;
@@ -19,6 +22,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 /**
  * The worn bodies of the plain model helmets ({@link IWornModel}), which {@link ArmorRenderLayer} does not see
@@ -45,6 +50,7 @@ public class WornModelRenderLayer extends CompatHumanoidLayer {
         if (parts.invisible) return;
         ItemStack head = worn.get(ArmorSlot.HELMET);
         if (!(head.getItem() instanceof IWornModel model)) return;
+        if (!ArmorRenderer.draws(parts.player(), ArmorSlot.HELMET, model.wornModel())) return;
 
         if ("goggles".equals(model.wornModel())) {
             goggles(pose, sink, light, parts);
@@ -64,14 +70,25 @@ public class WornModelRenderLayer extends CompatHumanoidLayer {
         pose.popPose();
     }
 
+    /** The head's X/Y point, yaw and pitch, as the 1.7 worn models copied them; a posing mod's head frame instead. */
+    static void copyHead(PoseStack pose, HumanoidPose parts) {
+        Matrix4fc frame = BodyAnimations.frame(parts, Bone.HEAD);
+        if (frame != null) {
+            Poses.mulPose(pose, new Matrix4f(frame));
+            return;
+        }
+        ModelPart head = parts.head();
+        pose.translate(head.x / 16F, head.y / 16F, 0F);
+        pose.mulPose(Axis.YP.rotation(head.yRot));
+        pose.mulPose(Axis.XP.rotation(head.xRot));
+    }
+
     /** ModelGoggles.render: google copies the head's X/Y point, yaw and pitch; scale 1/16. */
     private static void goggles(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
         ModelPart head = parts.head();
         if (!head.visible) return;
         pose.pushPose();
-        pose.translate(head.x / 16F, head.y / 16F, 0F);
-        pose.mulPose(Axis.YP.rotation(head.yRot));
-        pose.mulPose(Axis.XP.rotation(head.xRot));
+        copyHead(pose, parts);
         ModelParts.submit(sink, pose, CompatRenderTypes.entityCutoutNoCull(GOGGLES), ModelGoggles.GOOGLE, light,
                 OverlayTexture.NO_OVERLAY);
         pose.popPose();

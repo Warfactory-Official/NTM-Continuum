@@ -48,6 +48,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -120,7 +121,7 @@ public class EntityChemical extends EntityThrowableNT {
         }
 
         if (level().isClientSide()) {
-            ChemicalClientEffects.tick(this);
+            ChemicalClientEffects.tick(this, getFluid());
         } else if (FluidTraitSimple.isGaseousAny(getFluid())) {
             double intensity = 1D - (double) tickCount / (double) getMaxAge();
             List<Entity> affected = level().getEntities(this,
@@ -133,7 +134,11 @@ public class EntityChemical extends EntityThrowableNT {
 
     /** 1.7: only GAS has 0.95; GASFLAME falls through to the 0.99 default. */
     @Override public float getAirDrag() {
-        return switch (style()) {
+        return airDrag(style());
+    }
+
+    public static float airDrag(ChemicalStyle style) {
+        return switch (style) {
             case GAS -> 0.95F;
             case AMAT, LIGHTNING -> 1F;
             default -> 0.99F;
@@ -142,14 +147,22 @@ public class EntityChemical extends EntityThrowableNT {
 
     /** 1.7: AMAT, LIGHTNING and GAS keep full speed in water; everything else, GASFLAME included, gets 0.8. */
     @Override public float getWaterDrag() {
-        return switch (style()) {
+        return waterDrag(style());
+    }
+
+    public static float waterDrag(ChemicalStyle style) {
+        return switch (style) {
             case GAS, AMAT, LIGHTNING -> 1F;
             default -> 0.8F;
         };
     }
 
     @Override public double getGravityVelocity() {
-        return switch (style()) {
+        return gravity(style());
+    }
+
+    public static float gravity(ChemicalStyle style) {
+        return switch (style) {
             case AMAT, LIGHTNING, GAS -> 0F;
             case GASFLAME -> -0.01F;
             default -> 0.03F;
@@ -157,7 +170,11 @@ public class EntityChemical extends EntityThrowableNT {
     }
 
     public int getMaxAge() {
-        return switch (style()) {
+        return maxAge(style());
+    }
+
+    public static int maxAge(ChemicalStyle style) {
+        return switch (style) {
             case AMAT -> 100;
             case LIGHTNING -> 5;
             case BURNING -> 600;
@@ -207,13 +224,19 @@ public class EntityChemical extends EntityThrowableNT {
 
     /** 1.7 {@code affect} (protected there); public so GameTests can apply one hit at a known intensity. */
     public void affect(Entity entity, double intensity) {
+        affect(splash(), entity, intensity);
+    }
+
+    /** {@link #affect(Entity, double)} with any carrier: another mod's spray stream. */
+    public static void affect(Splash s, Entity entity, double intensity) {
         if (!isAffected(entity)) return;
-        FluidType type = getFluid();
+        FluidType type = s.type();
+        Level level = s.carrier().level();
         LivingEntity living = entity instanceof LivingEntity value ? value : null;
-        if (style() == ChemicalStyle.LIQUID || style() == ChemicalStyle.BURNING) intensity = 1D;
-        switch (style()) {
+        if (s.style() == ChemicalStyle.LIQUID || s.style() == ChemicalStyle.BURNING) intensity = 1D;
+        switch (s.style()) {
             case AMAT -> {
-                if (level() instanceof ServerLevel server) {
+                if (level instanceof ServerLevel server) {
                     EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, ModDamageSources.radiation(server), 1F);
                     if (living != null) ContaminationUtil.contaminate(living, ContaminationUtil.HazardType.RADIATION,
                             ContaminationUtil.ContaminationType.CREATIVE, 50F * (float) intensity);
@@ -221,7 +244,7 @@ public class EntityChemical extends EntityThrowableNT {
                 if (living != null) return;
             }
             case LIGHTNING -> {
-                if (level() instanceof ServerLevel server)
+                if (level instanceof ServerLevel server)
                     EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, ModDamageSources.electricity(server), 0.5F);
                 if (living != null) {
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 9));
@@ -232,51 +255,51 @@ public class EntityChemical extends EntityThrowableNT {
             default -> { }
         }
 
-        ServerLevel server = level() instanceof ServerLevel value ? value : null;
+        ServerLevel server = level instanceof ServerLevel value ? value : null;
 
         if (type.getTemperature() >= 100) {
             // 1.7: 0.25 damage at 100 °C with one extra damage every 1000 °C, capped at 15.
             if (server != null) EntityDamageUtil.attackEntityFromIgnoreIFrame(entity,
-                    damage(server, ModDamageSources.BOIL), Math.min(0.25F + (type.getTemperature() - 100) * 0.001F, 15F));
+                    damage(s, server, ModDamageSources.BOIL), Math.min(0.25F + (type.getTemperature() - 100) * 0.001F, 15F));
             if (type.getTemperature() >= 500) Effects.ignite(entity, 10); // afterburn for 10 seconds
         }
 
         boolean delicious = type.hasTrait(FluidTraitSimple.FT_Delicious.class) && living != null;
-        if (style() == ChemicalStyle.LIQUID || style() == ChemicalStyle.GAS) {
+        if (s.style() == ChemicalStyle.LIQUID || s.style() == ChemicalStyle.GAS) {
             // 1.7 sprays cold with the BOIL source (s_boil), not the cryolator's: kept as written.
             if (type.getTemperature() < -20 && living != null && server != null) {
-                EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, damage(server, ModDamageSources.BOIL),
+                EntityDamageUtil.attackEntityFromIgnoreIFrame(entity, damage(s, server, ModDamageSources.BOIL),
                         Math.min(0.25F + (-type.getTemperature()) * 0.01F, 2F));
             }
             // 1.7 heals in its LIQUID|GAS branch and again in its LIQUID branch, so a delicious liquid heals twice.
             if (delicious && living.isAlive()) living.heal(2F * (float) intensity);
         }
-        if (style() == ChemicalStyle.LIQUID && FluidCombustion.isFlammable(type) && living != null)
+        if (s.style() == ChemicalStyle.LIQUID && FluidCombustion.isFlammable(type) && living != null)
             HbmLivingProps.setOil(living, 300); // doused in oil for 15 seconds
-        if (delicious && style() == ChemicalStyle.LIQUID && living.isAlive()) living.heal(2F * (float) intensity);
-        if (isExtinguishing() && server != null) entity.clearFire();
+        if (delicious && s.style() == ChemicalStyle.LIQUID && living.isAlive()) living.heal(2F * (float) intensity);
+        if (isExtinguishing(type) && server != null) entity.clearFire();
 
-        if (style() == ChemicalStyle.BURNING) {
+        if (s.style() == ChemicalStyle.BURNING) {
             FluidCombustion.Combustible combustible = FluidCombustion.getCombustible(type);
             if (server != null) EntityDamageUtil.attackEntityFromIgnoreIFrame(entity,
-                    damage(server, ModDamageSources.FLAMETHROWER),
+                    damage(s, server, ModDamageSources.FLAMETHROWER),
                     0.2F + (combustible != null ? Math.min(combustible.energyPerBucket() / 100_000F, 15F) : 0F));
             Effects.ignite(entity, 5);
         }
 
-        if (style() == ChemicalStyle.GASFLAME) {
+        if (s.style() == ChemicalStyle.GASFLAME) {
             FluidCombustion.Combustible combustible = FluidCombustion.getCombustible(type);
             float heat = Math.max(FluidCombustion.isFlammable(type) ? FluidCombustion.getFlammableEnergy(type) / 50_000F : 0F,
                     combustible != null ? Math.min(combustible.energyPerBucket() / 100_000F, 15F) : 0F);
             heat *= (float) intensity;
             if (server != null) EntityDamageUtil.attackEntityFromIgnoreIFrame(entity,
-                    damage(server, ModDamageSources.FLAMETHROWER), (0.2F + heat) * (float) intensity);
+                    damage(s, server, ModDamageSources.FLAMETHROWER), (0.2F + heat) * (float) intensity);
             Effects.ignite(entity, (int) Math.ceil(5D * intensity));
         }
 
         FT_Corrosive corrosive = type.getTrait(FT_Corrosive.class);
         if (corrosive != null && living != null && server != null) {
-            EntityDamageUtil.attackEntityFromIgnoreIFrame(living, damage(server, ModDamageSources.ACID_PLAYER),
+            EntityDamageUtil.attackEntityFromIgnoreIFrame(living, damage(s, server, ModDamageSources.ACID_PLAYER),
                     corrosive.getRating() / 50F);
             ArmorUtil.damageWholeSuit(living, corrosive.getRating() / 40);
         }
@@ -291,24 +314,24 @@ public class EntityChemical extends EntityThrowableNT {
         }
 
         FT_Poison poison = type.getTrait(FT_Poison.class);
-        if (poison != null && living != null && level() instanceof ServerLevel) {
+        if (poison != null && living != null && level instanceof ServerLevel) {
             living.addEffect(new MobEffectInstance(poison.isWithering() ? MobEffects.WITHER : MobEffects.POISON,
                     (int) (5 * 20 * intensity)));
         }
 
         FT_Toxin toxin = type.getTrait(FT_Toxin.class);
-        if (toxin != null && living != null && level() instanceof ServerLevel) toxin.affect(living, intensity);
+        if (toxin != null && living != null && level instanceof ServerLevel) toxin.affect(living, intensity);
 
         FT_Pheromone pheromone = type.getTrait(FT_Pheromone.class);
-        if (pheromone != null && living != null && level() instanceof ServerLevel) applyPheromone(living, pheromone);
+        if (pheromone != null && living != null && level instanceof ServerLevel) applyPheromone(living, pheromone);
 
         // 1.7: experience juice gives a player one point (with the level-up sound) and is used up on them.
         if (type == Fluids.XPJUICE && entity instanceof Player player && server != null) {
             EnchantmentUtil.addExperience(player, 1, false);
-            discard();
+            s.consume().run();
         }
 
-        if (type == Fluids.ENDERJUICE && server != null) teleportRandomly(this, this.random, entity);
+        if (type == Fluids.ENDERJUICE && server != null) teleportRandomly(s.carrier(), s.random(), entity);
     }
 
     /** Re-seeds this spray's own random (the one {@link #teleportRandomly} draws from), for GameTests. */
@@ -317,8 +340,9 @@ public class EntityChemical extends EntityThrowableNT {
     }
 
     /** 1.7 {@code getDamage}: indirect (this spray, credited to whoever fired it) when there is a thrower. */
-    private DamageSource damage(ServerLevel server, ResourceKey<DamageType> key) {
-        return thrower != null ? ModDamageSources.source(server, key, this, thrower) : ModDamageSources.source(server, key);
+    private static DamageSource damage(Splash s, ServerLevel server, ResourceKey<DamageType> key) {
+        return s.thrower() != null ? ModDamageSources.source(server, key, s.carrier(), s.thrower())
+                : ModDamageSources.source(server, key);
     }
 
     /**
@@ -399,16 +423,21 @@ public class EntityChemical extends EntityThrowableNT {
      * Public so GameTests can drive one impact; {@link #onImpact} discards the spray afterwards.
      */
     public void blockImpact(BlockHitResult hit) {
-        Level level = level();
+        blockImpact(splash(), hit);
+    }
+
+    /** {@link #blockImpact(BlockHitResult)} with any carrier; the caller ends the carrier. */
+    public static void blockImpact(Splash s, BlockHitResult hit) {
+        Level level = s.carrier().level();
         BlockPos pos = hit.getBlockPos();
-        FluidType type = getFluid();
-        ChemicalStyle style = style();
+        FluidType type = s.type();
+        ChemicalStyle style = s.style();
         FT_VentRadiation vent = type.getTrait(FT_VentRadiation.class);
         if (vent != null) ChunkRadiationManager.proxy.incrementRad(level, pos, vent.getRadPerMB() * 5);
         if (style == ChemicalStyle.BURNING || style == ChemicalStyle.GASFLAME) {
             BlockState fire = type == Fluids.BALEFIRE ? ModBombBlocks.balefire.get().defaultBlockState()
                     : Blocks.FIRE.defaultBlockState();
-            Protection.Source source = Protection.Source.of(this);
+            Protection.Source source = Protection.Source.of(s.carrier());
             for (Direction dir : Direction.values()) {
                 BlockPos adjacent = pos.relative(dir);
                 if (level.getBlockState(adjacent).isAir()
@@ -417,7 +446,7 @@ public class EntityChemical extends EntityThrowableNT {
                 }
             }
         }
-        if (isExtinguishing()) {
+        if (isExtinguishing(type)) {
             for (Direction dir : Direction.values()) {
                 BlockPos adjacent = pos.relative(dir);
                 if (level.getBlockState(adjacent).is(Blocks.FIRE))
@@ -437,7 +466,7 @@ public class EntityChemical extends EntityThrowableNT {
             }
         }
 
-        if (type == Fluids.SEEDSLURRY) seedSlurry(level, Protection.Source.of(this), pos);
+        if (type == Fluids.SEEDSLURRY) seedSlurry(level, Protection.Source.of(s.carrier()), pos);
         if (level instanceof ServerLevel server) Environment.chemicalImpact(server, pos, type);
     }
 
@@ -486,9 +515,8 @@ public class EntityChemical extends EntityThrowableNT {
         }
     }
 
-    private boolean isExtinguishing() {
-        FluidType type = getFluid();
-        return style() == ChemicalStyle.LIQUID && type.getTemperature() < 50 && !FluidCombustion.isFlammable(type);
+    private static boolean isExtinguishing(FluidType type) {
+        return getStyleFromType(type) == ChemicalStyle.LIQUID && type.getTemperature() < 50 && !FluidCombustion.isFlammable(type);
     }
 
     @Override protected void saveData(DataOut output) {
@@ -499,6 +527,18 @@ public class EntityChemical extends EntityThrowableNT {
     @Override protected void loadData(DataIn input) {
         super.loadData(input);
         entityData.set(FLUID_TYPE, Fluids.networkId(Fluids.read(input, "fluid")));
+    }
+
+    /** One splash: {@code carrier} = direct entity of its damage; {@code consume} ends the carrier (XP juice). */
+    public record Splash(Entity carrier, @Nullable Entity thrower, FluidType type, RandomSource random,
+                         Runnable consume) {
+        public ChemicalStyle style() {
+            return getStyleFromType(type);
+        }
+    }
+
+    private Splash splash() {
+        return new Splash(this, thrower, getFluid(), random, this::discard);
     }
 
     public enum ChemicalStyle { AMAT, LIGHTNING, LIQUID, GAS, GASFLAME, BURNING, NULL }

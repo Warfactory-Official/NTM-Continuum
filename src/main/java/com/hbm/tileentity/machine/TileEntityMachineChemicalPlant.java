@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.module.machine.ModuleMachineBase;
 import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.items.ModAbilityToolItems;
 import com.hbm.util.BobMathUtil;
@@ -58,7 +59,7 @@ import com.hbm.tileentity.TilePortShapes;
  * (slots 2–3: SPEED/POWER/OVERDRIVE) use the 1.7 formulas.
  */
 public class TileEntityMachineChemicalPlant extends TileEntityMachineBase
-        implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider, IRORValueProvider, IRORInteractive {
+        implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider, IRORValueProvider, IRORInteractive, ModuleMachineBase.Holder {
 
     /** Slots a hopper/pipe may touch: the 3 item inputs + the 3 item outputs. */
     private static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9};
@@ -315,5 +316,10 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase
         power = input.getLongOr("power", 0L);
         maxPower = input.getLongOr("maxPower", 100_000L);
         chemplantModule.load(input);
+    }
+
+    @Override
+    public ModuleMachineBase[] machineModules() {
+        return new ModuleMachineBase[] {chemplantModule};
     }
 }

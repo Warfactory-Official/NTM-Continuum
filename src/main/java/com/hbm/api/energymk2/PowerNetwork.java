@@ -394,6 +394,7 @@ public final class PowerNetwork {
         }
 
         void offer(IEnergyHandlerMK2 handler, boolean provide, boolean receive) {
+            if (EnergyLocks.locked(handler)) return;
             int tier = handler.getPriority().ordinal();
 
             // 1.7 PowerNetMK2 kept providers and receivers in two lists, filled only by IEnergyProviderMK2.tryProvide

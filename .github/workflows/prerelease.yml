@@ -99,6 +99,15 @@ jobs:
         working-directory: NTM-Continuum
         run: bash ./gradlew chiseledBuild --no-daemon --stacktrace
 
+      # HBM's NeoForge nodes as <mod.version>-SNAPSHOT -> repo.warfactory.co/snapshots; Golem Core publishes its own.
+      - name: Publish snapshots
+        env:
+          CI: "false"
+          WARFACTORY_MAVEN_USER: ${{ secrets.WARFACTORY_MAVEN_USER }}
+          WARFACTORY_MAVEN_TOKEN: ${{ secrets.WARFACTORY_MAVEN_TOKEN }}
+        working-directory: NTM-Continuum
+        run: bash ./gradlew publish --no-daemon --stacktrace
+
       # Builds count from 1 for each mod.version: the next number follows the newest pre-release of the same version
       # (the last step keeps only the newest), so a version bump starts again at build 1.
       - name: Build number

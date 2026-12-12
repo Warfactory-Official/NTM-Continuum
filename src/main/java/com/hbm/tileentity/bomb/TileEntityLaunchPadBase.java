@@ -48,6 +48,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import dev.golem.core.hook.Hook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -95,6 +96,25 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
     public interface MissileFactory {
         EntityMissileBaseNT create(Level world, float x, float y, float z, int targetX, int targetZ);
     }
+
+    @FunctionalInterface
+    public interface MissileOverride {
+        /**
+         * The entity to launch instead of HBM's for {@code stack}, or null for HBM's. {@code tracking}: the entity a
+         * radar command fired at, else null.
+         */
+        @Nullable Entity create(TileEntityLaunchPadBase pad, ItemStack stack, Vec3 start, int targetX, int targetZ,
+                @Nullable Entity tracking);
+    }
+
+    /** Lets another mod build the launched entity itself. The first non-null answer wins. */
+    public static final Hook<MissileOverride> MISSILE_OVERRIDE = Hook.of(listeners -> (pad, stack, start, targetX, targetZ, tracking) -> {
+        for (MissileOverride listener : listeners) {
+            Entity entity = listener.create(pad, stack, start, targetX, targetZ, tracking);
+            if (entity != null) return entity;
+        }
+        return null;
+    });
 
     private static boolean launchablesRegistered;
 
@@ -308,6 +328,10 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
 
     /** Builds the missile entity for the loaded item, or null if that item cannot fly. */
     public @Nullable Entity instantiateMissile(int targetX, int targetZ) {
+        return instantiateMissile(targetX, targetZ, null);
+    }
+
+    public @Nullable Entity instantiateMissile(int targetX, int targetZ, @Nullable Entity tracking) {
         ItemStack stack = inventory.getStackInSlot(0);
         if (stack.isEmpty()) return null;
 
@@ -315,6 +339,10 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
         // missile's whole arc is laid out from its spawn point, so it must start where the pad is seen.
         Vec3 launch = SubLevels.toWorld(level, worldPosition.getX() + 0.5D,
                 worldPosition.getY() + getLaunchOffset(), worldPosition.getZ() + 0.5D);
+        if (!MISSILE_OVERRIDE.isEmpty()) {
+            Entity override = MISSILE_OVERRIDE.invoker().create(this, stack, launch, targetX, targetZ, tracking);
+            if (override != null) return override;
+        }
         Entity missile = createMissileEntity(level, stack.getItem(),
                 (float) launch.x, (float) launch.y, (float) launch.z, targetX, targetZ);
         if (missile == null) return null;
@@ -428,7 +456,7 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
     public BombReturnCode launchToEntity(Entity entity) {
         if (!canLaunch()) return BombReturnCode.ERROR_MISSING_COMPONENT;
 
-        Entity e = instantiateMissile((int) Math.floor(entity.getX()), (int) Math.floor(entity.getZ()));
+        Entity e = instantiateMissile((int) Math.floor(entity.getX()), (int) Math.floor(entity.getZ()), entity);
         if (e == null) return BombReturnCode.ERROR_MISSING_COMPONENT;
 
         if (e instanceof EntityMissileAntiBallistic abm) abm.tracking = entity;

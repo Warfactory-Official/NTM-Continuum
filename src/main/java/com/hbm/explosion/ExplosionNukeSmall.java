@@ -71,7 +71,7 @@ public final class ExplosionNukeSmall {
 
         // hbm-space: CelestialNukeShockHandler.trigger for a mini nuke
         if (params.miniNuke && world instanceof ServerLevel server) {
-            Environment.nuclearBlast(server, x, z, params.blastRadius);
+            Environment.nuclearBlast(server, x, y, z, params.blastRadius, 2 * (int) params.blastRadius);
         }
 
         if (params.miniNuke) {
