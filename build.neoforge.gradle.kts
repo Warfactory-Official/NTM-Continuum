@@ -553,6 +553,14 @@ apply(from = rootProject.file("../Golem-Core/gradle/mod/mixin-validation.gradle.
 
 // The uploaded jar: no GameTests or harness queries (see the script).
 apply(from = rootProject.file("../Golem-Core/gradle/mod/release-jar.gradle.kts"))
+apply(from = rootProject.file("../Golem-Core/gradle/mod/maven.gradle.kts"))
+// Jar only: the Golem Core requirement (deps.golemcore+mc) has no snapshot coordinate; consumers declare it.
+configure<PublishingExtension> {
+    publications.create<MavenPublication>("mavenJava") {
+        artifactId = "${base.archivesName.get()}-$mcVersion"
+        artifact(tasks.jar)
+    }
+}
 // Credits and links in the loader metadata, from the mod.* properties.
 apply(from = rootProject.file("../Golem-Core/gradle/mod/mod-metadata.gradle.kts"))
 // Modrinth + CurseForge upload of this node's jar; run every node with the root `publishAllMods`.

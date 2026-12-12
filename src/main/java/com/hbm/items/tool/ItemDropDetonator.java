@@ -83,7 +83,8 @@ public class ItemDropDetonator extends CompatItem {
 
         if (item.kind == Kind.DEADMAN) {
             BlockPos pos = ModDataComponents.DETONATOR_TARGET.get(stack).orElse(null);
-            if (pos != null && IBomb.at(level, pos, level.getBlockState(pos)) instanceof IBomb bomb) {
+            IBomb bomb = pos == null ? null : IBomb.at(level, pos, level.getBlockState(pos));
+            if (bomb != null) {
                 HbmEvents.detonate(bomb, level, pos, entity);
                 if (GeneralConfig.enableExtendedLogging) {
                     Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by dead man's switch!",
