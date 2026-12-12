@@ -12,10 +12,12 @@
 	],
 	"title": {
 		"en_us": "Redstone-over-Radio Graph",
-		"ru_ru": "Редстоун-по-радио график"
+		"ru_ru": "Редстоун-по-радио график",
+		"zh_cn": "无线红石信号图表面板"
 	},
 	"content": {
 		"en_us": "Aesthetic [[redstone over radio|Redstone over Radio]] receiving device, needs to be configured with a scredriver first. Can represent numeric RoR values over time using a line graph. Values are updated every half second, and the graph can log up to 15 seconds of input. Up to two graphs can be enabled using the red buttons, each graphs can receive one value over its own RoR channel. Useful for displaying values where the change over time is important, such as temperature curves.<br><br>{{Template:RoRPanels}}",
-		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР во времени с помощью линейного графика. Значения обновляются каждые полсекунды, а график может записывать до 15 секунд входных данных. С помощью красных кнопок можно активировать до двух графиков, каждый из которых может принимать одно значение по своему собственному каналу РпР. Полезно для отображения величин, где важно изменение во времени, например, кривых температуры.<br><br>{{Template:RoRPanels}}"
+		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР во времени с помощью линейного графика. Значения обновляются каждые полсекунды, а график может записывать до 15 секунд входных данных. С помощью красных кнопок можно активировать до двух графиков, каждый из которых может принимать одно значение по своему собственному каналу РпР. Полезно для отображения величин, где важно изменение во времени, например, кривых температуры.<br><br>{{Template:RoRPanels}}",
+		"zh_cn": "装饰性的[[无线红石|Redstone over Radio]]接收设备，需要先用螺丝刀进行配置。可以用折线图显示数值型无线红石信号随时间的变化。数值每半秒更新一次，图表最多可记录 15 秒的输入。可以用红色按钮启用最多两个图表，每个图表都可以通过各自的无线红石频道接收一个值。适合显示随时间变化很重要的数值，例如温度曲线。<br><br>{{Template:RoRPanels}}"
 	}
 }

@@ -12,10 +12,12 @@
 	],
 	"title": {
 		"en_us": "Redstone-over-Radio Gauge",
-		"ru_ru": "Редстоун-по-радио измеритель"
+		"ru_ru": "Редстоун-по-радио измеритель",
+		"zh_cn": "无线红石信号流量控制器面板"
 	},
 	"content": {
 		"en_us": "Aesthetic [[redstone over radio|Redstone over Radio]] receiving device, needs to be configured with a scredriver first. Can represent numeric RoR values using a gauge needle. Up to four gauges can be enabled using the red buttons, each gauge can receive one value over its own RoR channel. Minimum and maximum values need to be configured before the gauge can be used, if the minimum is set to a higher value than the maximum, then the needle will run in reverse. The needle can exceed the maximum value by up to 50%, entering the red section of the gauge.<br><br>{{Template:RoRPanels}}",
-		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР с помощью стрелки прибора. С помощью красных кнопок можно активировать до четырех индикаторов, каждый из которых может принимать одно значение по своему собственному каналу РпР. Перед использованием необходимо настроить минимальное и максимальное значения, если минимум установлен выше максимума, то стрелка будет двигаться в обратном направлении. Стрелка может превышать максимальное значение на величину до 50%, заходя в красную секцию прибора.<br><br>{{Template:RoRPanels}}"
+		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР с помощью стрелки прибора. С помощью красных кнопок можно активировать до четырех индикаторов, каждый из которых может принимать одно значение по своему собственному каналу РпР. Перед использованием необходимо настроить минимальное и максимальное значения, если минимум установлен выше максимума, то стрелка будет двигаться в обратном направлении. Стрелка может превышать максимальное значение на величину до 50%, заходя в красную секцию прибора.<br><br>{{Template:RoRPanels}}",
+		"zh_cn": "装饰性的[[无线红石|Redstone over Radio]]接收设备，需要先用螺丝刀进行配置。可以用指针仪表显示数值型无线红石信号。可以用红色按钮启用最多四个仪表，每个仪表都可以通过各自的无线红石频道接收一个值。使用前需要先配置最小值和最大值；如果最小值大于最大值，指针会反向转动。指针最多可以超出最大值 50%，进入仪表的红色区域。<br><br>{{Template:RoRPanels}}"
 	}
 }

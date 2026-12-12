@@ -12,10 +12,12 @@
 	],
 	"title": {
 		"en_us": "Redstone-over-Radio Numeric Display",
-		"ru_ru": "Редстоун-по-радио цифровой дисплей"
+		"ru_ru": "Редстоун-по-радио цифровой дисплей",
+		"zh_cn": "无线红石信号数字显示器"
 	},
 	"content": {
 		"en_us": "Aesthetic [[redstone over radio|Redstone over Radio]] receiving device, needs to be configured with a scredriver first. Can represent numeric RoR values using a seven segment number display. Up to two displays can be enabled using the red buttons, each display can receive one value over its own RoR channel. Large values displayed will be shortened, using SI suffixes. Also useful for displaying item counts provided by an [[RoR item counter|Redstone-over-Radio Item Counter]].<br><br>{{Template:RoRPanels}}",
-		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР с помощью семисегментного цифрового дисплея. С помощью красных кнопок можно активировать до двух дисплеев, каждый из которых может принимать одно значение по своему собственному каналу РпР. Большие отображаемые значения будут сокращены с использованием суффиксов СИ. Также полезно для отображения количества предметов, предоставляемого [[РпР предметного счётчика|Redstone-over-Radio Item Counter]].<br><br>{{Template:RoRPanels}}"
+		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Может отображать числовые значения РпР с помощью семисегментного цифрового дисплея. С помощью красных кнопок можно активировать до двух дисплеев, каждый из которых может принимать одно значение по своему собственному каналу РпР. Большие отображаемые значения будут сокращены с использованием суффиксов СИ. Также полезно для отображения количества предметов, предоставляемого [[РпР предметного счётчика|Redstone-over-Radio Item Counter]].<br><br>{{Template:RoRPanels}}",
+		"zh_cn": "装饰性的[[无线红石|Redstone over Radio]]接收设备，需要先用螺丝刀进行配置。可以用七段数码管显示数值型无线红石信号。可以用红色按钮启用最多两个显示器，每个显示器都可以通过各自的无线红石频道接收一个值。较大的数值会用国际单位制词头缩写显示。也适合显示[[无线红石物品计数器|Redstone-over-Radio Item Counter]]提供的物品数量。<br><br>{{Template:RoRPanels}}"
 	}
 }
