@@ -4,18 +4,18 @@ import com.hbm.Constants;
 import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
 import com.hbm.deimport.DeImport;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.RegionIo;
-import com.hbm.deimport.gate.ImportState;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.gate.Signature;
 import com.hbm.deimport.source.de7.Airships;
 import com.hbm.deimport.source.de7.ChunkConverter;
-import com.hbm.deimport.steps.LiveStep;
 import com.hbm.deimport.steps.RbmkDialsStep;
 import com.hbm.deimport.steps.SavedDataStep;
+import com.hbm.deimport.steps.Steps;
 import com.hbm.deimport.steps.SubLevelsStep;
 import com.hbm.delegacy.DeAddons;
 import com.hbm.delegacy.legacy.LegacyStacks;
+import com.hbm.portimport.engine.ImportState;
+import com.hbm.portimport.engine.RegionIo;
 import com.hbm.tileentity.machine.rbmk.RBMKDials;
 import dev.golem.core.gametest.GameTests;
 import java.io.DataOutputStream;
@@ -117,12 +117,12 @@ public final class DeSafetyGameTests {
             write(small, new ChunkPos(32, 0), DeFixtures.emptyChunk(32, 0));
             helper.assertTrue(Files.exists(folder.resolve("c.0.0.mcc")), "the fixture chunk is stored outside its region file");
             try {
-                RegionIo.rewrite(big, hooks(true));
+                RegionIo.rewrite(big, ".deimport", hooks(true));
                 helper.fail("the interrupted rewrite throws");
             } catch (IOException crash) {
                 // the crash this test plants before the first file's swap
             }
-            RegionIo.rewrite(small, hooks(false));
+            RegionIo.rewrite(small, ".deimport", hooks(false));
             try (RegionFile region = RegionIo.open(big)) {
                 CompoundTag still = RegionIo.read(region, new ChunkPos(0, 0));
                 helper.assertTrue(still != null && still.contains(ChunkConverter.STAMP),
@@ -200,7 +200,7 @@ public final class DeSafetyGameTests {
     private static void airshipCellsIndexed(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         ServerLevel level = helper.getLevel();
-        Ctx ctx = null;
+        DeCtx ctx = null;
         try {
             DeFixtures.writeKey(world);
             // Sable keys the plot's first chunk 0, 0; in the level it lies at Sable's grid origin, plot 10000 of 128 chunks
@@ -220,7 +220,7 @@ public final class DeSafetyGameTests {
             Airships.convert(ctx, level.dimension().location().toString(), ship, "test ship");
             CompoundTag centrifuge = ctx.plotCells.stream().filter(t -> t.getLong("pos") == origin.asLong()).findFirst().orElse(null);
             helper.assertTrue(centrifuge != null && centrifuge.getLongArray("cells").length > 0, "the centrifuge's cells are listed: " + ctx.plotCells);
-            new LiveStep().run(ctx, level.getServer());
+            Steps.live().run(ctx, level.getServer());
             long cell = centrifuge.getLongArray("cells")[0];
             helper.assertTrue(MultiblockCoreIndex.lookup(level, BlockPos.of(cell)) == origin.asLong(), "its cell points at the core");
             helper.assertTrue(!level.hasChunk(origin.getX() >> 4, origin.getZ() >> 4), "without loading the ship's plot");
@@ -250,7 +250,7 @@ public final class DeSafetyGameTests {
             CompoundTag be = DeFixtures.blockEntity("hbm:turbine", turbine);
             be.put("inventory", DeFixtures.inventory(slots));
             DeFixtures.addBlockEntity(chunk, be);
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag out = new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             Map<BlockPos, CompoundTag> bes = blockEntities(out);
             int stone = 0, biggest = 0;
@@ -277,17 +277,17 @@ public final class DeSafetyGameTests {
     private static void damagedStateFile(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            ImportState state = ImportState.create(world, "1.0.0-beta.12", 7, "test");
+            ImportState state = ImportState.create(world, DeImport.NAMES, "1.0.0-beta.12", 7, "test");
             state.status("partial");
             state.save();
             state.save();
-            Files.writeString(world.resolve(ImportState.FILE), "{");
-            ImportState read = ImportState.read(world);
+            Files.writeString(world.resolve(DeImport.NAMES.stateFile()), "{");
+            ImportState read = ImportState.read(world, DeImport.NAMES);
             helper.assertTrue(read != null && read.status().equals("partial"), "the previous copy is read");
-            helper.assertTrue(damaged(world, ImportState.FILE), "the damaged file is kept aside");
-            Files.writeString(world.resolve(ImportState.FILE), "{");
-            Files.delete(world.resolve(ImportState.PREV));
-            helper.assertTrue(ImportState.read(world) == null, "with neither copy readable, the gate decides again");
+            helper.assertTrue(damaged(world, DeImport.NAMES.stateFile()), "the damaged file is kept aside");
+            Files.writeString(world.resolve(DeImport.NAMES.stateFile()), "{");
+            Files.delete(world.resolve((DeImport.NAMES.stateFile() + ImportState.PREV)));
+            helper.assertTrue(ImportState.read(world, DeImport.NAMES) == null, "with neither copy readable, the gate decides again");
         } catch (IOException e) {
             throw new IllegalStateException(e);
         } finally {
@@ -301,7 +301,7 @@ public final class DeSafetyGameTests {
         Path world = DeImportGameTests.tempWorld();
         MinecraftServer server = helper.getLevel().getServer();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, server);
+            DeCtx ctx = DeImportGameTests.ctx(world, server);
             for (int i = 0; i < 100_000; i++) ctx.parking.park("item", "test " + i, "hbm:x", null);
             for (int i = 0; i < 20_000; i++) {
                 CompoundTag pile = new CompoundTag();
@@ -310,7 +310,7 @@ public final class DeSafetyGameTests {
                 ctx.add("piles", pile);
             }
             long start = System.nanoTime();
-            new LiveStep().run(ctx, server);
+            Steps.live().run(ctx, server);
             long seconds = (System.nanoTime() - start) / 1_000_000_000L;
             helper.assertTrue(seconds < 15, "20,000 records over 100,000 leftovers took " + seconds + " s");
         } catch (IOException e) {
@@ -363,7 +363,7 @@ public final class DeSafetyGameTests {
             Files.createDirectories(world.resolve("data"));
             NbtIo.writeCompressed(root, world.resolve("data/hbm_power_graph.dat"));
             new SavedDataStep().run(DeImportGameTests.ctx(world, null), null);
-            helper.assertTrue(Files.isRegularFile(world.resolve(Ctx.DE_POWER_GRAPH)) && !Files.exists(world.resolve("data/hbm_power_graph.dat")),
+            helper.assertTrue(Files.isRegularFile(world.resolve(DeCtx.DE_POWER_GRAPH)) && !Files.exists(world.resolve("data/hbm_power_graph.dat")),
                     "DE's graph is moved aside");
             long[] wires = DeImportGameTests.ctx(world, null).wires("minecraft:overworld").get(7L);
             helper.assertTrue(wires != null && wires.length == 1 && wires[0] == 9L, "a later start still reads its wires");
@@ -413,7 +413,7 @@ public final class DeSafetyGameTests {
             Files.createDirectories(file);
             Files.createDirectories(world.resolve("DIM-1/sublevels"));
             Files.createDirectories(world.resolve("DIM1"));
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             new SubLevelsStep().run(ctx, helper.getLevel().getServer());
             helper.assertTrue(!ctx.journal.done("sublevels@1", world, file), "the file is left as it is");
             helper.assertTrue(ctx.journal.done("sublevels@1", world, file.getParent()) && ctx.journal.done("sublevels@1", world, world.resolve("DIM-1/sublevels"))

@@ -223,12 +223,15 @@ public final class NukeBombGameTests {
     private static void awaitLoadedDetonatorTarget(GameTestHelper helper, BlockPos target, int triesLeft,
                                                     Runnable then) {
         if (helper.getLevel().getChunkSource().getChunkNow(target.getX() >> 4, target.getZ() >> 4) != null) {
-            helper.assertFalse(PendingDetonations.isPending(helper.getLevel(), target),
-                    "resident remote target still had an unconsumed detonation request");
-            helper.runAfterDelay(3, () -> {
-                helper.assertFalse(PendingDetonations.isLoading(helper.getLevel(), target),
-                        "remote target ticket survived its two-tick handoff window");
-                then.run();
+            // Requests fire from the end of the server tick, never inside the chunk's load.
+            helper.runAfterDelay(1, () -> {
+                helper.assertFalse(PendingDetonations.isPending(helper.getLevel(), target),
+                        "resident remote target still had an unconsumed detonation request");
+                helper.runAfterDelay(3, () -> {
+                    helper.assertFalse(PendingDetonations.isLoading(helper.getLevel(), target),
+                            "remote target ticket survived its two-tick handoff window");
+                    then.run();
+                });
             });
             return;
         }

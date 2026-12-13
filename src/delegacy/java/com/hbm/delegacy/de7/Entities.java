@@ -18,7 +18,8 @@ public final class Entities {
             Map.entry("reputation", "reputation"), Map.entry("enableHUD", "enableHUD"),
             Map.entry("enableBackpack", "enableBackpack"), Map.entry("enableMagnet", "enableMagnet"),
             Map.entry("maskManTimer", "maskManTimer"), Map.entry("fbiMark", "fbiMark"), Map.entry("radMark", "radMark"),
-            Map.entry("contamination", "cont"),
+            Map.entry("contamination", "cont"), Map.entry("anthrax", "anthrax"), Map.entry("anthraxLast", "anthraxLast"),
+            Map.entry("globsCollected", "globsCollected"),
             // DE: Space's neutron activation, which it saves in DE's living props
             Map.entry("activation", "neutrons"));
     private static final String[] CART_BASE = {"vanilla", "wood", "steel", "painted"};

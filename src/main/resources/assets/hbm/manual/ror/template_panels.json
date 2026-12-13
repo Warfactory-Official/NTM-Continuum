@@ -10,6 +10,7 @@
 	},
 	"content": {
 		"en_us": "See also:<br>[[Redstone-over-Radio Keypad]]<br>[[Redstone-over-Radio Gauge]]<br>[[Redstone-over-Radio Indicator Lights]]<br>[[Redstone-over-Radio Numeric Display]]<br>[[Redstone-over-Radio Graph]]<br>[[Redstone-over-Radio Lever]]<br>[[Redstone-over-Radio Terminal]]",
-		"ru_ru": "См. также:<br>[[Редстоун-по-радио клавиатура|Redstone-over-Radio Keypad]]<br>[[Редстоун-по-радио измеритель|Redstone-over-Radio Gauge]]<br>[[Редстоун-по-радио индикаторные лампы|Redstone-over-Radio Indicator Lights]]<br>[[Редстоун-по-радио цифровой дисплей|Redstone-over-Radio Numeric Display]]<br>[[Редстоун-по-радио график|Redstone-over-Radio Graph]]<br>[[Редстоун-по-радио рычаг|Redstone-over-Radio Lever]]<br>[[Redstone-over-Radio Terminal]]"
+		"ru_ru": "См. также:<br>[[Редстоун-по-радио клавиатура|Redstone-over-Radio Keypad]]<br>[[Редстоун-по-радио измеритель|Redstone-over-Radio Gauge]]<br>[[Редстоун-по-радио индикаторные лампы|Redstone-over-Radio Indicator Lights]]<br>[[Редстоун-по-радио цифровой дисплей|Redstone-over-Radio Numeric Display]]<br>[[Редстоун-по-радио график|Redstone-over-Radio Graph]]<br>[[Редстоун-по-радио рычаг|Redstone-over-Radio Lever]]<br>[[Redstone-over-Radio Terminal]]",
+		"zh_cn": "另见：<br>[[无线红石信号按钮面板|Redstone-over-Radio Keypad]]<br>[[无线红石信号流量控制器面板|Redstone-over-Radio Gauge]]<br>[[无线红石信号指示灯|Redstone-over-Radio Indicator Lights]]<br>[[无线红石信号数字显示器|Redstone-over-Radio Numeric Display]]<br>[[无线红石信号图表面板|Redstone-over-Radio Graph]]<br>[[无线红石信号拉杆|Redstone-over-Radio Lever]]<br>[[无线红石信号发信终端|Redstone-over-Radio Terminal]]"
 	}
 }

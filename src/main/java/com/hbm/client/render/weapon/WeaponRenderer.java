@@ -49,7 +49,7 @@ public abstract class WeaponRenderer {
         Gem.Model<WeaponPose> built = model;
         if (built == null) {
             built = Gem.model();
-            built.overlay(state -> state.overlay);
+            built.overlay(state -> state.overlay).resident();
             setup(built);
             built.seal();
             model = built;

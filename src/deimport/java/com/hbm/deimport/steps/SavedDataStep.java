@@ -1,14 +1,14 @@
 package com.hbm.deimport.steps;
 
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Dimensions;
-import com.hbm.deimport.engine.Step;
-import com.hbm.deimport.engine.Unit;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.source.de7.WorldTables;
-import com.hbm.delegacy.AtomicNbt;
 import com.hbm.delegacy.DeAddons;
 import com.hbm.delegacy.de7.Tables;
 import com.hbm.delegacy.de7.Walker;
+import com.hbm.portimport.engine.AtomicNbt;
+import com.hbm.portimport.engine.Dimensions;
+import com.hbm.portimport.engine.Step;
+import com.hbm.portimport.engine.Unit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
  * reader would reject and replace with empty data. Known files are unwrapped and reshaped; the others are parked whole.
  * Every original is parked first.
  */
-public final class SavedDataStep implements Step {
+public final class SavedDataStep implements Step<DeCtx> {
     private static final List<String> KNOWN = List.of("hbm_impact_data", "hbm_pollution", "hbm_satellites");
     private static final String[] POLLUTION = {"soot", "poison", "heavymetal", "fallout"};
     private static final List<String> PARKED = List.of("hbm_annihilator", "hbm_soyuz_render");
@@ -40,7 +40,7 @@ public final class SavedDataStep implements Step {
     }
 
     @Override
-    public boolean applies(Ctx ctx) {
+    public boolean applies(DeCtx ctx) {
         return true;
     }
 
@@ -49,14 +49,14 @@ public final class SavedDataStep implements Step {
      * no longer wrapped, so a crash in between converts the original again and one after it finds nothing to do.
      */
     @Override
-    public boolean run(Ctx ctx, @Nullable MinecraftServer server) throws IOException {
+    public boolean run(DeCtx ctx, @Nullable MinecraftServer server) throws IOException {
         convert(ctx, Dimensions.without(Dimensions.withData(ctx.world), ctx.deferredAddons));
         scoreboard(ctx);
         return true;
     }
 
     /** Also for an addon's dimensions that were left in DE's shape when this step ran. */
-    public static void convert(Ctx ctx, Map<String, Path> dims) throws IOException {
+    public static void convert(DeCtx ctx, Map<String, Path> dims) throws IOException {
         for (Map.Entry<String, Path> dim : dims.entrySet()) {
             for (String name : KNOWN) {
                 Path file = dim.getValue().resolve("data/" + name + ".dat");
@@ -105,17 +105,20 @@ public final class SavedDataStep implements Step {
                 ctx.report.line("saved data parked: " + where);
             }
         }
-        for (Path dim : dims.values()) keepPowerGraph(ctx, dim);
+        for (Path dim : dims.values()) {
+            keepGraph(ctx, dim, "data/hbm_power_graph.dat", DeCtx.DE_POWER_GRAPH);
+            keepGraph(ctx, dim, "data/hbm_pneumatic_graph.dat", DeCtx.DE_PNEUMATIC_GRAPH);
+        }
     }
 
     /**
-     * DE's power graph has Continuum's file name: Continuum reads it as empty and saves its own over it, while a later
-     * start converting airships still needs DE's pylon wires from it. Moved aside, it stays DE's.
+     * DE's power and pneumatic graphs have Continuum's file names: Continuum reads them as empty and saves its own over
+     * them, while a later start converting airships still needs DE's links from them. Moved aside, they stay DE's.
      */
-    private static void keepPowerGraph(Ctx ctx, Path dim) throws IOException {
-        Path graph = dim.resolve("data/hbm_power_graph.dat"), kept = dim.resolve(Ctx.DE_POWER_GRAPH);
+    private static void keepGraph(DeCtx ctx, Path dim, String name, String keptName) throws IOException {
+        Path graph = dim.resolve(name), kept = dim.resolve(keptName);
         if (Files.exists(kept)) return;
-        CompoundTag root = read(ctx, graph, "power graph");
+        CompoundTag root = read(ctx, graph, name);
         if (root != null && root.getCompound("data").contains("data", Tag.TAG_COMPOUND)) Files.move(graph, kept);
     }
 
@@ -123,7 +126,7 @@ public final class SavedDataStep implements Step {
      * An objective on a stat of a renamed id ({@code minecraft.mined:hbm.ore_uranium}) follows it; vanilla keeps one it
      * cannot resolve, but as a dummy that stops counting.
      */
-    private static void scoreboard(Ctx ctx) throws IOException {
+    private static void scoreboard(DeCtx ctx) throws IOException {
         Path file = ctx.world.resolve("data/scoreboard.dat");
         CompoundTag root = read(ctx, file, "scoreboard");
         if (root == null) return;
@@ -181,7 +184,7 @@ public final class SavedDataStep implements Step {
     }
 
     /** DE nests each satellite as {@code {sat, state}}; one of a type Continuum lacks would empty the level's list. */
-    public static boolean satellites(Ctx ctx, CompoundTag data, String where) {
+    public static boolean satellites(DeCtx ctx, CompoundTag data, String where) {
         boolean changed = false;
         Walker walker = new Walker(ctx);
         ListTag sats = data.getList("sats", Tag.TAG_COMPOUND);
@@ -194,7 +197,7 @@ public final class SavedDataStep implements Step {
             sat.putString("type", DeAddons.rename(sat.getString("type")));
             String at = where + " freq " + entry.getInt("freq");
             CompoundTag state = outer.getCompound("state");
-            for (String key : List.of("targetX", "targetZ", "tx")) move(state, entry, key);
+            for (String key : List.of("targetX", "targetZ", "tx", "posX", "posY", "posZ")) move(state, entry, key);
             for (String key : List.of("driveInput", "driveOutput")) {
                 if (state.contains(key, Tag.TAG_STRING)) entry.putString(key, state.getString(key).toUpperCase(Locale.ROOT));
                 state.remove(key);
@@ -230,7 +233,7 @@ public final class SavedDataStep implements Step {
     }
 
     /** The file, or null when it is missing or unreadable; an unreadable one is left alone with its bytes parked. */
-    private static @Nullable CompoundTag read(Ctx ctx, Path file, String where) throws IOException {
+    private static @Nullable CompoundTag read(DeCtx ctx, Path file, String where) throws IOException {
         if (!Files.isRegularFile(file)) return null;
         try {
             return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());

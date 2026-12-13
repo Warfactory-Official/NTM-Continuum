@@ -78,13 +78,15 @@ public final class GluonGunClient {
         GluonParticles.register();
     }
 
-    private static boolean holdsEgon(Player player) {
-        return player.getMainHandItem().getItem() instanceof ItemGunEgon;
+    public static boolean holdsEgon(Player player) {
+        return ItemGunEgon.isGluonGun(player.getMainHandItem());
     }
 
     /** 1.12 {@code m1 && countInventoryItem(beltType) >= 2}: the local trigger is down and two rounds are carried. */
     public static boolean localFiring(Player player) {
         ItemStack held = player.getMainHandItem();
+        ItemGunEgon.External external = ItemGunEgon.external(held);
+        if (external != null) return external.localFiring(player);
         return held.getItem() instanceof ItemGunEgon gun && HbmKeybindsClient.isHeld(EnumKeybind.GUN_PRIMARY)
                 && gun.hasBeamAmmo(held, player);
     }
@@ -207,8 +209,9 @@ public final class GluonGunClient {
         float partial = Frames.partialTick();
         float[] offset = getOffset(worldTime + partial);
         float fovDiff = (handFov(player) - 70) * 0.0002F;
-        Vec3 start = muzzle(player, partial, -0.18 + offset[0] * 0.075F - fovDiff, -0.2 + offset[1] * 0.1F,
-                0.5 - fovDiff * 30).add(player.getEyePosition(partial));
+        Vec3 drawn = externalMuzzle(player, partial);
+        Vec3 start = drawn != null ? drawn : muzzle(player, partial, -0.18 + offset[0] * 0.075F - fovDiff,
+                -0.2 + offset[1] * 0.1F, 0.5 - fovDiff * 30).add(player.getEyePosition(partial));
         for (int i = 0; i < 2; i++) {
             GluonParticles.spark(rand, start.x + (rand.nextFloat() - 0.5) * 0.05, start.y + (rand.nextFloat() - 0.5) * 0.05,
                     start.z + (rand.nextFloat() - 0.5) * 0.05);
@@ -228,6 +231,11 @@ public final class GluonGunClient {
             }
             // 1.12 also added a flare-textured smoke on the first tick, which its renderer never drew
         }
+    }
+
+    private static @Nullable Vec3 externalMuzzle(Player player, float partial) {
+        ItemGunEgon.External e = ItemGunEgon.external(player.getMainHandItem());
+        return e == null ? null : e.muzzle(player, partial);
     }
 
     /** A point in the shooter's view frame: turned by pitch, then yaw, as 1.12's {@code rotatePitch}/{@code rotateYaw}. */
@@ -255,7 +263,9 @@ public final class GluonGunClient {
             Vec3 hitPos = hitPosition(level, local, look, partial, eyes);
             float[] offset = getOffset(time);
             float fovDiff = (handFov(local) - 70) * 0.0002F;
-            Vec3 start = muzzle(local, partial, -0.18 + offset[0] * 0.075F - fovDiff, -0.2 + offset[1] * 0.1F,
+            Vec3 drawn = externalMuzzle(local, partial);
+            Vec3 start = drawn != null ? drawn.subtract(eyes)
+                    : muzzle(local, partial, -0.18 + offset[0] * 0.075F - fovDiff, -0.2 + offset[1] * 0.1F,
                     0.35 - fovDiff * 30);
             submitBeam(start.add(eyes).subtract(camera.pos), hitPos.subtract(eyes).subtract(start), 0.4F);
         }
@@ -270,8 +280,10 @@ public final class GluonGunClient {
                 Vec3 look = beamLook(player, time(level, partial), partial);
                 Vec3 eyes = player.getEyePosition(partial);
                 Vec3 hitPos = hitPosition(level, player, look, partial, eyes);
-                Vec3 start = muzzle(player, partial, -0.18, -0.1, 0.35);
-                submitBeam(start.add(eyes).subtract(camera.pos), hitPos.subtract(eyes), 0.4F);
+                Vec3 drawn = externalMuzzle(player, partial);
+                Vec3 start = drawn != null ? drawn.subtract(eyes) : muzzle(player, partial, -0.18, -0.1, 0.35);
+                submitBeam(start.add(eyes).subtract(camera.pos),
+                        drawn != null ? hitPos.subtract(drawn) : hitPos.subtract(eyes), 0.4F);
             }
             if (!firing) {
                 GluonParticles.endTrail(player);

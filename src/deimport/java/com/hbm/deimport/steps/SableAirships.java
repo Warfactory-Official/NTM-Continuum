@@ -1,9 +1,9 @@
 package com.hbm.deimport.steps;
 
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Unit;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.source.de7.Airships;
 import com.hbm.deimport.source.de7.BackupMerge;
+import com.hbm.portimport.engine.Unit;
 import dev.ryanhcode.sable.sublevel.storage.holding.SavedSubLevelPointer;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelRegionFile;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelStorageFile;
@@ -58,7 +58,7 @@ final class SableAirships {
     }
 
     /** Converts every airship in {@code folder}; returns how many. */
-    static int convert(Ctx ctx, String dim, Path folder) throws IOException {
+    static int convert(DeCtx ctx, String dim, Path folder) throws IOException {
         List<Path> files;
         try (Stream<Path> list = Files.list(folder)) {
             files = list.filter(p -> p.getFileName().toString().endsWith(".slvls")).sorted().toList();
@@ -121,7 +121,7 @@ final class SableAirships {
      * Gives each airship of {@code live} back the blocks its copy in {@code backup} had of {@code only}'s ids; returns
      * how many, or -1 when a ship could not be read or written now and the next start merges again.
      */
-    static int merge(Ctx ctx, String dim, Path live, Path backup, Predicate<String> only) throws IOException {
+    static int merge(DeCtx ctx, String dim, Path live, Path backup, Predicate<String> only) throws IOException {
         // Sable opens its files for writing, so the backup's are read from a copy
         Path copy = live.resolveSibling(live.getFileName() + ".de-backup");
         try {
@@ -237,12 +237,12 @@ final class SableAirships {
         }
     }
 
-    private static void mark(Ctx ctx, Path done) {
+    private static void mark(DeCtx ctx, Path done) {
         record(() -> ctx.journal.mark(MERGED, ctx.world, done));
     }
 
     /** A ship Sable could not write may point at a file it never made: written back as it was, it loads again. */
-    private static void putBack(Ctx ctx, SubLevelStorageFile storage, int i, CompoundTag original, String where) {
+    private static void putBack(DeCtx ctx, SubLevelStorageFile storage, int i, CompoundTag original, String where) {
         try {
             storage.write(i, original);
         } catch (IOException | RuntimeException e) {
@@ -288,7 +288,7 @@ final class SableAirships {
      * Airships an older importer converted at their place in their plot (see {@link Airships#replot}); returns how many
      * it looked at, or -1 when a storage file could not be read or written now.
      */
-    static int repair(Ctx ctx, String dim, Path folder) throws IOException {
+    static int repair(DeCtx ctx, String dim, Path folder) throws IOException {
         int ships = 0;
         boolean again = false;
         Set<String> loads = referenced(folder);

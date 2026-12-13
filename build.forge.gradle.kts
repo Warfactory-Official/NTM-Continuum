@@ -324,6 +324,8 @@ apply(from = rootProject.file("../Golem-Core/gradle/mod/dejson.gradle.kts"))
 // HBM's machine recipe tables, generated from src/recipes on 26.1 NeoForge (build.neoforge.gradle.kts); see the script.
 apply(from = rootProject.file("../Golem-Core/gradle/mod/generated-data.gradle.kts"))
 apply(from = rootProject.file("../Golem-Core/gradle/mod/mixin-validation.gradle.kts"))
+// World importers (src/portimport and the source roots that plug into it), per node feature flags; see the script.
+apply(from = rootProject.file("gradle/port-import.gradle.kts"))
 
 // The uploaded jar: no GameTests or harness queries (see the script).
 apply(from = rootProject.file("../Golem-Core/gradle/mod/release-jar.gradle.kts"))

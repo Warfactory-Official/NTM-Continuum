@@ -298,9 +298,8 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * {@code getChunkNow} harvests completed chunks on later server ticks; a synchronous
      * {@code world.getChunk} would stall one tick for tens of seconds on a large blast.
      */
-    /** Ticks with claimed chunks pending and none arriving before the server thread loads them itself. */
+    /** Ticks with claimed chunks pending and none arriving before the server thread runs chunk work itself. */
     private static final int STALL_TICKS = 40;
-    private static final int STALL_LOADS_PER_TICK = 8;
     private int awaitingStallTicks;
 
     private boolean resolveMissesTick(int processTimeMs) {
@@ -311,20 +310,18 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         // First harvest requests that completed since the previous tick.
         var awaiting = awaitingChunks.iterator();
         int harvested = 0;
-        // Safety valve: a loading-only claim that has produced nothing for STALL_TICKS is loaded on the
-        // server thread instead, a few per tick. 26.1 never gets here (claims resolve within a tick or
-        // two); the 1.20.1 GameTest server left 200+ claims unanswered for minutes.
-        boolean stalled = awaitingStallTicks >= STALL_TICKS;
-        int forced = 0;
+        // A server with no idle time between ticks (1.20.1 GameTests) never runs the chunk system's own work, so
+        // claims stall; run it within this tick's budget rather than waiting on a chunk, which can be endless.
+        if (awaitingStallTicks >= STALL_TICKS) {
+            if (awaitingStallTicks == STALL_TICKS) {
+                Constants.LOG.warn("[NUKE] {} claimed chunks unanswered for {} ticks; running chunk work each tick",
+                        awaitingChunks.size(), awaitingStallTicks);
+            }
+            Chunks.runPending(server, deadline);
+        }
         while (awaiting.hasNext()) {
             long key = awaiting.nextLong();
             LevelChunk chunk = server.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
-            if (chunk == null && stalled && forced < STALL_LOADS_PER_TICK) {
-                chunk = Chunks.loadNow(server, ChunkPos.getX(key), ChunkPos.getZ(key));
-                forced++;
-                if (forced == 1) Constants.LOG.warn("[NUKE] {} claimed chunks unanswered for {} ticks; loading synchronously",
-                        awaitingChunks.size(), awaitingStallTicks);
-            }
             if (chunk == null) continue;
             cacheChunk(key, chunk);
             awaiting.remove();
@@ -373,7 +370,8 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
             awaitingStallTicks = 0;
             return true;
         }
-        awaitingStallTicks = harvested > 0 ? 0 : awaitingStallTicks + 1;
+        // Once tripped, keep running chunk work until every claim has arrived.
+        awaitingStallTicks = harvested > 0 && awaitingStallTicks < STALL_TICKS ? 0 : awaitingStallTicks + 1;
         if (chunkWaitStartedAt == 0) chunkWaitStartedAt = System.currentTimeMillis();
         chunkWaitTicks++;
         return false;

@@ -23,6 +23,7 @@ item	hbm:bedrock_ore_fragment_saltpeter	hbm:bedrock_ore_fragment_niter
 item	hbm:bedrock_ore_fragment_tantalum	hbm:bedrock_ore_fragment_tantalium
 item	hbm:bedrock_ore_fragment_technetium_99	hbm:bedrock_ore_fragment_technetium
 item	hbm:bedrock_ore_fragment_uranium_238	hbm:bedrock_ore_fragment_u238
+item	hbm:black_hole	hbm:singularity_bhole
 item	hbm:bomb_caller_agent_orange	hbm:bomb_caller_orange
 item	hbm:bomb_caller_atomic_bomb	hbm:bomb_caller_abomb
 item	hbm:bomb_caller_carpet_bombing	hbm:bomb_caller_carpet
@@ -86,6 +87,13 @@ item	hbm:machine_fensu	hbm:machine_battery_redd
 item	hbm:machine_furnace_brick	hbm:machine_furnace_brick_off
 item	hbm:machine_turbinegas	hbm:machine_turbine_gas
 item	hbm:mass_storage_tcalloy	hbm:mass_storage
+item	hbm:nugget_aluminium	hbm:nugget_raw_aluminium
+item	hbm:nugget_boron	hbm:nugget_raw_boron
+item	hbm:nugget_copper	hbm:nugget_raw_copper
+item	hbm:nugget_lithium	hbm:nugget_raw_lithium
+item	hbm:nugget_sodium	hbm:nugget_raw_sodium
+item	hbm:nugget_titanium	hbm:nugget_raw_titanium
+item	hbm:nugget_tungsten	hbm:nugget_raw_tungsten
 item	hbm:ore_bedrock	hbm:ore_bedrock_block
 item	hbm:part_barrel_heavy_cd_alloy	hbm:part_barrel_heavy_cdalloy
 item	hbm:part_barrel_heavy_gun_metal	hbm:part_barrel_heavy_gunmetal
@@ -135,6 +143,7 @@ item	hbm:reactor_zirnox	hbm:machine_zirnox
 item	hbm:reinforced_lamp	hbm:reinforced_lamp_off
 item	hbm:shell_aluminum	hbm:shell_aluminium
 item	hbm:shell_weapon_steel	hbm:shell_weaponsteel
+item	hbm:singularity	hbm:singularity_standard
 item	hbm:tem_flakes_cheap	hbm:tem_flakes
 item	hbm:tnt	hbm:tnt_ntm
 item	hbm:watz_end	hbm:watz_casing

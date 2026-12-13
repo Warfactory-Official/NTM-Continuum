@@ -12,10 +12,12 @@
 	],
 	"title": {
 		"en_us": "Redstone-over-Radio Indicator Lights",
-		"ru_ru": "Редстоун-по-радио индикаторные лампы"
+		"ru_ru": "Редстоун-по-радио индикаторные лампы",
+		"zh_cn": "无线红石信号指示灯"
 	},
 	"content": {
 		"en_us": "Aesthetic [[redstone over radio|Redstone over Radio]] receiving device, needs to be configured with a scredriver first. Indicator panels will light up, if a numeric RoR signal falls within the configured threshold (bounds are inclusive).If the minimum threshold is larger than the maximum, then the behavior is inverted, making the indicator light up outside of the configured threshold.<br><br>{{Template:RoRPanels}}",
-		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Панели индикаторов загораются, если числовой сигнал RoR попадает в установленный порог (границы включены).Если минимальный порог больше максимального, поведение инвертируется: индикатор загорается, когда сигнал оказывается за пределами установленного диапазона.<br><br>{{Template:RoRPanels}}"
+		"ru_ru": "Информационное устройство приёма [[редстоун-по-радио|Redstone over Radio]], которое необходимо сначала настроить с помощью отвёртки. Панели индикаторов загораются, если числовой сигнал RoR попадает в установленный порог (границы включены).Если минимальный порог больше максимального, поведение инвертируется: индикатор загорается, когда сигнал оказывается за пределами установленного диапазона.<br><br>{{Template:RoRPanels}}",
+		"zh_cn": "装饰性的[[无线红石|Redstone over Radio]]接收设备，需要先用螺丝刀进行配置。当数值型无线红石信号落在设定的阈值范围内（包含边界）时，指示灯会亮起。如果最小阈值大于最大阈值，行为会反转，指示灯会在设定范围之外亮起。<br><br>{{Template:RoRPanels}}"
 	}
 }

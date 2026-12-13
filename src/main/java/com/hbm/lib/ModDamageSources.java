@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * HBM damage sources, ported from 1.12.2's {@code ModDamageSource}. Damage types are data-driven in
@@ -201,8 +202,8 @@ public final class ModDamageSources {
     @FunctionalInterface
     public interface BulletSourceFactory {
         /** A replacement bullet source (e.g. a {@link DamageSource} subclass carrying hit segment), or null to defer. */
-        @org.jspecify.annotations.Nullable DamageSource create(Level level, ResourceKey<DamageType> key,
-                @org.jspecify.annotations.Nullable Entity direct, @org.jspecify.annotations.Nullable Entity attacker);
+        @Nullable DamageSource create(Level level, ResourceKey<DamageType> key,
+                @Nullable Entity direct, @Nullable Entity attacker);
     }
 
     /** Supplies the {@link DamageSource} for {@link #bullet}; first non-null answer wins, none = {@link #source}. */
@@ -242,8 +243,8 @@ public final class ModDamageSources {
 
     /** A typed source with a direct (projectile/beam) and a causing entity, the 3-arg {@code DamageSources.source} shape. */
     public static DamageSource source(Level level, ResourceKey<DamageType> key,
-                                      net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity direct,
-                                      net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity causing) {
+                                      @Nullable Entity direct,
+                                      @Nullable Entity causing) {
         Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(key);
         String message = attackerMessages().get(key);
         return message == null ? new DamageSource(type, direct, causing)

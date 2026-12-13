@@ -179,12 +179,20 @@ public final class FluidNetwork {
         for (Object entry : net.providerEntries) {
             IFluidProviderMK2 provider = (IFluidProviderMK2) entry;
             int[] range = provider.getProvidingPressureRange(type);
+            if (provider.providesToLowerPressure(type)) {
+                before += provider.getFluidAvailable(type, Math.max(0, range[0]));
+                continue;
+            }
             for (int p = range[0]; p <= range[1]; p++) before += provider.getFluidAvailable(type, p);
         }
 
         int[] receiverCursors = net.receiverCursors(PRESSURES * PRIORITIES);
         int[] providerCursors = net.providerCursors(PRESSURES);
-        for (int p = 0; p < PRESSURES; p++) {
+        // a step-down provider serves its own pressure first, then what is left flows down
+        boolean down = gather.stepsDown;
+        for (int i = 0; i < PRESSURES; i++) {
+            int p = down ? PRESSURES - 1 - i : i;
+            if (down) gather.reread(type, p);
             if (gather.supply[p] <= 0L || gather.providers[p].isEmpty()) continue;
             FluidBus.transfer(type, p, gather.supply[p], gather.providers[p], gather.receivers[p],
                     gather.demand[p], receiverCursors, p * PRIORITIES, providerCursors, p);
@@ -192,7 +200,12 @@ public final class FluidNetwork {
 
         long after = 0L;
         for (Object entry : net.providerEntries) {
-            for (int p = 0; p < PRESSURES; p++) after += ((IFluidProviderMK2) entry).getFluidAvailable(type, p);
+            IFluidProviderMK2 provider = (IFluidProviderMK2) entry;
+            if (provider.providesToLowerPressure(type)) {
+                after += provider.getFluidAvailable(type, Math.max(0, provider.getProvidingPressureRange(type)[0]));
+                continue;
+            }
+            for (int p = 0; p < PRESSURES; p++) after += provider.getFluidAvailable(type, p);
         }
         net.tracker = net.providerEntries.isEmpty() || net.receiverEntries.isEmpty() ? 0L : before - after;
         for (NodeNetwork<DuctData> ducts : net.nets) {
@@ -328,6 +341,8 @@ public final class FluidNetwork {
         @SuppressWarnings("unchecked")
         final List<Distribution.Share<IFluidReceiverMK2>>[][] receivers = new List[PRESSURES][PRIORITIES];
         final long[] supply = new long[PRESSURES];
+        /** Whether a provider in this round feeds lower pressures; its shares are re-read before each band. */
+        boolean stepsDown;
         final long[][] demand = new long[PRESSURES][PRIORITIES];
         /** Users are deduplicated per role, so a machine whose intake and outlet face the same net keeps both. */
         final ReferenceOpenHashSet<IFluidUserMK2> seenProviding = new ReferenceOpenHashSet<>();
@@ -354,6 +369,7 @@ public final class FluidNetwork {
                     && supplies(provider, type)) {
                 seenProviding.add(user);
                 net.providerEntries.add(user);
+                if (provider.providesToLowerPressure(type)) stepsDown = true;
                 int[] range = provider.getProvidingPressureRange(type);
                 for (int p = Math.max(0, range[0]); p <= Math.min(range[1], PRESSURES - 1); p++) {
                     long available = Math.min(provider.getFluidAvailable(type, p), provider.getProviderSpeed(type, p));
@@ -395,6 +411,7 @@ public final class FluidNetwork {
             if (!(owner instanceof IFluidUserMK2 user) || !user.isLoaded()) return;
             if (provide) {
                 if (!(user instanceof IFluidProviderMK2 provider) || !net.providerEntries.add(user) || !seenProviding.add(user)) return;
+                if (provider.providesToLowerPressure(type)) stepsDown = true;
                 int[] range = provider.getProvidingPressureRange(type);
                 for (int p = Math.max(0, range[0]); p <= Math.min(range[1], PRESSURES - 1); p++) {
                     long available = Math.min(provider.getFluidAvailable(type, p), provider.getProviderSpeed(type, p));
@@ -431,7 +448,21 @@ public final class FluidNetwork {
             return false;
         }
 
+        /** Re-reads band {@code p}'s step-down providers, which earlier bands may have drawn from. */
+        void reread(FluidType type, int p) {
+            List<Distribution.Share<IFluidProviderMK2>> shares = providers[p];
+            for (int i = shares.size() - 1; i >= 0; i--) {
+                IFluidProviderMK2 provider = shares.get(i).endpoint();
+                if (!provider.providesToLowerPressure(type)) continue;
+                long available = Math.min(provider.getFluidAvailable(type, p), provider.getProviderSpeed(type, p));
+                supply[p] += available - shares.get(i).amount();
+                if (available <= 0L) shares.remove(i);
+                else shares.set(i, new Distribution.Share<>(provider, available));
+            }
+        }
+
         void clear() {
+            stepsDown = false;
             seenProviding.clear();
             seenReceiving.clear();
             seenForeign.clear();

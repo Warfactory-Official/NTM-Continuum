@@ -29,6 +29,7 @@ import java.util.Map;
 /**
  * 1.7 {@code TileEntityRadioTorchRelay}, the calculation relay: every {@code $name$} in the expression is the last
  * signal on channel {@code name}, and whenever one of them changes the result is broadcast on the relay's channel.
+ * In concatenate mode the substituted text itself is broadcast, uncalculated.
  */
 public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
         implements IControlReceiver, MenuProvider, RadioTorchTicking {
@@ -37,12 +38,15 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
 
     /** 1.7 never clears this, so once set the relay recalculates and broadcasts every tick until reloaded. */
     public boolean forceUpdate = false;
+    public boolean concat = false;
     public boolean polling = false;
     public String channel = "";
     public String expression = "";
     /** Channel name to the signal last read from it, "" before the first. */
     public Map<String, String> variables = new LinkedHashMap<>();
-    public double lastState = 0D;
+    public String lastState = "";
+    /** 1.7 sends the result uncapped; 65535 is where its save would fail, vanilla's default cap is half that. */
+    private static final int MAX_STATE = 65535;
 
     public TileEntityRadioTorchRelay(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIO_TORCH_RELAY.get(), pos, state);
@@ -71,11 +75,12 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
             // if at least once value has changed, either through polling or actual state change, caluculate and send the result
             if (sendUpdate) {
                 try {
-                    this.lastState = Calculator.evaluateExpression(this.generateExpression());
-                    RTTYSystem.broadcast(level, channel, "" + this.lastState);
+                    this.lastState = this.concat ? this.generateExpression() : "" + Calculator.evaluateExpression(this.generateExpression());
                 } catch (RuntimeException ex) {
-                    // port: 1.7 lets a malformed expression or a non-numeric signal crash the server tick
+                    // a malformed expression or a non-numeric signal, which 1.7 broadcasts as 0
+                    this.lastState = "0";
                 }
+                RTTYSystem.broadcast(level, channel, this.lastState);
             }
         }
 
@@ -86,27 +91,30 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
     public void serialize(RegistryFriendlyByteBuf buf) {
         super.serialize(buf);
         buf.writeBoolean(polling);
+        buf.writeBoolean(concat);
         buf.writeUtf(channel);
         buf.writeUtf(expression);
-        buf.writeDouble(lastState);
+        buf.writeUtf(lastState, MAX_STATE);
     }
 
     @Override
     public void deserialize(RegistryFriendlyByteBuf buf) {
         super.deserialize(buf);
         this.polling = buf.readBoolean();
+        this.concat = buf.readBoolean();
         this.channel = buf.readUtf();
         this.expression = buf.readUtf();
-        this.lastState = buf.readDouble();
+        this.lastState = buf.readUtf(MAX_STATE);
     }
 
     @Override
     protected void loadData(DataIn input) {
         super.loadData(input);
         this.polling = input.getBooleanOr("p", false);
+        this.concat = input.getBooleanOr("m", false);
         this.channel = input.getStringOr("c", "");
         this.expression = input.getStringOr("e", "");
-        this.lastState = input.getDoubleOr("l", 0D);
+        this.lastState = input.getStringOr("l", "");
         this.variables = new LinkedHashMap<>(input.read("v", VARIABLES_CODEC).orElse(Map.of()));
     }
 
@@ -114,9 +122,10 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
     protected void saveData(DataOut output) {
         super.saveData(output);
         output.putBoolean("p", polling);
+        output.putBoolean("m", concat);
         output.putString("c", channel);
         output.putString("e", expression);
-        output.putDouble("l", lastState);
+        output.putString("l", lastState);
         output.store("v", VARIABLES_CODEC, variables);
     }
 
@@ -125,6 +134,12 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
 
         this.channel = channel;
         this.forceUpdate = true;
+    }
+
+    public void setConcat(boolean concat) {
+        // 1.7 assigns instead of comparing here, so only switching concatenation off forces a resend
+        this.concat = concat;
+        if (!concat) this.forceUpdate = true;
     }
 
     public void setExpression(String expression) {
@@ -149,6 +164,7 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
         if (data.contains("p")) this.polling = Tags.getBooleanOr(data, "p", polling);
         if (data.contains("e")) this.setExpression(limit(Tags.getStringOr(data, "e", ""), 100));
         if (data.contains("c")) this.setChannel(limit(Tags.getStringOr(data, "c", ""), RTTYSystem.MAX_CHAN_LENGTH));
+        if (data.contains("m")) this.setConcat(Tags.getBooleanOr(data, "m", concat));
 
         this.setChanged();
         this.dataChanged();

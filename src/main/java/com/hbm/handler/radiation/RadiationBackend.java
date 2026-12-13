@@ -3,7 +3,7 @@ package com.hbm.handler.radiation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
-/** Replacement chunk radiation field; installed through {@link RadiationSystemNT#installBackend}. */
+/** Replacement chunk radiation field; registered on {@link RadiationSystemNT#BACKEND}. */
 public interface RadiationBackend {
 
     double getRadiation(ServerLevel level, BlockPos pos);

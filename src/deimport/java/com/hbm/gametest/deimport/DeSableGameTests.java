@@ -4,14 +4,14 @@ import com.hbm.api.energymk2.CableData;
 import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
 import com.hbm.capability.MachineCaps;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.PackedSection;
-import com.hbm.deimport.engine.Report;
-import com.hbm.deimport.engine.Unit;
+import com.hbm.deimport.DeImport;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.source.de7.BlockStates;
 import com.hbm.deimport.steps.AirshipPlotsStep;
 import com.hbm.deimport.steps.SubLevelsStep;
 import com.hbm.deimport.target.ContinuumTarget;
+import com.hbm.portimport.engine.PackedSection;
+import com.hbm.portimport.engine.Unit;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelRegionFile;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelStorageFile;
 import java.io.IOException;
@@ -76,7 +76,7 @@ public final class DeSableGameTests {
             }
             byte[] kept = Files.readAllBytes(deFile);
             Files.createDirectories(backup.resolve("sublevels/r.1.0.0.slvls"));
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             int ships = SubLevelsStep.merge(ctx, "minecraft:overworld", world.resolve("sublevels"), backup.resolve("sublevels"), s -> s.startsWith("testaddon:"));
             CompoundTag out, untouched, copy;
             try (SubLevelStorageFile storage = new SubLevelStorageFile(liveFile, liveFile.resolveSibling("r.0.0.r"))) {
@@ -93,21 +93,21 @@ public final class DeSableGameTests {
             Map<Long, UUID> plots = SubLevelsStep.plots(world.resolve("sublevels"), scratch);
             helper.assertTrue(plots != null && plots.isEmpty() && !Files.exists(scratch), "a plot three ships claim tells nothing: " + plots);
             helper.assertTrue(other.equals(untouched), "a ship the backup does not have stays as it was");
-            ctx.report.append(world, "test");
-            String report = Files.readString(world.resolve(Report.FILE));
+            ctx.report.append(ctx.reportFile(), "test");
+            String report = Files.readString(world.resolve(DeImport.NAMES.report()));
             helper.assertTrue(report.contains("backup airships in r.1.0.0.slvls") && report.contains("airship " + new UUID(4, 4) + " could not get its blocks back"),
                     "a backup file Sable cannot open and a ship nothing can read are reported, the rest merged: " + report);
 
             // a live file Sable cannot open is tried again on the next start; what came back stays as it is
             Files.createDirectories(world.resolve("sublevels/r.1.0.0.slvls"));
-            Ctx next = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx next = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             int again = SubLevelsStep.merge(next, "minecraft:overworld", world.resolve("sublevels"), backup.resolve("sublevels"), s -> s.startsWith("testaddon:"));
             CompoundTag twice;
             try (SubLevelStorageFile storage = new SubLevelStorageFile(liveFile, liveFile.resolveSibling("r.0.0.r"))) {
                 twice = storage.read(0);
             }
-            next.report.append(world, "test again");
-            report = Files.readString(world.resolve(Report.FILE));
+            next.report.append(next.reportFile(), "test again");
+            report = Files.readString(world.resolve(DeImport.NAMES.report()));
             helper.assertTrue(again == -1 && report.contains("airships in r.1.0.0.slvls cannot be opened") && out.equals(twice),
                     "a live file Sable cannot open asks for another start: " + again);
 
@@ -138,7 +138,7 @@ public final class DeSableGameTests {
         BlockPos phantom = helper.absolutePos(new BlockPos(1, 1, 1)), real = helper.absolutePos(new BlockPos(2, 1, 1)), cell = helper.absolutePos(new BlockPos(1, 2, 1));
         BlockPos owned = helper.absolutePos(new BlockPos(3, 1, 1));
         try {
-            Ctx earlier = DeImportGameTests.ctx(world, level.getServer());
+            DeCtx earlier = DeImportGameTests.ctx(world, level.getServer());
             String dim = level.dimension().location().toString();
             int dx = 10000 << 7 << 4;
             BlockPos cable = new BlockPos(1, 64, 1), core = new BlockPos(5, 64, 5);
@@ -151,7 +151,7 @@ public final class DeSableGameTests {
             earlier.add("plotcells", cutCells);
             earlier.conductor(dim, cable.asLong(), true);
             earlier.commit(cut);
-            Ctx ctx = DeImportGameTests.ctx(world, level.getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, level.getServer());
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             CompoundTag cableState = BlockStates.convert(DeFixtures.block("hbm:cable"), ctx.target).entry();
             DeFixtures.setBlock(chunk, cable, cableState);

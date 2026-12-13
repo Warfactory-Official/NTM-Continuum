@@ -48,7 +48,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -66,6 +65,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The original chemical gun splash. Fluid effects follow 1.7's {@code affect} order: antimatter / ion gel beams,
@@ -537,8 +537,15 @@ public class EntityChemical extends EntityThrowableNT {
         }
     }
 
+    private @Nullable Splash splash;
+
+    // gas sprays affect every entity in range each tick, so the carrier view is reused until its inputs change
     private Splash splash() {
-        return new Splash(this, thrower, getFluid(), random, this::discard);
+        FluidType type = getFluid();
+        if (splash == null || splash.type() != type || splash.thrower() != thrower) {
+            splash = new Splash(this, thrower, type, random, this::discard);
+        }
+        return splash;
     }
 
     public enum ChemicalStyle { AMAT, LIGHTNING, LIQUID, GAS, GASFLAME, BURNING, NULL }

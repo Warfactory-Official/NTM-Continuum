@@ -181,5 +181,17 @@ public final class RockMillTable extends GenericTableSource<GenericRecipe> {
         this.register(new GenericRecipe("rock.colloid").setup(duraShort, consumption)
                 .inputFluids(new FluidStack(Fluids.COLLOID, 1_000))
                 .outputItems(new ItemStack(Items.SAND)));
+
+        // port: blackstone is newer than 1.7; it crushes like basalt
+        this.register(new GenericRecipe("rock.blackstone").setup(duraLong, consumption).setNameWrapper("rock.crushing")
+                .inputItems(new ComparableStack(Items.BLACKSTONE))
+                .inputFluids(new FluidStack(Fluids.WATER, 250))
+                .outputFluids(new FluidStack(Fluids.COLLOID, 250))
+                .outputChoices(
+                        new OutputChoice(new ItemStack(Items.GRAVEL), 50),
+                        new OutputChoice(ModIngredientItems.ash(EnumAshType.MISC, 1), 25),
+                        new OutputChoice(new ItemStack(ModItems.powder_quartz.get()), 15),
+                        new OutputChoice(new ItemStack(ModFallingBlocks.gravel_obsidian.get()), 10)
+                ).setIconToFirstIngredient().setGroup(groupCrush, this));
     }
 }

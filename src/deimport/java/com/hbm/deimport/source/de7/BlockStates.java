@@ -129,7 +129,10 @@ public final class BlockStates {
         }
     }
 
-    /** {@code old>new} or {@code old>new:a=b,c=d}; several are joined by {@code ;}. */
+    /**
+     * {@code old>new} or {@code old>new:a=b,c=d}; several are joined by {@code ;}. A mapped value may set more
+     * properties: {@code 15=north+plain=true}.
+     */
     private static void renameProperty(CompoundTag props, String rule) {
         String[] head = rule.split(":", 2);
         String[] names = head[0].split(">");
@@ -138,14 +141,19 @@ public final class BlockStates {
         props.remove(names[0]);
         if (head.length > 1) {
             for (String kv : head[1].split(",")) {
-                String[] pair = kv.split("=");
+                String[] pair = kv.split("=", 2);
                 if (pair[0].equals(value)) {
                     value = pair[1];
                     break;
                 }
             }
         }
-        props.putString(names[1], value);
+        String[] extra = value.split("\\+");
+        props.putString(names[1], extra[0]);
+        for (int i = 1; i < extra.length; i++) {
+            String[] pair = extra[i].split("=", 2);
+            props.putString(pair[0], pair[1]);
+        }
     }
 
     public static CompoundTag air() {

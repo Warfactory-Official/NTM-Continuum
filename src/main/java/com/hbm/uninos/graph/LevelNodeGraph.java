@@ -348,8 +348,9 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         return codec(provider);
     }
 
-    public static <D> LevelNodeGraph<D> getOrCreate(ServerLevel level, IGraphProvider<D> provider, String name) {
-        LevelNodeGraph<D> graph = CompatSavedData.get(level, Constants.MOD_ID + ":" + name,
+    /** {@code id} is the saved-data id, {@code namespace:path}; a bare path is in the {@code hbm} namespace. */
+    public static <D> LevelNodeGraph<D> getOrCreate(ServerLevel level, IGraphProvider<D> provider, String id) {
+        LevelNodeGraph<D> graph = CompatSavedData.get(level, id.indexOf(':') < 0 ? Constants.MOD_ID + ":" + id : id,
                 () -> new LevelNodeGraph<>(provider), codec(provider));
         List<LevelNodeGraph<?>> graphs = graphsOf(level);
         for (int i = 0; i < graphs.size(); i++) if (graphs.get(i) == graph) return graph;

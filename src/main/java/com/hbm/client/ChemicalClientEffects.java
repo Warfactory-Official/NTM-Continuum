@@ -1,12 +1,12 @@
 package com.hbm.client;
 
 import com.hbm.entity.projectile.EntityChemical;
-import net.minecraft.world.entity.Entity;
 import com.hbm.inventory.fluid.FluidType;
 import dev.golem.core.render.Particles;
 import java.awt.Color;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
 
 /** Client-only particle half of the original chemical projectile tick. */
 public final class ChemicalClientEffects {

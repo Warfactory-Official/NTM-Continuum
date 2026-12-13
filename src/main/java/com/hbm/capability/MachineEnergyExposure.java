@@ -1,6 +1,7 @@
 package com.hbm.capability;
 
 import com.hbm.Constants;
+import com.hbm.api.energymk2.EnergyConversion;
 import com.hbm.api.energymk2.EnergyLocks;
 import com.hbm.api.energymk2.ForeignEnergyBridge;
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
@@ -10,10 +11,13 @@ import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.energymk2.PowerNetwork;
 import com.hbm.blocks.multiblock.BlockMultiblockCell;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
+import com.hbm.blocks.multiblock.MultiblockCoreIndex;
+import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.MachineCore;
 import com.hbm.uninos.PortNodes;
 import com.hbm.uninos.networkproviders.PowerNetProvider;
+import dev.golem.core.info.BlockInfo;
 import dev.golem.core.world.EnergyExposure;
 import dev.golem.core.world.EnergySource;
 import java.lang.ref.WeakReference;
@@ -41,12 +45,21 @@ public final class MachineEnergyExposure implements EnergySource {
     /** Game time each machine last committed FE pushed into one of its faces. */
     private static final Map<BlockEntity, Long> FOREIGN_INPUT = new WeakHashMap<>();
     private static boolean started;
+    private static volatile @Nullable Set<Block> carrierSet;
     private MachineEnergyExposure() {}
 
     public static void init() {
         if (started) return;
         started = true;
         EnergyExposure.expose(INSTANCE, MachineEnergyExposure::carriers);
+        // the side-less view is for Energy Control; overlays keep showing only HBM's own readout
+        BlockInfo.ownEnergy(BlockEntity.class, be -> isCarrier(be.getBlockState().getBlock()));
+    }
+
+    private static boolean isCarrier(Block block) {
+        var set = carrierSet;
+        if (set == null) carrierSet = set = Set.of(carriers());
+        return set.contains(block);
     }
 
     /**
@@ -116,7 +129,7 @@ public final class MachineEnergyExposure implements EnergySource {
 
     @Override
     public @Nullable EnergySource forFace(ServerLevel level, BlockPos pos, @Nullable Direction side) {
-        if (side == null) return null;
+        if (side == null) return reading(level, pos);
         var receiver = at(level, pos, side, CapRole.POWER_IN);
         var provider = at(level, pos, side, CapRole.POWER_OUT);
         var machine = receiver != null ? receiver : provider;
@@ -128,6 +141,23 @@ public final class MachineEnergyExposure implements EnergySource {
         var staging = reference == null ? null : reference.get();
         if (staging == null) STAGING.put(owner, new WeakReference<>(staging = new MachineEnergyStaging(machine)));
         return new Face(owner, machine, staging, level, pos.immutable(), side);
+    }
+
+    /** A side-less query (Energy Control's cards, Jade) reads the machine's buffer; nothing moves through it. */
+    private static @Nullable EnergySource reading(ServerLevel level, BlockPos pos) {
+        if (!resident(level, pos)) return null;
+        var found = level.getBlockEntity(pos);
+        if (!(found instanceof IEnergyHandlerMK2)) {
+            // readers poll every tick: a cell answers only while its core's chunk is loaded, never loading it
+            var state = level.getBlockState(pos);
+            long core = MultiblockSurface.isFoldedCell(state) ? MultiblockCoreIndex.lookup(level, pos) : Long.MIN_VALUE;
+            if (core == Long.MIN_VALUE || !resident(level, BlockPos.of(core))) return null;
+            found = MachineCore.at(level, pos, state);
+        }
+        if (!(found instanceof IEnergyHandlerMK2 machine)) return null;
+        if (machine instanceof PortNodes.Delegate delegate && delegate.portOwner() instanceof IEnergyHandlerMK2 owner
+                && owner.ownsEnergyBuffer()) machine = owner;
+        return machine.ownsEnergyBuffer() ? new Reading((BlockEntity) machine, machine, level) : null;
     }
 
     /**
@@ -174,6 +204,26 @@ public final class MachineEnergyExposure implements EnergySource {
             if (staging.pendingInsertedHe() > 0) FOREIGN_INPUT.put(owner, level.getGameTime());
             if (staging.commit()) owner.setChanged();
         }
+    }
+
+    private static final class Reading implements EnergySource {
+        private final BlockEntity owner;
+        private final IEnergyHandlerMK2 machine;
+        private final ServerLevel level;
+        Reading(BlockEntity owner, IEnergyHandlerMK2 machine, ServerLevel level) {
+            this.owner = owner; this.machine = machine; this.level = level;
+        }
+        private boolean valid() { return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos()); }
+        @Override public long amountFe(ServerLevel level, BlockPos pos) {
+            return valid() ? EnergyConversion.feFromHe(Math.max(0, Math.min(machine.getPower(), machine.getMaxPower()))) : 0;
+        }
+        @Override public long capacityFe(ServerLevel level, BlockPos pos) { return valid() ? EnergyConversion.feFromHe(machine.getMaxPower()) : 0; }
+        @Override public long insertableFe(ServerLevel level, BlockPos pos) { return 0; }
+        @Override public long extractableFe(ServerLevel level, BlockPos pos) { return 0; }
+        @Override public long insertFe(ServerLevel level, BlockPos pos, @Nullable BlockPos from, long fe) { return 0; }
+        @Override public long extractFe(ServerLevel level, BlockPos pos, long fe) { return 0; }
+        @Override public Object snapshot(ServerLevel level, BlockPos pos) { return this; }
+        @Override public void restore(ServerLevel level, BlockPos pos, Object state) {}
     }
 
     // The registration source is bound before the loader calls any storage operation.

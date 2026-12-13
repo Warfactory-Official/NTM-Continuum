@@ -113,20 +113,6 @@ public final class AnvilConstructionTable extends RecipeSource<ConstructionRow> 
             if (plate != null && doesOreNameExist(MaterialShapes.INGOT, mat)) add(new AnvilConstructionRecipe(mat.ingot(), new AnvilOutput(plate)).setTier(3));
         }
 
-        add(new AnvilConstructionRecipe(IRON.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_iron.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(GOLD.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_gold.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(TI.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_titanium.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(AL.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_aluminium.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(STEEL.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_steel.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(PB.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_lead.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(CU.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_copper.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(GUNMETAL.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_gunmetal.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(WEAPONSTEEL.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_weaponsteel.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(BIGMT.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_saturnite.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(DURA.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_dura_steel.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(SA326.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_schrabidium.get()))).setTier(3));
-        add(new AnvilConstructionRecipe(CMB.ingot(), new AnvilOutput(new ItemStack(ModItems.plate_combine_steel.get()))).setTier(3));
-
         for(NTMMaterial mat : Mats.orderedList) {
             if(mat.autogen.contains(MaterialShapes.WIRE) && doesOreNameExist(MaterialShapes.INGOT, mat)) {
                 add(new AnvilConstructionRecipe(new TagStack(mat.tag(MaterialShapes.INGOT)), new AnvilOutput(autogen(MaterialShapes.WIRE, mat, 8))).setTier(4));

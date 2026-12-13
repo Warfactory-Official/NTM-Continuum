@@ -3,6 +3,7 @@ package com.hbm.gametest;
 import com.hbm.Constants;
 import com.hbm.api.fluidmk2.DuctData;
 import com.hbm.api.fluidmk2.FluidGraph;
+import com.hbm.api.fluidmk2.FluidGraphProvider;
 import com.hbm.api.fluidmk2.FluidNetwork;
 import com.hbm.api.fluidmk2.IFluidMultiUserMK2;
 import com.hbm.api.fluidmk2.IFluidStandardReceiverMK2;
@@ -13,6 +14,9 @@ import com.hbm.api.block.IToolable;
 import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.blocks.network.FluidDuctPaintable;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
+import com.hbm.api.fluidmk2.IFluidStandardSenderMK2;
+import com.hbm.inventory.fluid.FluidType;
+import java.util.Arrays;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.ModMachineItems;
 import com.hbm.items.machine.ItemFluidId;
@@ -96,10 +100,18 @@ public final class FluidNetworkGameTests {
             TESTS.function("paint_takes_concrete_colour", 40, 8, () -> FluidNetworkGameTests::colouredPaint);
     public static final GameTests.Function CONTAINER_IDENTIFIES =
             TESTS.function("fluid_barrel_identifies_from_container", 60, 8, () -> FluidNetworkGameTests::containerIdentifies);
+    public static final GameTests.Function STEP_DOWN_SENDER =
+            TESTS.function("fluid_sender_steps_down_pressure", 20, 8, () -> FluidNetworkGameTests::stepDownSender);
+    public static final GameTests.Function STEP_DOWN_NET =
+            TESTS.function("fluid_net_step_down_serves_own_pressure_first", 200, 8, () -> FluidNetworkGameTests::stepDownNet);
+    public static final GameTests.Function STEP_DOWN_OFF =
+            TESTS.function("fluid_net_pressure_does_not_step_down_by_default", 200, 8, () -> FluidNetworkGameTests::stepDownOff);
+    public static final GameTests.Function GRAPH_IDS =
+            TESTS.function("fluid_graph_ids_take_a_namespace", 20, 8, () -> FluidNetworkGameTests::graphIds);
 
     private static final int Y = 5;
     private static final int JOIN_Z = 6, SPLIT_Z = 12, TYPE_Z = 18, EXHAUST_Z = 24, SPREAD_Z = 30, INTERIOR_Z = 36, MULTI_Z = 42,
-            PAINT_Z = 48, IDENTIFY_Z = 54, COLOUR_Z = 60;
+            PAINT_Z = 48, IDENTIFY_Z = 54, COLOUR_Z = 60, STEP_Z = 66, STEP_OFF_Z = 72;
 
     private FluidNetworkGameTests() {}
 
@@ -372,6 +384,123 @@ public final class FluidNetworkGameTests {
             release.run();
             helper.succeed();
         });
+    }
+
+    private static void stepDownSender(GameTestHelper helper) {
+        FluidTankNTM tank = new FluidTankNTM(Fluids.WATER, 1_000).withPressure(2);
+        tank.setFill(600);
+        helper.assertTrue(sender(tank, false).getFluidAvailable(Fluids.WATER, 0) == 0,
+                "a sender that does not step down offers nothing below its tank's pressure");
+        IFluidStandardSenderMK2 stepping = sender(tank, true);
+        helper.assertTrue(Arrays.equals(stepping.getProvidingPressureRange(Fluids.WATER), new int[]{0, 2}),
+                "a stepping sender provides from 0 up, got " + Arrays.toString(stepping.getProvidingPressureRange(Fluids.WATER)));
+        for (int p = 0; p <= 2; p++) {
+            helper.assertTrue(stepping.getFluidAvailable(Fluids.WATER, p) == 600, "pressure " + p + " offers the whole tank");
+        }
+        helper.assertTrue(stepping.getFluidAvailable(Fluids.WATER, 3) == 0, "nothing above the tank's own pressure");
+        stepping.useUpFluid(Fluids.WATER, 0, 250);
+        helper.assertTrue(tank.getFill() == 350, "drawing at pressure 0 drains the pressure-2 tank, left " + tank.getFill());
+        helper.succeed();
+    }
+
+    private static IFluidStandardSenderMK2 sender(FluidTankNTM tank, boolean stepsDown) {
+        return new IFluidStandardSenderMK2() {
+            @Override public FluidTankNTM[] getSendingTanks() { return new FluidTankNTM[]{tank}; }
+            @Override public FluidTankNTM[] getAllTanks() { return new FluidTankNTM[]{tank}; }
+            @Override public boolean providesToLowerPressure(FluidType type) { return stepsDown; }
+            @Override public boolean isLoaded() { return true; }
+        };
+    }
+
+    /**
+     * A pressure-2 source that steps down, on one net with a pressure-2 and a pressure-0 barrel: the pressure-2 barrel is
+     * served first, only what is left reaches the pressure-0 one, and no fluid is counted twice.
+     */
+    private static void stepDownNet(GameTestHelper helper) {
+        Runnable release = GameTests.holdChunks(helper, -4, 12, STEP_Z - 6, STEP_Z + 6);
+        ServerLevel level = helper.getLevel();
+        BlockPos source = helper.absolutePos(new BlockPos(1, Y, STEP_Z));
+        TileEntityBarrel from = steppingBarrel(helper, source);
+        TileEntityBarrel high = waterBarrel(helper, source.east(2).north(), TileEntityBarrel.MODE_RECEIVE, 2);
+        TileEntityBarrel low = waterBarrel(helper, source.east(4), TileEntityBarrel.MODE_RECEIVE, 0);
+        for (int i = 1; i <= 3; i++) duct(helper, source.east(i));
+
+        helper.runAfterDelay(PORT_CLAIM_WAIT, () -> {
+            // fill only once the whole net is found, or the first barrel discovered drains the source alone
+            settle(level);
+            from.tank.setFill(10_000);
+            settle(level);
+            helper.assertTrue(high.tank.getFill() == 10_000 && low.tank.getFill() == 0 && from.tank.getFill() == 0,
+                    "the pressure-2 barrel must take everything first: high " + high.tank.getFill() + ", low "
+                            + low.tank.getFill() + ", source " + from.tank.getFill());
+            from.tank.setFill(16_000);
+            settle(level);
+            int total = high.tank.getFill() + low.tank.getFill() + from.tank.getFill();
+            helper.assertTrue(high.tank.getFill() == 16_000 && low.tank.getFill() == 10_000 && total == 26_000,
+                    "the rest must step down without duplication: high " + high.tank.getFill() + ", low "
+                            + low.tank.getFill() + ", source " + from.tank.getFill());
+            release.run();
+            helper.succeed();
+        });
+    }
+
+    private static void graphIds(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LevelNodeGraph<DuctData> own = FluidGraph.get(level);
+        helper.assertTrue(LevelNodeGraph.getOrCreate(level, FluidGraphProvider.INSTANCE, "hbm:fluid_graph") == own,
+                "a bare graph name is not in the hbm namespace");
+        helper.assertTrue(LevelNodeGraph.getOrCreate(level, FluidGraphProvider.INSTANCE, "hbmtest:fluid_graph") != own,
+                "a namespaced graph id shares hbm's graph");
+        helper.succeed();
+    }
+
+    private static void stepDownOff(GameTestHelper helper) {
+        Runnable release = GameTests.holdChunks(helper, -4, 12, STEP_OFF_Z - 6, STEP_OFF_Z + 6);
+        ServerLevel level = helper.getLevel();
+        BlockPos source = helper.absolutePos(new BlockPos(1, Y, STEP_OFF_Z));
+        TileEntityBarrel from = waterBarrel(helper, source, TileEntityBarrel.MODE_SEND, 2);
+        TileEntityBarrel low = waterBarrel(helper, source.east(4), TileEntityBarrel.MODE_RECEIVE, 0);
+        for (int i = 1; i <= 3; i++) duct(helper, source.east(i));
+        from.tank.setFill(10_000);
+
+        helper.runAfterDelay(PORT_CLAIM_WAIT, () -> {
+            settle(level);
+            helper.assertTrue(low.tank.getFill() == 0 && from.tank.getFill() == 10_000,
+                    "pressure 2 reached a pressure-0 barrel without opting in: low " + low.tank.getFill());
+            release.run();
+            helper.succeed();
+        });
+    }
+
+    private static TileEntityBarrel waterBarrel(GameTestHelper helper, BlockPos absolute, int mode, int pressure) {
+        helper.getLevel().setBlock(absolute, ModFluidNetBlocks.barrel_steel.get().defaultBlockState(), 3);
+        TileEntityBarrel barrel = (TileEntityBarrel) helper.getLevel().getBlockEntity(absolute);
+        barrel.tank.setTankType(Fluids.WATER);
+        barrel.tank.withPressure(pressure);
+        barrel.mode = (short) mode;
+        return barrel;
+    }
+
+    /** A barrel stands in for an addon machine that opts in; the barrel itself only serves its own pressure. */
+    private static TileEntityBarrel steppingBarrel(GameTestHelper helper, BlockPos absolute) {
+        BlockState state = ModFluidNetBlocks.barrel_steel.get().defaultBlockState();
+        helper.getLevel().setBlock(absolute, state, 3);
+        TileEntityBarrel barrel = new TileEntityBarrel(absolute, state) {
+            @Override
+            public boolean providesToLowerPressure(FluidType type) {
+                return true;
+            }
+
+            @Override
+            public long getFluidAvailable(FluidType type, int pressure) {
+                return tank.provides(type) && tank.getPressure() >= pressure ? tank.getFill() : 0;
+            }
+        };
+        helper.getLevel().setBlockEntity(barrel);
+        barrel.tank.setTankType(Fluids.WATER);
+        barrel.tank.withPressure(2);
+        barrel.mode = TileEntityBarrel.MODE_SEND;
+        return barrel;
     }
 
     /** An identifier that carries only its fluid id (as /give builds it) gets the fluid's tint colour. */

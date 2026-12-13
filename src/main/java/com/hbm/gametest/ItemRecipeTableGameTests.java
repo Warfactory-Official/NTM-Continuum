@@ -89,7 +89,7 @@ public final class ItemRecipeTableGameTests {
     static final Map<String, String> EXPECTED = Map.ofEntries(
             Map.entry("ammo_press", "92 641bb4b304d477a4fbd9246bbe668a7110ebac253294f4fd3d0b233e62c3a19b"),
             Map.entry("annihilator", "16 a2044a6681862dd49d8faba5337d651bb5a51172410b85b2082c32f3daab89cf"),
-            Map.entry("anvil_construction", "270 3e646b5f24cf831f438517193d7df2d2a155b09b6c5873714cc77102076730ff"),
+            Map.entry("anvil_construction", "257 be91fe975f074bf9309b6a5327941cb93f653b1528defa45a645c239e15bd2cb"),
             Map.entry("anvil_smithing", "58 5655dfc0e8f89caeec8e0bfc8cd0ce463ef4ea6f218c31f082db49fa3d9076f4"),
             Map.entry("arc_welder", "42 2f80a4b8cd70720cb08d1b0f07623a727ad6f944c17380a68fdf24df65ccda48"),
             Map.entry("breeder", "31 daa249b6c8178775c166e81ac9ef0726914016ea50786592d7e65ce0586ea789"),
@@ -212,12 +212,12 @@ public final class ItemRecipeTableGameTests {
             rebuild(annihilator);
         }
         helper.assertTrue(solderDefault == 27 && solder528 == 14, "soldering rows default/528: " + solderDefault + "/" + solder528);
-        helper.assertTrue(anvilDefault == 270 && anvil528 == 265 && analog, "anvil construction rows default/528+expensive: "
+        helper.assertTrue(anvilDefault == 257 && anvil528 == 252 && analog, "anvil construction rows default/528+expensive: "
                 + anvilDefault + "/" + anvil528 + ", analog assembly machine " + analog);
         helper.assertTrue(annihilatorDefault == 0 && annihilator528 == 16, "annihilator keys default/528: "
                 + annihilatorDefault + "/" + annihilator528);
         helper.assertTrue(SolderingRecipes.recipes.size() == 27
-                && AnvilRecipes.getConstruction().size() == 270, "default rows not restored");
+                && AnvilRecipes.getConstruction().size() == 257, "default rows not restored");
         helper.succeed();
     }
 

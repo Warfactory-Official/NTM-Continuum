@@ -12,10 +12,12 @@
 	],
 	"title": {
 		"en_us": "Redstone-over-Radio Terminal",
-		"ru_ru": "Редстоун-по-Радио терминал"
+		"ru_ru": "Редстоун-по-Радио терминал",
+		"zh_cn": "无线红石信号发信终端"
 	},
 	"content": {
 		"en_us": "Manual [[redstone over radio|Redstone over Radio]] transmitting device, allows signals to be sent via a command line.<br><br>Uses the following commands:<br>* '§echan §e<channel>§r' sets the terminal's RoR channel over which it should broadcast.<br>* '§esend §e<signal>§r' sends a single one-tick signal over the configured channel.<br>* '§estart §e<signal>§r' sends a repeat polling-type signal overy tick over the configured channel. The terminal's color will change if a repeat signal is active. Only one repeat signal can be active at once per terminal.<br>* '§estop§r' will stop a running repeat signal.<br>* '§eclear§r' deletes the command history shown on screen.<br><br>{{Template:RoRPanels}}",
-		"ru_ru": "Устройство для ручной передачи сигналов [[РпР|Redstone over Radio]], позволяет отправлять сигналы через командную строку.<br><br>Использует следующие команды:<br>* «§echan §e<channel>§r» устанавливает канал РпР терминала, по которому он должен передавать сигналы.<br>* «§esend §e<signal>§r» отправляет один однотактный сигнал по настроенному каналу.<br>* «§estart §e<signal>§r» отправляет сигнал повторного опроса по настроенному каналу. Цвет терминала изменится, если повторный сигнал активен. На одном терминале может быть активен только один сигнал повтора одновременно.<br>* «§estop§r» останавливает работающий сигнал повтора.<br>* «§eclear§r» удаляет историю команд, отображаемую на экране.<br><br>{{Template:RoRPanels}}"
+		"ru_ru": "Устройство для ручной передачи сигналов [[РпР|Redstone over Radio]], позволяет отправлять сигналы через командную строку.<br><br>Использует следующие команды:<br>* «§echan §e<channel>§r» устанавливает канал РпР терминала, по которому он должен передавать сигналы.<br>* «§esend §e<signal>§r» отправляет один однотактный сигнал по настроенному каналу.<br>* «§estart §e<signal>§r» отправляет сигнал повторного опроса по настроенному каналу. Цвет терминала изменится, если повторный сигнал активен. На одном терминале может быть активен только один сигнал повтора одновременно.<br>* «§estop§r» останавливает работающий сигнал повтора.<br>* «§eclear§r» удаляет историю команд, отображаемую на экране.<br><br>{{Template:RoRPanels}}",
+		"zh_cn": "手动的[[无线红石|Redstone over Radio]]发射设备，可以通过命令行发送信号。<br><br>可用命令如下：<br>* '§echan §e<频道>§r'：设置终端广播所用的无线红石频道。<br>* '§esend §e<信号>§r'：在设定的频道上发送一次持续一 Tick 的信号。<br>* '§estart §e<信号>§r'：在设定的频道上每 Tick 重复发送轮询型信号。重复信号生效时终端的颜色会改变。每个终端同一时间只能有一个重复信号。<br>* '§estop§r'：停止正在运行的重复信号。<br>* '§eclear§r'：清除屏幕上显示的命令历史。<br><br>{{Template:RoRPanels}}"
 	}
 }

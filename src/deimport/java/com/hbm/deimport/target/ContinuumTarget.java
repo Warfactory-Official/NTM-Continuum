@@ -6,12 +6,10 @@ import com.hbm.api.energymk2.PowerGraph;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.blocks.multiblock.ImportedCells;
 import com.hbm.blocks.multiblock.MultiblockCoreIndex;
-import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.blocks.network.BlockCable;
 import com.hbm.blocks.network.BlockCablePaintable;
 import com.hbm.blocks.network.WireCoated;
 import com.hbm.capability.MachineCaps;
-import com.hbm.deimport.engine.NbtDiff;
 import com.hbm.deimport.engine.Target;
 import com.hbm.delegacy.ContinuumStacks;
 import com.hbm.handler.radiation.RadiationSystemNT;
@@ -19,6 +17,8 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.recipes.AssemblyMachineRecipes;
 import com.hbm.inventory.recipes.MixerRecipes;
+import com.hbm.portimport.engine.NbtDiff;
+import com.hbm.portimport.target.Continuum;
 import com.hbm.saveddata.satellites.SatelliteType;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.bomb.TileEntityLaunchPadBase;
@@ -26,13 +26,10 @@ import com.hbm.tileentity.machine.pile.TileEntityPileBaseMK2;
 import com.hbm.tileentity.machine.rbmk.RBMKDials;
 import dev.golem.core.world.WorldRules;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,23 +44,17 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import org.jetbrains.annotations.Nullable;
 
 /** The running Continuum, read through its registries: the converter's only view of Continuum's blocks and items. */
 public final class ContinuumTarget implements Target {
-    private final Map<String, Optional<String>> beTypes = new ConcurrentHashMap<>();
-    private final Map<String, Map<String, List<String>>> props = new ConcurrentHashMap<>();
     private final @Nullable MinecraftServer server;
     private static final Set<String> BLOCK_ENTITY_KEYS = Set.of("id", "x", "y", "z", "keepPacked");
     /** Passengers are separate entities, checked on their own. */
@@ -75,17 +66,17 @@ public final class ContinuumTarget implements Target {
 
     @Override
     public boolean hasBlock(String id) {
-        return BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(id));
+        return Continuum.hasBlock(id);
     }
 
     @Override
     public boolean hasItem(String id) {
-        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id));
+        return Continuum.hasItem(id);
     }
 
     @Override
     public boolean hasEntity(String id) {
-        return BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id));
+        return Continuum.hasEntity(id);
     }
 
     @Override
@@ -102,42 +93,22 @@ public final class ContinuumTarget implements Target {
 
     @Override
     public Map<String, List<String>> properties(String id) {
-        return props.computeIfAbsent(id, k -> {
-            Map<String, List<String>> out = new LinkedHashMap<>();
-            for (Property<?> p : block(k).getStateDefinition().getProperties()) out.put(p.getName(), values(p));
-            return out;
-        });
-    }
-
-    private static <T extends Comparable<T>> List<String> values(Property<T> property) {
-        return property.getPossibleValues().stream().map(property::getName).toList();
+        return Continuum.properties(id);
     }
 
     @Override
     public @Nullable String blockEntityType(String id, CompoundTag properties) {
-        CompoundTag entry = new CompoundTag();
-        entry.putString("Name", id);
-        if (!properties.isEmpty()) entry.put("Properties", properties);
-        return beTypes.computeIfAbsent(entry.toString(), k -> {
-            BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), entry);
-            if (!(state.getBlock() instanceof EntityBlock entityBlock)) return Optional.empty();
-            BlockEntity be = entityBlock.newBlockEntity(BlockPos.ZERO, state);
-            return be == null ? Optional.empty()
-                    : Optional.of(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType()).toString());
-        }).orElse(null);
+        return Continuum.blockEntityType(id, properties);
     }
 
     @Override
     public boolean isMultiblockCore(String id) {
-        return block(id) instanceof BlockMultiblockCore;
+        return Continuum.isMultiblockCore(id);
     }
 
     @Override
     public boolean isCoreState(String id, CompoundTag properties) {
-        CompoundTag entry = new CompoundTag();
-        entry.putString("Name", id);
-        if (!properties.isEmpty()) entry.put("Properties", properties);
-        return MultiblockSurface.foldedCore(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), entry)) != null;
+        return Continuum.isCoreState(id, properties);
     }
 
     @Override
@@ -147,17 +118,7 @@ public final class ContinuumTarget implements Target {
 
     @Override
     public Map<Long, CompoundTag> footprint(String block, CompoundTag properties, long core, @Nullable Integer columnHeight) {
-        CompoundTag entry = new CompoundTag();
-        entry.putString("Name", block);
-        if (!properties.isEmpty()) entry.put("Properties", properties);
-        BlockState state = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), entry);
-        Map<Long, CompoundTag> out = new LinkedHashMap<>();
-        if (!(state.getBlock() instanceof BlockMultiblockCore machine)) return out;
-        // the rule's own bounds; without a value the default, never the height of the world loaded last
-        int height = columnHeight == null ? RBMKDials.COLUMN_HEIGHT.defaultValue() : Math.clamp(columnHeight, 2, 16);
-        ImportedCells.footprint(machine, BlockPos.of(core), state.getValue(BlockMultiblockCore.FACING), height)
-                .forEach((pos, cell) -> out.put(pos.asLong(), NbtUtils.writeBlockState(cell)));
-        return out;
+        return Continuum.footprint(block, properties, core, columnHeight);
     }
 
     @Override
@@ -188,8 +149,7 @@ public final class ContinuumTarget implements Target {
 
     @Override
     public @Nullable String itemFor(String blockId) {
-        Item item = block(blockId).asItem();
-        return item == Items.AIR ? null : BuiltInRegistries.ITEM.getKey(item).toString();
+        return Continuum.itemFor(blockId);
     }
 
     /**
@@ -236,22 +196,17 @@ public final class ContinuumTarget implements Target {
     /** Points every pile block inside DE's member box at its core, which Continuum keeps on the members. */
     @Override
     public int maxStackSize(String item) {
-        ResourceLocation id = ResourceLocation.tryParse(item);
-        return id == null || !BuiltInRegistries.ITEM.containsKey(id) ? 0 : BuiltInRegistries.ITEM.get(id).getDefaultMaxStackSize();
+        return Continuum.maxStackSize(item);
     }
 
     @Override
     public boolean canHoldRefund(CompoundTag state) {
-        ResourceLocation id = ResourceLocation.tryParse(state.getString("Name"));
-        // a block of a missing mod reads as air, and must not be written over
-        if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) return false;
-        BlockState block = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), state);
-        return block.isAir() || block.canBeReplaced();
+        return Continuum.canHoldRefund(state);
     }
 
     @Override
     public CompoundTag refundChest() {
-        return NbtUtils.writeBlockState(Blocks.CHEST.defaultBlockState());
+        return Continuum.refundChest();
     }
 
     @Override
@@ -425,6 +380,6 @@ public final class ContinuumTarget implements Target {
     }
 
     private static Block block(String id) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
+        return Continuum.block(id);
     }
 }

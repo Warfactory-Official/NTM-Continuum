@@ -409,76 +409,76 @@ public final class ModShapedRecipes {
                 "#", ItemIds.concrete_asbestos);
         shaped(NS, "concrete_colored_black", stack("hbm:concrete_black", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.black_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_black);
         shaped(NS, "concrete_colored_blue", stack("hbm:concrete_blue", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.blue_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_blue);
         shaped(NS, "concrete_colored_brown", stack("hbm:concrete_brown", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.brown_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_brown);
         shaped(NS, "concrete_colored_cyan", stack("hbm:concrete_cyan", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.cyan_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_cyan);
         shaped(NS, "concrete_colored_ext_bronze",
                 stack("hbm:concrete_ext_bronze", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.orange_dye, "2", VanillaIds.brown_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_orange, "2", TagIds.dyes_brown);
         shaped(NS, "concrete_colored_ext_hazard",
                 stack("hbm:concrete_ext_hazard", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.yellow_dye, "2", VanillaIds.black_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_yellow, "2", TagIds.dyes_black);
         shaped(NS, "concrete_colored_ext_indigo",
                 stack("hbm:concrete_ext_indigo", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.blue_dye, "2", VanillaIds.purple_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_blue, "2", TagIds.dyes_purple);
         shaped(NS, "concrete_colored_ext_machine",
                 stack("hbm:concrete_ext_machine", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.brown_dye, "2", VanillaIds.gray_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_brown, "2", TagIds.dyes_gray);
         shaped(NS, "concrete_colored_ext_machine_stripe",
                 stack("hbm:concrete_ext_machine_stripe", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.brown_dye, "2", VanillaIds.black_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_brown, "2", TagIds.dyes_black);
         shaped(NS, "concrete_colored_ext_pink",
                 stack("hbm:concrete_ext_pink", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.pink_dye, "2", VanillaIds.red_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_pink, "2", TagIds.dyes_red);
         shaped(NS, "concrete_colored_ext_purple",
                 stack("hbm:concrete_ext_purple", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.purple_dye, "2", VanillaIds.purple_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_purple, "2", TagIds.dyes_purple);
         shaped(NS, "concrete_colored_ext_sand",
                 stack("hbm:concrete_ext_sand", 6), rows("CCC", "1 2", "CCC"),
-                "C", ItemIds.concrete_smooth, "1", VanillaIds.yellow_dye, "2", VanillaIds.gray_dye);
+                "C", ItemIds.concrete_smooth, "1", TagIds.dyes_yellow, "2", TagIds.dyes_gray);
         shaped(NS, "concrete_colored_gray", stack("hbm:concrete_gray", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.gray_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_gray);
         shaped(NS, "concrete_colored_green", stack("hbm:concrete_green", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.green_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_green);
         shaped(NS, "concrete_colored_light_blue", stack("hbm:concrete_light_blue", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.light_blue_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_light_blue);
         shaped(NS, "concrete_colored_lime", stack("hbm:concrete_lime", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.lime_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_lime);
         shaped(NS, "concrete_colored_magenta", stack("hbm:concrete_magenta", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.magenta_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_magenta);
         shaped(NS, "concrete_colored_orange", stack("hbm:concrete_orange", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.orange_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_orange);
         shaped(NS, "concrete_colored_pink", stack("hbm:concrete_pink", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.pink_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_pink);
         shaped(NS, "concrete_colored_purple", stack("hbm:concrete_purple", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.purple_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_purple);
         shaped(NS, "concrete_colored_red", stack("hbm:concrete_red", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.red_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_red);
         shaped(NS, "concrete_colored_silver", stack("hbm:concrete_silver", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.light_gray_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_light_gray);
         shaped(NS, "concrete_colored_white", stack("hbm:concrete_white", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.white_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_white);
         shaped(NS, "concrete_colored_yellow", stack("hbm:concrete_yellow", 8),
                 rows("CCC", "CDC", "CCC"),
-                "C", ItemIds.concrete_smooth, "D", VanillaIds.yellow_dye);
+                "C", ItemIds.concrete_smooth, "D", TagIds.dyes_yellow);
         shaped(NS, "concrete_pillar", ItemIds.concrete_pillar, 6, rows("CBC", "CBC", "CBC"),
                 "C", ItemIds.concrete_smooth, "B", VanillaIds.iron_bars);
         shaped(NS, "concrete_slab", ItemIds.concrete_slab, 6, rows("###"), "#", ItemIds.concrete);
@@ -576,44 +576,44 @@ public final class ModShapedRecipes {
         shaped(NS, "deco_pipe_framed_1", ItemIds.deco_pipe_framed, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_rim, "C", VanillaIds.iron_bars);
         shaped(NS, "deco_pipe_framed_green", ItemIds.deco_pipe_framed_green, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_framed, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_framed, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_framed_green_rusted", ItemIds.deco_pipe_framed_green_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_framed_green, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_framed_marked", ItemIds.deco_pipe_framed_marked, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_framed_green, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_framed_green, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_framed_red", ItemIds.deco_pipe_framed_red, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_framed, "C", VanillaIds.red_dye);
+                "P", ItemIds.deco_pipe_framed, "C", TagIds.dyes_red);
         shaped(NS, "deco_pipe_framed_rusted", ItemIds.deco_pipe_framed_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_framed, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_green", ItemIds.deco_pipe_green, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_green_rusted", ItemIds.deco_pipe_green_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_green, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_marked", ItemIds.deco_pipe_marked, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_green, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_green, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_quad", ItemIds.deco_pipe_quad, 4, rows("PP", "PP"), "P", ItemIds.deco_pipe);
         shaped(NS, "deco_pipe_quad_green", ItemIds.deco_pipe_quad_green, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_quad, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_quad, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_quad_green_rusted", ItemIds.deco_pipe_quad_green_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_quad_green, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_quad_marked", ItemIds.deco_pipe_quad_marked, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_quad_green, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_quad_green, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_quad_red", ItemIds.deco_pipe_quad_red, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_quad, "C", VanillaIds.red_dye);
+                "P", ItemIds.deco_pipe_quad, "C", TagIds.dyes_red);
         shaped(NS, "deco_pipe_quad_rusted", ItemIds.deco_pipe_quad_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_quad, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_red", ItemIds.deco_pipe_red, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe, "C", VanillaIds.red_dye);
+                "P", ItemIds.deco_pipe, "C", TagIds.dyes_red);
         shaped(NS, "deco_pipe_rim", ItemIds.deco_pipe_rim, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe, "C", TagIds.plates_steel);
         shaped(NS, "deco_pipe_rim_green", ItemIds.deco_pipe_rim_green, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_rim, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_rim, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_rim_green_rusted", ItemIds.deco_pipe_rim_green_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_rim_green, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_rim_marked", ItemIds.deco_pipe_rim_marked, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_rim_green, "C", VanillaIds.green_dye);
+                "P", ItemIds.deco_pipe_rim_green, "C", TagIds.dyes_green);
         shaped(NS, "deco_pipe_rim_red", ItemIds.deco_pipe_rim_red, 8, rows("PPP", "PCP", "PPP"),
-                "P", ItemIds.deco_pipe_rim, "C", VanillaIds.red_dye);
+                "P", ItemIds.deco_pipe_rim, "C", TagIds.dyes_red);
         shaped(NS, "deco_pipe_rim_rusted", ItemIds.deco_pipe_rim_rusted, 8, rows("PPP", "PCP", "PPP"),
                 "P", ItemIds.deco_pipe_rim, "C", TagIds.dusts_iron);
         shaped(NS, "deco_pipe_rusted", ItemIds.deco_pipe_rusted, 8, rows("PPP", "PCP", "PPP"),
@@ -675,17 +675,17 @@ public final class ModShapedRecipes {
         shaped(NS, "drone_crate", ItemIds.drone_crate, rows("T", "C"),
                 "T", ItemIds.drone_waypoint, "C", ItemIds.crate_steel);
         shaped(NS, "drone_crate_provider", ItemIds.drone_crate_provider, rows("T", "C", "B"),
-                "T", ItemIds.drone_waypoint_request, "C", ItemIds.crate_steel, "B", VanillaIds.orange_dye);
+                "T", ItemIds.drone_waypoint_request, "C", ItemIds.crate_steel, "B", TagIds.dyes_orange);
         shaped(NS, "drone_crate_requester", ItemIds.drone_crate_requester, rows("T", "C", "B"),
-                "T", ItemIds.drone_waypoint_request, "C", ItemIds.crate_steel, "B", VanillaIds.yellow_dye);
+                "T", ItemIds.drone_waypoint_request, "C", ItemIds.crate_steel, "B", TagIds.dyes_yellow);
         shaped(NS, "drone_dock", ItemIds.drone_dock, rows("T", "C", "B"),
                 "T", ItemIds.drone_waypoint_request, "C", ItemIds.crate_steel, "B", ItemIds.circuit_advanced);
         shaped(NS, "drone_linker", ItemIds.drone_linker, rows("T", "C"),
                 "T", ItemIds.drone_waypoint, "C", ItemIds.circuit_basic);
         shaped(NS, "drone_waypoint", ItemIds.drone_waypoint, 4, rows("G", "T", "C"),
-                "G", VanillaIds.green_dye, "T", VanillaIds.redstone_torch, "C", ItemIds.circuit_basic);
+                "G", TagIds.dyes_green, "T", VanillaIds.redstone_torch, "C", ItemIds.circuit_basic);
         shaped(NS, "drone_waypoint_request", ItemIds.drone_waypoint_request, 4, rows("G", "T", "C"),
-                "G", VanillaIds.blue_dye, "T", VanillaIds.redstone_torch, "C", ItemIds.circuit_basic);
+                "G", TagIds.dyes_blue, "T", VanillaIds.redstone_torch, "C", ItemIds.circuit_basic);
         shaped(NS, "ducrete_2", ItemIds.ducrete, 4, rows("DD", "DD"), "D", ItemIds.ducrete_smooth);
         shaped(NS, "ducrete_slab", ItemIds.ducrete_slab, 6, rows("###"), "#", ItemIds.ducrete);
         shaped(NS, "ducrete_smooth_slab", ItemIds.ducrete_smooth_slab, 6, rows("###"), "#", ItemIds.ducrete_smooth);
@@ -718,11 +718,11 @@ public final class ModShapedRecipes {
                 "S", ItemIds.semtex, "U", TagIds.storage_blocks_u238, "R", TagIds.ingots_tantalium,
                 "P", TagIds.billets_pu239);
         shaped(NS, "flame_opinion", ItemIds.flame_opinion, rows(" R ", "RPR", " R "),
-                "P", VanillaIds.paper, "R", VanillaIds.red_dye);
+                "P", VanillaIds.paper, "R", TagIds.dyes_red);
         shaped(NS, "flame_politics", ItemIds.flame_politics, rows(" I ", "IPI", " I "),
-                "P", VanillaIds.paper, "I", VanillaIds.black_dye);
+                "P", VanillaIds.paper, "I", TagIds.dyes_black);
         shaped(NS, "flame_pony", ItemIds.flame_pony, rows(" O ", "DPD", " O "),
-                "D", VanillaIds.pink_dye, "O", VanillaIds.yellow_dye, "P", VanillaIds.paper);
+                "D", TagIds.dyes_pink, "O", TagIds.dyes_yellow, "P", VanillaIds.paper);
         shaped(NS, "flame_war", ItemIds.flame_war, rows("WHW", "CTP", "WOW"),
                 "W", TagIds.minecraft_planks, "T", VanillaIds.tnt, "H", ItemIds.flame_pony,
                 "C", ItemIds.flame_conspiracy, "P", ItemIds.flame_politics, "O", ItemIds.flame_opinion);
@@ -964,7 +964,7 @@ public final class ModShapedRecipes {
                 "Q", ItemIds.glass_quartz, "U", TagIds.ingots_uranium, "T", TagIds.ingots_thorium,
                 "B", ItemIds.nugget_bismuth, "C", ItemIds.crystal_rare);
         shaped(NS, "lemon", ItemIds.lemon, rows(" D ", "DSD", " D "),
-                "D", VanillaIds.yellow_dye, "S", VanillaIds.stone);
+                "D", TagIds.dyes_yellow, "S", VanillaIds.stone);
         shaped(NS, "machine_ammo_press", ItemIds.machine_ammo_press, rows("IPI", "C C", "SSS"),
                 "I", TagIds.ingots_iron, "P", VanillaIds.piston, "C", TagIds.ingots_copper, "S", VanillaIds.stone);
         shaped(NS, "machine_armor_table", ItemIds.machine_armor_table, rows("PPP", "TCT", "TST"),
@@ -1017,7 +1017,7 @@ public final class ModShapedRecipes {
                 "S", TagIds.plates_steel, "I", TagIds.ingots_any_rubber, "C", ItemIds.circuit_vacuum_tube,
                 "R", TagIds.dusts_redstone);
         shaped(NS, "machine_solar_boiler", ItemIds.machine_solar_boiler, rows("SHS", "DHD", "SHS"),
-                "S", TagIds.ingots_steel, "H", TagIds.shells_steel, "D", VanillaIds.black_dye);
+                "S", TagIds.ingots_steel, "H", TagIds.shells_steel, "D", TagIds.dyes_black);
         shaped(NS, "machine_storage_drum", ItemIds.machine_storage_drum, rows("LLL", "L#L", "LLL"),
                 "L", TagIds.plates_lead, "#", ItemIds.tank_steel);
         shaped(NS, "machine_transformer", ItemIds.machine_transformer, rows("SCS", "MDM", "SCS"),
@@ -1195,33 +1195,33 @@ public final class ModShapedRecipes {
         shaped(NS, "plate_polymer_4", ItemIds.plate_polymer, 4, rows("BB"), "B", TagIds.ingots_brick); // 1.7 :110 "ingotBrick"
         shaped(NS, "plate_polymer_from_insulator", ItemIds.plate_polymer, 9, rows("#"), "#", ItemIds.block_insulator);
         shaped(NS, "platemetal_black", ItemIds.platemetal_black, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.black_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_black);
         shaped(NS, "platemetal_blue", ItemIds.platemetal_blue, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.blue_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_blue);
         shaped(NS, "platemetal_cyan", ItemIds.platemetal_cyan, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.cyan_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_cyan);
         shaped(NS, "platemetal_green", ItemIds.platemetal_green, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.green_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_green);
         shaped(NS, "platemetal_light_blue", ItemIds.platemetal_light_blue, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.light_blue_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_light_blue);
         shaped(NS, "platemetal_light_gray", ItemIds.platemetal_light_gray, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.light_gray_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_light_gray);
         shaped(NS, "platemetal_lime", ItemIds.platemetal_lime, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.lime_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_lime);
         shaped(NS, "platemetal_magenta", ItemIds.platemetal_magenta, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.magenta_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_magenta);
         shaped(NS, "platemetal_orange", ItemIds.platemetal_orange, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.orange_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_orange);
         shaped(NS, "platemetal_pink", ItemIds.platemetal_pink, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.pink_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_pink);
         shaped(NS, "platemetal_purple", ItemIds.platemetal_purple, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.purple_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_purple);
         shaped(NS, "platemetal_red", ItemIds.platemetal_red, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.red_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_red);
         shaped(NS, "platemetal_white", ItemIds.platemetal_white, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.white_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_white);
         shaped(NS, "platemetal_yellow", ItemIds.platemetal_yellow, 8, rows("PPP", "PDP", "PPP"),
-                "P", ItemIds.platemetal_base, "D", VanillaIds.yellow_dye);
+                "P", ItemIds.platemetal_base, "D", TagIds.dyes_yellow);
         shaped(NS, "pneumatic_tube", ItemIds.pneumatic_tube, 8, rows("CRC"),
                 "C", TagIds.plates_cast_copper, "R", TagIds.ingots_any_rubber);
         shaped(NS, "pneumatic_tube_paintable", ItemIds.pneumatic_tube_paintable, 4, rows("SAS", "A A", "SAS"),
@@ -1507,7 +1507,7 @@ public final class ModShapedRecipes {
         shaped(NS, "steel_roof", ItemIds.steel_roof, 2, rows("SSS"), "S", TagIds.ingots_steel);
         shaped(NS, "steel_scaffold", ItemIds.steel_scaffold, 8, rows("SSS", " S ", "SSS"), "S", TagIds.ingots_steel);
         shaped(NS, "steel_scaffold_1", ItemIds.steel_scaffold, 8, rows("SSS", "SDS", "SSS"),
-                "S", "#hbm:steel_scaffolds", "D", VanillaIds.gray_dye);
+                "S", "#hbm:steel_scaffolds", "D", TagIds.dyes_gray);
         shaped(NS, "steel_wall", ItemIds.steel_wall, 4, rows("SSS", "SSS"), "S", TagIds.ingots_steel);
         shaped(NS, "sulfur_1", ItemIds.sulfur, 9, rows("#"), "#", ItemIds.block_sulfur);
         shaped(NS, "syringe_antidote", ItemIds.syringe_antidote, 6, rows("SSS", "PMP", "SSS"),
@@ -1639,7 +1639,7 @@ public final class ModShapedRecipes {
                 "I", ItemIds.plate_polymer, "B", ItemIds.brick_light);
         shaped(NS, "vinyl_tile_small", ItemIds.vinyl_tile_small, 4, rows("BB", "BB"), "B", ItemIds.vinyl_tile_large);
         shaped(NS, "watch", ItemIds.watch, rows("LYL", "EWE", "LYL"),
-                "E", TagIds.ingots_euphemium, "L", VanillaIds.blue_dye, "W", VanillaIds.clock,
+                "E", TagIds.ingots_euphemium, "L", TagIds.dyes_blue, "W", VanillaIds.clock,
                 "Y", ItemIds.billet_yharonite);
         shaped(NS, "watz_pellet_boron", ItemIds.watz_pellet_boron, rows(" I ", "IGI", " I "),
                 "I", TagIds.ingots_boron, "G", TagIds.ingots_graphite);

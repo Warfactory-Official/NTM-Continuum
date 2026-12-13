@@ -56,7 +56,6 @@ public final class ChunkLoadingManager {
             for (ServerLevel level : server.getAllLevels()) tickLevel(level);
         });
         Lifecycle.onLevelUnload((server, level) -> forget(level));
-        Lifecycle.onChunkLoad(PendingDetonations::onChunkLoaded);
     }
 
     // --- ticket API ---

@@ -4,24 +4,23 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hbm.Constants;
 import com.hbm.deimport.DeImport;
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.NbtDiff;
-import com.hbm.deimport.engine.Parking;
-import com.hbm.deimport.engine.RegionIo;
-import com.hbm.deimport.engine.Unit;
-import com.hbm.deimport.gate.ImportState;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.gate.Signature;
 import com.hbm.deimport.source.de7.ChunkConverter;
 import com.hbm.deimport.source.de7.OldChunks;
-import com.hbm.deimport.steps.BackupStep;
-import com.hbm.deimport.steps.LiveStep;
-import com.hbm.deimport.steps.PlayerFilesStep;
-import com.hbm.deimport.steps.PlayersStep;
 import com.hbm.deimport.steps.Steps;
 import com.hbm.deimport.target.ContinuumTarget;
 import com.hbm.delegacy.ContinuumStacks;
 import com.hbm.delegacy.de7.Walker;
 import com.hbm.delegacy.legacy.LegacyStacks;
+import com.hbm.portimport.PortImport;
+import com.hbm.portimport.engine.ImportState;
+import com.hbm.portimport.engine.NbtDiff;
+import com.hbm.portimport.engine.Parking;
+import com.hbm.portimport.engine.RegionIo;
+import com.hbm.portimport.engine.Unit;
+import com.hbm.portimport.steps.BackupStep;
+import com.hbm.portimport.steps.LiveStep;
 import dev.golem.core.gametest.GameTests;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -91,7 +90,7 @@ public final class DeRobustnessGameTests {
         Path world = DeImportGameTests.tempWorld();
         MinecraftServer server = helper.getLevel().getServer();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, server);
+            DeCtx ctx = DeImportGameTests.ctx(world, server);
             Unit unit = ctx.begin(UNIT);
             ctx.parking.park("item", "here", "hbm:x", null);
             ctx.core("minecraft:overworld", 5L, "hbm:machine_centrifuge");
@@ -100,13 +99,13 @@ public final class DeRobustnessGameTests {
             ctx.core("minecraft:overworld", 6L, "hbm:machine_centrifuge");
             ctx.abandon(interrupted);
 
-            Ctx restarted = DeImportGameTests.ctx(world, server);
+            DeCtx restarted = DeImportGameTests.ctx(world, server);
             helper.assertTrue(restarted.cores.size() == 1 && restarted.cores.get(0).getLong("pos") == 5L
                     && restarted.parking.records().size() == 1, "a restart reads the committed unit only: " + restarted.cores);
             Unit redo = restarted.begin(UNIT);
             restarted.core("minecraft:overworld", 7L, "hbm:machine_centrifuge");
             restarted.commit(redo);
-            Ctx third = DeImportGameTests.ctx(world, server);
+            DeCtx third = DeImportGameTests.ctx(world, server);
             helper.assertTrue(third.cores.size() == 1 && third.cores.get(0).getLong("pos") == 7L && third.parking.records().isEmpty(),
                     "converting the store again replaces its records: " + third.cores + " " + third.parking.records());
 
@@ -116,8 +115,8 @@ public final class DeRobustnessGameTests {
             third.finishLive(Map.of());
             helper.assertTrue(DeImportGameTests.ctx(world, server).cores.isEmpty(), "a finished live phase leaves no work behind");
 
-            Files.writeString(world.resolve(Parking.FILE), "not nbt");
-            helper.assertTrue(new Parking(world).records().isEmpty() && damaged(world.resolve(Parking.FILE)),
+            Files.writeString(world.resolve(DeImport.NAMES.leftovers()), "not nbt");
+            helper.assertTrue(new Parking(world, DeImport.NAMES).records().isEmpty() && damaged(world.resolve(DeImport.NAMES.leftovers())),
                     "a damaged leftovers file is set aside, not fatal");
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -144,7 +143,7 @@ public final class DeRobustnessGameTests {
             }
             corrupt(region, new ChunkPos(1, 0));
             AtomicInteger damaged = new AtomicInteger(), converted = new AtomicInteger();
-            int changed = RegionIo.rewrite(region, new RegionIo.Hooks() {
+            int changed = RegionIo.rewrite(region, ".deimport", new RegionIo.Hooks() {
                 @Override
                 public @Nullable CompoundTag convert(ChunkPos pos, CompoundTag chunk) {
                     converted.incrementAndGet();
@@ -159,13 +158,13 @@ public final class DeRobustnessGameTests {
             helper.assertTrue(damaged.get() == 1 && converted.get() == 1 && changed == 2,
                     "the damaged chunk is handed over and the other converts: " + damaged + " " + converted);
 
-            Ctx ctx = DeImportGameTests.ctx(world, server);
+            DeCtx ctx = DeImportGameTests.ctx(world, server);
             Files.createDirectories(world.resolve("playerdata"));
             Files.write(world.resolve("playerdata/00000000-0000-0000-0000-000000000001.dat"), new byte[]{1, 2, 3});
             Files.createDirectories(world.resolve("stats"));
             Files.writeString(world.resolve("stats/00000000-0000-0000-0000-000000000001.json"), "{");
-            new PlayersStep().run(ctx, null);
-            new PlayerFilesStep().run(ctx, null);
+            Steps.players().run(ctx, null);
+            Steps.playerFiles().run(ctx, null);
             long players = ctx.parking.records().stream().filter(t -> ((CompoundTag) t).getString("kind").equals("player_file")).count();
             helper.assertTrue(players == 2, "the unreadable player and stats files are parked: " + ctx.parking.records());
 
@@ -195,7 +194,7 @@ public final class DeRobustnessGameTests {
             helper.assertTrue(plushie.getString("type").equals("hundun") && table.getString("padSize").equals("SIZE_10"),
                     "DE's version 6 names: " + plushie + " " + table);
 
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag newer = DeFixtures.emptyChunk(0, 0);
             newer.putInt(ChunkConverter.STAMP, ChunkConverter.NEWEST + 1);
             helper.assertTrue(new ChunkConverter(ctx, "minecraft:overworld").convert(newer) == null
@@ -226,7 +225,7 @@ public final class DeRobustnessGameTests {
     private static void parkedStackKeepsContainer(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             ListTag container = new ListTag();
             container.add(wrapped(0, DeFixtures.stack("hbm:test_item", 1)));
             container.add(wrapped(1, DeFixtures.stack("minecraft:stone", 2)));
@@ -263,7 +262,7 @@ public final class DeRobustnessGameTests {
     private static void fensuKeepsCharge(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag state = new CompoundTag();
             state.putLong("power", 5_000_000_000_000L);
             CompoundTag fensu = DeFixtures.stack("hbm:machine_fensu", 1);
@@ -302,9 +301,9 @@ public final class DeRobustnessGameTests {
         Path world = DeImportGameTests.tempWorld();
         MinecraftServer server = helper.getLevel().getServer();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, server);
+            DeCtx ctx = DeImportGameTests.ctx(world, server);
             ctx.conductor("nomod:void", 1L, false);
-            LiveStep live = new LiveStep();
+            LiveStep<DeCtx> live = Steps.live();
             live.run(ctx, server);
             helper.assertTrue(live.waitsFor(ctx) != null && live.waitsFor(ctx).contains("nomod:void"), "the step waits: " + live.waitsFor(ctx));
             helper.assertTrue(DeImportGameTests.ctx(world, server).conductors.size() == 1, "the work is still pending on disk");
@@ -322,14 +321,14 @@ public final class DeRobustnessGameTests {
         MinecraftServer server = helper.getLevel().getServer();
         BlockPos first = helper.absolutePos(new BlockPos(1, 1, 1)), second = helper.absolutePos(new BlockPos(3, 1, 1));
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, server);
+            DeCtx ctx = DeImportGameTests.ctx(world, server);
             for (BlockPos pos : List.of(first, second)) {
                 helper.getLevel().setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
                 ctx.add("loot", DeImportGameTests.loot(helper.getLevel(), pos));
             }
-            helper.assertTrue(!new LiveStep().slice(ctx, server, 0L), "a slice past its deadline still does one record");
-            Ctx restarted = DeImportGameTests.ctx(world, server);
-            new LiveStep().run(restarted, server);
+            helper.assertTrue(!Steps.live().slice(ctx, server, 0L), "a slice past its deadline still does one record");
+            DeCtx restarted = DeImportGameTests.ctx(world, server);
+            Steps.live().run(restarted, server);
             int once = DeImportGameTests.stacks(helper.getLevel(), second);
             helper.assertTrue(once > 0 && DeImportGameTests.stacks(helper.getLevel(), first) == once,
                     "each chest rolled once, the same table and seed giving the same stacks");
@@ -347,7 +346,7 @@ public final class DeRobustnessGameTests {
     private static void entityRulesRepeat(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag soldier = DeImportGameTests.entity("hbm:entity_undead_soldier");
             soldier.putString("type", "skeleton");
             CompoundTag cog = DeImportGameTests.entity("hbm:entity_stray_cog");
@@ -369,16 +368,16 @@ public final class DeRobustnessGameTests {
         Path backup = null;
         try {
             Files.writeString(world.resolve("level.dat"), "x");
-            ImportState.create(world, "1.0.0-beta.12", 7, "test").save();
+            ImportState.create(world, DeImport.NAMES, "1.0.0-beta.12", 7, "test").save();
             Files.writeString(world.resolve("hbm_de_import.journal"), "x\n");
-            Ctx ctx = DeImportGameTests.ctx(world, null);
-            new BackupStep().run(ctx, null);
+            DeCtx ctx = DeImportGameTests.ctx(world, null);
+            new BackupStep<DeCtx>().run(ctx, null);
             try (Stream<Path> siblings = Files.list(world.getParent())) {
                 String prefix = world.getFileName() + "_DE_backup_";
                 backup = siblings.filter(p -> p.getFileName().toString().startsWith(prefix)).findFirst().orElse(null);
             }
             helper.assertTrue(backup != null && Files.isRegularFile(backup.resolve("level.dat"))
-                    && !Files.exists(backup.resolve(ImportState.FILE)) && !Files.exists(backup.resolve("hbm_de_import.journal")),
+                    && !Files.exists(backup.resolve(DeImport.NAMES.stateFile())) && !Files.exists(backup.resolve("hbm_de_import.journal")),
                     "the backup is the DE world as it was: " + backup);
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -392,14 +391,14 @@ public final class DeRobustnessGameTests {
     private static void newSteps(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            ImportState state = ImportState.create(world, "1.0.0-beta.12", 7, "test");
+            ImportState state = ImportState.create(world, DeImport.NAMES, "1.0.0-beta.12", 7, "test");
             state.status("done");
             for (var step : Steps.all()) state.markDone(step.id());
-            helper.assertTrue(!DeImport.hasNewSteps(state), "every step known: nothing to run");
-            ImportState older = ImportState.create(world, "1.0.0-beta.12", 7, "test");
+            helper.assertTrue(!PortImport.hasNewSteps(DeImport.SOURCE, state), "every step known: nothing to run");
+            ImportState older = ImportState.create(world, DeImport.NAMES, "1.0.0-beta.12", 7, "test");
             older.status("done");
             for (var step : Steps.all().subList(0, Steps.all().size() - 1)) older.markDone(step.id());
-            helper.assertTrue(DeImport.hasNewSteps(older), "a step added later runs in an imported world");
+            helper.assertTrue(PortImport.hasNewSteps(DeImport.SOURCE, older), "a step added later runs in an imported world");
         } finally {
             DeImportGameTests.delete(world);
         }
@@ -472,7 +471,7 @@ public final class DeRobustnessGameTests {
             Files.createDirectories(world.resolve("stats"));
             Path file = world.resolve("stats/00000000-0000-0000-0000-000000000002.json");
             Files.writeString(file, "{\"stats\":{\"minecraft:used\":{\"hbm:battery_pack_capacitor_copper\":3,\"hbm:capacitor_copper\":5}},\"DataVersion\":3955}");
-            new PlayerFilesStep().run(DeImportGameTests.ctx(world, null), null);
+            Steps.playerFiles().run(DeImportGameTests.ctx(world, null), null);
             JsonObject used = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject()
                     .getAsJsonObject("stats").getAsJsonObject("minecraft:used");
             helper.assertTrue(used.get("hbm:machine_capacitor_copper").getAsLong() == 5 && used.get("hbm:capacitor_copper").getAsLong() == 3,
@@ -489,7 +488,7 @@ public final class DeRobustnessGameTests {
     private static void foreignCompounds(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag big = DeFixtures.stack("minecraft:stone", 120);
             CompoundTag components = new CompoundTag();
             components.putInt("minecraft:repair_cost", 2);
@@ -514,13 +513,13 @@ public final class DeRobustnessGameTests {
     private static void refundsWithoutEntities(GameTestHelper helper) {
         Path world = DeImportGameTests.tempWorld();
         try {
-            Ctx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
+            DeCtx ctx = DeImportGameTests.ctx(world, helper.getLevel().getServer());
             CompoundTag chunk = DeFixtures.emptyChunk(0, 0);
             DeFixtures.setBlock(chunk, new BlockPos(1, 70, 1), DeFixtures.block("hbm:test_block"));
             new ChunkConverter(ctx, "minecraft:overworld").convert(chunk);
             helper.assertTrue(ctx.parking.counts().getOrDefault("refunded_block", 0) == 1, "the DE-only block is recorded: " + ctx.parking.counts());
 
-            Ctx plotCtx = DeImportGameTests.ctx(DeImportGameTests.tempWorld(), helper.getLevel().getServer());
+            DeCtx plotCtx = DeImportGameTests.ctx(DeImportGameTests.tempWorld(), helper.getLevel().getServer());
             CompoundTag plot = DeFixtures.emptyChunk(0, 0);
             plot.remove(ChunkConverter.STAMP);
             BlockPos turbine = new BlockPos(2, 70, 2);

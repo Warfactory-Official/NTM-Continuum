@@ -1,11 +1,11 @@
 package com.hbm.deimport.steps;
 
-import com.hbm.deimport.engine.Ctx;
-import com.hbm.deimport.engine.Dimensions;
-import com.hbm.deimport.engine.RegionIo;
-import com.hbm.deimport.engine.Step;
-import com.hbm.deimport.engine.Unit;
+import com.hbm.deimport.engine.DeCtx;
 import com.hbm.deimport.source.de7.Radiation;
+import com.hbm.portimport.engine.Dimensions;
+import com.hbm.portimport.engine.RegionIo;
+import com.hbm.portimport.engine.Step;
+import com.hbm.portimport.engine.Unit;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,20 +20,20 @@ import org.jetbrains.annotations.Nullable;
  * DE's radiation ({@code <dim>/hbm/radiation/}) becomes one density per pocket for the live phase to set; DE's folder is
  * then renamed {@code radiation.imported}, so nothing reads it twice.
  */
-public final class RadiationStep implements Step {
+public final class RadiationStep implements Step<DeCtx> {
     @Override
     public String id() {
         return "radiation@1";
     }
 
     @Override
-    public boolean applies(Ctx ctx) throws IOException {
+    public boolean applies(DeCtx ctx) throws IOException {
         for (Path dim : Dimensions.all(ctx.world).values()) if (Files.isDirectory(dim.resolve("hbm/radiation"))) return true;
         return false;
     }
 
     @Override
-    public boolean run(Ctx ctx, @Nullable MinecraftServer server) throws IOException {
+    public boolean run(DeCtx ctx, @Nullable MinecraftServer server) throws IOException {
         for (Map.Entry<String, Path> dim : Dimensions.all(ctx.world).entrySet()) {
             Path folder = dim.getValue().resolve("hbm/radiation");
             if (!Files.isDirectory(folder)) continue;

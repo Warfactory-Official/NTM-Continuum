@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.Inventories;
 import dev.golem.core.data.DataOut;
+import java.util.Collections;
 
 /**
  * Vanilla-only replacement for Forge's {@code ItemStackHandler} / {@code IItemHandler}, which common
@@ -131,7 +132,9 @@ public class NTMItemHandler {
         Inventories.save(output, stacks, true);
     }
 
+    /** Replaces every slot: the saved list omits empty slots, so a client sync must clear the rest first. */
     public void load(DataIn input) {
+        Collections.fill(stacks, ItemStack.EMPTY);
         Inventories.load(input, stacks);
     }
 
