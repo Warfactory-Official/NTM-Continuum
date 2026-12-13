@@ -1,5 +1,6 @@
 package com.hbm.api.energymk2;
 
+import com.hbm.capability.MachineCaps;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +32,13 @@ public final class PowerGraph {
         LevelNodeGraph<CableData> graph = get(server);
         for (long cell : cells) graph.removeNode(cell);
         return true;
+    }
+
+    /** Mints the cell of a cable that was saved without it; a cable's block mints it only when placed. */
+    public static void ensureCell(BlockEntity cable) {
+        if (!(cable.getLevel() instanceof ServerLevel server)) return;
+        get(server).addNode(cable.getBlockPos().asLong(), PowerGraphProvider.INSTANCE.createData(cable.getBlockState()),
+                MachineCaps.FACE_MASK_ALL);
     }
 
     public static boolean dropCells(BlockEntity owner, BlockPos cell) {

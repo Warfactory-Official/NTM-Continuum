@@ -21,6 +21,12 @@ public class TileEntityCableBaseNT extends BlockEntity implements IEnergyConduct
     }
 
     @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        PowerGraph.ensureCell(this);
+    }
+
+    @Override
     public void setRemoved() {
         super.setRemoved();
         PowerGraph.dropCells(this, getBlockPos());

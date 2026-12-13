@@ -2,12 +2,14 @@ package com.hbm.uninos.graph;
 
 import com.hbm.Constants;
 import com.hbm.util.ChunkPositionIndex;
+import dev.golem.core.world.BlockStorage;
 import dev.golem.core.world.CompatSavedData;
 import com.hbm.tileentity.GraphResident;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -348,6 +350,36 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         return codec(provider);
     }
 
+    /** {@link #dropCellsInAir(ServerLevel, LevelChunk)} for every chunk that is loaded now. */
+    private void dropCellsInAir(ServerLevel level) {
+        for (LongOpenHashSet inChunk : new ArrayList<>(nodesByChunk.values())) {
+            if (inChunk.isEmpty()) continue;
+            long any = inChunk.iterator().nextLong();
+            LevelChunk chunk = level.getChunkSource().getChunkNow(
+                    SectionPos.blockToSectionCoord(BlockPos.getX(any)), SectionPos.blockToSectionCoord(BlockPos.getZ(any)));
+            if (chunk != null) dropCellsInAir(level, chunk);
+        }
+    }
+
+    /**
+     * Drops this chunk's cells that stand in air. Chunks are written all the time and the graph only with a full
+     * save, so a game that was killed can come back with cells whose blocks are gone, and nothing would remove them.
+     */
+    public int dropCellsInAir(ServerLevel level, LevelChunk chunk) {
+        LongOpenHashSet inChunk = nodesByChunk.get(chunkOf(chunk.getPos().getWorldPosition().asLong()));
+        if (inChunk == null) return 0;
+        LongArrayList gone = new LongArrayList();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (LongIterator it = inChunk.iterator(); it.hasNext(); ) {
+            long cell = it.nextLong();
+            pos.set(cell);
+            if (BlockStorage.inSections(level, pos.getX(), pos.getZ()) && chunk.getBlockState(pos).isAir()) gone.add(cell);
+        }
+        for (int i = 0; i < gone.size(); i++) removeNode(gone.getLong(i));
+        if (!gone.isEmpty()) Constants.LOG.warn("Dropped {} network cell(s) with no block in chunk {}", gone.size(), chunk.getPos());
+        return gone.size();
+    }
+
     /** {@code id} is the saved-data id, {@code namespace:path}; a bare path is in the {@code hbm} namespace. */
     public static <D> LevelNodeGraph<D> getOrCreate(ServerLevel level, IGraphProvider<D> provider, String id) {
         LevelNodeGraph<D> graph = CompatSavedData.get(level, id.indexOf(':') < 0 ? Constants.MOD_ID + ":" + id : id,
@@ -355,6 +387,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         List<LevelNodeGraph<?>> graphs = graphsOf(level);
         for (int i = 0; i < graphs.size(); i++) if (graphs.get(i) == graph) return graph;
         graphs.add(graph);
+        graph.dropCellsInAir(level);
         return graph;
     }
 
@@ -374,6 +407,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         for (int i = 0; i < graphs.size(); i++) {
             LevelNodeGraph<?> graph = graphs.get(i);
             if (graph.nodeCount() == 0) continue;
+            graph.dropCellsInAir(level, chunk);
             graph.queueNodesIn(chunkKey);
             graph.unparkChunk(chunkKey);
             for (var entry : chunk.getBlockEntities().entrySet()) {

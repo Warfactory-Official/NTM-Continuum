@@ -24,6 +24,12 @@ public class TileEntityCableClassic extends CompatBlockEntity implements IEnergy
     }
 
     @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        PowerGraph.ensureCell(this);
+    }
+
+    @Override
     public void setRemoved() {
         super.setRemoved();
         PowerGraph.dropCells(this, getBlockPos());
