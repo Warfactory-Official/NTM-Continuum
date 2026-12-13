@@ -562,6 +562,9 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
                     hand, i);
         }
 
+        if (isHeld) GunTimers.open(stack);
+        else GunTimers.close(stack);
+
         if (player != null && !getIsEquipped(stack) && isHeld) onEquip(player, stack, hand);
         setIsEquipped(stack, isHeld);
 
@@ -606,7 +609,8 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
     }
 
     /**
-     * A gun rewrites its own animation clock every tick, and that is not a change of weapon.
+     * A held gun rewrites its own state (state machine, magazine, wear) as it is used, and that is not a change of
+     * weapon.
      *
      * <p>Without this the hand renderer treats each tick's state as a fresh draw and never finishes
      * raising the gun. Guns posed in camera space never notice; the fire extinguisher, which keeps the
@@ -633,8 +637,16 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
 
     /* STATE ACCESSORS: all per config index. */
 
-    public static int getTimer(ItemStack stack, int index) { return getValueInt(stack, KEY_TIMER + index); }
-    public static void setTimer(ItemStack stack, int index, int value) { setValueInt(stack, KEY_TIMER + index, value); }
+    // a held gun's timer and every gun's animation clock tick in GunTimers, outside the synced components
+    public static int getTimer(ItemStack stack, int index) {
+        GunTimers held = GunTimers.of(stack);
+        return held != null && held.owns() ? held.timer(index) : getValueInt(stack, KEY_TIMER + index);
+    }
+    public static void setTimer(ItemStack stack, int index, int value) {
+        GunTimers held = GunTimers.of(stack);
+        if (held != null && held.owns()) held.setTimer(index, value);
+        else setValueInt(stack, KEY_TIMER + index, value);
+    }
     // state and last animation are saved by enum name, never by ordinal; absent = first constant
     public static GunState getState(ItemStack stack, int index) { return savedEnum(GunState.class, getValueString(stack, KEY_STATE + index)); }
     public static void setState(ItemStack stack, int index, GunState value) { setValueString(stack, KEY_STATE + index, value.name()); }
@@ -670,8 +682,11 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         E first = type.getEnumConstants()[0];
         return name.isEmpty() ? first : SavedIds.byName(type, name, first);
     }
-    public static int getAnimTimer(ItemStack stack, int index) { return getValueInt(stack, KEY_ANIMTIMER + index); }
-    public static void setAnimTimer(ItemStack stack, int index, int value) { setValueInt(stack, KEY_ANIMTIMER + index, value); }
+    public static int getAnimTimer(ItemStack stack, int index) {
+        GunTimers timers = GunTimers.of(stack);
+        return timers != null ? timers.animTimer(index) : getValueInt(stack, KEY_ANIMTIMER + index);
+    }
+    public static void setAnimTimer(ItemStack stack, int index, int value) { GunTimers.entry(stack).setAnimTimer(index, value); }
 
     public static boolean getPrimary(ItemStack stack, int index) { return getValueBool(stack, KEY_PRIMARY + index); }
     public static void setPrimary(ItemStack stack, int index, boolean value) { setValueBool(stack, KEY_PRIMARY + index, value); }

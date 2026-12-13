@@ -1,5 +1,7 @@
 package com.hbm.tileentity.machine;
 
+import net.minecraft.server.level.ServerLevel;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.blocks.machine.BlockICF;
 import com.hbm.lib.ForgeDirection;
@@ -35,7 +37,7 @@ public class TileEntityBlockICF extends TileEntityLoadedBase implements IEnergyR
     /** The controller owns the ports here; this block only fronts it. */
     @Override
     public @Nullable Object portOwner() {
-        return getCore();
+        return portCore();
     }
 
     /** A sub-level move carried this block; the controller follows when it was carried too. */
@@ -101,7 +103,10 @@ public class TileEntityBlockICF extends TileEntityLoadedBase implements IEnergyR
         block = null; // never restore twice
         level.setBlock(pos, original.defaultBlockState(), 3);
         BlockEntity controller = level.getBlockEntity(new BlockPos(coreX, coreY, coreZ));
-        if (controller instanceof TileEntityICFController icf) icf.assembled = false;
+        if (controller instanceof TileEntityICFController icf) {
+            icf.assembled = false;
+            if (level instanceof ServerLevel server) PortDef.invalidate(server, icf.ports);
+        }
     }
 
     // Persistence
@@ -140,9 +145,11 @@ public class TileEntityBlockICF extends TileEntityLoadedBase implements IEnergyR
 
     // Energy: only an assembled port cell answers, and it answers with the controller's buffer
 
+    /** The controller this port answers for: only while it is assembled with this port among its own. */
     private @Nullable TileEntityICFController portCore() {
         if (!isPort() || block == null) return null;
-        return getCore();
+        TileEntityICFController core = getCore();
+        return core != null && core.assembled && PortDef.covers(core.ports, worldPosition) ? core : null;
     }
 
     @Override

@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 import com.hbm.blocks.generic.BlockDoorGeneric;
+import com.hbm.handler.radiation.RadiationSystemNT;
 import com.hbm.tileentity.machine.TileEntityLockableBase;
 import com.hbm.util.DoorRotation;
 
@@ -40,6 +41,8 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
 
     // 0: closed, 1: open, 2: closing, 3: opening
     public byte state = STATE_CLOSED;
+    /** Whether the radiation walls last saw this door closed; the core seals only then. */
+    private boolean sealedSeen = true;
     protected @Nullable DoorDecl doorType;
     public int openTicks = 0;
     public long animStartTime = 0;
@@ -158,6 +161,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
             state = STATE_CLOSED;
             moved();
         }
+        if ((state == STATE_CLOSED) != sealedSeen) {
+            sealedSeen = state == STATE_CLOSED;
+            if (block != null && block.isRadShielding() && level instanceof ServerLevel server) {
+                RadiationSystemNT.markSectionForRebuild(server, pos);
+            }
+        }
 
         this.networkPackNT();
 
@@ -191,6 +200,18 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
 
         BlockPos rotated = r.rotate(range[0] + ax, range[1] + ay, range[2] + az);
         return rotated.offset(core);
+    }
+
+    /** Whether one of {@code decl}'s open ranges covers its core. */
+    public static boolean rangesCoverCore(DoorDecl decl) {
+        for (int[] range : decl.getDoorOpenRanges()) {
+            for (int j = 0; j < Math.abs(range[3]); j++) {
+                for (int k = 0; k < range[4]; k++) {
+                    if (rangePos(range, j, k, ForgeDirection.SOUTH, BlockPos.ZERO).equals(BlockPos.ZERO)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override

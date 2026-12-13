@@ -3,6 +3,7 @@ package com.hbm.items.tool;
 import com.hbm.api.block.IToolable;
 import dev.golem.core.world.CompatWeaponItem;
 import dev.golem.core.world.ItemStacks;
+import dev.golem.core.world.StackRemainder;
 import dev.golem.core.world.Tools;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.block.Block;
  * carries an absolute {@code damage} "Weapon modifier". 1.7's knock-back and slow-down branches compared
  * {@code this == ModItems.wrench}, which is an {@code ItemWrench} and never this class, so they never ran.
  */
-public class ItemToolingWeapon extends CompatWeaponItem {
+public class ItemToolingWeapon extends CompatWeaponItem implements StackRemainder {
 
     private final IToolable.ToolType type;
 
@@ -27,6 +28,12 @@ public class ItemToolingWeapon extends CompatWeaponItem {
 
     public IToolable.ToolType getType() {
         return type;
+    }
+
+    /** 1.7 {@code ItemTooling} is an {@code ItemCraftingDegradation}: it stays in the grid, one use more worn. */
+    @Override
+    public ItemStack craftingRemainder(ItemStack consumed) {
+        return ItemCraftingDegradation.worn(consumed);
     }
 
     /** 1.7 {@code ItemTooling.onItemUse}. */

@@ -135,7 +135,7 @@ public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachin
             }
             graphics.disableScissor();
         } else {
-            GuiDraw.fill(graphics, x, top, x + 16, bottom, tint);
+            GuiDraw.fill(graphics, x, top, x + 16, bottom, TankDisplay.color(tank));
         }
     }
 

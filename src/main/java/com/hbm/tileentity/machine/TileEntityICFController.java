@@ -27,6 +27,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.IRelocatable;
+import dev.golem.core.world.SubLevels;
 
 /**
  * The ICF laser controller's block entity (1.7 {@code TileEntityICFController}). An assembled array buffers HE
@@ -41,7 +43,7 @@ import com.hbm.tileentity.TilePort.PortDef;
  * <p>{@code capacitorPower}/{@code turboPower} are the {@code icfLaser} entry of {@code hbmConfig/hbmMachines.json}
  * ({@link #CONFIG}, read by {@link com.hbm.config.MachineDynConfig} at start, as 1.7).
  */
-public class TileEntityICFController extends TileEntityLoadedBase implements IEnergyReceiverMK2 {
+public class TileEntityICFController extends TileEntityLoadedBase implements IEnergyReceiverMK2, IRelocatable {
 
     public long power;
     public int laserLength;
@@ -141,6 +143,13 @@ public class TileEntityICFController extends TileEntityLoadedBase implements IEn
         List<PortDef> portList = new ArrayList<>();
         for (BlockPos port : ports) portList.add(PortDef.make(port, ForgeDirection.VALID_DIRECTIONS));
         this.ports = portList.toArray(new PortDef[0]);
+    }
+
+    @Override
+    public void relocate(SubLevels.Move move) {
+        for (int i = 0; i < ports.length; i++)
+            ports[i] = PortDef.make(IRelocatable.follow(move, ports[i].portPositions[0]), ForgeDirection.VALID_DIRECTIONS);
+        setChanged();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityICFController te) {

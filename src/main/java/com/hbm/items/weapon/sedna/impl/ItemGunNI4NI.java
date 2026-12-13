@@ -2,6 +2,7 @@ package com.hbm.items.weapon.sedna.impl;
 
 import com.hbm.items.ICustomizable;
 import com.hbm.items.weapon.sedna.GunConfig;
+import com.hbm.items.weapon.sedna.GunTimers;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
 import com.hbm.sound.ModSounds;
@@ -35,8 +36,12 @@ public class ItemGunNI4NI extends ItemGunBaseNT implements ICustomizable {
     }
     public static int getCoinCount(ItemStack stack) { return getValueInt(stack, KEY_COIN_COUNT); }
     public static void setCoinCount(ItemStack stack, int value) { setValueInt(stack, KEY_COIN_COUNT, value); }
-    public static int getCoinCharge(ItemStack stack) { return getValueInt(stack, KEY_COIN_CHARGE); }
-    public static void setCoinCharge(ItemStack stack, int value) { setValueInt(stack, KEY_COIN_CHARGE, value); }
+    // the charge ticks while recharging, so it lives in GunTimers outside the synced components
+    public static int getCoinCharge(ItemStack stack) {
+        GunTimers timers = GunTimers.of(stack);
+        return timers != null ? timers.coinCharge() : getValueInt(stack, KEY_COIN_CHARGE);
+    }
+    public static void setCoinCharge(ItemStack stack, int value) { GunTimers.entry(stack).setCoinCharge(value); }
 
     @Override
     protected void compatInventoryTick(ItemStack stack, ServerLevel level, Entity entity,

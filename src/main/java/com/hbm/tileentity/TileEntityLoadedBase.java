@@ -16,6 +16,7 @@ import com.hbm.api.fluidmk2.IFluidUserMK2;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.uninos.PortNodes;
+import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.networkproviders.FluidNetProvider;
 import com.hbm.uninos.networkproviders.PowerNetProvider;
 import com.hbm.api.tile.ILoadedTile;
@@ -23,6 +24,8 @@ import com.hbm.lib.DirPos;
 import com.hbm.lib.Library;
 import com.hbm.util.EnergyPush;
 import com.hbm.packet.BlockEntitySyncPayload;
+import com.hbm.packet.HbmPackets;
+import com.hbm.packet.PendingBlockEntitySync;
 import dev.golem.core.net.GolemBuffers;
 import dev.golem.core.net.GolemSync;
 import io.netty.buffer.Unpooled;
@@ -205,6 +208,11 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
     @Override
     public void clearRemoved() {
         super.clearRemoved();
+        if (level != null && level.isClientSide()) {
+            // a payload sent in the placement tick, or before the chunk, overtakes the block entity it is for
+            byte[] held = PendingBlockEntitySync.take(level, worldPosition, getType());
+            if (held != null) HbmPackets.applySync(level, worldPosition, this, held);
+        }
         // A delegate answers with its core's tanks, which the core owns.
         if (this instanceof IFluidUserMK2 user && !(this instanceof PortNodes.Delegate)) {
             for (var tank : user.getAllTanks()) tank.bindOwner(this);
@@ -313,7 +321,7 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
         lastPackedBufHash = hash;
 
         GolemSync.publish(serverLevel, worldPosition, BlockEntitySyncPayload.CODEC,
-                new BlockEntitySyncPayload(worldPosition, data));
+                new BlockEntitySyncPayload(worldPosition, getType(), data));
     }
 
     /**
@@ -329,13 +337,16 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
 
         byte[] data = compilePayload();
         GolemSync.publish(serverLevel, worldPosition, BlockEntitySyncPayload.CODEC,
-                new BlockEntitySyncPayload(worldPosition, data));
+                new BlockEntitySyncPayload(worldPosition, getType(), data));
         hasDataChanged = false;
     }
 
     @Override
     public void setRemoved() {
         releaseSync();
+        // machine nodes outlive a chunk unload, like any cell, and go with the block
+        if (level instanceof ServerLevel server && LevelNodeGraph.holdsMachine(server, worldPosition.asLong())
+                && LevelNodeGraph.blockWentWithIt(this)) LevelNodeGraph.detachMachines(server, worldPosition.asLong());
         // also a chunk unload: 1.7 dropped the port nodes in onChunkUnload and invalidate alike
         releasePorts(powerPorts);
         releasePorts(fluidInPorts);

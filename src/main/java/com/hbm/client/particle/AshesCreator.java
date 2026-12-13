@@ -1,5 +1,6 @@
 package com.hbm.client.particle;
 
+import com.hbm.client.VanishedEntities;
 import dev.golem.core.data.Tags;
 import dev.golem.core.render.Particles;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -7,7 +8,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -15,12 +15,6 @@ import net.minecraft.world.entity.player.Player;
  * occupied.
  *
  * <p>Ported from 1.12.2 {@code AshesCreator}.
- *
- * <p><b>Not ported: hiding the source entity.</b> Upstream calls {@code ClientProxy.vanish(entityID)}
- * so the corpse disappears the instant the ashes appear. That needs a client-side render suppression
- * list consulted by the entity renderer, which this port does not have. So the ashes play over a
- * still-visible entity until whatever killed it removes it. The id is still carried in the tag so the
- * behaviour drops in when that hook exists.
  */
 public class AshesCreator implements IParticleCreator {
 
@@ -30,8 +24,7 @@ public class AshesCreator implements IParticleCreator {
 
         Entity entity = level.getEntity(Tags.getIntOr(data, "entityID", -1));
         if (entity == null) return;
-        if (entity instanceof LivingEntity living)
-            DisintegrationParticles.vanish(living);
+        VanishedEntities.vanish(entity.getId());
 
         int amount = Tags.getIntOr(data, "ashesCount", 0);
         float scale = Tags.getFloatOr(data, "ashesScale", 1F);

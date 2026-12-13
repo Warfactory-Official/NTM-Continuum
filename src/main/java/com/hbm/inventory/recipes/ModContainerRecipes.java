@@ -22,9 +22,7 @@ import static dev.golem.core.dejson.Crafting.tag;
  * The 1.7 crafting-table recipes whose ingredients a plain vanilla ingredient cannot say: a filled fluid
  * container of any kind ({@code Fluids.X.getDict(amount)}, leaving the empty container), a metadata/NBT variant
  * (flattened into components), the water bottle ({@code Items.potionitem} meta 0, consumed whole since 1.7's
- * potion had no container item), a crafting tool that stays in the grid one use more worn
- * ({@code KEY_TOOL_SCREWDRIVER}, {@code KEY_TOOL_CHEMISTRYSET}), and the {@code ContainerUpgradeCraftingHandler}
- * crate upgrades that carry the old crate's contents into the new one.
+ * potion had no container item), and the {@code ContainerUpgradeCraftingHandler} crate upgrades that carry the old crate's contents into the new one.
  *
  * <p>Sources: {@code CraftingManager}, {@code ConsumableRecipes}, {@code PowderRecipes}, {@code WeaponRecipes}.
  * Not declared, with the reason: the patrol-drone express upgrades (no drone item in the port) and
@@ -65,14 +63,14 @@ public final class ModContainerRecipes {
         crates();
     }
 
-    /** KEY_TOOL_SCREWDRIVER: both screwdrivers, which stay in the grid one use more worn. */
+    /** KEY_TOOL_SCREWDRIVER: both screwdrivers. */
     private static Crafting.Ingredient screwdriver() {
-        return anyOf(ItemIds.screwdriver, SCREWDRIVER_DESH).degrade();
+        return anyOf(ItemIds.screwdriver, SCREWDRIVER_DESH);
     }
 
-    /** KEY_TOOL_CHEMISTRYSET: both laboratory sets, which stay in the grid one use more worn. */
+    /** KEY_TOOL_CHEMISTRYSET: both laboratory sets. */
     private static Crafting.Ingredient chemistrySet() {
-        return anyOf("hbm:chemistry_set", CHEMISTRY_SET_BORON).degrade();
+        return anyOf("hbm:chemistry_set", CHEMISTRY_SET_BORON);
     }
 
     /** Items.potionitem meta 0 - the water bottle - consumed whole. */

@@ -31,9 +31,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Geometry is grouped by OBJ {@code o}/{@code g} objects so a renderer can draw the whole model
  * ({@link #renderAll}) or a single named part ({@link #renderPart}). Faces may be tris, quads or
- * n-gons; they are fan-triangulated and each triangle is emitted as a degenerate quad (4th vertex =
- * 3rd) because entity render types draw in QUADS mode. UV V is flipped ({@code 1 - v}) to match the
- * old loader.
+ * n-gons; entity render types draw in QUADS mode, so a quad is emitted as itself and a triangle, or each
+ * triangle of a fan-triangulated n-gon, as a degenerate quad (4th vertex = 3rd). UV V is flipped
+ * ({@code 1 - v}) to match the old loader.
  */
 public final class WavefrontObj implements Geometry.Groups {
 
@@ -630,11 +630,43 @@ public final class WavefrontObj implements Geometry.Groups {
         return copy;
     }
 
+    /**
+     * The mesh as 1.7 drew it under {@code GL_FLAT}: every corner of a face carries that face's last authored
+     * vertex normal, the one flat shading picks. Not {@link #withFaceNormals}: the provoking-vertex normal and a
+     * recomputed geometric one differ wherever a face's corners were authored apart. Group order and names are kept.
+     */
+    public WavefrontObj withFlatShading() {
+        var converted = new ArrayList<Group>();
+        for (var group : groups) {
+            var target = new Group(group.name, group.material);
+            for (var face : group.faces) {
+                int normal = face[face.length - 1][2];
+                var refs = new int[face.length][];
+                for (int i = 0; i < face.length; i++) refs[i] = new int[]{face[i][0], face[i][1], normal};
+                target.faces.add(refs);
+            }
+            converted.add(target);
+        }
+        var copy = new WavefrontObj(List.of(positions), List.of(uvs), List.of(normals), converted);
+        copy.source = source;
+        copy.variant = variant + "/flat_shaded";
+        return copy;
+    }
+
     private void drawGroup(int g, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay,
                            int color, boolean doubleSided, float uOffset, float vOffset) {
         float[] corners = groupCorners[g];
         int base = 0;
         for (int size : groupSizes[g]) {
+            if (size == 4) {
+                for (int c = 0; c < 4; c++)
+                    emit(corners, base + c, pose, buffer, light, overlay, color, false, uOffset, vOffset);
+                // 0, 3, 2, 1: the back splits along the front's 0-2 diagonal, as QUADS triangulates both
+                if (doubleSided) for (int c = 4; c > 0; c--)
+                    emit(corners, base + c % 4, pose, buffer, light, overlay, color, true, uOffset, vOffset);
+                base += size;
+                continue;
+            }
             // Fan-triangulate; emit each triangle as a quad (4th vertex duplicates the 3rd) for QUADS mode.
             for (int i = 1; i + 1 < size; i++) {
                 emit(corners, base, pose, buffer, light, overlay, color, false, uOffset, vOffset);
@@ -654,6 +686,10 @@ public final class WavefrontObj implements Geometry.Groups {
 
     private void drawColorGroup(Group g, PoseStack.Pose pose, VertexConsumer buffer, int color) {
         for (int[][] face : g.faces) {
+            if (face.length == 4) {
+                for (int[] ref : face) emitColor(ref, pose, buffer, color);
+                continue;
+            }
             for (int i = 1; i + 1 < face.length; i++) {
                 emitColor(face[0], pose, buffer, color);
                 emitColor(face[i], pose, buffer, color);

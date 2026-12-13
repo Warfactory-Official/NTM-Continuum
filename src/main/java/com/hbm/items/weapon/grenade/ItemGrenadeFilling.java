@@ -24,11 +24,15 @@ import com.hbm.saveddata.satellites.SatelliteDetector;
 import com.hbm.sound.ModSounds;
 import com.hbm.lib.ModDamageSources.DamageClass;
 import dev.golem.core.world.Fires;
+import com.hbm.Constants;
+import com.hbm.items.ModEntityItems;
+import dev.golem.core.Ids;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 1.7 ItemGrenadeFilling.
@@ -52,9 +57,9 @@ public class ItemGrenadeFilling extends Item {
     public static BulletConfig pellets_heavy;
     public static BulletConfig laser;
 
-    public final EnumGrenadeFilling type;
+    public final GrenadeFillingDefinition type;
 
-    public ItemGrenadeFilling(Item.Properties properties, EnumGrenadeFilling type) {
+    public ItemGrenadeFilling(Item.Properties properties, GrenadeFillingDefinition type) {
         super(properties);
         this.type = type;
         // 1.7 built these in the ctor; BulletConfig is a wire-synched index. One set for the whole family.
@@ -76,24 +81,6 @@ public class ItemGrenadeFilling extends Item {
         laser = BulletConfigs.register("grenade_laser", new BulletConfig().setBeam().setupDamageClass(DamageClass.LASER)
                 .setLife(3).setRenderRotations(false).setThresholdNegation(10F)
                 .setOnBeamImpact(XFactoryEnergy.LAMBDA_STANDARD_BEAM_HIT));
-    }
-
-    public static void explode(EntityGrenadeUniversal grenade) {
-        switch (grenade.getFilling()) {
-            case POWDER -> standardExplode(grenade, 5F, 10F, 5F, 0F);
-            case HE -> standardExplode(grenade, 7.5F, 25F, 10F, 0.1F);
-            case DEMO -> explodeDemo(grenade);
-            case INC -> explodeIncendiary(grenade);
-            case WP -> explodeWhitePhosphorus(grenade);
-            case CLUSTER -> explodeCluster(grenade);
-            case EMP -> explodeEmp(grenade);
-            case PLASMA -> explodeStandardEnergy(grenade, 50F, 5F, DamageClass.PLASMA, 0.5F, 1F, 0.5F, 4F);
-            case LASER -> explodeLaser(grenade);
-            case CLUSTER_HEAVY -> explodeClusterHeavy(grenade);
-            case NUCLEAR -> explodeNuclear(grenade);
-            case NUCLEAR_DEMO -> explodeNuclearDemo(grenade);
-            case SCHRAB -> explodeSchrabidium(grenade);
-        }
     }
 
     private static void explodeDemo(EntityGrenadeUniversal grenade) {
@@ -322,7 +309,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    public enum EnumGrenadeFilling {
+    public enum EnumGrenadeFilling implements GrenadeFillingDefinition {
         // 1.7 EnumGrenadeFilling: colours and the shells each filling fits (getSubItems lists only those).
         POWDER(0x424242, 0x939176, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK), HE(0x595533, 0xA49D62, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK),
         DEMO(0x595533, 0xDD4029, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK), INC(0x5A5A5A, 0xFF5F21, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK),
@@ -335,20 +322,58 @@ public class ItemGrenadeFilling extends Item {
         private final int bodyColor;
         private final int labelColor;
         public final Set<EnumGrenadeShell> compatibleShells;
+        private final Identifier id;
 
         EnumGrenadeFilling(int bodyColor, int labelColor, EnumGrenadeShell... compatibleShells) {
             this.bodyColor = bodyColor;
             this.labelColor = labelColor;
             this.compatibleShells = Collections.unmodifiableSet(
                     EnumSet.copyOf(Arrays.asList(compatibleShells)));
+            this.id = Ids.of(Constants.MOD_ID, name().toLowerCase(Locale.ROOT));
         }
 
+        @Override
+        public Identifier id() {
+            return id;
+        }
+
+        @Override
         public int bodyColor() {
             return bodyColor;
         }
 
+        @Override
         public int labelColor() {
             return labelColor;
+        }
+
+        @Override
+        public ItemGrenadeFilling item() {
+            return ModEntityItems.grenade_filling.get(this);
+        }
+
+        @Override
+        public boolean compatible(EnumGrenadeShell shell) {
+            return compatibleShells.contains(shell);
+        }
+
+        @Override
+        public void explode(EntityGrenadeUniversal grenade) {
+            switch (this) {
+                case POWDER -> standardExplode(grenade, 5F, 10F, 5F, 0F);
+                case HE -> standardExplode(grenade, 7.5F, 25F, 10F, 0.1F);
+                case DEMO -> explodeDemo(grenade);
+                case INC -> explodeIncendiary(grenade);
+                case WP -> explodeWhitePhosphorus(grenade);
+                case CLUSTER -> explodeCluster(grenade);
+                case EMP -> explodeEmp(grenade);
+                case PLASMA -> explodeStandardEnergy(grenade, 50F, 5F, DamageClass.PLASMA, 0.5F, 1F, 0.5F, 4F);
+                case LASER -> explodeLaser(grenade);
+                case CLUSTER_HEAVY -> explodeClusterHeavy(grenade);
+                case NUCLEAR -> explodeNuclear(grenade);
+                case NUCLEAR_DEMO -> explodeNuclearDemo(grenade);
+                case SCHRAB -> explodeSchrabidium(grenade);
+            }
         }
     }
 }

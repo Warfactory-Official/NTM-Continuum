@@ -7,9 +7,10 @@
   "mixins": [
     "FireBlockAccessor",
     "MixinItemEntity",
+    "MixinItemStack",
     "MixinLivingEntity",
     "MixinPlayer",
-    "MixinServerLevel"
+    "MixinServerLevel"${modern_mixins}
   ],
   "client": [
     "MixinGui",

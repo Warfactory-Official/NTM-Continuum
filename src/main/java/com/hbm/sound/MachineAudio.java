@@ -19,10 +19,11 @@ public final class MachineAudio {
             if (audio != null) audio.stopSound();
             return null;
         }
-        if (audio == null || !audio.isPlaying()) {
-            if (audio != null) audio.stopSound();
+        if (audio == null) {
             audio = owner.createAudioLoop();
             if (audio != null) audio.startSound();
+        } else if (!audio.isPlaying()) {
+            audio = owner.rebootAudio(audio);
         }
         if (audio != null) {
             audio.updateVolume(owner.getVolume(volume));

@@ -80,6 +80,17 @@ public class BlockPWR extends CompatBlock implements TickingBlock, WorldlyContai
             this.controller = controller;
         }
 
+        // value equality: an item view held by another mod checks that the holder still answers this container
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof PortContainer other && other.controller == controller;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(controller);
+        }
+
         @Override public int[] getSlotsForFace(Direction side) { return controller.getAccessibleSlotsFromSide(side.ordinal()); }
         @Override public int getContainerSize() { return controller.getContainerSize(); }
         @Override public boolean isEmpty() { return controller.isEmpty(); }

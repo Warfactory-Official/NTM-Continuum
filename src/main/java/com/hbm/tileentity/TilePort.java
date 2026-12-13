@@ -1,5 +1,6 @@
 package com.hbm.tileentity;
 
+import dev.golem.core.world.Capabilities;
 import com.hbm.blocks.network.BlockFluidDuct;
 import com.hbm.config.ServerConfig;
 import com.hbm.inventory.fluid.Fluids;
@@ -140,6 +141,7 @@ public class TilePort {
         if (this.node != null) {
             PortNodes.destroyNode(world, node);
             this.node = null;
+            if (ductsFollow && world instanceof ServerLevel server) invalidateFaces(server, positions, connections);
             if (ductsFollow && type instanceof FluidNetProvider) {
                 for (var connection : connections) BlockFluidDuct.portChanged(world, connection.getPos());
             }
@@ -147,9 +149,19 @@ public class TilePort {
         if (fluidAliases != null) for (var alias : fluidAliases) alias.disableIfPresent(world, ductsFollow);
     }
 
+    /** The cells a port occupies and the cells whose faces open onto its connections. */
+    private static void invalidateFaces(ServerLevel level, BlockPos[] positions, DirPos[] connections) {
+        for (BlockPos pos : positions) Capabilities.invalidate(level, pos);
+        for (DirPos con : connections) {
+            ForgeDirection dir = con.getDir();
+            Capabilities.invalidate(level, con.getPos().offset(-dir.offsetX, -dir.offsetY, -dir.offsetZ));
+        }
+    }
+
     protected void createNode(Level world) {
-        this.node = new PortNode(type, positions, connections);
+        this.node = new PortNode(type, owner, positions, connections);
         PortNodes.createNode(world, this.node);
+        if (world instanceof ServerLevel server) invalidateFaces(server, positions, connections);
         if (type instanceof FluidNetProvider) for (DirPos con : connections) BlockFluidDuct.portChanged(world, con.getPos());
     }
 
@@ -216,6 +228,17 @@ public class TilePort {
     public static class PortDef {
         public BlockPos[] portPositions;
         public DirPos[] portConnections;
+
+        /** Retires the capability answers where {@code ports} stand or open a face, after their machine's layout changed. */
+        public static void invalidate(ServerLevel level, PortDef[] ports) {
+            for (PortDef port : ports) invalidateFaces(level, port.portPositions, port.portConnections);
+        }
+
+        /** Whether one of {@code ports} occupies {@code pos}. */
+        public static boolean covers(PortDef[] ports, BlockPos pos) {
+            for (PortDef port : ports) for (BlockPos at : port.portPositions) if (at.equals(pos)) return true;
+            return false;
+        }
 
         public PortDef atPos(BlockPos... pos) {
             this.portPositions = pos;

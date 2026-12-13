@@ -105,7 +105,8 @@ public class EntityRBMKDebris extends CompatEntity {
         Level level = level();
         if (!level.isClientSide()) {
             Vec3 movement = getDeltaMovement();
-            if (movement.y > 0.0D) {
+            // 1.7: only a lid flung upward breaks through what it hits
+            if (getDebrisType() == DebrisType.LID && movement.y > 0.0D) {
                 BlockHitResult hit = level.clip(new ClipContext(position(), position().add(movement.scale(2.0D)),
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                 if (hit.getType() == HitResult.Type.BLOCK) {

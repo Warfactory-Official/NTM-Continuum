@@ -1,19 +1,33 @@
 package com.hbm.items.tool;
 
 import dev.golem.core.world.CompatItem;
+import dev.golem.core.world.StackRemainder;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * 1.7 {@code ItemCraftingDegradation} (laboratory glassware): a crafting tool that stays in the grid. The iron
- * set has 100 uses and takes one damage per craft; the boron set (durability 0) never wears.
- *
- * <p>The per-craft wear lives in the recipe, not the item: the {@code KEY_TOOL_CHEMISTRYSET} recipes (dynamite,
- * TNT, C4, bakelite, solid fuel, lubricant) are component shapeless recipes whose tool ingredient
- * {@code degrade}s (see {@link com.hbm.inventory.recipes.ModContainerRecipes}). A plain vanilla recipe using the
- * set would still consume it.
+ * 1.7 {@code ItemCraftingDegradation} (laboratory glassware, and through {@link ItemTooling} the screwdrivers and
+ * hand drills): a crafting tool that stays in the grid of any recipe, one use more worn. A tool without durability
+ * (the boron set, the desh tools) never wears.
  */
-public class ItemCraftingDegradation extends CompatItem {
+public class ItemCraftingDegradation extends CompatItem implements StackRemainder {
 
     public ItemCraftingDegradation(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public ItemStack craftingRemainder(ItemStack consumed) {
+        return worn(consumed);
+    }
+
+    /** 1.7 {@code getContainerItem}: the tool one damage further, or nothing once that wears it past its durability. */
+    public static ItemStack worn(ItemStack consumed) {
+        ItemStack tool = consumed.copyWithCount(1);
+        if (!tool.isDamageableItem()) return tool;
+        int damage = tool.getDamageValue() + 1;
+        // 1.7 SlotCrafting.onPickupFromSlot destroys a container item damaged past its maximum.
+        if (damage > tool.getMaxDamage()) return ItemStack.EMPTY;
+        tool.setDamageValue(damage);
+        return tool;
     }
 }

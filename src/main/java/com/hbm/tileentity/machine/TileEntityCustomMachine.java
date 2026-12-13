@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.api.energymk2.IEnergyProviderMK2;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.fluidmk2.IFluidStandardTransceiverMK2;
@@ -459,6 +460,27 @@ public class TileEntityCustomMachine extends TileEntityMachineBase
     }
 
     public boolean checkStructure() {
+        boolean wasOK = structureOK;
+        PortDef[] before = ports;
+        boolean ok = scanStructure();
+        if (!ok) {
+            moduleSmokePorts.disableIfPresent();
+            destroyAllPorts();
+        }
+        if ((wasOK != ok || !samePositions(before, ports)) && level instanceof ServerLevel server) {
+            PortDef.invalidate(server, before);
+            PortDef.invalidate(server, ports);
+        }
+        return ok;
+    }
+
+    private static boolean samePositions(PortDef[] a, PortDef[] b) {
+        if (a.length != b.length) return false;
+        for (int i = 0; i < a.length; i++) if (!java.util.Arrays.equals(a[i].portPositions, b[i].portPositions)) return false;
+        return true;
+    }
+
+    private boolean scanStructure() {
 
         // 1.7 never cleared these two, so they grew by six entries per receiver on every check; the
         // duplicates changed nothing (a repeated heat pull finds no difference left), so they are reset here.

@@ -48,7 +48,8 @@ public class RenderFOEQ extends CompatEntityRenderer<EntityBurningFOEQ, RenderFO
     public void extract(EntityBurningFOEQ entity, State state, float partialTicks) {
         state.yaw = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTicks, entity.renderPitchO, entity.renderPitch);
-        state.seed = GameTime.millis(entity.level()) / 50L;
+        // 1.7 seeded from the system clock, so the flames keep flickering under /tick freeze
+        state.seed = GameTime.millis() / 50L;
     }
 
     @Override

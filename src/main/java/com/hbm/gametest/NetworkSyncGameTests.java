@@ -20,6 +20,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
  * Contracts for the block-entity replication engine.
@@ -247,7 +248,7 @@ public final class NetworkSyncGameTests {
     public static void backendsDeliverTheSamePayload(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(BlockPos.ZERO).offset(3 << 16, 0, 3 << 16);
-        BlockEntitySyncPayload sent = new BlockEntitySyncPayload(pos, new byte[] {7, 11, -3, 0, 42});
+        BlockEntitySyncPayload sent = new BlockEntitySyncPayload(pos, BlockEntityType.CHEST, new byte[] {7, 11, -3, 0, 42});
         GolemTransport.Backend before = GolemTransport.requested();
         try (GameTestHelpers.MockServerPlayer watcher = GameTestHelpers.mockServerPlayer(helper)) {
             GolemSync.stateWatchers(level, pos, List.of(watcher.player()));
@@ -275,6 +276,8 @@ public final class NetworkSyncGameTests {
                     GameTestHelpers.decodeWire(fast.wires().get(0), BlockEntitySyncPayload.CODEC);
             helper.assertTrue(decoded.pos().equals(sent.pos()),
                     "The accelerated frame must decode to the position that was sent");
+            helper.assertTrue(decoded.blockEntityType() == sent.blockEntityType(),
+                    "The accelerated frame must decode to the block entity type that was sent");
             helper.assertTrue(Arrays.equals(decoded.data(), sent.data()),
                     "The accelerated frame must decode to the bytes that were sent");
             helper.succeed();
@@ -435,7 +438,7 @@ public final class NetworkSyncGameTests {
 
     private static void publish(ServerLevel level, BlockPos pos, byte marker) {
         GolemSync.publish(level, pos, BlockEntitySyncPayload.CODEC,
-                new BlockEntitySyncPayload(pos, new byte[] {marker}));
+                new BlockEntitySyncPayload(pos, BlockEntityType.CHEST, new byte[] {marker}));
     }
 
     private static TileEntityLoadedBase placeBattery(GameTestHelper helper, BlockPos pos) {

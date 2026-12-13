@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -18,6 +19,17 @@ public final class AssemblyFactorySidedContainer implements WorldlyContainer {
     public AssemblyFactorySidedContainer(TileEntityMachineAssemblyFactory machine, BlockPos accessor) {
         this.machine = machine;
         this.slots = machine.getAccessibleSlotsFor(accessor);
+    }
+
+    // value equality: an item view held by another mod checks that the holder still answers this container
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof AssemblyFactorySidedContainer other && other.machine == machine && Arrays.equals(other.slots, slots);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * System.identityHashCode(machine) + Arrays.hashCode(slots);
     }
 
     @Override public int[] getSlotsForFace(Direction side) { return slots; }

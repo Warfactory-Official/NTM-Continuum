@@ -68,46 +68,31 @@ public final class MultiblockPlacementHighlight {
     private record Preview(BlockPos core, Direction facing, boolean placeable, List<BlockPos> cells) {}
 
     private static Preview extract(Level level, BlockHitResult mop, Player player, BlockMultiblockCore block) {
-        // 1.7 always quartered 360 degrees here, even for a block that places on a finer yaw step
-        // (the large pylon's placementYawSpan); kept as it was.
-        int i = Mth.floor(player.getYRot() * 4.0F / 360.0F + 0.5D) & 3;
-        int o = -block.getOffset();
-        BlockPos hit = mop.getBlockPos();
-        int pY = hit.getY() + block.getHeightOffset();
-
-        Direction facing = switch (i) {
-            case 1 -> Direction.EAST;
-            case 2 -> Direction.SOUTH;
-            case 3 -> Direction.WEST;
-            default -> Direction.NORTH;
-        };
         Direction sideHit = mop.getDirection();
-        facing = block.getDirModified(facing);
-        ForgeDirection fd = ForgeDirection.getOrientation(facing);
-
-        int originX = hit.getX() + fd.offsetX * o + sideHit.getStepX();
-        int originY = pY + sideHit.getStepY();
-        int originZ = hit.getZ() + fd.offsetZ * o + sideHit.getStepZ();
-
-        boolean canPlace;
+        BlockPos landed = mop.getBlockPos().relative(sideHit);
+        BlockMultiblockCore.Placement layout;
         if (BlockMultiblockCore.wallPlacement) {
             // hbm-space's highlight: the same wall/ceiling placement as BlockMultiblockCore.placement (V-175)
-            BlockMultiblockCore.Placement layout = block.placement(hit.relative(sideHit), sideHit, player.getYRot());
-            facing = layout.facing();
-            fd = ForgeDirection.getOrientation(facing);
-            originX = layout.core().getX();
-            originY = layout.core().getY();
-            originZ = layout.core().getZ();
-            canPlace = block.canPlace(level, layout, player.getMainHandItem());
+            layout = block.playerPlacement(landed, sideHit, player);
         } else {
-            canPlace = block.canPlaceAt(level,
-                    new BlockPos(hit.getX() + sideHit.getStepX(), pY + sideHit.getStepY(),
-                            hit.getZ() + sideHit.getStepZ()),
-                    facing, player.getMainHandItem());
+            // 1.7 always quartered 360 degrees here, even for a block that places on a finer yaw step
+            // (the large pylon's placementYawSpan); kept as it was.
+            int quadrant = Mth.floor(block.placementYaw(player) * 4.0F / 360.0F + 0.5D) & 3;
+            Direction facing = block.getDirModified(switch (quadrant) {
+                case 1 -> Direction.EAST;
+                case 2 -> Direction.SOUTH;
+                case 3 -> Direction.WEST;
+                default -> Direction.NORTH;
+            });
+            BlockPos placed = landed.above(block.getHeightOffset());
+            layout = new BlockMultiblockCore.Placement(
+                    block.placementCore(placed.relative(facing, -block.getOffset()), facing, player), facing, placed);
         }
+        boolean canPlace = block.canPlace(level, layout, player.getMainHandItem());
 
         List<BlockPos> blocks = new ArrayList<>();
-        var core = new BlockPos(originX, originY, originZ);
+        var core = layout.core();
+        var facing = layout.facing();
         var seen = new LongOpenHashSet();
         seen.add(core.asLong());
         blocks.add(core);

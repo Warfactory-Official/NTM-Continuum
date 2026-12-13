@@ -465,6 +465,8 @@ val resourceProps = mapOf(
     "neoforge_loader_range" to prop("deps.neoforge_loader_range"),
     "java_version" to javaVersion.toString(),
     "mixin_compatibility" to if (javaVersion <= 17) "JAVA_17" else "JAVA_21",
+    // MixinItemStackTemplate targets a class that only exists on 26.1 (see MixinSpecialModelRenderers on Fabric).
+    "modern_mixins" to if (mcVersion.substringBefore('.').toInt() >= 26) ", \"MixinItemStackTemplate\"" else "",
     "pack_format" to prop("pack_format"),
     // pack.mcmeta's version field, whose very name changed: 26.1 declares a supported RANGE
     // (min_format/max_format) where older versions declare a single pack_format. Keep in step

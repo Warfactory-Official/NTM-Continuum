@@ -65,9 +65,10 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
             this.addSlot(new Slot(this.machine, slot, rodPositions[slot][0], rodPositions[slot][1]));
         }
 
+        // 1.7 order: each container's input before its output, carbon dioxide before water
         this.addSlot(validated(24, 143, 124)); // carbon dioxide container in
-        this.addSlot(validated(25, 179, 124)); // water container in
         this.addSlot(takeOnly(26, 143, 142));  // carbon dioxide container out
+        this.addSlot(validated(25, 179, 124)); // water container in
         this.addSlot(takeOnly(27, 179, 142));  // water container out
 
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) {
@@ -124,15 +125,15 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         result = stack.copy();
         if (index < MACHINE_SLOTS) {
             if (!this.moveItemStackTo(stack, PLAYER_INV_START, PLAYER_INV_END, true)) return ItemStack.EMPTY;
-        } else if (stack.getItem() instanceof ItemZirnoxRod) {
-            if (!this.moveItemStackTo(stack, 0, ROD_SLOTS, false)) return ItemStack.EMPTY;
         } else if (provides(stack, Fluids.CARBONDIOXIDE)) {
             if (!this.moveItemStackTo(stack, 24, 25, false)) return ItemStack.EMPTY;
         } else if (provides(stack, Fluids.WATER)) {
-            if (!this.moveItemStackTo(stack, 25, 26, false)) return ItemStack.EMPTY;
-        } else if (index < PLAYER_INV_START + 27) {
-            if (!this.moveItemStackTo(stack, PLAYER_INV_START + 27, PLAYER_INV_END, false)) return ItemStack.EMPTY;
-        } else if (!this.moveItemStackTo(stack, PLAYER_INV_START, PLAYER_INV_START + 27, false)) {
+            if (!this.moveItemStackTo(stack, 26, 27, false)) return ItemStack.EMPTY;
+        } else if (stack.getItem() instanceof ItemZirnoxRod) {
+            // 1.7 fills the rod slots from the last one back
+            if (!this.moveItemStackTo(stack, 0, ROD_SLOTS, true)) return ItemStack.EMPTY;
+        } else {
+            // 1.7: anything else stays where it is, never shuffled between inventory and hotbar
             return ItemStack.EMPTY;
         }
 

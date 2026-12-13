@@ -1,10 +1,10 @@
 package com.hbm.client.render.item;
 
+import com.hbm.client.GunEffectState;
 import com.hbm.client.anim.HbmAnimations;
 import com.hbm.client.gun.JadeShotgunClient;
 import com.hbm.client.model.ColladaModel;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
-import com.hbm.items.weapon.sedna.ItemGunBaseNT.GunState;
 import com.hbm.sound.ModGunSounds;
 import com.hbm.util.GameTime;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -123,9 +123,10 @@ public final class ItemRenderJShotgun implements CustomItemRenderer {
             }
             default -> { }
         }
-        // the shot's tick: 1.12 read getDelay(stack) == rateOfFire, the cooldown set when the gun fired
-        boolean flash = pinnedFlash || ItemGunBaseNT.getState(stack, 0) == GunState.COOLDOWN
-                && ItemGunBaseNT.getTimer(stack, 0) == 8 && Frames.partialTick() < 0.75F;
+        // the shot's tick: 1.12 read getDelay(stack) == rateOfFire, the cooldown set when the gun fired. The timer is
+        // not synced (GunTimers), so the shot's stamp stands in: the local player's cue, an observer's muzzle edge.
+        boolean flash = pinnedFlash || owner != null && shotTick(stack, owner) == GameTime.millis(owner.level())
+                && Frames.partialTick() < 0.75F;
         RenderType gun = CompatRenderTypes.entityCutoutCull(TEXTURE);
         model.render(pose, sink, -1, light, overlay, (name, p, prev, frame) -> {
             if (name.startsWith("rightArm") || name.startsWith("leftArm") || name.startsWith("Boolet")) return null;
@@ -138,6 +139,13 @@ public final class ItemRenderJShotgun implements CustomItemRenderer {
             return gun;
         });
         pose.popPose();
+    }
+
+    private static long shotTick(ItemStack stack, LivingEntity owner) {
+        if (owner != Minecraft.getInstance().player) return GunEffectState.flashAt(owner, stack);
+        InteractionHand hand = owner.getItemInHand(InteractionHand.OFF_HAND) == stack
+                ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        return ((ItemGunBaseNT) stack.getItem()).lastShotByHand[hand.ordinal()][0];
     }
 
     private void firstPerson(ColladaModel model, ItemDisplayContext context, int mag, PoseStack pose, SubmitSink sink,

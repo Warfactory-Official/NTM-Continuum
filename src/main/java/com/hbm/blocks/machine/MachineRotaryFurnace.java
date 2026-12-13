@@ -115,6 +115,17 @@ public final class MachineRotaryFurnace extends BlockMultiblockMachine
             this.cell = cell;
         }
 
+        // value equality: an item view held by another mod checks that the holder still answers this container
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof SidedContainer other && other.machine == machine && other.cell.equals(cell);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * System.identityHashCode(machine) + cell.hashCode();
+        }
+
         @Override public int[] getSlotsForFace(Direction side) { return machine.getAccessibleSlotsFromSide(cell, side); }
         @Override public int getContainerSize() { return machine.getContainerSize(); }
         @Override public boolean isEmpty() { return machine.isEmpty(); }

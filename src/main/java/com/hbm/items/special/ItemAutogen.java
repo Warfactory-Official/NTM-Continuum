@@ -3,6 +3,7 @@ package com.hbm.items.special;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.items.ModAutogenItems;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,8 +20,9 @@ import net.minecraft.world.item.ItemStack;
  * {@link com.hbm.client.AutogenSprites}. None of these sprites is a file.
  *
  * <p>The name is 1.7's composition: the shape's template key ({@code item.hbm.part_barrel_light}, "Light %s
- * Barrel") formatted with the material's {@code hbmmat.} name. Recipes match these via {@link com.hbm.inventory.RecipesCommon.MaterialStack} (which resolves the exact
- * item for a material+shape).
+ * Barrel") formatted with the material's {@code hbmmat.} name. An addon's autogen item whose own key is in the
+ * language takes that instead. Recipes match these via {@link com.hbm.inventory.RecipesCommon.MaterialStack} (which
+ * resolves the exact item for a material+shape).
  */
 public class ItemAutogen extends MaterialShapeItem {
 
@@ -30,6 +32,8 @@ public class ItemAutogen extends MaterialShapeItem {
 
     @Override
     public Component getName(ItemStack stack) {
+        String own = getDescriptionId();
+        if (!own.startsWith("item.hbm.") && Language.getInstance().has(own)) return Component.translatable(own);
         return Component.translatable("item.hbm." + ModAutogenItems.base(shape), material.getLocalizedName());
     }
 }

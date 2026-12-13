@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.api.energymk2.IEnergyProviderMK2;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.fluidmk2.IFluidProviderMK2;
@@ -52,12 +53,15 @@ public class TileEntityCMPort extends TileEntityLoadedBase
         return core;
     }
 
-    /** 1.7 {@code TileEntityProxyBase.getTE}: the controller at the cached position, if it is loaded and still there. */
+    /**
+     * 1.7 {@code TileEntityProxyBase.getTE}: the controller at the cached position, if it is loaded and still there,
+     * and only while its structure holds with this port among its own (a retired port refuses).
+     */
     public @Nullable TileEntityCustomMachine getCore() {
         if (core == null || level == null) return null;
         if (!level.hasChunk(core.getX() >> 4, core.getZ() >> 4)) return null;
-        BlockEntity be = level.getBlockEntity(core);
-        return be instanceof TileEntityCustomMachine machine ? machine : null;
+        return level.getBlockEntity(core) instanceof TileEntityCustomMachine machine && machine.structureOK
+                && PortDef.covers(machine.ports, worldPosition) ? machine : null;
     }
 
     // The core owns the charge; this port only delegates to it.

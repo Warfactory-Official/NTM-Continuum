@@ -3,6 +3,7 @@ package com.hbm.inventory;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.items.ModAutogenItems;
+import com.hbm.items.ModDataComponents;
 import com.hbm.items.special.ItemAutogen;
 import dev.golem.core.world.ItemStacks;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,7 +63,10 @@ public class RecipesCommon {
         private static final long CYCLE_MS = 1000L;
     }
 
-    /** Matches one exact {@link Item}, optionally including its component/NBT data. */
+    /**
+     * Matches one exact {@link Item}, optionally including its component/NBT data. A bare item is 1.7's metadata 0, so
+     * it refuses hot spent fuel, whose 1.7 metadata 1 is the {@code fuel_waste_hot} component here.
+     */
     public static class ComparableStack extends AStack {
         public final Item item;
         private final ItemStack matchStack;
@@ -92,7 +96,8 @@ public class RecipesCommon {
         @Override
         public boolean matchesRecipe(ItemStack stack, boolean ignoreSize) {
             if (stack.isEmpty() || stack.getItem() != item) return false;
-            if (matchStack != null && !ItemStacks.sameItemAndData(matchStack, stack)) return false;
+            if (matchStack != null ? !ItemStacks.sameItemAndData(matchStack, stack) : ModDataComponents.wasteHot(stack))
+                return false;
             return ignoreSize || stack.getCount() >= stacksize;
         }
 

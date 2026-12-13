@@ -11,7 +11,7 @@ import java.util.Optional;
  * The four 1.7 ItemGrenadeUniversal NBT selectors, carried as one typed item component.
  */
 public record GrenadeData(ItemGrenadeShell.EnumGrenadeShell shell,
-                          ItemGrenadeFilling.EnumGrenadeFilling filling,
+                          GrenadeFillingDefinition filling,
                           ItemGrenadeFuze.EnumGrenadeFuze fuze,
                           ItemGrenadeExtra.@Nullable EnumGrenadeExtra extra) {
 
@@ -23,9 +23,6 @@ public record GrenadeData(ItemGrenadeShell.EnumGrenadeShell shell,
     private static final Codec<ItemGrenadeShell.EnumGrenadeShell> SHELL = Codec.STRING.xmap(
             value -> ItemGrenadeShell.EnumGrenadeShell.valueOf(value.toUpperCase(Locale.ROOT)),
             value -> value.name().toLowerCase(Locale.ROOT));
-    private static final Codec<ItemGrenadeFilling.EnumGrenadeFilling> FILLING = Codec.STRING.xmap(
-            value -> ItemGrenadeFilling.EnumGrenadeFilling.valueOf(value.toUpperCase(Locale.ROOT)),
-            value -> value.name().toLowerCase(Locale.ROOT));
     private static final Codec<ItemGrenadeFuze.EnumGrenadeFuze> FUZE = Codec.STRING.xmap(
             value -> ItemGrenadeFuze.EnumGrenadeFuze.valueOf(value.toUpperCase(Locale.ROOT)),
             value -> value.name().toLowerCase(Locale.ROOT));
@@ -35,7 +32,7 @@ public record GrenadeData(ItemGrenadeShell.EnumGrenadeShell shell,
 
     public static final Codec<GrenadeData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             SHELL.fieldOf("shell").forGetter(GrenadeData::shell),
-            FILLING.fieldOf("filling").forGetter(GrenadeData::filling),
+            GrenadeFillings.CODEC.fieldOf("filling").forGetter(GrenadeData::filling),
             FUZE.fieldOf("fuze").forGetter(GrenadeData::fuze),
             EXTRA.optionalFieldOf("extra").forGetter(data -> Optional.ofNullable(data.extra()))
     ).apply(instance, (shell, filling, fuze, extra) -> new GrenadeData(shell, filling, fuze, extra.orElse(null))));

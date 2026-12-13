@@ -16,6 +16,7 @@ import com.hbm.saveddata.TomSaveData;
 import dev.golem.core.net.GolemNetwork;
 import dev.golem.core.platform.Lifecycle;
 import dev.golem.core.world.Compat;
+import dev.golem.core.world.Simulation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -78,7 +79,8 @@ public final class ModEventHandlerImpact {
     }
 
     private static void tick(MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) worldTick(level);
+        // the world simulation stops under /tick freeze and moves with /tick step, as the levels themselves do
+        if (Simulation.runsNormally(server)) for (ServerLevel level : server.getAllLevels()) worldTick(level);
         sync(server);
     }
 

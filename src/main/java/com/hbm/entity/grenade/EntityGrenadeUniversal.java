@@ -97,7 +97,7 @@ public class EntityGrenadeUniversal extends EntityThrowableInterp {
         return ItemGrenadeUniversal.getData(getGrenadeItem()).shell();
     }
 
-    public ItemGrenadeFilling.EnumGrenadeFilling getFilling() {
+    public GrenadeFillingDefinition getFilling() {
         return ItemGrenadeUniversal.getData(getGrenadeItem()).filling();
     }
 
@@ -157,7 +157,7 @@ public class EntityGrenadeUniversal extends EntityThrowableInterp {
 
     public void explode() {
         discard();
-        ItemGrenadeFilling.explode(this);
+        getFilling().explode(this);
         ItemGrenadeExtra.onExplode(this);
     }
 
