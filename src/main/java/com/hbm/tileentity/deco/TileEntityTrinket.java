@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class TileEntityTrinket extends TileEntityLoadedBase {
 
     protected int type;
+    /** Set when a player's break has spawned the figure, so a later roll of this block entity's drops yields none. */
+    private boolean figureDropped;
 
     protected TileEntityTrinket(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
         super(blockEntityType, pos, state);
@@ -33,6 +35,14 @@ public abstract class TileEntityTrinket extends TileEntityLoadedBase {
 
     public int typeOrdinal() {
         return Math.floorMod(type, typeCount());
+    }
+
+    public boolean figureDropped() {
+        return figureDropped;
+    }
+
+    public void markFigureDropped() {
+        figureDropped = true;
     }
 
     /** Sets the type and pushes it to watching clients (1.7 {@code markDirty} plus the description packet). */

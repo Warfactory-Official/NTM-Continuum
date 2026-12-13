@@ -61,6 +61,11 @@ public class FluidTankNTM implements Cloneable {
         this.owner = owner;
     }
 
+    /** The block entity this tank is saved with, or null while unbound. */
+    public @Nullable BlockEntity owner() {
+        return owner;
+    }
+
     /** Stable cached resource identities for the physical ports, independent of fill. */
     public FluidType[] connectionTypes() {
         if (pin != null) return pinnedConnections;

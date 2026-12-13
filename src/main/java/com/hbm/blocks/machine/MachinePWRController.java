@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.util.OverheadMarkers;
 import dev.golem.core.gui.Menus;
@@ -138,6 +140,7 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
         }
 
         TileEntityPWRController controller = (TileEntityPWRController) level.getBlockEntity(pos);
+        PortDef[] before = controller.ports;
 
         if (!errored) {
             Block shell = ModPwrBlocks.PWR_BLOCK.get();
@@ -161,6 +164,10 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
         }
         controller.assembled = !errored;
         controller.setChanged();
+        if (level instanceof ServerLevel server) {
+            PortDef.invalidate(server, before);
+            PortDef.invalidate(server, controller.ports);
+        }
 
         assembly.clear();
         fuelRods.clear();

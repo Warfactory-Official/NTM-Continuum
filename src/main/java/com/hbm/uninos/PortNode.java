@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
 public final class PortNode {
 
     public final INetworkProvider type;
+    /** The machine whose port this is. */
+    public final Object owner;
     public final long[] positions;
     public final DirPos[] connections;
     final long[] conCells;
@@ -27,8 +29,9 @@ public final class PortNode {
     int[] receiverCursors;
     int[] providerCursors;
 
-    public PortNode(INetworkProvider type, BlockPos[] positions, DirPos[] connections) {
+    public PortNode(INetworkProvider type, Object owner, BlockPos[] positions, DirPos[] connections) {
         this.type = type;
+        this.owner = owner;
         this.positions = new long[positions.length];
         for (int i = 0; i < positions.length; i++) this.positions[i] = positions[i].asLong();
         this.connections = connections;

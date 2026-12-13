@@ -3,6 +3,7 @@ package com.hbm.items.tool;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -17,13 +18,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * 1.7 {@code ItemDiscord}, the Rod of Discord: teleports the user onto the block face it looks at, up to
  * 100 blocks away ({@code Library.rayTrace(player, 100, 1)}), one block out along the hit face and one
- * down, with the enderman teleport sound at both ends and 32 portal particles.
+ * down, with the enderman teleport sound at both ends and 32 portal particles. Looking at nothing, it
+ * takes the face through which the ray enters its last cell ({@link #target}).
  */
 public class ItemDiscord extends CompatItem {
 
@@ -33,9 +37,9 @@ public class ItemDiscord extends CompatItem {
 
     @Override
     protected InteractionResult compatUse(Level world, Player player, InteractionHand hand) {
-        HitResult pos = player.pick(100, 1.0F, false);
+        BlockHitResult hit = target(player);
 
-        if (pos.getType() == HitResult.Type.BLOCK && pos instanceof BlockHitResult hit) {
+        if (hit != null) {
             if (!world.isClientSide()) {
                 if (player.isPassenger()) player.stopRiding();
 
@@ -59,6 +63,18 @@ public class ItemDiscord extends CompatItem {
 
         // 1.7 returned the stack without starting a use: no swing, no consumption
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * 1.7 {@code Library.rayTrace(player, 100, 1)}, whose {@code returnLastUncollidableBlock} turns an all-air ray
+     * into the face through which it enters its final cell; null only when the ray misses that cell's box.
+     */
+    private static @Nullable BlockHitResult target(Player player) {
+        HitResult hit = player.pick(100, 1.0F, false);
+        if (hit.getType() == HitResult.Type.BLOCK) return (BlockHitResult) hit;
+        Vec3 from = player.getEyePosition(1.0F);
+        Vec3 to = from.add(player.getViewVector(1.0F).scale(100.0D));
+        return Shapes.block().clip(from, to, BlockPos.containing(to));
     }
 
     @Override

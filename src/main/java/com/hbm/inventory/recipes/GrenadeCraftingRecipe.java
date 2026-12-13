@@ -1,6 +1,7 @@
 package com.hbm.inventory.recipes;
 
 import com.hbm.items.weapon.grenade.ItemGrenadeExtra;
+import com.hbm.items.weapon.grenade.GrenadeFillingDefinition;
 import com.hbm.items.weapon.grenade.ItemGrenadeFilling;
 import com.hbm.items.weapon.grenade.ItemGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell;
@@ -59,8 +60,8 @@ public final class GrenadeCraftingRecipe extends CompatCustomRecipe {
     protected boolean matchesItems(List<ItemStack> input, Level level) {
         if (hasForeignObject(input)) return false;
         ItemGrenadeShell.EnumGrenadeShell shell = first(input, ItemGrenadeShell.class, i -> i.type);
-        ItemGrenadeFilling.EnumGrenadeFilling filling = first(input, ItemGrenadeFilling.class, i -> i.type);
-        if (filling != null && shell != null && !filling.compatibleShells.contains(shell)) return false;
+        GrenadeFillingDefinition filling = first(input, ItemGrenadeFilling.class, i -> i.type);
+        if (filling != null && shell != null && !filling.compatible(shell)) return false;
         ItemGrenadeFuze.EnumGrenadeFuze fuze = first(input, ItemGrenadeFuze.class, i -> i.type);
         return shell != null && filling != null && fuze != null;
     }

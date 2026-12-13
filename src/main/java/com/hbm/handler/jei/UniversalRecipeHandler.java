@@ -21,7 +21,8 @@ import com.hbm.items.special.BedrockOreSet;
 import com.hbm.items.special.BedrockOreType;
 import com.hbm.items.special.ItemBedrockOreBase;
 import com.hbm.items.weapon.grenade.ItemGrenadeExtra.EnumGrenadeExtra;
-import com.hbm.items.weapon.grenade.ItemGrenadeFilling.EnumGrenadeFilling;
+import com.hbm.items.weapon.grenade.GrenadeFillingDefinition;
+import com.hbm.items.weapon.grenade.GrenadeFillings;
 import com.hbm.items.weapon.grenade.ItemGrenadeFuze.EnumGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell.EnumGrenadeShell;
 import com.hbm.items.weapon.grenade.ItemGrenadeUniversal;
@@ -148,8 +149,8 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     public static List<Row> grenade() {
         List<Row> rows = new ArrayList<>();
         for (EnumGrenadeShell shell : EnumGrenadeShell.values()) {
-            for (EnumGrenadeFilling filling : EnumGrenadeFilling.values()) {
-                if (!filling.compatibleShells.contains(shell)) continue;
+            for (GrenadeFillingDefinition filling : GrenadeFillings.values()) {
+                if (!filling.compatible(shell)) continue;
                 for (EnumGrenadeFuze fuze : EnumGrenadeFuze.values()) {
                     rows.add(grenade(shell, filling, fuze, null));
                     for (EnumGrenadeExtra extra : EnumGrenadeExtra.values()) rows.add(grenade(shell, filling, fuze, extra));
@@ -159,10 +160,10 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
         return rows;
     }
 
-    private static Row grenade(EnumGrenadeShell shell, EnumGrenadeFilling filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
+    private static Row grenade(EnumGrenadeShell shell, GrenadeFillingDefinition filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
         List<List<ItemStack>> in = new ArrayList<>();
         in.add(List.of(ModEntityItems.grenade_shell.stack(shell)));
-        in.add(List.of(ModEntityItems.grenade_filling.stack(filling)));
+        in.add(List.of(new ItemStack(filling.item())));
         in.add(List.of(ModEntityItems.grenade_fuze.stack(fuze)));
         if (extra != null) in.add(List.of(ModEntityItems.grenade_extra.stack(extra)));
         return new Row(in, List.of(List.of(ItemGrenadeUniversal.make(shell, filling, fuze, extra))), List.of(), null);

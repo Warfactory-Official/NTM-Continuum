@@ -159,7 +159,7 @@ public final class GUIMachineCustom extends CompatContainerScreen<ContainerMachi
                 GuiDraw.blit(graphics, fluid, x0, ty, 0F, 0F, visible.width(), 16, 16, 16, visible.tint());
             graphics.disableScissor();
         } else {
-            GuiDraw.fill(graphics, x0, top, x0 + width, bottom, visible.tint());
+            GuiDraw.fill(graphics, x0, top, x0 + width, bottom, TankDisplay.color(tank));
         }
     }
 }

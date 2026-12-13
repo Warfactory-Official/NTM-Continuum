@@ -56,11 +56,10 @@ public class GunItemModel implements ItemModel {
         output.appendModelIdentityElement(item.getComponentsPatch());
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
 
-        boolean firstPerson = displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
-                || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        boolean firstPerson = WeaponRenderer.isLocalHand(displayContext, owner == null ? null : owner.asLivingEntity());
         boolean otherArm = false;
         if (firstPerson) {
-            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
             // "Other arm" is whichever hand is not the player's main one, and its body is the main
             // hand's mirrored, which is why it needs to be known here and not guessed at draw time.
             boolean mainHand = minecraft.player != null

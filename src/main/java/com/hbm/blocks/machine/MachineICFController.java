@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.blocks.ModIcfBlocks;
 import com.hbm.interfaces.ILookOverlay;
 import com.hbm.lib.ForgeDirection;
@@ -127,6 +129,7 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
         assembly.remove(pos);
 
         TileEntityICFController controller = (TileEntityICFController) level.getBlockEntity(pos);
+        PortDef[] before = controller == null ? new PortDef[0] : controller.ports;
 
         if (!errored && controller != null) {
             Block shell = ModIcfBlocks.icf_block.get();
@@ -146,7 +149,13 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
             controller.setup(ports, cells, emitters, capacitors, turbochargers);
             controller.setChanged();
         }
-        if (controller != null) controller.assembled = !errored;
+        if (controller != null) {
+            controller.assembled = !errored;
+            if (level instanceof ServerLevel server) {
+                PortDef.invalidate(server, before);
+                PortDef.invalidate(server, controller.ports);
+            }
+        }
 
         clearScan();
     }

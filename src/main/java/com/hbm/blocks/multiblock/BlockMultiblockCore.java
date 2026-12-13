@@ -1,5 +1,6 @@
 package com.hbm.blocks.multiblock;
 
+import dev.golem.core.world.Capabilities;
 import com.hbm.capability.CapRole;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
@@ -216,15 +217,11 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
     }
 
     /**
-     * The placement highlight's green/red answer: {@link #checkRequirement} for a block placed at {@code placed}
-     * facing {@code facing}, the core found as {@link #setPlacedBy} finds it.
+     * {@link #checkRequirement} for a block placed at {@code placed} facing {@code facing}, the core found as a floor
+     * {@link #placement} finds it.
      */
     public final boolean canPlaceAt(Level level, BlockPos placed, Direction facing) {
-        return canPlaceAt(level, placed, facing, ItemStack.EMPTY);
-    }
-
-    public final boolean canPlaceAt(Level level, BlockPos placed, Direction facing, ItemStack stack) {
-        return canPlace(level, new Placement(placed.relative(facing, -getOffset()), facing, placed), stack);
+        return canPlace(level, new Placement(placed.relative(facing, -getOffset()), facing, placed), ItemStack.EMPTY);
     }
 
     /**
@@ -557,7 +554,7 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
         // tested lying across the wrong axis and refused a player standing beside it; 1.7 checked only the clicked
         // cell. Hand the check the facing the machine will really have.
         if (state != null && state.hasProperty(FACING) && context.getPlayer() != null) {
-            Direction facing = placement(context.getClickedPos(), context.getClickedFace(), context.getPlayer().getYRot()).facing();
+            Direction facing = placement(context.getClickedPos(), context.getClickedFace(), placementYaw(context.getPlayer())).facing();
             if (FACING.getPossibleValues().contains(facing)) state = state.setValue(FACING, facing);
         }
         return state;
@@ -597,6 +594,23 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
         BlockPos core = new BlockPos(ox, oy, oz);
         // 1.7 checkRequirement(ox - dir.offsetX * o, oy, oz - dir.offsetZ * o, dir, o): that point is the cell skipped
         return new Placement(core, dir, new BlockPos(ox - dir.getStepX() * o, oy, oz - dir.getStepZ() * o));
+    }
+
+    /** The yaw a player's placement and its highlight turn into a facing; a machine may turn it from the player's. */
+    public float placementYaw(Player player) {
+        return player.getYRot();
+    }
+
+    /** The core a player's placement facing {@code facing} puts at {@code core}; a machine may move it. */
+    public BlockPos placementCore(BlockPos core, Direction facing, Player player) {
+        return core;
+    }
+
+    /** The {@link #placement} {@code player} makes, through {@link #placementYaw} and {@link #placementCore}. */
+    public final Placement playerPlacement(BlockPos pos, Direction face, Player player) {
+        Placement placement = placement(pos, face, placementYaw(player));
+        return new Placement(placementCore(placement.core(), placement.facing(), player), placement.facing(),
+                placement.clicked());
     }
 
     /** The placement highlight's green/red answer for a {@link #placement}. */
@@ -707,7 +721,7 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
         PlacedFace clicked = PLACED_FACE.get();
         PLACED_FACE.remove();
         Direction face = clicked != null && clicked.pos().equals(pos) ? clicked.face() : Direction.UP;
-        Placement placement = placement(pos, face, player.getYRot());
+        Placement placement = playerPlacement(pos, face, player);
         Direction facing = placement.facing();
         BlockPos core = placement.core();
         if (!prepareFootprint(level, core, facing, stack) || !canPlace(level, placement, stack)) {
@@ -776,7 +790,11 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
                 if (isCellOf(level.getBlockState(pos))) scratch.add(pos);
             });
             if (level instanceof ServerLevel server) {
-                for (int i = 0; i < scratch.size(); i++) MultiblockCoreIndex.put(server, BlockPos.of(scratch.get(i)), core);
+                for (int i = 0; i < scratch.size(); i++) {
+                    BlockPos cell = BlockPos.of(scratch.get(i));
+                    MultiblockCoreIndex.put(server, cell, core);
+                    Capabilities.invalidate(server, cell);
+                }
             } else if (level instanceof WorldGenLevel worldgen && scratch.size() > 0) {
                 // A structure placed during world generation (a worker thread): the index is level SavedData, so
                 // its entries are handed to the server thread instead of being written from here.
@@ -785,7 +803,10 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
                 for (int i = 0; i < cells.length; i++) cells[i] = scratch.get(i);
                 BlockPos owner = core.immutable();
                 server.getServer().execute(() -> {
-                    for (long cell : cells) MultiblockCoreIndex.put(server, BlockPos.of(cell), owner);
+                    for (long cell : cells) {
+                        MultiblockCoreIndex.put(server, BlockPos.of(cell), owner);
+                        Capabilities.invalidate(server, BlockPos.of(cell));
+                    }
                 });
             }
         } finally { scratch.release(); }
@@ -798,6 +819,7 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
     /** Split out so own-block cells such as RBMK columns can route removal through the recorded owner. */
     protected void removedAt(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         LevelNodeGraph.invalidateEndpointsAround(level, pos);
+        Capabilities.invalidate(level, pos);
         if (!movedByPiston && !BUSY.get()) demolish(level, pos, this, state.getValue(FACING), false);
     }
 
@@ -805,6 +827,7 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
         long packed = MultiblockCoreIndex.lookup(level, cell);
         MultiblockCoreIndex.remove(level, cell);
         LevelNodeGraph.invalidateEndpointsAround(level, cell);
+        Capabilities.invalidate(level, cell);
         if (movedByPiston || BUSY.get() || packed == Long.MIN_VALUE) return;
         BlockPos core = BlockPos.of(packed);
         BlockMultiblockCore block = MultiblockSurface.foldedCore(level.getBlockState(core));
@@ -829,7 +852,10 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
      * the unload path.
      */
     public void invalidateCellCaps(ServerLevel level, BlockPos core, Direction facing) {
-        visitCells(core, facing, (pos, mask) -> LevelNodeGraph.invalidateEndpointsAround(level, pos));
+        visitCells(core, facing, (pos, mask) -> {
+            LevelNodeGraph.invalidateEndpointsAround(level, pos);
+            Capabilities.invalidate(level, pos);
+        });
     }
 
     /** Re-index and re-notify every cell of a freshly loaded core; the index is the authority. */
@@ -842,6 +868,7 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
             BlockPos at = pos.immutable();
             MultiblockCoreIndex.put(level, at, core);
             LevelNodeGraph.invalidateEndpointsAround(level, at);
+            Capabilities.invalidate(level, at);
         });
         LevelNodeGraph.invalidateEndpointsAround(level, core);
     }

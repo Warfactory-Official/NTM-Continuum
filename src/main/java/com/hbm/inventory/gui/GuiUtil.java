@@ -188,7 +188,7 @@ public final class GuiUtil {
         int tint = 0xFF000000 | (tank.getTankType().clientMetadata().getTint() & 0xFFFFFF);
         Identifier tex = tank.getTankType().clientMetadata().getTexture();
         if (Minecraft.getInstance().getResourceManager().getResource(tex).isEmpty()) {
-            graphics.fill(x, top, x + width, yBottom, tint);
+            graphics.fill(x, top, x + width, yBottom, TankDisplay.color(tank));
             return;
         }
         graphics.enableScissor(x, top, x + width, yBottom);
@@ -212,7 +212,7 @@ public final class GuiUtil {
         int tint = 0xFF000000 | (tank.getTankType().clientMetadata().getTint() & 0xFFFFFF);
         Identifier tex = tank.getTankType().clientMetadata().getTexture();
         if (Minecraft.getInstance().getResourceManager().getResource(tex).isEmpty()) {
-            graphics.fill(x, top, x + i, yBottom, tint);
+            graphics.fill(x, top, x + i, yBottom, TankDisplay.color(tank));
             return;
         }
         graphics.enableScissor(x, top, x + i, yBottom);

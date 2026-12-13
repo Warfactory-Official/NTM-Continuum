@@ -661,6 +661,7 @@ public final class HbmClientRegistrations {
         TracerRegistry.init();
         CasingParticles.init();
         DisintegrationParticles.init();
+        VanishedEntities.install();
         DebrisParticles.init();
         GunEffectState.setCasingHandler(event -> CasingParticles.spawn(event));
         GunEffectState.setGunCasingHandler(payload -> CasingParticles.spawn(

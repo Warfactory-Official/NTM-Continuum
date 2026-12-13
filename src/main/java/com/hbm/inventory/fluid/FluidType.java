@@ -62,8 +62,11 @@ public class FluidType {
     private final String unlocalized;
     /** Title-cased id, used only when a fluid has no {@code hbmfluid.*} entry. */
     private final String fallbackName;
-    /** GUI tint (defaults to the colour; overridable for custom fluids). */
+    /** GUI tint: {@link #DEFAULT_TINT} unless a fluid sets its own (1.7's custom fluids). */
     private int guiTint;
+
+    /** 1.7 {@code guiTint = 0xffffff}: the GUI fluid sheets are precoloured, so a fluid without a tint of its own draws them as they are. */
+    public static final int DEFAULT_TINT = 0xFFFFFF;
     /** The lowercase id, which every asset path and translation key for this fluid is built from. */
     private final String key;
     private final Identifier texture;
@@ -84,7 +87,7 @@ public class FluidType {
     boolean hasOwnProperties() { return propertiesDefined; }
 
     FluidProperties.Properties ownProperties() {
-        return new FluidProperties.Properties(color, guiTint != color ? guiTint : null, temperature, hazard,
+        return new FluidProperties.Properties(color, guiTint != DEFAULT_TINT ? guiTint : null, temperature, hazard,
                 List.copyOf(traits.values()), sharedTags);
     }
 
@@ -129,7 +132,7 @@ public class FluidType {
     FluidType(String namespace, String name, int color) {
         this.stringId = name;
         this.color = color;
-        this.guiTint = color;
+        this.guiTint = DEFAULT_TINT;
         this.key = name.toLowerCase(Locale.US);
         this.namespace = namespace;
         this.registryName = namespace + ":" + this.key;

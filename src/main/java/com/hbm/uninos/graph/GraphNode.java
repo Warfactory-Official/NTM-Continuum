@@ -29,6 +29,14 @@ public final class GraphNode<D> {
     public boolean device;
 
     /**
+     * The block entity holding this cell as a machine node ({@link LevelNodeGraph#attachMachine}), or
+     * {@link #NO_MACHINE}. A machine node never folds into a run.
+     */
+    public long machine = NO_MACHINE;
+
+    public static final long NO_MACHINE = Long.MIN_VALUE;
+
+    /**
      * The net this node belongs to. Membership is a pointer compare.
      */
     public @Nullable NodeNetwork<D> net;

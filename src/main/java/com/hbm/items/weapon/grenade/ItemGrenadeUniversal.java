@@ -71,18 +71,18 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
         return ModDataComponents.GRENADE.get(stack).orElse(GrenadeData.DEFAULT);
     }
 
-    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, ItemGrenadeFilling.EnumGrenadeFilling filling,
+    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, GrenadeFillingDefinition filling,
                                  ItemGrenadeFuze.EnumGrenadeFuze fuze) {
         return make(shell, filling, fuze, null, 1);
     }
 
-    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, ItemGrenadeFilling.EnumGrenadeFilling filling,
+    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, GrenadeFillingDefinition filling,
                                  ItemGrenadeFuze.EnumGrenadeFuze fuze,
                                  ItemGrenadeExtra.@Nullable EnumGrenadeExtra extra) {
         return make(shell, filling, fuze, extra, 1);
     }
 
-    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, ItemGrenadeFilling.EnumGrenadeFilling filling,
+    public static ItemStack make(ItemGrenadeShell.EnumGrenadeShell shell, GrenadeFillingDefinition filling,
                                  ItemGrenadeFuze.EnumGrenadeFuze fuze,
                                  ItemGrenadeExtra.@Nullable EnumGrenadeExtra extra, int amount) {
         ItemStack stack = new ItemStack(ModEntityItems.grenade_universal.get(), amount);
@@ -112,8 +112,8 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
     public static List<ItemStack> subItems() {
         List<ItemStack> list = new ArrayList<>();
         for (ItemGrenadeShell.EnumGrenadeShell shell : ItemGrenadeShell.EnumGrenadeShell.values()) {
-            for (ItemGrenadeFilling.EnumGrenadeFilling filling : ItemGrenadeFilling.EnumGrenadeFilling.values()) {
-                if (!filling.compatibleShells.contains(shell)) continue;
+            for (GrenadeFillingDefinition filling : GrenadeFillings.values()) {
+                if (!filling.compatible(shell)) continue;
                 for (ItemGrenadeFuze.EnumGrenadeFuze fuze : ItemGrenadeFuze.EnumGrenadeFuze.values()) {
                     list.add(make(shell, filling, fuze));
                     for (ItemGrenadeExtra.EnumGrenadeExtra extra : ItemGrenadeExtra.EnumGrenadeExtra.values())
@@ -128,7 +128,7 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
      * Datagen-safe projection of 1.7 {@code ItemGrenadeUniversal.make(...)} pool entries.
      */
     public static ItemPool.Entry poolEntry(ItemGrenadeShell.EnumGrenadeShell shell,
-                                           ItemGrenadeFilling.EnumGrenadeFilling filling,
+                                           GrenadeFillingDefinition filling,
                                            ItemGrenadeFuze.EnumGrenadeFuze fuze,
                                            ItemGrenadeExtra.@Nullable EnumGrenadeExtra extra,
                                            int min, int max, int weight) {
@@ -202,7 +202,7 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
         Consumer<Component> adder = tooltip::add;
         GrenadeData data = getData(stack);
         adder.accept(Component.translatable(ModEntityItems.grenade_shell.get(data.shell()).getDescriptionId()).withStyle(ChatFormatting.YELLOW));
-        adder.accept(Component.translatable(ModEntityItems.grenade_filling.get(data.filling()).getDescriptionId()).withStyle(ChatFormatting.YELLOW));
+        adder.accept(Component.translatable(data.filling().item().getDescriptionId()).withStyle(ChatFormatting.YELLOW));
         adder.accept(Component.translatable(ModEntityItems.grenade_fuze.get(data.fuze()).getDescriptionId()).withStyle(ChatFormatting.YELLOW));
         if (data.extra() != null) {
             adder.accept(Component.translatable(ModEntityItems.grenade_extra.get(data.extra()).getDescriptionId()).withStyle(ChatFormatting.RED));

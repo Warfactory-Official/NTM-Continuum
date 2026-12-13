@@ -3,10 +3,14 @@ package com.hbm.blocks.generic;
 import com.hbm.items.block.ItemBlockDecoVariant;
 import com.hbm.tileentity.deco.TileEntityTrinket;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -35,7 +39,9 @@ import java.util.List;
  *
  * <p>1.7 dropped nothing through the normal path ({@code getItemDropped} null) and spawned the typed item by
  * hand in {@code onBlockHarvested} for a non-creative player only - so an explosion or a creative break gives
- * nothing, and any tool (or none) gives the figure back. {@link #getDrops} keeps that: only a player's break.
+ * nothing, and any tool (or none) gives the figure back. {@link #getDrops} reports that figure for a player's break;
+ * the break itself spawns it the 1.7 way ({@link #onPlayerWillDestroy}) while block drops are on. Once it has, the
+ * block entity's drops are empty, so a tool that rolls them after the break gets no second figure.
  */
 public abstract class BlockTrinket extends CompatBlock implements TickingBlock {
 
@@ -79,7 +85,26 @@ public abstract class BlockTrinket extends CompatBlock implements TickingBlock {
     public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         BlockEntity be = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (!(params.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player)) return List.of();
+        if (be instanceof TileEntityTrinket trinket && trinket.figureDropped()) return List.of();
         return List.of(stackFor(be instanceof TileEntityTrinket trinket ? trinket.typeOrdinal() : 0));
+    }
+
+    /** 1.7 {@code onBlockHarvested}: the typed figure at the foot of the block's centre, at rest, before it goes. */
+    @Override
+    protected void onPlayerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!(level instanceof ServerLevel server) || player.getAbilities().instabuild || !Compat.blockDrops(server)
+                || !(level.getBlockEntity(pos) instanceof TileEntityTrinket trinket)) return;
+        trinket.markFigureDropped();
+        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D,
+                stackFor(trinket.typeOrdinal()), 0D, 0D, 0D));
+    }
+
+    /** Vanilla's harvest without its drop: the figure is already on the ground. */
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity,
+                              ItemStack tool) {
+        player.awardStat(Stats.BLOCK_MINED.get(this));
+        player.causeFoodExhaustion(0.005F);
     }
 
     @Override

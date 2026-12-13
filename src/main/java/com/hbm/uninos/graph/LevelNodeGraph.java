@@ -7,6 +7,7 @@ import com.hbm.tileentity.GraphResident;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -62,7 +63,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             Codec.INT.fieldOf("o").forGetter(NodeEntry::mask),
             Codec.INT.fieldOf("d").forGetter(NodeEntry::dataIdx),
             Codec.BOOL.optionalFieldOf("dev", false).forGetter(NodeEntry::dev),
-            REMOTE_CODEC.forGetter(NodeEntry::remote)
+            REMOTE_CODEC.forGetter(NodeEntry::remote),
+            Codec.LONG.optionalFieldOf("m", GraphNode.NO_MACHINE).forGetter(NodeEntry::machine)
     ).apply(i, NodeEntry::new));
     private static final Codec<SegmentEntry> SEGMENT_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.fieldOf("a").forGetter(SegmentEntry::endA),
@@ -81,6 +83,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     private final Long2ObjectOpenHashMap<GraphSegment<D>> interiorIndex = new Long2ObjectOpenHashMap<>();
     private final ReferenceOpenHashSet<NodeNetwork<D>> networks = new ReferenceOpenHashSet<>();
     private final Long2ObjectOpenHashMap<LongOpenHashSet> nodesByChunk = new Long2ObjectOpenHashMap<>();
+    /** Each block entity holding machine nodes, with the cells it holds, its own first. */
+    private final Long2ObjectOpenHashMap<long[]> machines = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<ReferenceOpenHashSet<GraphNode<D>>> parkedByChunk =
             new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<ReferenceOpenHashSet<GraphSegment<D>>> parkedSegmentsByChunk =
@@ -406,7 +410,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         for (GraphNode<D> node : graph.nodesByPos.values()) {
             int di = dataIndexOf(index, dataTable, node.data);
             long[] remote = node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : EMPTY_INTERIOR;
-            entries.add(new NodeEntry(node.posKey, node.openConnections, di, node.device, remote));
+            entries.add(new NodeEntry(node.posKey, node.openConnections, di, node.device, remote, node.machine));
         }
         List<SegmentEntry> segs = new ArrayList<>();
         for (GraphSegment<D> s : graph.allSegments()) {
@@ -415,7 +419,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             segs.add(new SegmentEntry(s.endA.posKey, s.endB.posKey, s.dirA, s.dirB,
                     dataIndexOf(index, dataTable, s.data), cells));
         }
-        return new GraphData<>(4, dataTable, entries, segs);
+        return new GraphData<>(5, dataTable, entries, segs);
     }
 
     private static <D> int dataIndexOf(Object2IntOpenHashMap<D> index, List<D> table, D data) {
@@ -434,6 +438,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             GraphNode<D> node = new GraphNode<>(e.pos(), gd.data().get(e.dataIdx()), e.mask());
             node.device = e.dev();
             if (e.remote().length != 0) node.remoteLinks = new LongOpenHashSet(e.remote());
+            node.machine = e.machine();
+            // the owner's own cell answers as an endpoint at itself
+            if (e.machine() == e.pos()) node.selfEndpoint = true;
+            if (e.machine() != GraphNode.NO_MACHINE) graph.indexMachineCell(e.machine(), e.pos());
             graph.nodesByPos.put(e.pos(), node);
             graph.nodesByChunk.computeIfAbsent(chunkOf(e.pos()), k -> new LongOpenHashSet()).add(e.pos());
         }
@@ -542,7 +550,105 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
 
     public void addNode(long posKey, D data, int openConnections) {
         if (containsCell(posKey)) return;
-        GraphNode<D> node = new GraphNode<>(posKey, data, openConnections);
+        addNode(new GraphNode<>(posKey, data, openConnections));
+    }
+
+    /**
+     * Holds {@code cells} (cell to open faces) as machine nodes of the block entity at {@code owner}, so the machine
+     * is a member of the networks they join: every cell carries {@code data} and links to the owner's own cell,
+     * which is always held (with its mask from {@code cells}, closed otherwise) and answers as an endpoint at itself,
+     * so whatever reads a network's members finds the block entity there. Machine nodes never fold into a run and
+     * persist with the graph.
+     *
+     * <p>Replaces whatever the owner held before; an unchanged attachment is left alone, so the owner calls this on
+     * load ({@link com.hbm.tileentity.GraphResident#onGraphLoad}) and on every neighbour or state change that moves
+     * its cells, and {@link #detachMachine} when it stops conducting. A block entity removed with its block is
+     * detached by {@link com.hbm.tileentity.TileEntityLoadedBase}; one replaced under the same block leaves them to its
+     * successor, which on load either attaches or detaches. The cells are the machine's own blocks: an
+     * ordinary node found there is dropped, another machine's is an error.
+     */
+    public void attachMachine(long owner, D data, Long2IntMap cells) {
+        if (holds(owner, data, cells)) return;
+        detachMachine(owner);
+        long[] held = new long[1 + cells.size() - (cells.containsKey(owner) ? 1 : 0)];
+        int count = 0;
+        held[count++] = owner;
+        addMachineNode(owner, owner, data, cells.getOrDefault(owner, 0));
+        for (var entry : cells.long2IntEntrySet()) {
+            long cell = entry.getLongKey();
+            if (cell == owner) continue;
+            addMachineNode(owner, cell, data, entry.getIntValue());
+            addRemoteLink(owner, cell);
+            held[count++] = cell;
+        }
+        setSelfEndpoint(owner, true);
+        machines.put(owner, held);
+    }
+
+    /** Drops every machine node the block entity at {@code owner} holds; nothing when it holds none. */
+    public void detachMachine(long owner) {
+        long[] held = machines.remove(owner);
+        if (held == null) return;
+        for (long cell : held) {
+            GraphNode<D> node = nodesByPos.get(cell);
+            if (node != null && node.machine == owner) removeNode(cell);
+        }
+    }
+
+    /** {@link #detachMachine} in every graph of {@code level}. */
+    public static void detachMachines(ServerLevel level, long owner) {
+        List<LevelNodeGraph<?>> graphs = graphsOf(level);
+        for (int i = 0; i < graphs.size(); i++) graphs.get(i).detachMachine(owner);
+    }
+
+    /** Whether any graph of {@code level} holds machine nodes for {@code owner}. */
+    public static boolean holdsMachine(ServerLevel level, long owner) {
+        List<LevelNodeGraph<?>> graphs = graphsOf(level);
+        for (int i = 0; i < graphs.size(); i++) if (graphs.get(i).machines.containsKey(owner)) return true;
+        return false;
+    }
+
+    private boolean holds(long owner, D data, Long2IntMap cells) {
+        long[] held = machines.get(owner);
+        if (held == null || held.length != 1 + cells.size() - (cells.containsKey(owner) ? 1 : 0)) return false;
+        for (long cell : held) {
+            GraphNode<D> node = nodesByPos.get(cell);
+            if (node == null || node.machine != owner || !node.data.equals(data)) return false;
+            if (cell != owner && !cells.containsKey(cell)) return false;
+            if (node.openConnections != cells.getOrDefault(cell, 0)) return false;
+        }
+        return true;
+    }
+
+    private void addMachineNode(long owner, long cell, D data, int openConnections) {
+        GraphNode<D> existing = firstClass(cell);
+        if (existing != null) {
+            if (existing.machine != GraphNode.NO_MACHINE) {
+                throw new IllegalStateException("Machine cell " + BlockPos.of(cell) + " of " + BlockPos.of(owner)
+                        + " is held by " + BlockPos.of(existing.machine));
+            }
+            removeNode(cell);
+        }
+        GraphNode<D> node = new GraphNode<>(cell, data, openConnections);
+        node.machine = owner;
+        addNode(node);
+    }
+
+    private void indexMachineCell(long owner, long cell) {
+        long[] held = machines.get(owner);
+        long[] grown = held == null ? new long[1] : Arrays.copyOf(held, held.length + 1);
+        if (cell == owner && held != null) {
+            // the owner's own cell stays first
+            System.arraycopy(held, 0, grown, 1, held.length);
+            grown[0] = cell;
+        } else {
+            grown[grown.length - 1] = cell;
+        }
+        machines.put(owner, grown);
+    }
+
+    private void addNode(GraphNode<D> node) {
+        long posKey = node.posKey;
         nodesByPos.put(posKey, node);
         nodesByChunk.computeIfAbsent(chunkOf(posKey), k -> new LongOpenHashSet()).add(posKey);
 
@@ -630,7 +736,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
 
     private void foldAt(GraphNode<D> v) {
         if (v.foldQueued) return;
-        if (v.degree != 2 || v.openConnections != OPEN_ALL || v.device || v.selfEndpoint) return;
+        if (v.degree != 2 || v.openConnections != OPEN_ALL || v.device || v.selfEndpoint
+                || v.machine != GraphNode.NO_MACHINE) return;
         if (v.ef != null && v.ef.activeMask != 0) return;
         int d1 = -1, d2 = -1;
         for (int d = 0; d < 6; d++) {
@@ -1310,9 +1417,13 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         GraphNode<D> node = nodesByPos.get(posKey);
         long[] links = node.hasRemoteLinks() ? node.remoteLinks.toLongArray() : null;
         boolean device = node.device;
+        long machine = node.machine;
         removeNode(posKey);
-        addNode(posKey, data, mask);
-        if (device) firstClass(posKey).device = true;
+        GraphNode<D> replacement = new GraphNode<>(posKey, data, mask);
+        replacement.device = device;
+        replacement.machine = machine;
+        addNode(replacement);
+        if (machine == posKey) setSelfEndpoint(posKey, true);
         if (links != null) for (long peer : links) addRemoteLink(posKey, peer);
     }
 
@@ -1721,7 +1832,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             GraphNode<D> v = c.v;
             v.foldQueued = false;
             if (nodesByPos.get(v.posKey) != v || v.net == null) continue;
-            if (v.degree != 2 || v.openConnections != OPEN_ALL || v.device || v.selfEndpoint) continue;
+            if (v.degree != 2 || v.openConnections != OPEN_ALL || v.device || v.selfEndpoint
+                    || v.machine != GraphNode.NO_MACHINE) continue;
             if (v.ef != null && v.ef.activeMask != 0) continue;
             if (v.segments[c.d1] != c.s1 || v.segments[c.d2] != c.s2) {
                 foldAt(v);
@@ -1823,7 +1935,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         }
     }
 
-    private record NodeEntry(long pos, int mask, int dataIdx, boolean dev, long[] remote) {
+    private record NodeEntry(long pos, int mask, int dataIdx, boolean dev, long[] remote, long machine) {
     }
 
     private record SegmentEntry(long endA, long endB, int dirA, int dirB, int dataIdx, long[] interior) {
