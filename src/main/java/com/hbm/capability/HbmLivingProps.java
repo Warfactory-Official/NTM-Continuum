@@ -7,6 +7,7 @@ import com.hbm.packet.PlayerInformPayload;
 import com.hbm.particle.helper.LivingEffects;
 import dev.golem.core.Ids;
 import dev.golem.core.data.EntityData;
+import dev.golem.core.hook.Hook;
 import dev.golem.core.net.GolemNetwork;
 import dev.golem.core.world.Compat;
 import java.util.List;
@@ -204,36 +205,78 @@ public class HbmLivingProps {
                     ChatFormatting.RED, new PlayerInformPayload.Translated(key)));
     }
 
-    public static int getFire(LivingEntity entity) {
-        return getData(entity).getFire();
+    public enum Burn { FIRE, PHOSPHORUS, BALEFIRE, BLACK }
+
+    /** Where burn counters live. */
+    public interface FireStore {
+        int get(LivingEntity entity, Burn burn);
+
+        void set(LivingEntity entity, Burn burn, int ticks);
+    }
+
+    private static final FireStore PROPS_FIRE = new FireStore() {
+        @Override
+        public int get(LivingEntity entity, Burn burn) {
+            EntityHbmProps props = getData(entity);
+            return switch (burn) {
+                case FIRE -> props.getFire();
+                case PHOSPHORUS -> props.getPhosphorus();
+                case BALEFIRE -> props.getBalefire();
+                case BLACK -> props.getBlackFire();
+            };
+        }
+
+        @Override
+        public void set(LivingEntity entity, Burn burn, int ticks) {
+            EntityHbmProps props = getData(entity);
+            switch (burn) {
+                case FIRE -> props.setFire(ticks);
+                case PHOSPHORUS -> props.setPhosphorus(ticks);
+                case BALEFIRE -> props.setBalefire(ticks);
+                case BLACK -> props.setBlackFire(ticks);
+            }
+        }
+    };
+
+    /** First listener replaces the {@link EntityHbmProps} counters ({@code EntityEffectHandler} then burns nothing). */
+    public static final Hook<FireStore> FIRE_STORE = Hook.of(listeners -> listeners.isEmpty() ? PROPS_FIRE
+            : listeners.get(0));
+
+    private static int burn(LivingEntity entity, Burn burn) {
+        return FIRE_STORE.invoker().get(entity, burn);
     }
 
     /** Raises the burn to {@code ticks} without ever shortening one already running. */
+    private static void burnAtLeast(LivingEntity entity, Burn burn, int ticks) {
+        if (burn(entity, burn) < ticks) FIRE_STORE.invoker().set(entity, burn, ticks);
+    }
+
+    public static int getFire(LivingEntity entity) {
+        return burn(entity, Burn.FIRE);
+    }
+
     public static void setFireAtLeast(LivingEntity entity, int ticks) {
-        EntityHbmProps props = getData(entity);
-        if (props.getFire() < ticks) props.setFire(ticks);
+        burnAtLeast(entity, Burn.FIRE, ticks);
     }
 
     public static int getPhosphorus(LivingEntity entity) {
-        return getData(entity).getPhosphorus();
+        return burn(entity, Burn.PHOSPHORUS);
     }
 
     public static void setPhosphorusAtLeast(LivingEntity entity, int ticks) {
-        EntityHbmProps props = getData(entity);
-        if (props.getPhosphorus() < ticks) props.setPhosphorus(ticks);
+        burnAtLeast(entity, Burn.PHOSPHORUS, ticks);
     }
 
     public static int getBalefire(LivingEntity entity) {
-        return getData(entity).getBalefire();
+        return burn(entity, Burn.BALEFIRE);
     }
 
     public static void setBalefireAtLeast(LivingEntity entity, int ticks) {
-        EntityHbmProps props = getData(entity);
-        if (props.getBalefire() < ticks) props.setBalefire(ticks);
+        burnAtLeast(entity, Burn.BALEFIRE, ticks);
     }
 
     public static int getBlackFire(LivingEntity entity) {
-        return getData(entity).getBlackFire();
+        return burn(entity, Burn.BLACK);
     }
 
     /**
@@ -241,15 +284,13 @@ public class HbmLivingProps {
      * is extended by 5 (bullets of the 358.00 BL add 200 directly through {@link #addBlackFire}).
      */
     public static void igniteBlackFire(LivingEntity entity) {
-        EntityHbmProps props = getData(entity);
-        if (props.getBlackFire() < 200) props.setBlackFire(200);
-        else props.setBlackFire(props.getBlackFire() + 5);
+        int black = burn(entity, Burn.BLACK);
+        FIRE_STORE.invoker().set(entity, Burn.BLACK, black < 200 ? 200 : black + 5);
     }
 
     /** 1.7 {@code XFactory35800}: {@code blackFire += ticks}. */
     public static void addBlackFire(LivingEntity entity, int ticks) {
-        EntityHbmProps props = getData(entity);
-        props.setBlackFire(props.getBlackFire() + ticks);
+        FIRE_STORE.invoker().set(entity, Burn.BLACK, burn(entity, Burn.BLACK) + ticks);
     }
 
     public static void addCont(LivingEntity entity, ContaminationEffect cont) {
