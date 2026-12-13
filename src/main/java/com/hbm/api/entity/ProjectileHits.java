@@ -4,6 +4,7 @@ import dev.golem.core.hook.Hook;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -55,6 +56,8 @@ public final class ProjectileHits {
             Result result = HIT_TEST.invoker().test(projectile, victim, from, to);
             if (!result.deferred()) return Optional.ofNullable(result.point());
         }
-        return victim.getBoundingBox().inflate(grace).clip(from, to);
+        AABB box = victim.getBoundingBox().inflate(grace);
+        // a segment starting inside the box (muzzle against the target) hits where it starts; AABB.clip misses it
+        return box.contains(from) ? Optional.of(from) : box.clip(from, to);
     }
 }
