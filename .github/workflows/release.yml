@@ -24,8 +24,8 @@ on:
       type:
         description: Release type
         type: choice
-        options: [beta, alpha, release]
-        default: beta
+        options: [release, beta, alpha]
+        default: release
       changelog:
         description: Changelog (blank uses this version's section of CHANGELOG.md)
         default: ''
