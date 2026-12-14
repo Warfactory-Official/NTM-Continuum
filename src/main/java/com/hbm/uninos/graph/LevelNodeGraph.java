@@ -85,6 +85,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     private final Long2ObjectOpenHashMap<GraphSegment<D>> interiorIndex = new Long2ObjectOpenHashMap<>();
     private final ReferenceOpenHashSet<NodeNetwork<D>> networks = new ReferenceOpenHashSet<>();
     private final Long2ObjectOpenHashMap<LongOpenHashSet> nodesByChunk = new Long2ObjectOpenHashMap<>();
+    /** Chunks whose cells are checked against their blocks once, when they next load, after a session ended unclean. */
+    private final LongOpenHashSet uncheckedChunks = new LongOpenHashSet();
     /** Each block entity holding machine nodes, with the cells it holds, its own first. */
     private final Long2ObjectOpenHashMap<long[]> machines = new Long2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<ReferenceOpenHashSet<GraphNode<D>>> parkedByChunk =
@@ -354,21 +356,24 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         return codec(provider);
     }
 
-    /** {@link #dropCellsInAir(ServerLevel, LevelChunk)} for every chunk that is loaded now. */
-    private void dropCellsInAir(ServerLevel level) {
+    /**
+     * Queues every chunk holding cells for one check against its blocks and checks the loaded ones now. Chunks are
+     * written all the time and the graph only with a full save, so a killed game can come back with cells whose blocks
+     * are gone, and nothing else would remove them.
+     */
+    public void checkAfterUncleanEnd(ServerLevel level) {
+        uncheckedChunks.addAll(nodesByChunk.keySet());
+        setDirty();
         for (LongOpenHashSet inChunk : new ArrayList<>(nodesByChunk.values())) {
             if (inChunk.isEmpty()) continue;
             long any = inChunk.iterator().nextLong();
             LevelChunk chunk = level.getChunkSource().getChunkNow(
                     SectionPos.blockToSectionCoord(BlockPos.getX(any)), SectionPos.blockToSectionCoord(BlockPos.getZ(any)));
-            if (chunk != null) dropCellsInAir(level, chunk);
+            if (chunk != null && uncheckedChunks.remove(chunkOf(any))) dropCellsInAir(level, chunk);
         }
     }
 
-    /**
-     * Drops this chunk's cells that stand in air. Chunks are written all the time and the graph only with a full
-     * save, so a game that was killed can come back with cells whose blocks are gone, and nothing would remove them.
-     */
+    /** Drops this chunk's cells that stand in air: every cell stands in a block of its owner. */
     public int dropCellsInAir(ServerLevel level, LevelChunk chunk) {
         LongOpenHashSet inChunk = nodesByChunk.get(chunkOf(chunk.getPos().getWorldPosition().asLong()));
         if (inChunk == null) return 0;
@@ -391,7 +396,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         List<LevelNodeGraph<?>> graphs = graphsOf(level);
         for (int i = 0; i < graphs.size(); i++) if (graphs.get(i) == graph) return graph;
         graphs.add(graph);
-        graph.dropCellsInAir(level);
+        if (GraphSession.lastEndedUnclean(level.getServer())) graph.checkAfterUncleanEnd(level);
         return graph;
     }
 
@@ -411,7 +416,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
         for (int i = 0; i < graphs.size(); i++) {
             LevelNodeGraph<?> graph = graphs.get(i);
             if (graph.nodeCount() == 0) continue;
-            graph.dropCellsInAir(level, chunk);
+            if (!graph.uncheckedChunks.isEmpty() && graph.uncheckedChunks.remove(chunkKey)) {
+                graph.setDirty();
+                graph.dropCellsInAir(level, chunk);
+            }
             graph.queueNodesIn(chunkKey);
             graph.unparkChunk(chunkKey);
             for (var entry : chunk.getBlockEntities().entrySet()) {
@@ -432,7 +440,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
                 Codec.INT.optionalFieldOf("v", 1).forGetter(GraphData::version),
                 provider.dataCodec().listOf().fieldOf("data").forGetter(GraphData::data),
                 NODE_CODEC.listOf().fieldOf("nodes").forGetter(GraphData::nodes),
-                SEGMENT_CODEC.listOf().optionalFieldOf("segs", List.of()).forGetter(GraphData::segments)
+                SEGMENT_CODEC.listOf().optionalFieldOf("segs", List.of()).forGetter(GraphData::segments),
+                Codec.LONG.listOf().optionalFieldOf("unchecked", List.of()).forGetter(GraphData::unchecked)
         ).apply(i, GraphData::new));
     }
 
@@ -453,7 +462,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
             segs.add(new SegmentEntry(s.endA.posKey, s.endB.posKey, s.dirA, s.dirB,
                     dataIndexOf(index, dataTable, s.data), cells));
         }
-        return new GraphData<>(5, dataTable, entries, segs);
+        List<Long> unchecked = new ArrayList<>(graph.uncheckedChunks);
+        return new GraphData<>(5, dataTable, entries, segs, unchecked);
     }
 
     private static <D> int dataIndexOf(Object2IntOpenHashMap<D> index, List<D> table, D data) {
@@ -497,6 +507,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
                 graph.nodesByChunk.computeIfAbsent(chunkOf(c), k -> new LongOpenHashSet()).add(c);
             }
         }
+        graph.uncheckedChunks.addAll(gd.unchecked());
         graph.rebuildAllNetworks();
         if (gd.version() < 2) {
             for (GraphNode<D> node : new ArrayList<>(graph.nodesByPos.values())) graph.foldAt(node);
@@ -1976,6 +1987,6 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     private record GraphData<D>(int version, List<D> data, List<NodeEntry> nodes,
-                                List<SegmentEntry> segments) {
+                                List<SegmentEntry> segments, List<Long> unchecked) {
     }
 }

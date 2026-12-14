@@ -10,6 +10,7 @@ import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import dev.golem.core.data.Codecs;
 import dev.golem.core.gametest.GameTests;
 import java.util.HashSet;
 import java.util.Set;
@@ -65,8 +66,8 @@ public final class AddonLinkGraphGameTests {
         graph.addRemoteLink(b, c);
         helper.assertTrue(machines(graph.networkAt(a)).equals(Set.of(a, b, c)), "remote link: net of A lists " + machines(graph.networkAt(a)));
 
-        Tag saved = LevelNodeGraph.codec(LinkProvider.INSTANCE).encodeStart(NbtOps.INSTANCE, graph).getOrThrow();
-        LevelNodeGraph<LinkData> loaded = LevelNodeGraph.codec(LinkProvider.INSTANCE).parse(NbtOps.INSTANCE, saved).getOrThrow();
+        Tag saved = Codecs.orThrow(LevelNodeGraph.codec(LinkProvider.INSTANCE).encodeStart(NbtOps.INSTANCE, graph));
+        LevelNodeGraph<LinkData> loaded = Codecs.orThrow(LevelNodeGraph.codec(LinkProvider.INSTANCE).parse(NbtOps.INSTANCE, saved));
         helper.assertTrue(loaded.networkAt(a) == loaded.networkAt(c), "the remote link did not survive a save");
         helper.assertTrue(machines(loaded.networkAt(a)).isEmpty(), "selfEndpoint survived a save: " + machines(loaded.networkAt(a)));
 
@@ -85,16 +86,28 @@ public final class AddonLinkGraphGameTests {
 
     private static void ghosts(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        LevelNodeGraph<LinkData> graph = LevelNodeGraph.getOrCreate(level, LinkProvider.INSTANCE, "hbmtest:link_graph");
+        LevelNodeGraph<LinkData> graph = LevelNodeGraph.getOrCreate(level, LinkProvider.INSTANCE, "hbmtest:ghost_graph");
         BlockPos held = new BlockPos(1, 2, 3), gone = new BlockPos(2, 2, 3);
         helper.setBlock(held, Blocks.STONE);
         long heldKey = helper.absolutePos(held).asLong(), goneKey = helper.absolutePos(gone).asLong();
-        graph.addNode(heldKey, LinkData.INSTANCE, 0x3F);
-        graph.addNode(goneKey, LinkData.INSTANCE, 0x3F);
+        BlockPos farPos = helper.absolutePos(gone).offset(4096, 150, 4096);
+        long farKey = farPos.asLong();
+        helper.assertTrue(level.getChunkSource().getChunkNow(farPos.getX() >> 4, farPos.getZ() >> 4) == null,
+                "the far chunk is loaded already");
+        for (long cell : new long[] {heldKey, goneKey, farKey}) graph.addNode(cell, LinkData.INSTANCE, 0x3F);
 
-        graph.dropCellsInAir(level, level.getChunkAt(helper.absolutePos(gone)));
-        helper.assertTrue(!graph.containsCell(goneKey), "a cell standing in air survived its chunk's load");
+        LevelNodeGraph.onChunkFull(level, level.getChunkAt(helper.absolutePos(gone)));
+        helper.assertTrue(graph.containsCell(goneKey), "a cell in air was dropped in a session that started clean");
+
+        graph.checkAfterUncleanEnd(level);
+        helper.assertTrue(!graph.containsCell(goneKey), "a cell in air survived the check after an unclean end");
         helper.assertTrue(graph.containsCell(heldKey), "a cell inside a block was dropped");
+        helper.assertTrue(graph.containsCell(farKey), "a cell in an unloaded chunk was judged before its chunk loaded");
+        Tag saved = Codecs.orThrow(LevelNodeGraph.codec(LinkProvider.INSTANCE).encodeStart(NbtOps.INSTANCE, graph));
+        helper.assertTrue(saved.toString().contains("unchecked"), "the chunks left to check are not saved");
+
+        LevelNodeGraph.onChunkFull(level, level.getChunkAt(farPos));
+        helper.assertTrue(!graph.containsCell(farKey), "a cell in air survived its chunk's first load after an unclean end");
         graph.removeNode(heldKey);
         helper.succeed();
     }
