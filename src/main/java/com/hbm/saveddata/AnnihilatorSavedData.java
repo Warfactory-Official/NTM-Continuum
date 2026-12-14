@@ -15,9 +15,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import com.hbm.inventory.recipes.AnnihilatorRecipes;
 
 /**
@@ -47,7 +47,7 @@ public final class AnnihilatorSavedData extends CompatSavedData<AnnihilatorSaved
             POOL_CODEC.listOf().optionalFieldOf("pools", List.of()).forGetter(AnnihilatorSavedData::toPools)
     ).apply(i, AnnihilatorSavedData::fromPools));
 
-    public final Map<String, AnnihilatorPool> pools = new HashMap<>();
+    public final Map<String, AnnihilatorPool> pools = new ConcurrentHashMap<>();
 
     @Override
     protected Codec<AnnihilatorSavedData> codec() {
@@ -87,12 +87,7 @@ public final class AnnihilatorSavedData extends CompatSavedData<AnnihilatorSaved
     }
 
     public AnnihilatorPool grabPool(String pool) {
-        AnnihilatorPool poolInstance = pools.get(pool);
-        if (poolInstance == null) {
-            poolInstance = new AnnihilatorPool();
-            pools.put(pool, poolInstance);
-        }
-        return poolInstance;
+        return pools.computeIfAbsent(pool, name -> new AnnihilatorPool());
     }
 
     /** For fluids */
@@ -158,22 +153,23 @@ public final class AnnihilatorSavedData extends CompatSavedData<AnnihilatorSaved
 
     public static final class AnnihilatorPool {
 
-        /** Valid keys: Items, FluidTypes, Strings for tag ids. */
-        public final Map<Object, BigInteger> items = new HashMap<>();
+        /** Valid keys: Items, FluidTypes, Strings for tag ids; never null. */
+        public final Map<Object, BigInteger> items = new ConcurrentHashMap<>();
 
         public @Nullable ItemStack increment(Object type, long amount, boolean alwaysPayOut) {
-            ItemStack payout;
-            BigInteger counter = items.get(type);
-            if (counter == null) {
-                counter = BigInteger.valueOf(amount);
-                payout = AnnihilatorRecipes.getHighestPayoutFromKey(type, BigInteger.ZERO, counter);
-            } else {
+            ItemStack[] payout = new ItemStack[1];
+            items.compute(type, (key, counter) -> {
+                if (counter == null) {
+                    counter = BigInteger.valueOf(amount);
+                    payout[0] = AnnihilatorRecipes.getHighestPayoutFromKey(key, BigInteger.ZERO, counter);
+                    return counter;
+                }
                 BigInteger prev = counter;
                 counter = counter.add(BigInteger.valueOf(amount));
-                payout = AnnihilatorRecipes.getHighestPayoutFromKey(type, alwaysPayOut ? null : prev, counter);
-            }
-            items.put(type, counter);
-            return payout;
+                payout[0] = AnnihilatorRecipes.getHighestPayoutFromKey(key, alwaysPayOut ? null : prev, counter);
+                return counter;
+            });
+            return payout[0];
         }
     }
 }

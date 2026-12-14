@@ -1,5 +1,6 @@
 package com.hbm.entity.mob.botprime;
 
+import dev.golem.core.world.Regions;
 import dev.golem.core.data.Tags;
 
 import com.hbm.entity.ModNtmEntities;
@@ -159,7 +160,7 @@ public class EntityBOTPrimeHead extends EntityBOTPrimeBase {
         // full inventory loses it), for every player in boundingBox.expand(200)
         if (level() instanceof ServerLevel server) {
             for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(200D))) {
-                player.getInventory().add(new ItemStack(ModItems.coin_worm.get()));
+                Regions.onMain(server, null, () -> player.getInventory().add(new ItemStack(ModItems.coin_worm.get())));
             }
         }
     }

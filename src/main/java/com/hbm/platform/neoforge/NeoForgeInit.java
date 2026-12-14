@@ -23,7 +23,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @Mod(Constants.MOD_ID)
 public class NeoForgeInit {
@@ -45,12 +44,9 @@ public class NeoForgeInit {
         }
 
         // Power/network engine driver: tick the nodespace each server tick, clear it on level unload.
-        // The radiation engine ticks on the same hook (both are server-thread, end-of-tick).
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) ->
-                com.hbm.tileentity.network.RTTYSystem.updateBroadcastQueue(event.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
-            RadiationSystemNT.tickServer(event.getServer());
-        });
+        com.hbm.uninos.NetInbox.install();
+        com.hbm.uninos.NetInbox.exclusive(com.hbm.tileentity.network.RTTYSystem::updateBroadcastQueue,
+                com.hbm.tileentity.network.RTTYSystem::due, server -> {});
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 RadiationSystemNT.closeWorld(level);

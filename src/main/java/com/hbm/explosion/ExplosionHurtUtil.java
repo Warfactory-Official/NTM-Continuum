@@ -1,6 +1,7 @@
 package com.hbm.explosion;
 
 import com.hbm.util.ContaminationUtil;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +28,12 @@ public final class ExplosionHurtUtil {
             if (dist > radius) continue;
 
             float rad = (float) (outer + (inner - outer) * (1.0 - dist / radius));
-            ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, rad);
+            if (level instanceof ServerLevel server) {
+                ExclusiveWork.onVictim(server, entity,
+                        () -> ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, rad));
+            } else {
+                ContaminationUtil.contaminate(entity, HazardType.RADIATION, ContaminationType.CREATIVE, rad);
+            }
         }
     }
 }

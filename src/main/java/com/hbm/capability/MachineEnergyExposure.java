@@ -24,7 +24,6 @@ import java.lang.ref.WeakReference;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,9 +40,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MachineEnergyExposure implements EnergySource {
     private static final MachineEnergyExposure INSTANCE = new MachineEnergyExposure();
-    private static final Map<BlockEntity, WeakReference<MachineEnergyStaging>> STAGING = new WeakHashMap<>();
+    private static final java.util.concurrent.ConcurrentMap<BlockEntity, WeakReference<MachineEnergyStaging>> STAGING = new com.google.common.collect.MapMaker().weakKeys().makeMap();
     /** Game time each machine last committed FE pushed into one of its faces. */
-    private static final Map<BlockEntity, Long> FOREIGN_INPUT = new WeakHashMap<>();
+    private static final Map<BlockEntity, Long> FOREIGN_INPUT = new com.google.common.collect.MapMaker().weakKeys().makeMap();
     private static boolean started;
     private static volatile @Nullable Set<Block> carrierSet;
     private MachineEnergyExposure() {}
@@ -155,7 +154,16 @@ public final class MachineEnergyExposure implements EnergySource {
         var owner = (BlockEntity) machine;
         var reference = STAGING.get(owner);
         var staging = reference == null ? null : reference.get();
-        if (staging == null) STAGING.put(owner, new WeakReference<>(staging = new MachineEnergyStaging(machine)));
+        if (staging == null) {
+            var held = new MachineEnergyStaging[1];
+            STAGING.compute(owner, (k, current) -> {
+                var existing = current == null ? null : current.get();
+                if (existing == null) current = new WeakReference<>(existing = new MachineEnergyStaging(machine));
+                held[0] = existing;
+                return current;
+            });
+            staging = held[0];
+        }
         return new Face(owner, machine, staging, level, pos.immutable(), side);
     }
 

@@ -9,12 +9,14 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
+import dev.golem.core.world.Regions;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * Listens for the things that emit hard radiation: arc flashes, running reactors, particle beams, radar and
@@ -88,12 +90,28 @@ public class SatelliteRayScan extends Satellite {
 
     // --- the world's emission log ---
 
+    /** Written only in the exclusive window or host-less; elsewhere reports queue in {@link #INBOX}. */
     public static final LinkedHashMap<DimPos, RayEvent> rayEvents = new LinkedHashMap<>();
+    private static final ConcurrentLinkedQueue<Map.Entry<DimPos, RayEvent>> INBOX = new ConcurrentLinkedQueue<>();
 
     /** A machine announcing itself. The newest report for a position replaces the last. */
     public static void reportEvent(Level level, int x, int y, int z, String info, int lifetime) {
         if (level == null || level.isClientSide()) return;
-        rayEvents.put(new DimPos(x, y, z, level.dimension()), new RayEvent(level, lifetime, x, z, info));
+        DimPos pos = new DimPos(x, y, z, level.dimension());
+        RayEvent event = new RayEvent(level, lifetime, x, z, info);
+        if (Regions.inExclusive()) rayEvents.put(pos, event);
+        else INBOX.add(Map.entry(pos, event));
+    }
+
+    /** Anything to age out or admit. */
+    public static boolean active() {
+        return !rayEvents.isEmpty() || !INBOX.isEmpty();
+    }
+
+    public static void drainInbox() {
+        for (Map.Entry<DimPos, RayEvent> report; (report = INBOX.poll()) != null; ) {
+            rayEvents.put(report.getKey(), report.getValue());
+        }
     }
 
     public static void updateSystem(Level level) {

@@ -87,7 +87,7 @@ public class HazardSystem {
     public static final List<IHazardTransformer> trafos = new CopyOnWriteArrayList<>();
 
     /** Per-item memo of the registered (component-agnostic) HazardData chronology. */
-    private static final Map<Item, List<HazardData>> chronologyCache = new ConcurrentHashMap<>();
+    private static volatile Map<Item, List<HazardData>> chronologyCache = new ConcurrentHashMap<>();
 
     private static final HazardEntry[] NO_ENTRIES = new HazardEntry[0];
 
@@ -359,7 +359,7 @@ public class HazardSystem {
     }
 
     public static void clearCaches() {
-        chronologyCache.clear();
+        chronologyCache = new ConcurrentHashMap<>();
         CARRIED.invalidate();
     }
 }

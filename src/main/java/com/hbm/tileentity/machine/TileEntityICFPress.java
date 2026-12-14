@@ -117,8 +117,10 @@ public class TileEntityICFPress extends TileEntityMachineBase
         if (empty.isEmpty() || empty.getItem() != ModItems.icf_pellet_empty.get()) return;
         if (!inventory.getStackInSlot(1).isEmpty()) return;
 
-        EnumICFFuel fuel1 = getFuel(tanks[0], inventory.getStackInSlot(4), 0);
-        EnumICFFuel fuel2 = getFuel(tanks[1], inventory.getStackInSlot(5), 1);
+        EnumICFFuel fluid1 = fluidFuel(tanks[0]);
+        EnumICFFuel fluid2 = fluidFuel(tanks[1]);
+        EnumICFFuel fuel1 = fluid1 != null ? fluid1 : itemFuel(inventory.getStackInSlot(4));
+        EnumICFFuel fuel2 = fluid2 != null ? fluid2 : itemFuel(inventory.getStackInSlot(5));
 
         if (fuel1 == null || fuel2 == null || fuel1 == fuel2) return;
 
@@ -127,22 +129,17 @@ public class TileEntityICFPress extends TileEntityMachineBase
         if (muon > 0) muon--;
 
         inventory.extractItem(0, 1, false);
-        if (usedFluid[0]) tanks[0].setFill(tanks[0].getFill() - 1000); else inventory.extractItem(4, 1, false);
-        if (usedFluid[1]) tanks[1].setFill(tanks[1].getFill() - 1000); else inventory.extractItem(5, 1, false);
+        if (fluid1 != null) tanks[0].setFill(tanks[0].getFill() - 1000); else inventory.extractItem(4, 1, false);
+        if (fluid2 != null) tanks[1].setFill(tanks[1].getFill() - 1000); else inventory.extractItem(5, 1, false);
 
         this.markChanged();
     }
 
-    /** 1.7 kept these static, shared by every press; they are only read right after {@link #getFuel} sets them. */
-    public static boolean[] usedFluid = new boolean[2];
+    private static @Nullable EnumICFFuel fluidFuel(FluidTankNTM tank) {
+        return tank.getFill() >= 1000 ? MachineDataMaps.ICF_FUEL_FLUID.get(Fluids.toVanilla(tank.getTankType())) : null;
+    }
 
-    public @Nullable EnumICFFuel getFuel(FluidTankNTM tank, ItemStack slot, int index) {
-        usedFluid[index] = false;
-        EnumICFFuel fluidFuel = MachineDataMaps.ICF_FUEL_FLUID.get(Fluids.toVanilla(tank.getTankType()));
-        if (tank.getFill() >= 1000 && fluidFuel != null) {
-            usedFluid[index] = true;
-            return fluidFuel;
-        }
+    private static @Nullable EnumICFFuel itemFuel(ItemStack slot) {
         if (slot.isEmpty()) return null;
         List<MaterialStack> mats = Mats.getMaterialsFromItem(slot);
         if (mats == null || mats.size() != 1) return null;

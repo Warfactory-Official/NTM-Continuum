@@ -96,7 +96,7 @@ public final class XSatelliteRegistry {
      * that is already there ({@code onPartDelivered}). Otherwise the item's satellite, if it has one, is created,
      * stored and told it reached orbit.
      */
-    public static void orbit(ServerLevel level, ItemStack stack, int freq, double x, double y, double z) {
+    public static synchronized void orbit(ServerLevel level, ItemStack stack, int freq, double x, double y, double z) {
         // hbm-space: launched from an orbital station, the satellite joins the body's below
         BlockPos at = BlockPos.containing(x, y, z);
         SatelliteSavedData data = SatelliteSavedData.get(level, at, freq);

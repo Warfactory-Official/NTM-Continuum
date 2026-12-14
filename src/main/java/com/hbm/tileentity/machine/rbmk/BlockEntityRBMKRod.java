@@ -89,7 +89,7 @@ public class BlockEntityRBMKRod extends BlockEntityRBMKBase implements IRBMKFlux
     }
     @Override public void onMelt(int reduce) {
         boolean moderated = isModerated(), fuelled = inventory.getStackInSlot(0).getItem() instanceof ItemRBMKRod;
-        boolean drx = inventory.getStackInSlot(0).is(ModRBMKItems.rbmk_fuel_drx.get()); inventory.setStackInSlot(0, ItemStack.EMPTY); if (drx) RBMKBase.digamma = true;
+        boolean drx = inventory.getStackInSlot(0).is(ModRBMKItems.rbmk_fuel_drx.get()); inventory.setStackInSlot(0, ItemStack.EMPTY); if (drx) RBMKBase.setDigamma(true);
         if (fuelled) { int h = RBMKDials.getColumnHeight(level); reduce = Mth.clamp(reduce, 1, h); if (level.getRandom().nextInt(3) == 0) reduce++; BlockState melt = ModFluidNetBlocks.corium_block.get().defaultBlockState(); for (int i = h; i >= 0; i--) level.setBlock(worldPosition.above(i), i <= h + 1 - reduce ? melt : Blocks.AIR.defaultBlockState(), 3); for (int i = 0, n = 1 + level.getRandom().nextInt(h); i < n; i++) spawnDebris(EntityRBMKDebris.DebrisType.FUEL); } else standardMelt(reduce);
         if (moderated) for (int i = 0, n = 2 + level.getRandom().nextInt(2); i < n; i++) spawnDebris(EntityRBMKDebris.DebrisType.GRAPHITE);
         spawnDebris(EntityRBMKDebris.DebrisType.ELEMENT); if (RBMKBase.lidOf(getBlockState()) == RBMKBase.Lid.CONCRETE) spawnDebris(EntityRBMKDebris.DebrisType.LID);

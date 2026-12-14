@@ -59,7 +59,9 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     public enum Type { AP, HE, SHRAP, FAT, NAVAL }
 
-    public static boolean safeMode = false;
+    private static final ThreadLocal<Boolean> SAFE_MODE = ThreadLocal.withInitial(() -> false);
+
+    public static boolean safeMode() { return SAFE_MODE.get(); }
 
     @FunctionalInterface
     public interface Gate {
@@ -139,7 +141,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
             explode(level, pos, null);
         }
         if (level.getBlockState(pos).is(this) && !hasSupport(level, pos)) {
-            if (!safeMode && active) {
+            if (!safeMode() && active) {
                 explode(level, pos, null);
             } else {
                 level.removeBlock(pos, false);
@@ -149,7 +151,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     @Override
     protected void onPlayerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide() && !safeMode && isActive(level, pos, this)) {
+        if (!level.isClientSide() && !safeMode() && isActive(level, pos, this)) {
             explode(level, pos, player);
         }
     }
@@ -160,9 +162,9 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
                            InteractionHand hand, ToolType tool) {
         if (tool != ToolType.DEFUSER) return false;
         if (!level.isClientSide()) {
-            safeMode = true;
+            SAFE_MODE.set(true);
             level.removeBlock(pos, false);
-            safeMode = false;
+            SAFE_MODE.set(false);
 
             var rand = level.getRandom();
             float f = rand.nextFloat() * 0.6F + 0.2F;
@@ -193,9 +195,9 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
         Protection.Source source = Owners.source(level.getBlockEntity(pos));
         if (source.player() == null) source = Owners.sourceOf(detonator);
-        safeMode = true;
+        SAFE_MODE.set(true);
         level.destroyBlock(pos, false);
-        safeMode = false;
+        SAFE_MODE.set(false);
 
         detonate(level, pos, type, source);
         return BombReturnCode.DETONATED;

@@ -24,6 +24,7 @@ public final class RadiationWalls {
     private RadiationWalls() {}
 
     public static void init() {
+        RadiationSystemNT.init();
         BlockChanges.onChange((level, pos, oldState, newState) -> {
             if (oldState.is(HbmBlockTags.RADIATION_RESISTANT) != newState.is(HbmBlockTags.RADIATION_RESISTANT)) {
                 RadiationSystemNT.markSectionForRebuild(level, pos);

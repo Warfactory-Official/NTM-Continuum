@@ -1,5 +1,7 @@
 package com.hbm.items.tool;
 
+import net.minecraft.server.level.ServerLevel;
+import dev.golem.core.world.Regions;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.items.ModDataComponents;
 import com.hbm.sound.ModSounds;
@@ -88,7 +90,8 @@ public class ItemDesignatorArtyRange extends CompatItem {
 
         BlockEntity blockEntity = level.getBlockEntity(BlockPos.of(packed));
         if (blockEntity instanceof TileEntityTurretBaseArtillery arty) {
-            arty.enqueueTarget(aim.getX() + 0.5D, aim.getY() + 0.5D, aim.getZ() + 0.5D);
+            Regions.onOwner((ServerLevel) level, BlockPos.of(packed), () ->
+                    arty.enqueueTarget(aim.getX() + 0.5D, aim.getY() + 0.5D, aim.getZ() + 0.5D));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
         }

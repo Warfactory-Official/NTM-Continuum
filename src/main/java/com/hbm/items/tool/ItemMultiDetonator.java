@@ -8,8 +8,11 @@ import com.hbm.interfaces.IBomb.BombReturnCode;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.data.GolemComponent;
 import dev.golem.core.world.CompatItem;
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -84,26 +87,34 @@ public class ItemMultiDetonator extends CompatItem {
         }
 
         if (!player.isShiftKeyDown()) {
-            int succ = 0;
             if (!level.isClientSide()) {
+                AtomicInteger succ = new AtomicInteger();
+                AtomicInteger pending = new AtomicInteger(locations.size());
+                if (locations.isEmpty()) {
+                    player.sendSystemMessage(prefix().append(Component.literal("Triggered 0/0!").withStyle(ChatFormatting.YELLOW)));
+                }
                 for (BlockPos pos : locations) {
                     IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
-                    if (bomb != null) {
-                        BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
-                        if (ret.wasSuccessful()) succ++;
-                        if (GeneralConfig.enableExtendedLogging) {
-                            Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
-                                    pos.getZ(), player.getName().getString());
+                    Runnable fire = () -> {
+                        if (bomb != null) {
+                            BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
+                            if (ret.wasSuccessful()) succ.incrementAndGet();
+                            if (GeneralConfig.enableExtendedLogging) {
+                                Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
+                                        pos.getZ(), player.getName().getString());
+                            }
                         }
-                    }
+                        if (pending.decrementAndGet() == 0) {
+                            player.sendSystemMessage(prefix().append(Component.literal("Triggered " + succ.get() + "/" + locations.size() + "!")
+                                    .withStyle(ChatFormatting.YELLOW)));
+                        }
+                    };
+                    if (level instanceof ServerLevel server) Regions.onOwner(server, pos, fire);
+                    else fire.run();
                 }
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-            if (!level.isClientSide()) {
-                player.sendSystemMessage(prefix().append(Component.literal("Triggered " + succ + "/" + locations.size() + "!")
-                        .withStyle(ChatFormatting.YELLOW)));
-            }
         } else {
             POSITIONS.remove(stack);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),

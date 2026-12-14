@@ -303,6 +303,7 @@ public final class SatelliteGameTests {
 
         EntitySatellitePod pig = new EntitySatellitePod(level);
         pig.setPos(here.getX() + 0.5, here.getY() + 5, here.getZ() + 0.5);
+        TileEntityMachineRadarNT.matching(level.getServer());
         TileEntityMachineRadarNT.matchingEntities.add(pig);
         try {
             SatelliteRadar radar = new SatelliteRadar();

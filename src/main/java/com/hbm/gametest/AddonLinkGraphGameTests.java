@@ -65,8 +65,8 @@ public final class AddonLinkGraphGameTests {
         graph.addRemoteLink(b, c);
         helper.assertTrue(machines(graph.networkAt(a)).equals(Set.of(a, b, c)), "remote link: net of A lists " + machines(graph.networkAt(a)));
 
-        Tag saved = LevelNodeGraph.codec(LinkProvider.INSTANCE).encodeStart(NbtOps.INSTANCE, graph).getOrThrow();
-        LevelNodeGraph<LinkData> loaded = LevelNodeGraph.codec(LinkProvider.INSTANCE).parse(NbtOps.INSTANCE, saved).getOrThrow();
+        Tag saved = LevelNodeGraph.codec(LinkProvider.INSTANCE).encodeStart(NbtOps.INSTANCE, graph).result().orElseThrow();
+        LevelNodeGraph<LinkData> loaded = LevelNodeGraph.codec(LinkProvider.INSTANCE).parse(NbtOps.INSTANCE, saved).result().orElseThrow();
         helper.assertTrue(loaded.networkAt(a) == loaded.networkAt(c), "the remote link did not survive a save");
         helper.assertTrue(machines(loaded.networkAt(a)).isEmpty(), "selfEndpoint survived a save: " + machines(loaded.networkAt(a)));
 

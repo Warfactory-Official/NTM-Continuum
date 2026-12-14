@@ -379,9 +379,10 @@ public final class MainRegistry {
         ModEventHandlerHooks.init();    // food eaten, block break, sleep, potential spawns
         Owners.init();                  // placer UUID on placed block entities
         ImpactSky.register();         // Tom impact sky darkening (1.7 WorldProviderNTM)
+        RadiationWalls.init(); // the hbm:radiation_resistant tag as radiation walls; ticks the radiation before the fog reads it
         RadiationFog.init(); // 1.7 radFog, read from the chunk radiation
-        RadiationWalls.init(); // the hbm:radiation_resistant tag as radiation walls
         ChunkLoadingManager.init();   // forced-chunk bookkeeping + restart reconciliation
+        com.hbm.explosion.ExclusiveWork.install();
         Lifecycle.onLevelUnload((server, level) -> JetpackHandler.clear(level));
         Lifecycle.onServerTick(server ->
                 server.getAllLevels().forEach(JetpackHandler::cleanup));

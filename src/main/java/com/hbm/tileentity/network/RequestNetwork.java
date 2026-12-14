@@ -2,8 +2,6 @@ package com.hbm.tileentity.network;
 
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.SubLevels;
-import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
-import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
@@ -25,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The delivery drones' node index: every drone dock, provider, requester and request waypoint republishes a
@@ -40,23 +39,27 @@ public final class RequestNetwork {
     /** 1.7 TileEntityRequestNetwork.maxRange. */
     public static final double MAX_LINK_RANGE = 24;
 
-    private static final Map<ResourceKey<Level>, Long2ObjectMap<Map<BlockPos, PathNode>>> NODES = new HashMap<>();
+    /** Workers push and read; the sweep prunes on main. Empty chunk maps are removed atomically against {@link #push}. */
+    private static final Map<ResourceKey<Level>, ConcurrentHashMap<Long, Map<BlockPos, PathNode>>> NODES = new ConcurrentHashMap<>();
 
-    private static long tick;
+    private static volatile long tick;
 
     private RequestNetwork() {
     }
 
     public static void push(ServerLevel level, PathNode node) {
         node.lease = tick;
-        NODES.computeIfAbsent(level.dimension(), key -> new Long2ObjectOpenHashMap<>())
-             .computeIfAbsent(chunkKey(node.pos), key -> new HashMap<BlockPos, PathNode>())
-             .put(node.pos, node);
+        NODES.computeIfAbsent(level.dimension(), key -> new ConcurrentHashMap<>())
+             .compute(chunkKey(node.pos), (key, inChunk) -> {
+                 if (inChunk == null) inChunk = new ConcurrentHashMap<>();
+                 inChunk.put(node.pos, node);
+                 return inChunk;
+             });
     }
 
     /** Every live node within {@code chunkRange} chunks of {@code centre}, keyed by position. */
     public static Map<BlockPos, PathNode> localNodes(ServerLevel level, BlockPos centre, int chunkRange) {
-        Long2ObjectMap<Map<BlockPos, PathNode>> chunks = NODES.get(level.dimension());
+        ConcurrentHashMap<Long, Map<BlockPos, PathNode>> chunks = NODES.get(level.dimension());
         if (chunks == null) return Map.of();
         if (SubLevels.present()) return localNodesAsSeen(level, chunks, centre, chunkRange);
 
@@ -76,7 +79,7 @@ public final class RequestNetwork {
 
     /** port: on moving sub-levels (Create Aeronautics) nodes are near where they are seen, not in their grid. */
     private static Map<BlockPos, PathNode> localNodesAsSeen(ServerLevel level,
-            Long2ObjectMap<Map<BlockPos, PathNode>> chunks, BlockPos centre, int chunkRange) {
+            ConcurrentHashMap<Long, Map<BlockPos, PathNode>> chunks, BlockPos centre, int chunkRange) {
         BlockPos seen = SubLevels.toWorldBlock(level, centre);
         int x = SectionPos.blockToSectionCoord(seen.getX());
         int z = SectionPos.blockToSectionCoord(seen.getZ());
@@ -101,13 +104,15 @@ public final class RequestNetwork {
     public static void updateEntries(MinecraftServer server) {
         tick++;
 
-        NODES.values().removeIf(chunks -> {
-            chunks.values().removeIf(inChunk -> {
-                inChunk.values().removeIf(node -> node.lease < tick - MAX_AGE);
-                return inChunk.isEmpty();
-            });
-            return chunks.isEmpty();
-        });
+        long expiry = tick - MAX_AGE;
+        for (ConcurrentHashMap<Long, Map<BlockPos, PathNode>> chunks : NODES.values()) {
+            for (Long key : chunks.keySet()) {
+                chunks.computeIfPresent(key, (k, inChunk) -> {
+                    inChunk.values().removeIf(node -> node.lease < expiry);
+                    return inChunk.isEmpty() ? null : inChunk;
+                });
+            }
+        }
     }
 
     public static void onServerStopping() {

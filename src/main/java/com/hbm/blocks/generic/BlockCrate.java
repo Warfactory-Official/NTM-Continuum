@@ -95,11 +95,23 @@ public class BlockCrate extends CompatBlock {
     private static final List<Supplier<ItemStack>> LEAD = new ArrayList<>();
     private static final List<Supplier<ItemStack>> METAL = new ArrayList<>();
     private static final List<Supplier<ItemStack>> RED = new ArrayList<>();
-    private static boolean dropsSet;
+    private static volatile boolean dropsSet;
 
     private static void setDrops() {
         if (dropsSet) return;
-        dropsSet = true;
+        synchronized (SUPPLY) {
+            if (dropsSet) return;
+            SUPPLY.clear();
+            WEAPON.clear();
+            LEAD.clear();
+            METAL.clear();
+            RED.clear();
+            fillDrops();
+            dropsSet = true;
+        }
+    }
+
+    private static void fillDrops() {
         // Supply Crate
         add(SUPPLY, "syringe_metal_stimpak", 10);
         add(SUPPLY, "syringe_antidote", 5);

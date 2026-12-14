@@ -4,6 +4,7 @@ import com.hbm.inventory.ModRadarUtilityMenus;
 import com.hbm.items.ModRadarUtilityItems;
 import com.hbm.tileentity.ModRadarUtilityBlockEntities;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
+import com.hbm.uninos.NetInbox;
 import dev.golem.core.platform.Lifecycle;
 
 /**
@@ -25,7 +26,8 @@ public final class ModRadarUtilityContent {
 
         TileEntityMachineRadarNT.registerEntityClasses();
         TileEntityMachineRadarNT.registerConverters();
-        Lifecycle.onServerTick(TileEntityMachineRadarNT::updateSystem);
+        NetInbox.install();
+        NetInbox.exclusive(TileEntityMachineRadarNT::updateSystem, TileEntityMachineRadarNT::demanded, TileEntityMachineRadarNT::drop);
         Lifecycle.onServerStopping(server -> TileEntityMachineRadarNT.matchingEntities.clear());
     }
 }

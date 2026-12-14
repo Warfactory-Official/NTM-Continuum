@@ -13,7 +13,7 @@ import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -52,7 +52,8 @@ public final class PollutionSavedData extends CompatSavedData<PollutionSavedData
             ENTRY_CODEC.listOf().optionalFieldOf("entries", List.of()).forGetter(PollutionSavedData::toEntries)
     ).apply(i, PollutionSavedData::fromEntries));
 
-    public final HashMap<ChunkPos, PollutionData> pollution = new HashMap<>();
+    /** Region workers write via increment/set; the sweep runs in the exclusive window. */
+    public final ConcurrentHashMap<ChunkPos, PollutionData> pollution = new ConcurrentHashMap<>();
 
     @Override
     protected Codec<PollutionSavedData> codec() {

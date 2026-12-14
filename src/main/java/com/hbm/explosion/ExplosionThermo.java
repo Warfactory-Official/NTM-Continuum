@@ -49,6 +49,10 @@ public final class ExplosionThermo {
     }
 
     private static void sweep(Level level, Protection.Source source, BlockPos center, int bombStartStrength, boolean freeze, boolean light) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> sweep(level, source, center.immutable(), bombStartStrength, freeze, light));
+            return;
+        }
         int r = bombStartStrength * 2;
         int r2 = r * r;
         int r22 = r2 / 2;
@@ -74,6 +78,10 @@ public final class ExplosionThermo {
 
     /** 1.7 {@code snow}: a snow layer on every exposed block inside the plain sphere. */
     public static void snow(Level level, Protection.Source source, BlockPos center, int bound) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> snow(level, source, center.immutable(), bound));
+            return;
+        }
         int r2 = bound * bound;
         int r22 = r2 / 2;
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.EXPLOSION);
@@ -177,6 +185,10 @@ public final class ExplosionThermo {
      * II (3 min). The doubled radius only widens the AABB search, as it did in 1.7.
      */
     public static void freezer(Level level, Protection.Source source, BlockPos center, int bombStartStrength) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> freezer(level, source, center.immutable(), bombStartStrength));
+            return;
+        }
         double wat = bombStartStrength;
         int doubled = bombStartStrength * 2;
         double x = center.getX(), y = center.getY(), z = center.getZ();
@@ -212,6 +224,10 @@ public final class ExplosionThermo {
 
     /** 1.7 {@code setEntitiesOnFire}: ten seconds of fire and weakness IV (15 s), asbestos suits exempt. */
     public static void setEntitiesOnFire(Level level, Protection.Source source, double x, double y, double z, int radius) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> setEntitiesOnFire(level, source, x, y, z, radius));
+            return;
+        }
         List<Entity> list = level.getEntities((Entity) null,
                 new AABB(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius), e -> true);
 

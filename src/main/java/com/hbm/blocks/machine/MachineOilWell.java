@@ -104,18 +104,18 @@ public class MachineOilWell extends BlockMultiblockMachine
     }
 
     /** Cores whose struck cell is being removed right now, so that removal's own explosion hook stays plain. */
-    private static final Set<BlockPos> REMOVING = new HashSet<>();
+    private static final ThreadLocal<Set<BlockPos>> REMOVING = ThreadLocal.withInitial(HashSet::new);
 
     @Override
     protected boolean onExplosion(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
                                   BiConsumer<ItemStack, BlockPos> onHit) {
         TileEntityMachineOilWell well = state.getValue(CELL) ? null : fuelled(level, pos);
-        if (well == null || !REMOVING.add(pos)) return super.onExplosion(state, level, pos, explosion, onHit);
+        if (well == null || !REMOVING.get().add(pos)) return super.onExplosion(state, level, pos, explosion, onHit);
         Protection.Source source = Owners.source(explosion.getDirectSourceEntity(), level, pos);
         try {
             forwardExplosionHit(state, level, pos, explosion, onHit);
         } finally {
-            REMOVING.remove(pos);
+            REMOVING.get().remove(pos);
         }
         blowUp(level, pos, well, source);
         return true;
@@ -125,7 +125,7 @@ public class MachineOilWell extends BlockMultiblockMachine
     public void onExplosionHitAtCore(BlockState state, ServerLevel level, BlockPos core, Explosion explosion,
                                      BiConsumer<ItemStack, BlockPos> onHit) {
         TileEntityMachineOilWell well = fuelled(level, core);
-        if (well == null || !REMOVING.add(core)) {
+        if (well == null || !REMOVING.get().add(core)) {
             super.onExplosionHitAtCore(state, level, core, explosion, onHit);
             return;
         }
@@ -133,7 +133,7 @@ public class MachineOilWell extends BlockMultiblockMachine
         try {
             super.onExplosionHitAtCore(state, level, core, explosion, onHit);
         } finally {
-            REMOVING.remove(core);
+            REMOVING.get().remove(core);
         }
         blowUp(level, core, well, source);
     }

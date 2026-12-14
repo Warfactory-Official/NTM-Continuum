@@ -60,12 +60,9 @@ public class FabricInit implements ModEntry {
                 Tabs.modifyEntries(tabKey, output -> ModTabs.accept(tabKey, output::accept)));
 
         // Power/network engine driver: tick the nodespace each server tick, clear it on level unload.
-        // The radiation engine ticks on the same hook.
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(
-                com.hbm.tileentity.network.RTTYSystem::updateBroadcastQueue);
-        dev.golem.core.platform.Lifecycle.onServerTick(server -> {
-            RadiationSystemNT.tickServer(server);
-        });
+        com.hbm.uninos.NetInbox.install();
+        com.hbm.uninos.NetInbox.exclusive(com.hbm.tileentity.network.RTTYSystem::updateBroadcastQueue,
+                com.hbm.tileentity.network.RTTYSystem::due, server -> {});
         dev.golem.core.platform.Lifecycle.onLevelUnload((server, level) -> {
             RadiationSystemNT.closeWorld(level);
             com.hbm.tileentity.network.RTTYSystem.clearLevel(level);

@@ -61,10 +61,13 @@ public class TomSaveData extends CompatSavedData<TomSaveData> {
 
     /** Server thread: republish without creating the data for a level that has none. */
     public static void publish(MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) {
-            TomSaveData data = CompatSavedData.getIfPresent(level, ID, TomSaveData::new, CODEC);
-            if (data != null) PUBLISHED.put(level.dimension(), data);
-        }
+        for (ServerLevel level : server.getAllLevels()) publishIfPresent(level);
+    }
+
+    /** Main/exclusive: loads and publishes existing data without creating; hosted workers then see null for an unimpacted level. */
+    public static void publishIfPresent(ServerLevel level) {
+        TomSaveData data = CompatSavedData.getIfPresent(level, ID, TomSaveData::new, CODEC);
+        if (data != null) PUBLISHED.put(level.dimension(), data);
     }
 
     public static void onServerStopping() {

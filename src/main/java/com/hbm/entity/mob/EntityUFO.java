@@ -1,5 +1,6 @@
 package com.hbm.entity.mob;
 
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.Protection;
 import dev.golem.core.world.Explosions;
 import com.hbm.particle.helper.HbmEffectNT;
@@ -406,7 +407,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
 
             // 1.7: boundingBox.expand(200) box, and addItemStackToInventory - a full inventory loses the coin
             for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(200D))) {
-                player.getInventory().add(new ItemStack(ModItems.coin_ufo.get()));
+                Regions.onMain(server, null, () -> player.getInventory().add(new ItemStack(ModItems.coin_ufo.get())));
             }
         }
 

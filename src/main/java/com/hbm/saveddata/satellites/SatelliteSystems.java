@@ -7,13 +7,23 @@ import net.minecraft.server.level.ServerLevel;
 /**
  * Ages out the two emission logs satellites read from; 1.7 {@code ModEventHandler} world tick (START phase):
  * the detector's bursts every tick, then every satellite's own tick, then the ray scanner's events once a second
- * on tick 10. Registered once for every loader through Core's {@code Lifecycle.onServerTick}.
+ * on tick 10. Runs in the exclusive window.
  */
 public final class SatelliteSystems {
 
     private SatelliteSystems() {}
 
+    public static boolean due(MinecraftServer server) {
+        if (SatelliteDetector.active() || SatelliteRayScan.active()) return true;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (!SatelliteSavedData.get(level).sats.isEmpty()) return true;
+        }
+        return false;
+    }
+
     public static void tickServer(MinecraftServer server) {
+        SatelliteDetector.drainInbox();
+        SatelliteRayScan.drainInbox();
         for (ServerLevel level : server.getAllLevels()) {
             SatelliteDetector.updateSystem(level);
             SatelliteSavedData.get(level).tick(level);

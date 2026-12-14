@@ -45,6 +45,10 @@ public final class ExplosionChaos {
 
 /** 1.7 floater:224-253 - lifts every block in the sphere straight up by {@code height}, leaving air behind. */
     public static void floater(Level level, Protection.Source source, BlockPos center, int radius, int height) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> floater(level, source, center.immutable(), radius, height));
+            return;
+        }
         int r2 = radius * radius;
         int threshold = r2 / 2;
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.TERRAFORM);
@@ -73,6 +77,10 @@ public final class ExplosionChaos {
      * RENAMED anywhere within the doubled radius but only MOVED inside the plain one.
      */
     public static void move(Level level, BlockPos center, int radius, int a, int b, int c) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> move(level, center.immutable(), radius, a, b, c));
+            return;
+        }
         double reach = radius;
         int doubled = radius * 2;
         AABB box = new AABB(Math.floor(center.getX() - reach - 1D), Math.floor(center.getY() - reach - 1D),
@@ -103,6 +111,10 @@ public final class ExplosionChaos {
 
 
     public static void igniteFlammableBlocks(ServerLevel level, Protection.Source source, int x, int y, int z, int bound) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> igniteFlammableBlocks(level, source, x, y, z, bound));
+            return;
+        }
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.FIRE);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int threshold = bound * bound / 2;
@@ -224,6 +236,10 @@ public final class ExplosionChaos {
     }
 
     public static void igniteAllBlocks(ServerLevel level, Protection.Source source, int x, int y, int z, int bound) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> igniteAllBlocks(level, source, x, y, z, bound));
+            return;
+        }
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.FIRE);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int threshold = bound * bound / 2;

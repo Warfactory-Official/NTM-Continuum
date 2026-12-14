@@ -47,28 +47,36 @@ import java.util.Map;
  */
 public final class CustomMachineRecipes {
 
-    public static final HashMap<String, List<CustomMachineRecipe>> recipes = new LinkedHashMap<>();
+    /** Replaced whole by {@link #initialize}; never mutated by it once published. */
+    public static volatile HashMap<String, List<CustomMachineRecipe>> recipes = new LinkedHashMap<>();
     private static final Gson gson = new Gson();
-    private static boolean loaded;
+    private static volatile boolean loaded;
 
     private CustomMachineRecipes() {}
 
-    public static synchronized void ensureLoaded() {
+    public static void ensureLoaded() {
+        if (!loaded) load();
+    }
+
+    private static synchronized void load() {
         if (loaded) return;
-        loaded = true;
-        initialize(ConfigFiles.configDir().resolve("hbmRecipes"));
+        try {
+            initialize(ConfigFiles.configDir().resolve("hbmRecipes"));
+        } finally {
+            loaded = true;
+        }
     }
 
     /** 1.7 {@code SerializableRecipe.initialize} as {@code /ntmreload} runs it: re-reads the file now. */
     public static synchronized void reload() {
-        loaded = true;
         initialize(ConfigFiles.configDir().resolve("hbmRecipes"));
+        loaded = true;
     }
 
     /** {@link #reload} from another recipe directory: the harness's staged test recipes ({@code hbm_gapsa}). */
     public static synchronized void loadFrom(Path recDir) {
-        loaded = true;
         initialize(recDir);
+        loaded = true;
     }
 
     public static List<CustomMachineRecipe> get(String key) {
@@ -86,28 +94,29 @@ public final class CustomMachineRecipes {
             Constants.LOG.error("Unable to make recipe directory {}", recDir, e);
         }
 
-        recipes.clear();
+        HashMap<String, List<CustomMachineRecipe>> fresh = new LinkedHashMap<>();
         Path recFile = recDir.resolve(getFileName());
         if (Files.isRegularFile(recFile)) {
             Constants.LOG.info("Reading recipe file " + recFile.getFileName());
             try (Reader reader = Files.newBufferedReader(recFile, StandardCharsets.UTF_8)) {
                 JsonObject json = gson.fromJson(reader, JsonObject.class);
                 for (JsonElement recipe : json.get("recipes").getAsJsonArray()) {
-                    if (recipe != null) readRecipe(recipe);
+                    if (recipe != null) readRecipe(fresh, recipe);
                 }
             } catch (Exception ex) {
                 Constants.LOG.error("Unable to read recipe file {}", recFile, ex);
             }
         } else {
             Constants.LOG.info("No recipe file found, registering defaults for " + getFileName());
-            registerDefaults();
+            registerDefaults(fresh);
             Path recTemplate = recDir.resolve("_" + getFileName());
             Constants.LOG.info("Writing template file " + recTemplate.getFileName());
-            writeTemplateFile(recTemplate);
+            writeTemplateFile(recTemplate, fresh);
         }
+        recipes = fresh;
     }
 
-    public static void registerDefaults() {
+    public static void registerDefaults(Map<String, List<CustomMachineRecipe>> recipes) {
 
         List<CustomMachineRecipe> paperPress = new ArrayList<>();
         CustomMachineRecipe recipe = new CustomMachineRecipe();
@@ -130,7 +139,7 @@ public final class CustomMachineRecipes {
         return "hbmCustomMachines.json";
     }
 
-    public static void readRecipe(JsonElement recipe) {
+    public static void readRecipe(Map<String, List<CustomMachineRecipe>> recipes, JsonElement recipe) {
         JsonObject obj = recipe.getAsJsonObject();
 
         String name = obj.get("recipeKey").getAsString();
@@ -165,7 +174,7 @@ public final class CustomMachineRecipes {
     }
 
     /** 1.7 {@code SerializableRecipe.writeTemplateFile} + {@code writeRecipe}. */
-    public static void writeTemplateFile(Path template) {
+    public static void writeTemplateFile(Path template, Map<String, List<CustomMachineRecipe>> recipes) {
         try (Writer out = Files.newBufferedWriter(template, StandardCharsets.UTF_8)) {
             JsonWriter writer = new JsonWriter(out);
             writer.setIndent("  ");

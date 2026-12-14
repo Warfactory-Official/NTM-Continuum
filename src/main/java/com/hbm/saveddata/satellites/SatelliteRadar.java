@@ -57,7 +57,7 @@ public class SatelliteRadar extends Satellite {
         if (cmd[0].equals(CMD_SURVEY)) {
             cachedRadarResults.clear();
 
-            for (Entity entity : TileEntityMachineRadarNT.matchingEntities) {
+            for (Entity entity : TileEntityMachineRadarNT.matching(level.getServer())) {
                 if (!entity.level().dimension().equals(level.dimension())) continue;
 
                 int x = (int) Math.floor(entity.getX());

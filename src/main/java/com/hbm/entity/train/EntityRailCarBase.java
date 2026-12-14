@@ -1,5 +1,6 @@
 package com.hbm.entity.train;
 
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.items.ModEntityItems;
 import com.hbm.entity.ModNtmEntities;
 import dev.golem.core.world.Compat;
@@ -15,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -67,6 +67,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
     private double rotX, rotY, rotZ;
 
     private final EntityInterpolation interp = new EntityInterpolation(this);
+    private final Runnable trainStep = this::stepTrain;
 
     public EntityRailCarBase(EntityType<? extends EntityRailCarBase> type, Level level) {
         super(type, level);
@@ -112,26 +113,6 @@ public abstract class EntityRailCarBase extends CompatEntity {
         } else {
 
             if(!this.isOnRail) {
-                if(this.coupledFront != null) this.coupledFront.couple(this.coupledFront.getCouplingFrom(this), null);
-                if(this.coupledBack != null) this.coupledBack.couple(this.coupledBack.getCouplingFrom(this), null);
-                this.coupledFront = null;
-                this.coupledBack = null;
-            }
-
-            if(this.coupledFront != null && this.coupledFront.isRemoved()) {
-                this.coupledFront = null;
-                if(this.ltu != null) this.ltu.dissolveTrain();
-            }
-            if(this.coupledBack != null && this.coupledBack.isRemoved()) {
-                this.coupledBack = null;
-                if(this.ltu != null) this.ltu.dissolveTrain();
-            }
-
-            if(this.ltu == null && (this.coupledFront == null || this.coupledBack == null) && this.isOnRail) {
-                LogicalTrainUnit.generateTrain(this);
-            }
-
-            if(!this.isOnRail) {
                 rotateOffset(0, 0, this.cachedSpeed, 0F, this.getYRot());
                 this.setDeltaMovement(rotX, rotY - 0.04, rotZ);
                 this.move(MoverType.SELF, this.getDeltaMovement());
@@ -166,8 +147,40 @@ public abstract class EntityRailCarBase extends CompatEntity {
                 }
             }
 
-            // 1.7: swept the level's whole entity list per tick; the cars announce themselves instead
-            LogicalTrainUnit.TICKED.add(this);
+            ExclusiveWork.run(this, trainStep);
+        }
+    }
+
+    /** Coupling, LTU membership and motion touch other cars; only runs where no region worker is ticking. */
+    private void stepTrain() {
+        if(!this.isOnRail) {
+            EntityRailCarBase front = this.coupledFront, back = this.coupledBack;
+            if(front != null) front.couple(front.getCouplingFrom(this), null);
+            if(back != null) back.couple(back.getCouplingFrom(this), null);
+            this.coupledFront = null;
+            this.coupledBack = null;
+            if(this.ltu != null) this.ltu.dissolveTrain();
+            return;
+        }
+
+        if(this.coupledFront != null && this.coupledFront.isRemoved()) {
+            this.coupledFront = null;
+            if(this.ltu != null) this.ltu.dissolveTrain();
+        }
+        if(this.coupledBack != null && this.coupledBack.isRemoved()) {
+            this.coupledBack = null;
+            if(this.ltu != null) this.ltu.dissolveTrain();
+        }
+
+        if(this.ltu == null && (this.coupledFront == null || this.coupledBack == null)) {
+            LogicalTrainUnit.generateTrain(this);
+        }
+
+        LogicalTrainUnit current = this.ltu;
+        long now = level().getGameTime();
+        if(current != null && current.stamp != now) {
+            current.stamp = now;
+            current.updateMotion();
         }
     }
 
@@ -279,11 +292,6 @@ public abstract class EntityRailCarBase extends CompatEntity {
         double deltaZ = frontZ - backZ;
         double radians = -Math.atan2(deltaX, deltaZ);
         return Mth.wrapDegrees((float) (radians * 180D / Math.PI));
-    }
-
-    /** 1.7 ModEventHandler worldTick END. A car that is not ticking - unloaded chunk - is not moved. */
-    public static void updateTrains(MinecraftServer server) {
-        LogicalTrainUnit.updateTicked();
     }
 
     /** Returns the amount of blocks that the train should move per tick */
@@ -488,14 +496,20 @@ public abstract class EntityRailCarBase extends CompatEntity {
                 if(closestOwnCoupling != null && closestNeighborCoupling != null) {
                     if(this.getCoupledTo(closestOwnCoupling) != null) continue;
                     if(neighbor.getCoupledTo(closestNeighborCoupling) != null) continue;
-                    this.couple(closestOwnCoupling, neighbor);
-                    neighbor.couple(closestNeighborCoupling, this);
-                    if(this.ltu != null) this.ltu.dissolveTrain();
-                    if(neighbor.ltu != null) neighbor.ltu.dissolveTrain();
+                    final TrainCoupling own = closestOwnCoupling, other = closestNeighborCoupling;
+                    ExclusiveWork.run(this, () -> {
+                        if(this.getCoupledTo(own) != null || neighbor.getCoupledTo(other) != null || neighbor.isRemoved()) {
+                            player.sendSystemMessage(Component.literal("Coupling failed: an end was taken"));
+                            return;
+                        }
+                        this.couple(own, neighbor);
+                        neighbor.couple(other, this);
+                        if(this.ltu != null) this.ltu.dissolveTrain();
+                        if(neighbor.ltu != null) neighbor.ltu.dissolveTrain();
+                        player.sendSystemMessage(Component.literal(
+                                "Coupled " + this.hashCode() + " (" + own.name() + ") to " + neighbor.hashCode() + " (" + other.name() + ")"));
+                    });
                     player.swing(hand);
-
-                    player.sendSystemMessage(Component.literal(
-                            "Coupled " + this.hashCode() + " (" + closestOwnCoupling.name() + ") to " + neighbor.hashCode() + " (" + closestNeighborCoupling.name() + ")"));
 
                     return InteractionResult.SUCCESS;
                 }
@@ -509,14 +523,10 @@ public abstract class EntityRailCarBase extends CompatEntity {
 
         private static final EntityTypeTest<Entity, EntityRailCarBase> RAIL_CARS = EntityTypeTest.forClass(EntityRailCarBase.class);
 
-        /** Cars that ticked this tick, in tick order. Server thread only, drained every tick. */
-        static final List<EntityRailCarBase> TICKED = new ArrayList<>();
         /** Reused by {@link #collideTrain}; the query would otherwise mint a list per LTU per tick. */
         private static final List<EntityRailCarBase> COLLIDE_HITS = new ArrayList<>();
-        /** Monotonic, so an LTU spanning several ticking cars is moved once - 1.7 deduplicated with a HashSet. */
-        private static long updateStamp;
 
-        private long stamp;
+        private long stamp = -1;
         protected double pushForce;
         protected EntityRailCarBase trains[];
 
@@ -524,22 +534,14 @@ public abstract class EntityRailCarBase extends CompatEntity {
         private final double[] couplingA = new double[3];
         private final double[] couplingB = new double[3];
 
-        static void updateTicked() {
-            if(TICKED.isEmpty()) return;
-            long stamp = ++updateStamp;
-
-            for(int i = 0; i < TICKED.size(); i++) {
-                EntityRailCarBase car = TICKED.get(i);
-                LogicalTrainUnit ltu = car.ltu;
-                if(car.isRemoved() || ltu == null || ltu.stamp == stamp) continue;
-                ltu.stamp = stamp;
-                ltu.updateMotion();
-            }
-
-            TICKED.clear();
-        }
-
         private void updateMotion() {
+
+            for(EntityRailCarBase car : this.trains) {
+                if(car.isRemoved()) {
+                    this.dissolveTrain();
+                    return;
+                }
+            }
 
             double speed = this.getTotalSpeed() + this.pushForce;
 
@@ -667,6 +669,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
         public void moveWagonTo(EntityRailCarBase moveTo, EntityRailCarBase moving) {
             TrainCoupling prevCouple = moveTo.getCouplingFrom(moving);
             TrainCoupling nextCouple = moving.getCouplingFrom(moveTo);
+            if(prevCouple == null || nextCouple == null) return;
             if(!moveTo.getCouplingPos(prevCouple, couplingA)) return;
             if(!moving.getCouplingPos(nextCouple, couplingB)) return;
 

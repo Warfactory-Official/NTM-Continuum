@@ -3,6 +3,7 @@ package com.hbm.world.chunk;
 import com.hbm.Constants;
 import dev.golem.core.platform.Lifecycle;
 import dev.golem.core.world.Chunks;
+import dev.golem.core.world.Regions;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -10,7 +11,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -31,7 +35,8 @@ import net.minecraft.world.level.Level;
  * the entity inside it to tick and claim it, and anything unclaimed at the end (its owner died, or the server
  * crashed mid-flight) is dropped.
  *
- * <p>Server-thread only, like every chunk operation.
+ * <p>State is server-thread only. Region workers enqueue to {@link #INBOX}; drained in order on the
+ * server thread. Ticket-local {@code chunks} stay with the owning entity.
  */
 public final class ChunkLoadingManager {
 
@@ -41,6 +46,9 @@ public final class ChunkLoadingManager {
     private ChunkLoadingManager() {}
 
     private static final Map<ResourceKey<Level>, LevelState> STATES = new HashMap<>();
+    private static final Queue<Runnable> INBOX = new ConcurrentLinkedQueue<>();
+    private static boolean draining;
+    private static final Set<ServerLevel> FORGOTTEN = Collections.newSetFromMap(new WeakHashMap<>());
 
     private static final class LevelState {
         final Long2IntOpenHashMap refCounts = new Long2IntOpenHashMap();
@@ -53,9 +61,39 @@ public final class ChunkLoadingManager {
     /** Registers the lifecycle hooks. Called once from mod init, on every loader. */
     public static void init() {
         Lifecycle.onServerTick(server -> {
+            drainInbox();
             for (ServerLevel level : server.getAllLevels()) tickLevel(level);
         });
-        Lifecycle.onLevelUnload((server, level) -> forget(level));
+        Lifecycle.onLevelUnload((server, level) -> {
+            drainInbox();
+            forget(level);
+        });
+    }
+
+    /** Runs {@code work} on the server thread: inline there (after queued work, to keep order), queued from a region worker. */
+    public static void onMain(Runnable work) {
+        if (Regions.onRegionThread()) {
+            INBOX.add(work);
+            return;
+        }
+        drainInbox();
+        work.run();
+    }
+
+    private static void drainInbox() {
+        if (draining || INBOX.isEmpty()) return;
+        draining = true;
+        try {
+            for (Runnable work; (work = INBOX.poll()) != null; ) {
+                try {
+                    work.run();
+                } catch (RuntimeException e) {
+                    Constants.LOG.error("Queued chunk-loading op failed", e);
+                }
+            }
+        } finally {
+            draining = false;
+        }
     }
 
     // --- ticket API ---
@@ -67,11 +105,13 @@ public final class ChunkLoadingManager {
      */
     public static ChunkLoaderTicket requestTicket(ServerLevel level, String owner) {
         ChunkLoaderTicket ticket = new ChunkLoaderTicket(level, owner);
-        state(level).tickets.add(ticket);
+        onMain(() -> {
+            if (!FORGOTTEN.contains(level)) state(level).tickets.add(ticket);
+        });
         return ticket;
     }
 
-    /** Whether HBM currently holds {@code (chunkX, chunkZ)} in {@code level}. */
+    /** Server thread only. Whether HBM currently holds {@code (chunkX, chunkZ)} in {@code level}. */
     public static boolean isForced(ServerLevel level, int chunkX, int chunkZ) {
         LevelState state = STATES.get(level.dimension());
         return state != null && state.refCounts.get(ChunkPos.pack(chunkX, chunkZ)) > 0;
@@ -86,6 +126,19 @@ public final class ChunkLoadingManager {
     // --- refcounting (package-private: driven by ChunkLoaderTicket) ---
 
     static void acquire(ServerLevel level, long packed) {
+        onMain(() -> acquireNow(level, packed));
+    }
+
+    static void releaseChunk(ServerLevel level, long packed) {
+        onMain(() -> releaseNow(level, packed));
+    }
+
+    static void retire(ChunkLoaderTicket ticket) {
+        onMain(() -> retireNow(ticket));
+    }
+
+    private static void acquireNow(ServerLevel level, long packed) {
+        if (FORGOTTEN.contains(level)) return;
         LevelState state = state(level);
         int count = state.refCounts.addTo(packed, 1);
         if (count == 0) {
@@ -97,7 +150,7 @@ public final class ChunkLoadingManager {
         }
     }
 
-    static void releaseChunk(ServerLevel level, long packed) {
+    private static void releaseNow(ServerLevel level, long packed) {
         LevelState state = STATES.get(level.dimension());
         if (state == null) return;
         int remaining = state.refCounts.addTo(packed, -1) - 1;
@@ -108,7 +161,7 @@ public final class ChunkLoadingManager {
         }
     }
 
-    static void retire(ChunkLoaderTicket ticket) {
+    private static void retireNow(ChunkLoaderTicket ticket) {
         LevelState state = STATES.get(ticket.level().dimension());
         if (state != null) state.tickets.remove(ticket);
     }
@@ -163,6 +216,7 @@ public final class ChunkLoadingManager {
     private static void forget(ServerLevel level) {
         PendingDetonations.forget(level);
         STATES.remove(level.dimension());
+        FORGOTTEN.add(level);
     }
 
     private static LevelState state(ServerLevel level) {

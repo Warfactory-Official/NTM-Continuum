@@ -10,6 +10,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import dev.golem.core.world.Regions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,6 +99,10 @@ public class SatelliteHorizons extends Satellite {
     }
 
     public void theHorizons(ServerLevel level, int x, int z) {
+        Regions.onMain(level, new BlockPos(x, 0, z), () -> fireHorizons(level, x, z));
+    }
+
+    private void fireHorizons(ServerLevel level, int x, int z) {
         if (used) return;
 
         used = true;

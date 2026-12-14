@@ -6,6 +6,8 @@ import com.hbm.items.machine.ItemSatellite.EnumSatType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.golem.core.world.Regions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -74,18 +76,20 @@ public class SatelliteDeathRay extends Satellite {
     }
 
     public void deathBlast(ServerLevel level, int x, int z) {
-        if (lastShot + CHARGE_TIME < level.getGameTime()) {
-            lastShot = level.getGameTime();
-            this.markDirty();
+        Regions.onMain(level, new BlockPos(x, 0, z), () -> {
+            if (lastShot + CHARGE_TIME < level.getGameTime()) {
+                lastShot = level.getGameTime();
+                this.markDirty();
 
-            int y = Heights.heightValue(level, x, z);
+                int y = Heights.heightValue(level, x, z);
 
-            EntityDeathBlast blast = new EntityDeathBlast(ModNtmEntities.LASER_BLAST.get(), level);
-            // 1.7 dropped the entity into an unloaded column as readily as a loaded one; the claim keeps its
-            // sixty-tick timer running there
-            blast.anchorAndLoad(level, x >> 4, z >> 4);
-            blast.setPos(x, y, z);
-            level.addFreshEntity(blast);
-        }
+                EntityDeathBlast blast = new EntityDeathBlast(ModNtmEntities.LASER_BLAST.get(), level);
+                // 1.7 dropped the entity into an unloaded column as readily as a loaded one; the claim keeps its
+                // sixty-tick timer running there
+                blast.anchorAndLoad(level, x >> 4, z >> 4);
+                blast.setPos(x, y, z);
+                level.addFreshEntity(blast);
+            }
+        });
     }
 }

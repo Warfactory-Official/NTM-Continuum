@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna;
 
+import com.hbm.explosion.ExclusiveWork;
 import dev.golem.core.world.Protection;
 import com.hbm.Constants;
 import com.hbm.blocks.bomb.BlockDetonatable;
@@ -125,7 +126,8 @@ public final class BulletImpact {
         if (victim instanceof LivingEntity living && living.getHealth() <= 0F) return;
 
         if (!(victim instanceof LivingEntity living)) {
-            hurt(level, victim, source, bullet.damage);
+            float amount = bullet.damage;
+            ExclusiveWork.onVictim(level, victim, () -> hurt(level, victim, source, amount));
             return;
         }
 
@@ -139,16 +141,26 @@ public final class BulletImpact {
             }
         }
 
-        float previousHealth = living.getHealth();
-        attack(level, living, bullet, source, intendedDamage);
-        float dealt = Math.max(previousHealth - living.getHealth(), 0F);
+        float[] dealt = {0F};
+        boolean[] sync = {false};
+        Thread caller = Thread.currentThread();
+        float amount = intendedDamage;
+        ExclusiveWork.onVictim(level, living, () -> {
+            float previousHealth = living.getHealth();
+            attack(level, living, bullet, source, amount);
+            if (Thread.currentThread() == caller) {
+                dealt[0] = Math.max(previousHealth - living.getHealth(), 0F);
+                sync[0] = true;
+            }
+            if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
+        });
 
-        if (config.damageFalloffByPen) bullet.damage -= dealt * 0.5F;
-        if (!config.doesPenetrate || bullet.damage < 0) {
+        if (sync[0] && config.damageFalloffByPen) bullet.damage -= dealt[0] * 0.5F;
+        // hand-off to a foreign region: no result to deduct, a bullet must not pierce unmetered
+        if (!sync[0] || !config.doesPenetrate || bullet.damage < 0) {
             bullet.setPos(hit.getLocation());
             bullet.discard();
         }
-        if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
     }
 
     /** The original separate beam callback: no headshot/falloff, but the same damage class and DR inputs. */
@@ -159,18 +171,20 @@ public final class BulletImpact {
         Entity victim = entityHit.getEntity();
         if (victim instanceof LivingEntity living && living.getHealth() <= 0F) return;
         DamageSource source = ModDamageSources.bullet(level, beam.config.dmgClass.type(), beam, beam.getThrower());
-        victim.invulnerableTime = 0;
-        if (victim instanceof LivingEntity living) {
-            Vec3 before = living.getDeltaMovement();
-            DamageResistanceHandler.hurt(level, living, source, beam.damage,
-                    beam.config.armorThresholdNegation, beam.config.armorPiercingPercent);
-            Vec3 knockback = living.getDeltaMovement().subtract(before);
-            living.setDeltaMovement(before.add(knockback.scale(beam.config.knockbackMult)));
-            living.hurtMarked = true;
-            if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
-            return;
-        }
-        Compat.hurt(victim, level, source, beam.damage);
+        ExclusiveWork.onVictim(level, victim, () -> {
+            victim.invulnerableTime = 0;
+            if (victim instanceof LivingEntity living) {
+                Vec3 before = living.getDeltaMovement();
+                DamageResistanceHandler.hurt(level, living, source, beam.damage,
+                        beam.config.armorThresholdNegation, beam.config.armorPiercingPercent);
+                Vec3 knockback = living.getDeltaMovement().subtract(before);
+                living.setDeltaMovement(before.add(knockback.scale(beam.config.knockbackMult)));
+                living.hurtMarked = true;
+                if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
+                return;
+            }
+            Compat.hurt(victim, level, source, beam.damage);
+        });
     }
 
     /**

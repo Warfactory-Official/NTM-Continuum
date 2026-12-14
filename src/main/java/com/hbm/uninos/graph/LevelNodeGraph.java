@@ -1,20 +1,22 @@
 package com.hbm.uninos.graph;
 
 import com.hbm.Constants;
+import com.hbm.uninos.NetInbox;
 import com.hbm.util.ChunkPositionIndex;
 import dev.golem.core.world.BlockStorage;
 import dev.golem.core.world.CompatSavedData;
+import dev.golem.core.world.Regions;
 import com.hbm.tileentity.GraphResident;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -110,6 +113,20 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
 
     public LevelNodeGraph(IGraphProvider<D> provider) {
         this.provider = provider;
+    }
+
+    private void deferEdit(Runnable op) {
+        setDirty();
+        NetInbox.defer(op);
+    }
+
+    /**
+     * A check-then-act edit: reads decided outside the window can be stale by the time queued edits apply, so the whole
+     * decision moves into the window.
+     */
+    public void edit(Runnable op) {
+        if (NetInbox.deferring()) deferEdit(op);
+        else op.run();
     }
 
     /** Changes whenever a join derived from this graph's nets, data or open faces may be stale. */
@@ -316,15 +333,17 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * level and goes through Golem Core's {@link CompatSavedData}, which is what makes one graph load on
      * three different SavedData APIs. {@link #clearLevel} is the counterpart of the map.
      */
-    private static final Reference2ObjectOpenHashMap<Level, List<LevelNodeGraph<?>>> GRAPHS =
-            new Reference2ObjectOpenHashMap<>();
+    private static final ConcurrentHashMap<Level, CopyOnWriteArrayList<LevelNodeGraph<?>>> GRAPHS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Level, ConcurrentHashMap<String, LevelNodeGraph<?>>> BY_ID = new ConcurrentHashMap<>();
 
     private static List<LevelNodeGraph<?>> graphsOf(Level level) {
-        return GRAPHS.computeIfAbsent(level, key -> new ArrayList<>());
+        List<LevelNodeGraph<?>> graphs = GRAPHS.get(level);
+        return graphs == null ? List.of() : graphs;
     }
 
     public static void clearLevel(Level level) {
         GRAPHS.remove(level);
+        BY_ID.remove(level);
     }
 
     /**
@@ -385,12 +404,16 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     /** {@code id} is the saved-data id, {@code namespace:path}; a bare path is in the {@code hbm} namespace. */
+    @SuppressWarnings("unchecked")
     public static <D> LevelNodeGraph<D> getOrCreate(ServerLevel level, IGraphProvider<D> provider, String id) {
+        ConcurrentHashMap<String, LevelNodeGraph<?>> byId = BY_ID.get(level);
+        LevelNodeGraph<?> held = byId == null ? null : byId.get(id);
+        if (held != null) return (LevelNodeGraph<D>) held;
+        Regions.assertMainOrExclusive("Graph load " + id);
         LevelNodeGraph<D> graph = CompatSavedData.get(level, id.indexOf(':') < 0 ? Constants.MOD_ID + ":" + id : id,
                 () -> new LevelNodeGraph<>(provider), codec(provider));
-        List<LevelNodeGraph<?>> graphs = graphsOf(level);
-        for (int i = 0; i < graphs.size(); i++) if (graphs.get(i) == graph) return graph;
-        graphs.add(graph);
+        GRAPHS.computeIfAbsent(level, key -> new CopyOnWriteArrayList<>()).add(graph);
+        BY_ID.computeIfAbsent(level, key -> new ConcurrentHashMap<>()).put(id, graph);
         graph.dropCellsInAir(level);
         return graph;
     }
@@ -437,6 +460,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     private static <D> GraphData<D> toData(LevelNodeGraph<D> graph) {
+        NetInbox.drainForSave();
         Object2IntOpenHashMap<D> index = new Object2IntOpenHashMap<>();
         index.defaultReturnValue(-1);
         List<D> dataTable = new ArrayList<>();
@@ -497,7 +521,7 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
                 graph.nodesByChunk.computeIfAbsent(chunkOf(c), k -> new LongOpenHashSet()).add(c);
             }
         }
-        graph.rebuildAllNetworks();
+        graph.rebuildNetworks();
         if (gd.version() < 2) {
             for (GraphNode<D> node : new ArrayList<>(graph.nodesByPos.values())) graph.foldAt(node);
         }
@@ -516,6 +540,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void unparkChunk(long chunkKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> unparkChunk(chunkKey));
+            return;
+        }
         ReferenceOpenHashSet<GraphNode<D>> waiting = parkedByChunk.remove(chunkKey);
         if (waiting != null) {
             for (GraphNode<D> node : waiting) {
@@ -583,6 +611,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void addNode(long posKey, D data, int openConnections) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> addNode(posKey, data, openConnections));
+            return;
+        }
         if (containsCell(posKey)) return;
         addNode(new GraphNode<>(posKey, data, openConnections));
     }
@@ -602,6 +634,11 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * ordinary node found there is dropped, another machine's is an error.
      */
     public void attachMachine(long owner, D data, Long2IntMap cells) {
+        if (NetInbox.deferring()) {
+            Long2IntMap held = new Long2IntOpenHashMap(cells);
+            deferEdit(() -> attachMachine(owner, data, held));
+            return;
+        }
         if (holds(owner, data, cells)) return;
         detachMachine(owner);
         long[] held = new long[1 + cells.size() - (cells.containsKey(owner) ? 1 : 0)];
@@ -621,6 +658,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
 
     /** Drops every machine node the block entity at {@code owner} holds; nothing when it holds none. */
     public void detachMachine(long owner) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> detachMachine(owner));
+            return;
+        }
         long[] held = machines.remove(owner);
         if (held == null) return;
         for (long cell : held) {
@@ -978,6 +1019,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void removeNode(long posKey) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> removeNode(posKey));
+            return;
+        }
         GraphNode<D> node = nodesByPos.get(posKey);
         if (node == null) {
             GraphSegment<D> s = segmentAt(posKey);
@@ -1110,6 +1155,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void invalidateAround(long posKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> invalidateAround(posKey));
+            return;
+        }
         if (nodesByPos.isEmpty() && interiorIndex.isEmpty()) return;
         for (Direction dir : DIRS) {
             long nbKey = offset(posKey, dir);
@@ -1134,6 +1183,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void invalidateNode(long posKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> invalidateNode(posKey));
+            return;
+        }
         if (nodesByPos.isEmpty() && interiorIndex.isEmpty()) return;
         GraphNode<D> node = nodesByPos.get(posKey);
         if (node == null) {
@@ -1173,6 +1226,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * Re-queue every cell in a chunk that just became readable - the drain drops non-resident cells.
      */
     public void queueNodesIn(long chunkKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> queueNodesIn(chunkKey));
+            return;
+        }
         LongOpenHashSet inChunk = nodesByChunk.get(chunkKey);
         if (inChunk == null) return;
         for (LongIterator it = inChunk.iterator(); it.hasNext(); ) {
@@ -1332,6 +1389,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * Flip a node's transient endpoint-at-self flag and mirror it into the live edge register.
      */
     public void setSelfEndpoint(long posKey, boolean on) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> setSelfEndpoint(posKey, on));
+            return;
+        }
         GraphNode<D> node = nodesByPos.get(posKey);
         if (node == null) {
             GraphSegment<D> s = segmentAt(posKey);
@@ -1367,6 +1428,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * Change which faces a node exposes IN PLACE, never via remove+re-add: a toggle on a folded cell junctionizes first, and opening can only merge, so it never reaches the split path.
      */
     public void updateConnections(long posKey, int newMask) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> updateConnections(posKey, newMask));
+            return;
+        }
         GraphNode<D> node = nodesByPos.get(posKey);
         if (node == null) {
             GraphSegment<D> s = segmentAt(posKey);
@@ -1437,6 +1502,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void replaceNodeData(long posKey, D data) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> replaceNodeData(posKey, data));
+            return;
+        }
         // A folded interior cell must be retyped too: answering only for first-class nodes left a duct typed
         // in the middle of a straight run carrying its old fluid in the graph, which cut the run in two.
         // Compare before promoting, so an unchanged cell (every duct on chunk load) never unfolds its segment.
@@ -1480,6 +1549,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * Link two non-adjacent nodes (1.7 pipe anchors). Mutual; unites their nets when data-compatible.
      */
     public void addRemoteLink(long a, long b) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> addRemoteLink(a, b));
+            return;
+        }
         GraphNode<D> na = firstClass(a);
         GraphNode<D> nb = firstClass(b);
         if (na == null || nb == null || a == b) return;
@@ -1493,6 +1566,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void removeRemoteLink(long a, long b) {
+        if (NetInbox.deferring()) {
+            deferEdit(() -> removeRemoteLink(a, b));
+            return;
+        }
         GraphNode<D> na = nodesByPos.get(a);
         GraphNode<D> nb = nodesByPos.get(b);
         if (na != null && na.remoteLinks != null) na.remoteLinks.remove(b);
@@ -1509,6 +1586,10 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
      * Fold every foldable cell into its run: the batch repair for paths that churn first-class cells.
      */
     public void compact() {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> compact());
+            return;
+        }
         for (GraphNode<D> node : new ArrayList<>(nodesByPos.values())) foldAt(node);
     }
 
@@ -1542,6 +1623,14 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     }
 
     public void rebuildAllNetworks() {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> rebuildAllNetworks());
+            return;
+        }
+        rebuildNetworks();
+    }
+
+    private void rebuildNetworks() {
         version++;
         networks.clear();
         for (GraphNode<D> node : nodesByPos.values()) node.net = null;

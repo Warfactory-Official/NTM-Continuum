@@ -22,7 +22,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.level.ChunkEvent;
@@ -52,14 +51,9 @@ public final class ForgeInit {
             ForgeClientInit.init(modBus);
         }
 
-        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
-            if (event.phase == TickEvent.Phase.START) {
-                com.hbm.tileentity.network.RTTYSystem.updateBroadcastQueue(event.getServer());
-            }
-            if (event.phase == TickEvent.Phase.END) {
-                RadiationSystemNT.tickServer(event.getServer());
-            }
-        });
+        com.hbm.uninos.NetInbox.install();
+        com.hbm.uninos.NetInbox.exclusive(com.hbm.tileentity.network.RTTYSystem::updateBroadcastQueue,
+                com.hbm.tileentity.network.RTTYSystem::due, server -> {});
         MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 RadiationSystemNT.closeWorld(level);

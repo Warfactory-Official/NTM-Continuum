@@ -27,29 +27,36 @@ public final class RTTYSystem {
 
     /** Pushes a signal for the next read band; numeric sends on a channel accumulate during the tick. */
     public static void broadcast(Level level, String channelName, Object signal) {
-        ChannelKey key = new ChannelKey(level.dimension(), channelName);
-        if (NumberUtils.isCreatable("" + signal) && newMessages.containsKey(key)) {
-            Object existing = newMessages.get(key);
-            if (NumberUtils.isCreatable("" + existing)) {
-                try { newMessages.put(key, "" + (Long.parseLong("" + signal) + Long.parseLong("" + existing))); return; }
-                catch (Exception ignored) { }
-            }
-        }
-        newMessages.put(key, signal);
+        newMessages.merge(new ChannelKey(level.dimension(), channelName), signal, RTTYSystem::accumulate);
     }
-    public static RTTYChannel listen(Level level, String channelName) { return broadcast.get(new ChannelKey(level.dimension(), channelName)); }
-    /** Must run before machine ticks, preserving the legacy one-tick delivery delay. */
+
+    private static Object accumulate(Object existing, Object signal) {
+        if (NumberUtils.isCreatable("" + signal) && NumberUtils.isCreatable("" + existing)) {
+            try { return "" + (Long.parseLong("" + signal) + Long.parseLong("" + existing)); }
+            catch (Exception ignored) { }
+        }
+        return signal;
+    }
+    /** Published by every dimension on every tick, so computed on read: never queued, never stored. */
+    public static final String TEST_CHANNEL = "2012-08-06";
+    public static RTTYChannel listen(Level level, String channelName) {
+        if (TEST_CHANNEL.equals(channelName)) {
+            RTTYChannel channel = new RTTYChannel();
+            channel.timeStamp = level.getGameTime() - 1;
+            channel.signal = getTestSender(channel.timeStamp);
+            return channel;
+        }
+        return broadcast.get(new ChannelKey(level.dimension(), channelName));
+    }
+    public static boolean due(MinecraftServer server) { return !newMessages.isEmpty(); }
+    /** Runs in the exclusive window: atomic across channels vs region workers; sends of tick N read in N+1. */
     public static void updateBroadcastQueue(MinecraftServer server) {
-        for (Entry<ChannelKey, Object> entry : newMessages.entrySet()) {
-            ServerLevel level = server.getLevel(entry.getKey().level());
+        for (ChannelKey key : newMessages.keySet()) {
+            Object signal = newMessages.remove(key);
+            ServerLevel level = signal == null ? null : server.getLevel(key.level());
             if (level == null) continue;
-            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = entry.getValue(); broadcast.put(entry.getKey(), channel);
+            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = signal; broadcast.put(key, channel);
         }
-        for (ServerLevel level : server.getAllLevels()) {
-            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = getTestSender(channel.timeStamp);
-            broadcast.put(new ChannelKey(level.dimension(), "2012-08-06"), channel);
-        }
-        newMessages.clear();
     }
     /**
      * Publishes only the named pending channels for deterministic GameTests. Unlike the server-tick

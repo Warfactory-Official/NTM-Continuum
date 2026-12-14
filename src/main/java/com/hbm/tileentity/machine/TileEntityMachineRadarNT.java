@@ -28,12 +28,14 @@ import dev.golem.core.data.DataOut;
 import dev.golem.core.data.Tags;
 import dev.golem.core.gui.Menus;
 import dev.golem.core.world.Chunks;
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.SubLevels;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -140,7 +142,8 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
     public byte[] map = new byte[40_000];
     public boolean clearFlag = false;
 
-    public List<RadarEntry> entries = new ArrayList<>();
+    /** Replaced wholesale by the owner tick; a published list is never mutated, so main may read it. */
+    public volatile List<RadarEntry> entries = new ArrayList<>();
 
     /**
      * Where the radar is in the world, which is where it scans, maps and measures from: its own block, unless that
@@ -222,16 +225,23 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         ItemStack screenLink = inventory.getStackInSlot(8);
         if (!screenLink.isEmpty() && screenLink.getItem() == ModRadarUtilityItems.radar_linker.get()) {
             BlockPos pos = ItemCoordinateBase.getPosition(screenLink);
-            if (pos != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof TileEntityMachineRadarScreen screen) {
-                screen.entries.clear();
-                screen.entries.addAll(this.entries);
-                screen.refX = x0;
-                screen.refY = y0;
-                screen.refZ = z0;
-                screen.radarPos = worldPosition;
-                screen.range = this.getRange();
-                screen.linked = true;
-                screen.networkPackNT();
+            if (pos != null && level.isLoaded(pos)) {
+                List<RadarEntry> snapshot = this.entries;
+                BlockPos radarPos = worldPosition;
+                int range = this.getRange();
+                Regions.onOwner(level, pos, () -> {
+                    if (level.getBlockEntity(pos) instanceof TileEntityMachineRadarScreen screen) {
+                        screen.entries.clear();
+                        screen.entries.addAll(snapshot);
+                        screen.refX = x0;
+                        screen.refY = y0;
+                        screen.refZ = z0;
+                        screen.radarPos = radarPos;
+                        screen.range = range;
+                        screen.linked = true;
+                        screen.networkPackNT();
+                    }
+                });
             }
         }
 
@@ -269,9 +279,15 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
             } else if (this.map[index] == 0) {
                 if (generateChunks) {
                     if (chunkLoads >= chunkLoadCap) continue;
-                    level.getChunk(x >> 4, z >> 4);
-                    this.map[index] = (byte) Mth.clamp(height(level, x, z), 50, 128);
+                    int cx = x >> 4, cz = z >> 4;
                     chunkLoads++;
+                    if (Regions.onRegionThread()) {
+                        // generation is main-only; the cell fills through the loaded branch on a later sweep
+                        Regions.onMain(level, null, () -> level.getChunk(cx, cz));
+                        continue;
+                    }
+                    level.getChunk(cx, cz);
+                    this.map[index] = (byte) Mth.clamp(height(level, x, z), 50, 128);
                     continue;
                 }
                 long key = Chunks.key(x >> 4, z >> 4);
@@ -384,8 +400,9 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         buf.writeBoolean(this.showMap);
         buf.writeBoolean(this.jammed);
         buf.writeBlockPos(this.origin);
-        buf.writeInt(entries.size());
-        for (RadarEntry entry : entries) entry.toBytes(buf);
+        List<RadarEntry> published = entries;
+        buf.writeInt(published.size());
+        for (RadarEntry entry : published) entry.toBytes(buf);
         if (this.clearFlag) {
             buf.writeBoolean(true);
         } else {
@@ -472,8 +489,15 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
     }
 
     protected void allocateTargets(ServerLevel level) {
-        this.entries.clear();
+        List<RadarEntry> found = new ArrayList<>();
+        try {
+            scanInto(level, found);
+        } finally {
+            this.entries = found;
+        }
+    }
 
+    private void scanInto(ServerLevel level, List<RadarEntry> found) {
         if (origin.getY() < radarAltitude) return;
         if (this.power < consumption) {
             this.power = 0;
@@ -486,21 +510,21 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
 
         RadarScanParams params = new RadarScanParams(this.scanMissiles, this.scanShells, this.scanPlayers, this.smartMode);
 
-        for (Entity e : matchingEntities) {
+        for (Entity e : matching()) {
 
             if (e.level() == level && Math.abs(e.getX() - cx) <= scan && Math.abs(e.getZ() - cz) <= scan
                     && e.getY() - origin.getY() > radarBuffer) {
 
                 if (e instanceof LivingEntity living && HbmLivingProps.getDigamma(living) > 0.001) {
                     this.jammed = true;
-                    entries.clear();
+                    found.clear();
                     return;
                 }
 
                 for (Function<Scan, RadarEntry> converter : converters) {
                     RadarEntry entry = converter.apply(new Scan(e, this, params));
                     if (entry != null) {
-                        this.entries.add(entry);
+                        found.add(entry);
                         break;
                     }
                 }
@@ -618,15 +642,25 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
             if (!link.isEmpty() && link.getItem() == ModRadarUtilityItems.radar_linker.get()) {
                 BlockPos pos = ItemCoordinateBase.getPosition(link);
 
-                if (pos != null && level != null && level.getBlockEntity(pos) instanceof IRadarCommandReceiver rec
-                        && !(rec instanceof TileEntityTurretRadarCommandBase)) {
+                if (pos != null && level instanceof ServerLevel server) {
                     if (Tags.contains(data, "launchEntity")) {
-                        Entity entity = level.getEntity(Tags.getIntOr(data, "launchEntity", -1));
-                        if (entity != null && rec.sendCommandEntity(entity)) bleep(player);
+                        int entityId = Tags.getIntOr(data, "launchEntity", -1);
+                        Regions.onOwner(server, pos, () -> {
+                            if (server.getBlockEntity(pos) instanceof IRadarCommandReceiver rec
+                                    && !(rec instanceof TileEntityTurretRadarCommandBase)) {
+                                Entity entity = server.getEntity(entityId);
+                                if (entity != null && rec.sendCommandEntity(entity)) bleep(player);
+                            }
+                        });
                     } else if (Tags.contains(data, "launchPosX")) {
                         int x = Tags.getIntOr(data, "launchPosX", 0);
                         int z = Tags.getIntOr(data, "launchPosZ", 0);
-                        if (rec.sendCommandPosition(x, origin.getY(), z)) bleep(player);
+                        int y = origin.getY();
+                        Regions.onOwner(server, pos, () -> {
+                            if (server.getBlockEntity(pos) instanceof IRadarCommandReceiver rec
+                                    && !(rec instanceof TileEntityTurretRadarCommandBase)
+                                    && rec.sendCommandPosition(x, y, z)) bleep(player);
+                        });
                     }
                 }
             }
@@ -642,11 +676,13 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
             ItemStack link = inventory.getStackInSlot(i);
             if (link.isEmpty() || link.getItem() != ModRadarUtilityItems.radar_linker.get()) continue;
             BlockPos pos = ItemCoordinateBase.getPosition(link);
-            if (pos != null && level.isLoaded(pos)
-                    && level.getBlockEntity(pos) instanceof TileEntityTurretRadarCommandBase turret) {
-                Entity entity = level.getEntity(nearestEntry.entityID);
-                if (entity != null && entity.isAlive()) turret.sendCommandEntity(entity);
-            }
+            if (pos == null || !level.isLoaded(pos)) continue;
+            Regions.onOwner(level, pos, () -> {
+                if (level.getBlockEntity(pos) instanceof TileEntityTurretRadarCommandBase turret) {
+                    Entity entity = level.getEntity(nearestEntry.entityID);
+                    if (entity != null && entity.isAlive()) turret.sendCommandEntity(entity);
+                }
+            });
         }
     }
 
@@ -695,7 +731,40 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
      */
     public static final List<Function<Scan, RadarEntry>> converters = new ArrayList<>();
     public static final List<Class<?>> classes = new ArrayList<>();
-    public static final List<Entity> matchingEntities = new ArrayList<>();
+    /** Replaced wholesale each update; readers on region workers take one snapshot per iteration. */
+    public static volatile List<Entity> matchingEntities = new CopyOnWriteArrayList<>();
+
+    private static final long DEMAND_NANOS = 2_000_000_000L;
+    private static volatile long demandedAt = System.nanoTime() - 2 * DEMAND_NANOS;
+
+    /** The list every reader takes: the scan refreshes it only while somebody reads, so a reader MUST NOT cache the field. */
+    public static List<Entity> matching() {
+        demandedAt = System.nanoTime();
+        return matchingEntities;
+    }
+
+    /**
+     * For one-shot readers: a stale list is rescanned now, quiesced, instead of a tick later. On a region thread the
+     * first read after idle still sees the previous (dropped, empty) list.
+     */
+    public static List<Entity> matching(MinecraftServer server) {
+        boolean stale = !demanded(server);
+        List<Entity> list = matching();
+        if (stale && !Regions.onRegionThread()) {
+            Regions.quiesced(() -> updateSystem(server));
+            list = matchingEntities;
+        }
+        return list;
+    }
+
+    public static boolean demanded(MinecraftServer server) {
+        return System.nanoTime() - demandedAt < DEMAND_NANOS;
+    }
+
+    /** Unrefreshed entries go stale (removed, unloaded), so an unread list is dropped. */
+    public static void drop(MinecraftServer server) {
+        if (!matchingEntities.isEmpty()) matchingEntities = new CopyOnWriteArrayList<>();
+    }
     private static boolean classesRegistered;
     private static boolean convertersRegistered;
 
@@ -704,18 +773,19 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
      * radars can cheaply pick their own, since the number of detectable entities is comparatively low.
      */
     public static void updateSystem(MinecraftServer server) {
-        matchingEntities.clear();
+        List<Entity> found = new ArrayList<>();
 
         for (ServerLevel world : server.getAllLevels()) {
             for (Entity entity : world.getAllEntities()) {
                 for (Class<?> clazz : classes) {
                     if (clazz.isInstance(entity)) {
-                        matchingEntities.add(entity);
+                        found.add(entity);
                         break;
                     }
                 }
             }
         }
+        matchingEntities = new CopyOnWriteArrayList<>(found);
     }
 
     /** Registers a class that, if an entity inherits it, is picked up by the system. */

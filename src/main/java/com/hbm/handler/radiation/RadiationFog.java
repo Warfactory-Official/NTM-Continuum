@@ -1,8 +1,8 @@
 package com.hbm.handler.radiation;
 
+import com.hbm.uninos.NetInbox;
 import com.hbm.config.RadiationConfig;
 import com.hbm.particle.helper.HbmEffectNT;
-import dev.golem.core.platform.Lifecycle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +29,8 @@ public final class RadiationFog {
     public static int sent;
 
     public static void init() {
-        Lifecycle.onServerTick(RadiationFog::tick);
+        NetInbox.install();
+        NetInbox.exclusive(RadiationFog::tick, server -> timer + 1 >= 20, server -> timer++);
     }
 
     private static void tick(MinecraftServer server) {
