@@ -1,6 +1,7 @@
 package com.hbm.items.tool;
 
 import dev.golem.core.world.CompatItem;
+import dev.golem.core.world.Ingredients;
 import dev.golem.core.world.StackRemainder;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,17 +18,6 @@ public class ItemCraftingDegradation extends CompatItem implements StackRemainde
 
     @Override
     public ItemStack craftingRemainder(ItemStack consumed) {
-        return worn(consumed);
-    }
-
-    /** 1.7 {@code getContainerItem}: the tool one damage further, or nothing once that wears it past its durability. */
-    public static ItemStack worn(ItemStack consumed) {
-        ItemStack tool = consumed.copyWithCount(1);
-        if (!tool.isDamageableItem()) return tool;
-        int damage = tool.getDamageValue() + 1;
-        // 1.7 SlotCrafting.onPickupFromSlot destroys a container item damaged past its maximum.
-        if (damage > tool.getMaxDamage()) return ItemStack.EMPTY;
-        tool.setDamageValue(damage);
-        return tool;
+        return Ingredients.degraded(consumed);
     }
 }

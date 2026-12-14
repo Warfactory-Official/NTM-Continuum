@@ -1,7 +1,5 @@
 package com.hbm.tileentity.machine;
 
-import net.minecraft.server.level.ServerLevel;
-import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.IRelocatable;
 import com.hbm.uninos.PortNodes;
 import dev.golem.core.data.Tags;
@@ -14,12 +12,14 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePort.PortDef;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.golem.core.Ids;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;

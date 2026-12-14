@@ -75,8 +75,7 @@ public final class MultiblockPlacementHighlight {
             // hbm-space's highlight: the same wall/ceiling placement as BlockMultiblockCore.placement (V-175)
             layout = block.playerPlacement(landed, sideHit, player);
         } else {
-            // 1.7 always quartered 360 degrees here, even for a block that places on a finer yaw step
-            // (the large pylon's placementYawSpan); kept as it was.
+            // 1.7 always quarters 360 degrees here, even for a finer placementYawSpan (the large pylon)
             int quadrant = Mth.floor(block.placementYaw(player) * 4.0F / 360.0F + 0.5D) & 3;
             Direction facing = block.getDirModified(switch (quadrant) {
                 case 1 -> Direction.EAST;

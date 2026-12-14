@@ -8,13 +8,11 @@ import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 1.7 {@code ClientProxy.vanish}/{@code isVanished}: a living entity this client stops drawing for a while, two
- * seconds unless given, so a corpse disappears the moment its ashes, skeleton or giblets take its place. Kept by
- * entity id, as 1.7 kept it, so a vanish that arrives before its entity still applies once the entity is known.
+ * 1.7 {@code ClientProxy.vanish}: living entities this client stops drawing for a while, so a corpse goes as its
+ * remains appear. Kept by entity id, so a vanish that arrives before its entity still applies.
  */
 public final class VanishedEntities {
 
-    /** 1.7 {@code vanish(ent)}: two seconds. */
     public static final int DEFAULT_MILLIS = 2_000;
 
     private static final Int2LongOpenHashMap VANISHED = new Int2LongOpenHashMap();
@@ -34,7 +32,6 @@ public final class VanishedEntities {
         vanish(entityId, DEFAULT_MILLIS);
     }
 
-    /** 1.7 {@code vanish(ent, duration)}: hidden for {@code millis} from now, replacing an earlier window. */
     public static void vanish(int entityId, int millis) {
         VANISHED.put(entityId, System.currentTimeMillis() + millis);
     }

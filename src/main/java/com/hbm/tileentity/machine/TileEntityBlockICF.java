@@ -1,13 +1,12 @@
 package com.hbm.tileentity.machine;
 
-import net.minecraft.server.level.ServerLevel;
-import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.blocks.machine.BlockICF;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.IRelocatable;
 import com.hbm.tileentity.ModIcfBlockEntities;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.uninos.PortNodes;
 import dev.golem.core.Ids;
 import dev.golem.core.data.DataIn;
@@ -15,6 +14,7 @@ import dev.golem.core.data.DataOut;
 import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;

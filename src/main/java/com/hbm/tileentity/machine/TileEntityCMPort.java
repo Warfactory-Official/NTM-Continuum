@@ -1,6 +1,5 @@
 package com.hbm.tileentity.machine;
 
-import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.api.energymk2.IEnergyProviderMK2;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.fluidmk2.IFluidProviderMK2;
@@ -10,9 +9,9 @@ import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.ModCustomMachineBlockEntities;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.uninos.PortNodes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -53,14 +52,11 @@ public class TileEntityCMPort extends TileEntityLoadedBase
         return core;
     }
 
-    /**
-     * 1.7 {@code TileEntityProxyBase.getTE}: the controller at the cached position, if it is loaded and still there,
-     * and only while its structure holds with this port among its own (a retired port refuses).
-     */
+    /** 1.7 {@code TileEntityProxyBase.getTE}: the controller at the cached position, if loaded, still there and still listing this port. */
     public @Nullable TileEntityCustomMachine getCore() {
         if (core == null || level == null) return null;
         if (!level.hasChunk(core.getX() >> 4, core.getZ() >> 4)) return null;
-        return level.getBlockEntity(core) instanceof TileEntityCustomMachine machine && machine.structureOK
+        return level.getBlockEntity(core) instanceof TileEntityCustomMachine machine
                 && PortDef.covers(machine.ports, worldPosition) ? machine : null;
     }
 

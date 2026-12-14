@@ -22,7 +22,8 @@ import static dev.golem.core.dejson.Crafting.tag;
  * The 1.7 crafting-table recipes whose ingredients a plain vanilla ingredient cannot say: a filled fluid
  * container of any kind ({@code Fluids.X.getDict(amount)}, leaving the empty container), a metadata/NBT variant
  * (flattened into components), the water bottle ({@code Items.potionitem} meta 0, consumed whole since 1.7's
- * potion had no container item), and the {@code ContainerUpgradeCraftingHandler} crate upgrades that carry the old crate's contents into the new one.
+ * potion had no container item), and the {@code ContainerUpgradeCraftingHandler} crate upgrades that carry the
+ * old crate's contents into the new one.
  *
  * <p>Sources: {@code CraftingManager}, {@code ConsumableRecipes}, {@code PowderRecipes}, {@code WeaponRecipes}.
  * Not declared, with the reason: the patrol-drone express upgrades (no drone item in the port) and

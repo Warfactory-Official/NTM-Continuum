@@ -4,10 +4,8 @@ import com.hbm.entity.grenade.EntityGrenadeUniversal;
 import net.minecraft.resources.Identifier;
 
 /**
- * One universal grenade filling: its id, part item, colours, the shells it fits and its detonation. The 1.7
- * {@link ItemGrenadeFilling.EnumGrenadeFilling} constants are definitions; another mod registers its own immutable
- * singletons through {@link GrenadeFillings#register}, with a part item that is an {@link ItemGrenadeFilling} of
- * that definition so the grenade assembly accepts it.
+ * One universal grenade filling. Another mod registers singletons through {@link GrenadeFillings#REGISTRY}, each with
+ * a part item that is an {@link ItemGrenadeFilling} of that definition, or the grenade assembly refuses it.
  */
 public interface GrenadeFillingDefinition {
 

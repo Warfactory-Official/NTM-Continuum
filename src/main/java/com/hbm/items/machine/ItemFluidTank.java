@@ -38,7 +38,7 @@ public class ItemFluidTank extends CompatItem implements IFillableItem, StackRem
         this.base = base;
     }
 
-    /** 1.7 {@code fluid_tank_full.setContainerItem(fluid_tank_empty)}: a filled container crafts back to the empty one. */
+    /** 1.7 {@code setContainerItem(fluid_tank_empty)}: a filled tank crafts back to the empty one. */
     @Override
     public ItemStack craftingRemainder(ItemStack consumed) {
         return getType(consumed) == Fluids.NONE ? ItemStack.EMPTY : new ItemStack(this);

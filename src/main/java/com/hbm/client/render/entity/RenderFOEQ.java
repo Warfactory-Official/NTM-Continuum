@@ -2,7 +2,6 @@ package com.hbm.client.render.entity;
 
 import com.hbm.entity.projectile.EntityBurningFOEQ;
 import com.hbm.main.ResourceManager;
-import com.hbm.util.GameTime;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.golem.core.render.CameraInfo;
@@ -48,8 +47,8 @@ public class RenderFOEQ extends CompatEntityRenderer<EntityBurningFOEQ, RenderFO
     public void extract(EntityBurningFOEQ entity, State state, float partialTicks) {
         state.yaw = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTicks, entity.renderPitchO, entity.renderPitch);
-        // 1.7 seeded from the system clock, so the flames keep flickering under /tick freeze
-        state.seed = GameTime.millis() / 50L;
+        // 1.7 seeds from the wall clock, so the flames flicker under /tick freeze
+        state.seed = System.currentTimeMillis() / 50L;
     }
 
     @Override

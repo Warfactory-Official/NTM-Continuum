@@ -99,16 +99,12 @@ public final class Fix7GlyphidGameTests {
         helper.succeed();
     }
 
-    /**
-     * MeleeAttackGoal swings before doHurtTarget; the 1.7 swing guard must still let that hit land. The target is
-     * pinned: GlyphidTargetGoal re-targets the nearest player within 16 blocks, which can be a neighbouring test's
-     * mock player.
-     */
+    /** MeleeAttackGoal swings before doHurtTarget; the 1.7 swing guard must still let that hit land. */
     public static void melee(GameTestHelper helper) {
         Mob pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(1, 2, 3));
         EntityGlyphid bug = helper.spawn(ModNtmEntities.GLYPHID.get(), new BlockPos(1, 2, 1));
         bug.setTarget(pig);
-        helper.onEachTick(() -> bug.setTarget(pig));
+        helper.onEachTick(() -> bug.setTarget(pig)); // GlyphidTargetGoal could take a neighbouring test's player
         helper.succeedWhen(() -> helper.assertTrue(pig.getLastHurtByMob() == bug,
                 "the grunt has not hurt its target, last hurt by " + pig.getLastHurtByMob()));
     }

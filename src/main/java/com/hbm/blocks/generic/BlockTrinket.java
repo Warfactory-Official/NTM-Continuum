@@ -37,11 +37,8 @@ import java.util.List;
  * figure on a sixteen-way facing (the 1.7 metadata, {@code floor((yaw + 180) * 16 / 360 + 0.5) & 15}), whose
  * type sits in the block entity and comes from the placing stack's damage.
  *
- * <p>1.7 dropped nothing through the normal path ({@code getItemDropped} null) and spawned the typed item by
- * hand in {@code onBlockHarvested} for a non-creative player only - so an explosion or a creative break gives
- * nothing, and any tool (or none) gives the figure back. {@link #getDrops} reports that figure for a player's break;
- * the break itself spawns it the 1.7 way ({@link #onPlayerWillDestroy}) while block drops are on. Once it has, the
- * block entity's drops are empty, so a tool that rolls them after the break gets no second figure.
+ * <p>1.7 spawned the typed item at rest in {@code onBlockHarvested}, for a non-creative player only, as
+ * {@link #onPlayerWillDestroy} does; {@link #getDrops} names it for a player's break until it has spawned.
  */
 public abstract class BlockTrinket extends CompatBlock implements TickingBlock {
 

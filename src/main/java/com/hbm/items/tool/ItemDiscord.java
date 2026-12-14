@@ -65,10 +65,7 @@ public class ItemDiscord extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    /**
-     * 1.7 {@code Library.rayTrace(player, 100, 1)}, whose {@code returnLastUncollidableBlock} turns an all-air ray
-     * into the face through which it enters its final cell; null only when the ray misses that cell's box.
-     */
+    /** 1.7 {@code Library.rayTrace(player, 100, 1)}; null only when the ray misses its last cell's box. */
     private static @Nullable BlockHitResult target(Player player) {
         HitResult hit = player.pick(100, 1.0F, false);
         if (hit.getType() == HitResult.Type.BLOCK) return (BlockHitResult) hit;

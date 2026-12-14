@@ -9,11 +9,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Client-side hold for {@link BlockEntitySyncPayload}s that arrive before their block entity: a payload published in
- * the tick a block is placed, or to a player whose chunk is still queued, overtakes the block update or chunk that
- * creates the block entity. The sender skips an unchanged payload afterwards, so a dropped one would leave the client
- * without that state until it changes again; the block entity takes the held payload when it is created instead.
- * Only a block entity of the writer's type takes it; entries the client never builds that block entity for expire.
+ * Holds {@link BlockEntitySyncPayload}s that overtake their block entity on the client. The sender skips unchanged
+ * payloads, so a dropped one would be lost until the state changes.
  */
 public final class PendingBlockEntitySync {
 

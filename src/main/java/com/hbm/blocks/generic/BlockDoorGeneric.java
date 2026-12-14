@@ -66,10 +66,7 @@ public class BlockDoorGeneric extends BlockMultiblockMachine implements IBomb, I
         return sealsRadiation;
     }
 
-    /**
-     * A cell stops sealing once the opening door clears it. A core that an open range covers stops as soon as the door
-     * leaves {@link TileEntityDoorGeneric#STATE_CLOSED}; any other core always seals.
-     */
+    /** A cell seals until the door clears it; a core inside an open range seals only while the door is closed. */
     @Override
     public boolean isRadResistant(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);

@@ -1,6 +1,5 @@
 package com.hbm.blocks.multiblock;
 
-import dev.golem.core.world.Capabilities;
 import com.hbm.capability.CapRole;
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
@@ -10,6 +9,7 @@ import com.hbm.lib.ForgeDirection;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import dev.golem.core.gui.Menus;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Capabilities;
 import dev.golem.core.world.CompatBlock;
 import dev.golem.core.world.DamageEvents;
 import dev.golem.core.world.ItemStacks;
@@ -606,7 +606,6 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
         return core;
     }
 
-    /** The {@link #placement} {@code player} makes, through {@link #placementYaw} and {@link #placementCore}. */
     public final Placement playerPlacement(BlockPos pos, Direction face, Player player) {
         Placement placement = placement(pos, face, placementYaw(player));
         return new Placement(placementCore(placement.core(), placement.facing(), player), placement.facing(),

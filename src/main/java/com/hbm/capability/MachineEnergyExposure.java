@@ -94,8 +94,13 @@ public final class MachineEnergyExposure implements EnergySource {
 
     /** Whether pos holds or fronts one of our energy machines: HBM's own net and pushes never treat it as foreign. */
     public static boolean isMachine(ServerLevel level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof IEnergyHandlerMK2
-                || MachineCore.at(level, pos, level.getBlockState(pos)) instanceof IEnergyHandlerMK2;
+        return ownerAt(level, pos) instanceof IEnergyHandlerMK2;
+    }
+
+    /** The energy block entity at pos, or else the core of the cell there. */
+    private static @Nullable BlockEntity ownerAt(ServerLevel level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        return be instanceof IEnergyHandlerMK2 ? be : MachineCore.at(level, pos, level.getBlockState(pos));
     }
 
     private static @Nullable IEnergyHandlerMK2 at(ServerLevel level, BlockPos pos, Direction side, CapRole role) {
@@ -103,7 +108,7 @@ public final class MachineEnergyExposure implements EnergySource {
         var handler = machineAt(level, pos, side, role);
         if (handler == null) return null;
         // a port block (custom machine) stages into the machine it fronts
-        handler = (IEnergyHandlerMK2) staged(handler);
+        handler = staged(handler);
         // a relay without a buffer (the charger) can only take; a bufferless source (creative generator) stays closed
         if (!handler.ownsEnergyBuffer()) return role == CapRole.POWER_IN && handler instanceof IEnergyReceiverMK2 ? handler : null;
         // a buffer outside its own capacity cannot be staged
@@ -112,26 +117,21 @@ public final class MachineEnergyExposure implements EnergySource {
     }
 
     /** The machine {@code handler} stands for: a port block fronting a buffered machine stages into that machine. */
-    private static @Nullable Object staged(@Nullable Object handler) {
-        return handler instanceof PortNodes.Delegate delegate && delegate.portOwner() instanceof IEnergyHandlerMK2 owner
-                && owner.ownsEnergyBuffer() ? owner : handler;
+    private static @Nullable IEnergyHandlerMK2 staged(@Nullable Object handler) {
+        if (handler instanceof PortNodes.Delegate delegate && delegate.portOwner() instanceof IEnergyHandlerMK2 owner
+                && owner.ownsEnergyBuffer()) return owner;
+        return handler instanceof IEnergyHandlerMK2 machine ? machine : null;
     }
 
-    /**
-     * Whether {@code pos} through {@code side} still leads to {@code machine}, whatever its role gates say now: the
-     * block entity there or the core of its cell, or what an HBM cable would find at that face.
-     */
+    /** Whether pos through side still leads to machine (its owner, or what a cable finds there), whatever the role gates say. */
     private static boolean leadsTo(ServerLevel level, BlockPos pos, Direction side, IEnergyHandlerMK2 machine) {
         if (!resident(level, pos)) return false;
-        Object owner = level.getBlockEntity(pos) instanceof IEnergyHandlerMK2 own ? own
-                : MachineCore.at(level, pos, level.getBlockState(pos));
-        return staged(owner) == machine || staged(PowerNetwork.handlerAtFace(level, pos, side)) == machine;
+        return staged(ownerAt(level, pos)) == machine || staged(PowerNetwork.handlerAtFace(level, pos, side)) == machine;
     }
 
     /** A ported machine answers at its power ports in their role, any other where an HBM cable connects. */
     private static @Nullable IEnergyHandlerMK2 machineAt(ServerLevel level, BlockPos pos, Direction side, CapRole role) {
-        var owner = level.getBlockEntity(pos) instanceof IEnergyHandlerMK2 own ? (BlockEntity) own
-                : MachineCore.at(level, pos, level.getBlockState(pos));
+        var owner = ownerAt(level, pos);
         boolean receive = role == CapRole.POWER_IN;
         if (owner instanceof IEnergyHandlerMK2 machine && PortNodes.isPorted(level, machine, true)) {
             if (receive ? !(machine instanceof IEnergyReceiverMK2) : !(machine instanceof IEnergyProviderMK2)) return null;

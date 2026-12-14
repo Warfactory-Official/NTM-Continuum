@@ -1,6 +1,5 @@
 package com.hbm.blocks.machine;
 
-import java.util.Arrays;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
 import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
@@ -21,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Arrays;
 
 /** The 3x1x3 Arc Welder multiblock and its ten external power/fluid port cells. */
 public class MachineArcWelder extends BlockMultiblockMachine
