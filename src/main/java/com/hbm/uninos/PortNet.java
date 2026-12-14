@@ -23,6 +23,11 @@ public final class PortNet<D> {
     public long tracker;
     /** The fluid round's gather scratch for a net of ports only; a net with ducts keeps it on its first duct net. */
     public @Nullable Object fluidGather;
+    /**
+     * One slot for the owning subsystem's state derived from this net; never read here. A rejoin builds new port nets,
+     * so a surviving value is current by construction.
+     */
+    public @Nullable Object attachment;
 
     PortNet(INetworkProvider type) {
         this.type = type;
