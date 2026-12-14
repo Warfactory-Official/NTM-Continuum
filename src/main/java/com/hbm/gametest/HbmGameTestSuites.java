@@ -66,6 +66,7 @@ public final class HbmGameTestSuites {
             list.add(Gh278GameTests.TESTS);
             list.add(Gh283GameTests.TESTS);
             list.add(AddonLinkGraphGameTests.TESTS);
+            list.add(GunTimerGameTests.TESTS);
             list.add(Gh266GameTests.TESTS);
             list.add(Gh267GameTests.TESTS);
             list.add(Gh268GameTests.TESTS);
@@ -226,6 +227,7 @@ public final class HbmGameTestSuites {
         Gh278GameTests.init();
         Gh283GameTests.init();
         AddonLinkGraphGameTests.init();
+        GunTimerGameTests.init();
         Gh266GameTests.init();
         Gh267GameTests.init();
         Gh268GameTests.init();

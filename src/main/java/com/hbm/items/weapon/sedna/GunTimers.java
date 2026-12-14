@@ -2,19 +2,19 @@ package com.hbm.items.weapon.sedna;
 
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.weapon.sedna.impl.ItemGunNI4NI;
+import dev.golem.core.world.StackScratch;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A gun's per-tick counters, held on the stack object itself ({@link GunTickState}) instead of its components: the
- * animation clock always, the state timer while the gun is held, and the NI4NI coin charge. Writing them to
- * {@link ModDataComponents#GUN_STATE} every tick changed the stack every tick, which resynced its inventory slot and
- * bumped every open menu's state id. Copies of the stack carry independent counters (a menu pickup copies even a
- * one-item stack); persistent serialization stores a projection of them ({@link #forSave}), while network
- * synchronization reads the unchanged components. Mutation follows the stack's owning thread.
+ * A gun's per-tick counters, held as Core {@link StackScratch} instead of {@link ModDataComponents#GUN_STATE}: writing
+ * them every tick resynced the slot and bumped every open menu's state id. Saves store their projection
+ * ({@link #forSave}). Mutation follows the stack's owning thread.
  */
 public final class GunTimers {
+
+    private static final StackScratch.Key<GunTimers> KEY = StackScratch.key(GunTimers::copy, GunTimers::forSave);
 
     private int timer;
     private int animTimer;
@@ -38,10 +38,8 @@ public final class GunTimers {
         return new GunTimers(this);
     }
 
-    /** {@code stack}, or a copy whose components carry its current counters, for persistent serialization. */
-    public static ItemStack forSave(ItemStack stack) {
-        GunTimers timers = of(stack);
-        if (timers == null) return stack;
+    /** A copy of {@code stack} whose components carry {@code timers}. */
+    private static ItemStack forSave(ItemStack stack, GunTimers timers) {
         ItemStack copy = stack.copy();
         CompoundTag state = ModDataComponents.GUN_STATE.getOr(stack, new CompoundTag()).copy();
         for (int i = 0; i < timers.configurations(); i++) {
@@ -62,7 +60,7 @@ public final class GunTimers {
     }
 
     public static @Nullable GunTimers of(ItemStack stack) {
-        return ((GunTickState) (Object) stack).hbm$gunTimers();
+        return StackScratch.get(stack, KEY);
     }
 
     /** The stack's counters, seeded from its components the first time. */
@@ -76,7 +74,7 @@ public final class GunTimers {
             open.setAnimTimer(i, ItemGunBaseNT.getValueInt(stack, ItemGunBaseNT.KEY_ANIMTIMER + i));
         }
         if (gun instanceof ItemGunNI4NI) open.coinCharge = ItemGunBaseNT.getValueInt(stack, ItemGunNI4NI.KEY_COIN_CHARGE);
-        ((GunTickState) (Object) stack).hbm$setGunTimers(open);
+        StackScratch.set(stack, KEY, open);
         return open;
     }
 
