@@ -116,7 +116,7 @@ public final class BeamPronter {
         float lastX = 0F, lastY = 0F, lastZ = 0F;
         float radius = layers <= 0 ? 0F : thickness / layers;
         for (int i = 0; i <= segments; i++) {
-            float[] offset = waveOffset(wave, size, start, i, random);
+            float[] offset = waveOffset(wave, size, start, i, segments, random);
             float x = offset[0];
             float y = segmentLength * i;
             float z = offset[1];
@@ -141,7 +141,7 @@ public final class BeamPronter {
         Random random = new Random(start);
         float lastX = 0F, lastY = 0F, lastZ = 0F;
         for (int i = 0; i <= segments; i++) {
-            float[] offset = waveOffset(wave, size, start, i, random);
+            float[] offset = waveOffset(wave, size, start, i, segments, random);
             float x = offset[0];
             float y = segmentLength * i;
             float z = offset[1];
@@ -153,16 +153,19 @@ public final class BeamPronter {
         segmentPrism(pose, buffer, innerColor, 0F, 0F, 0F, 0F, segmentLength * segments, 0F, 0.01F, 1F);
     }
 
-    private static float[] waveOffset(EnumWaveType wave, float size, int start, int segment, Random random) {
-        if (wave == EnumWaveType.SPIRAL) {
-            double angle = Math.toRadians(start + 45F * segment);
-            return new float[]{(float) (Math.cos(angle) * size), (float) (-Math.sin(angle) * size)};
-        }
-        if (wave == EnumWaveType.RANDOM) {
-            double angle = (random.nextFloat() + random.nextFloat()) * Math.PI * 2D;
-            return new float[]{(float) (Math.cos(angle) * size), (float) (-Math.sin(angle) * size)};
-        }
-        return new float[]{0F, 0F};
+    /**
+     * Point {@code segment}'s offset from the beam's axis. Deliberate divergence from 1.7 {@code BeamPronter.prontBeam},
+     * which offset every point including both ends, so a RANDOM or SPIRAL beam left its origin and missed its target by
+     * {@code size} in a random or rotating direction: here both ends stay on the axis. Do not restore 1.7's ends.
+     */
+    private static float[] waveOffset(EnumWaveType wave, float size, int start, int segment, int segments,
+                                      Random random) {
+        if (wave == EnumWaveType.STRAIGHT) return new float[]{0F, 0F};
+        // RANDOM draws its angle at the ends as well, so a seed still gives 1.7's points in between.
+        double angle = wave == EnumWaveType.SPIRAL ? Math.toRadians(start + 45F * segment)
+                : (random.nextFloat() + random.nextFloat()) * Math.PI * 2D;
+        if (segment == 0 || segment == segments) return new float[]{0F, 0F};
+        return new float[]{(float) (Math.cos(angle) * size), (float) (-Math.sin(angle) * size)};
     }
 
     private static void segmentPrism(PoseStack.Pose pose, VertexConsumer buffer, int color,
