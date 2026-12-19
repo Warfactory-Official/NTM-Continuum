@@ -519,8 +519,6 @@ apply(from = rootProject.file("../Golem-Core/gradle/mod/legacy-assets.gradle.kts
 // HBM's own item-model resource checks; after legacy-assets, whose parentModelOf export they read.
 apply(from = rootProject.file("gradle/asset-checks.gradle.kts"))
 apply(from = rootProject.file("../Golem-Core/gradle/mod/dejson.gradle.kts"))
-// HBM's machine recipe tables, generated from src/recipes on 26.1 NeoForge (build.neoforge.gradle.kts); see the script.
-apply(from = rootProject.file("../Golem-Core/gradle/mod/generated-data.gradle.kts"))
 
 apply(from = rootProject.file("../Golem-Core/gradle/mod/mixin-validation.gradle.kts"))
 
@@ -565,77 +563,6 @@ tasks.matching { it.name == "runGameTestServer" }.configureEach {
     doFirst { delete(layout.projectDirectory.dir("runs/gametest/world")) }
 }
 
-// Machine recipe tables, written in Java (src/recipes: one transliteration of 1.7's registerDefaults() per table, listed in
-// com.hbm.recipes.HbmDataSources) and generated into datapack files on this node only, by Golem Core's DataGenerator in
-// a headless server run: the rows are the runtime row types, written with the tables' own codecs, which need a started
-// server. Every node's processResources depends on the run and packs its output (../Golem-Core/gradle/mod/generated-data
-// .gradle.kts), so nothing is ever run by hand; Gradle reruns it only when its classpath (src/recipes, HBM, Golem Core) or
-// resources changed. src/recipes is not shipped.
-if (project.name == "26.1-neoforge") {
-    val main = sourceSets["main"]
-    val generatedDataRoot = rootProject.layout.buildDirectory.dir("generated/data")
-    val recipes = sourceSets.create("recipes") {
-        java.setSrcDirs(listOf(rootProject.file("src/recipes/java")))
-        resources.setSrcDirs(listOf<File>())
-        compileClasspath += main.compileClasspath + main.output.classesDirs
-    }
-    configurations["recipesRuntimeClasspath"].extendsFrom(configurations.runtimeClasspath.get())
-    // One mod group for the run: HBM's classes and resources plus the table sources. The resources are what processResources
-    // packs (the mod's source folders and Dejson's output), templated the same way, but not processResources itself,
-    // whose output includes the generated tables and would make the run depend on its own product.
-    recipes.output.dir(mapOf("builtBy" to tasks.named("compileJava")), main.java.destinationDirectory)
-    tasks.named<ProcessResources>("processRecipesResources") {
-        dependsOn(tasks.named("stonecutterGenerate"), tasks.named("dejsonGenerate"))
-        from(provider { main.resources.srcDirs })
-        from(layout.buildDirectory.dir("generated/dejson"))
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        expandModResources()
-    }
-    recipes.runtimeClasspath = recipes.output + configurations["recipesRuntimeClasspath"]
-
-    neoForge {
-        mods { register("hbmRecipes") { sourceSet(recipes) } }
-        runs {
-            // The generator's mod group repeats HBM's classes and resources without the generated tables: every other
-            // run loads HBM's own group only, or it would hold two copies of the mod and could pick the one without them.
-            matching { it.name != "generateData" }.configureEach { loadedMods.set(setOf(mods.getByName(modId))) }
-            // The headless GameTest server, as runGenerateIds: the rows hold item stacks, and 26.1 binds item components
-            // only once a server has loaded its registries (a data run never does). Golem Core's DataGenerator writes
-            // when the server has started and halts it before any test runs.
-            register("generateData") {
-                type = "gameTestServer"
-                sourceSet = recipes
-                loadedMods.set(setOf(mods.getByName("hbmRecipes")))
-                gameDirectory = file("runs/generatedata")
-                ideName = "NeoForge Generate Data ($mcVersion)"
-                systemProperty("golem.data.output", generatedDataRoot.get().asFile.absolutePath)
-                systemProperty("golem.data.sources", "com.hbm.recipes.HbmDataSources,com.hbm.recipes.MinecraftDataSources")
-                systemProperty("golem.gametest.filter", "^$")
-            }
-        }
-    }
-
-    tasks.named<JavaExec>("runGenerateData") {
-        group = "build"
-        description = "Generates the machine recipe tables from src/recipes into build/generated/data."
-        inputs.files(recipes.output.classesDirs, main.output.classesDirs).withNormalizer(ClasspathNormalizer::class.java)
-        outputs.dir(generatedDataRoot)
-        outputs.cacheIf { false }
-        // The halted server's exit code means nothing; the manifest is written last, only once every row was encoded.
-        isIgnoreExitValue = true
-        val manifest = generatedDataRoot.map { it.file("manifest.txt") }
-        // A fresh world every run: the run stops without saving, and never needs one that existed before.
-        doFirst {
-            delete(manifest)
-            delete(layout.projectDirectory.dir("runs/generatedata/world"))
-        }
-        doLast {
-            check(manifest.get().asFile.isFile) {
-                "$path wrote no ${manifest.get().asFile.name}: the generator never finished. Read the run's output above."
-            }
-        }
-    }
-}
 
 // KubeJS dev scripts (`-Pkubejs.run=true`): harness/kubejs (startup_scripts, server_scripts, client_scripts) is copied
 // into each run's kubejs folder (runs/harness too: the harness clients' game folder). A copy, not a sync: KubeJS writes its own config and exports beside the scripts.
