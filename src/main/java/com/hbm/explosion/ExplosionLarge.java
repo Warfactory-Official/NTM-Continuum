@@ -1,28 +1,17 @@
 package com.hbm.explosion;
 
 import dev.golem.core.world.Protection;
-import com.hbm.entity.projectile.EntityShrapnel;
 import com.hbm.api.event.HbmEvents;
 import dev.golem.core.world.Explosions;
-import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.particle.helper.HbmEffectNT;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
-import com.hbm.config.CompatibilityConfig;
-import com.hbm.entity.logic.EntityNukeExplosionMK5;
-import com.hbm.entity.ModEntities;
-import com.hbm.entity.projectile.EntityRubble;
-import com.hbm.util.ContaminationUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -154,106 +143,21 @@ public final class ExplosionLarge {
         HbmEffectNT.Smoke_Shock.send(world, x, y + 0.5, z, data);
     }
 
-    /** Spawns the legacy stone fragments used by dirty blasts. */
     public static void spawnRubble(Level world, double x, double y, double z, int count) {
-        if (count <= 0) return;
-        var random = world.getRandom();
-        for (int i = 0; i < count; i++) {
-            EntityRubble rubble = new EntityRubble(ModEntities.RUBBLE.get(), world);
-            rubble.setPos(x, y, z);
-            double motionY = 0.75D * (1 + (count + random.nextInt(count * 5)) / 25);
-            double motionX = random.nextGaussian() * 0.75D * (1 + count / 50);
-            double motionZ = random.nextGaussian() * 0.75D * (1 + count / 50);
-            rubble.setDeltaMovement(motionX, motionY, motionZ);
-            rubble.setBlockState(Blocks.STONE.defaultBlockState());
-            world.addFreshEntity(rubble);
-        }
     }
 
-    /** Spawns the old upward shrapnel burst. */
     public static void spawnShrapnels(Level world, double x, double y, double z, int count) {
-        if (count <= 0) return;
-        var random = world.getRandom();
-        for (int i = 0; i < count; i++) {
-            EntityShrapnel shrapnel =
-                    new EntityShrapnel(ModEntities.SHRAPNEL.get(), world);
-            shrapnel.setPos(x, y, z);
-            double motionY = ((random.nextFloat() * 0.5D) + 0.5D)
-                    * (1 + count / (15 + random.nextInt(21))) + random.nextFloat() / 50D * count;
-            double motionX = random.nextGaussian() * (1 + count / 50);
-            double motionZ = random.nextGaussian() * (1 + count / 50);
-            shrapnel.setDeltaMovement(motionX, motionY, motionZ);
-            shrapnel.setTrail(random.nextInt(3) == 0);
-            world.addFreshEntity(shrapnel);
-        }
     }
 
-    /** Spawns the old motion-inherited shrapnel shower. */
     public static void spawnShrapnelShower(Level world, double x, double y, double z,
                                            double motionX, double motionY, double motionZ, int count, double deviation) {
-        var random = world.getRandom();
-        for (int i = 0; i < count; i++) {
-            EntityShrapnel shrapnel =
-                    new EntityShrapnel(ModEntities.SHRAPNEL.get(), world);
-            shrapnel.setPos(x, y, z);
-            shrapnel.setDeltaMovement(motionX + random.nextGaussian() * deviation,
-                    motionY + random.nextGaussian() * deviation,
-                    motionZ + random.nextGaussian() * deviation);
-            shrapnel.setTrail(random.nextInt(3) == 0);
-            world.addFreshEntity(shrapnel);
-        }
     }
 
-    /** Tears out the old jolt rays and launches block rubble toward their source. */
     public static void jolt(Level world, @Nullable Entity detonator, double x, double y, double z,
                             double strength, int count, double vel) {
-        if (!CompatibilityConfig.isWarDim(world)) return;
-        var random = world.getRandom();
-        Protection.Gate gate = Protection.gate(world, Protection.Source.of(detonator), Protection.Cause.EXPLOSION);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int j = 0; j < count; j++) {
-            double phi = random.nextDouble() * (Math.PI * 2D);
-            double cosTheta = random.nextDouble() * 2D - 1D;
-            double theta = Math.acos(cosTheta);
-            double vx = Math.sin(theta) * Math.cos(phi);
-            double vy = Math.sin(theta) * Math.sin(phi);
-            double vz = Math.cos(theta);
-            for (int i = 0; i < strength; i++) {
-                double x0 = x + vx * i, y0 = y + vy * i, z0 = z + vz * i;
-                pos.set((int) x0, (int) y0, (int) z0);
-                if (world.isClientSide()) continue;
-                if (!gate.mayAlter(pos)) break;
-                BlockState state = world.getBlockState(pos);
-                if (!state.getFluidState().isEmpty()) world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                if (state.isAir() || state.getBlock().getExplosionResistance() > 70F) continue;
-                EntityRubble rubble =
-                        new EntityRubble(ModEntities.RUBBLE.get(), world);
-                rubble.setPos(x0 + 0.5D, y0 + 0.5D, z0 + 0.5D);
-                rubble.setBlockState(state);
-                Vec3 pull = new Vec3(x - rubble.getX(), y - rubble.getY(), z - rubble.getZ()).normalize();
-                rubble.setDeltaMovement(pull.scale(vel));
-                world.addFreshEntity(rubble);
-                world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                break;
-            }
-        }
     }
 
-    /** The old short shrapnel tracer variant. */
     public static void spawnTracers(Level world, double x, double y, double z, int count) {
-        var random = world.getRandom();
-        for (int i = 0; i < count; i++) {
-            EntityShrapnel shrapnel =
-                    new EntityShrapnel(ModEntities.SHRAPNEL.get(), world);
-            shrapnel.setPos(x, y, z);
-            double motionY = ((random.nextFloat() * 0.5D) + 0.5D)
-                    * (1 + count / (15 + random.nextInt(21))) + random.nextFloat() / 50D * count * 0.25D;
-            double motionX = random.nextGaussian() * (1 + count / 50) * 0.25D;
-            double motionZ = random.nextGaussian() * (1 + count / 50) * 0.25D;
-            shrapnel.setDeltaMovement(motionX, motionY, motionZ);
-            shrapnel.setTrail(true);
-            world.addFreshEntity(shrapnel);
-        }
     }
 
     // ntm-next entity port (merge_explosion_helpers.py)
@@ -298,44 +202,7 @@ public final class ExplosionLarge {
         }
     }
 
-/**
-     * Uniform-sphere-sampled rays that yank the first low-resistance block on each ray into a flying EntityRubble.
-     */
     public static void jolt(Level level, Protection.Source source, double x, double y, double z, double strength,
                             int count, double vel) {
-        RandomSource rand = level.getRandom();
-        Protection.Gate gate = Protection.gate(level, source, Protection.Cause.EXPLOSION);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int n = 0; n < count; n++) {
-            double phi = rand.nextDouble() * Math.PI * 2;
-            double cosTheta = rand.nextDouble() * 2 - 1;
-            double sinTheta = Math.sqrt(1 - cosTheta * cosTheta);
-            double dx = sinTheta * Math.cos(phi);
-            double dy = cosTheta;
-            double dz = sinTheta * Math.sin(phi);
-            for (int i = 0; i < strength; i++) {
-                // 1.7 :224 casts with (int): truncation toward zero, not floor
-                int bx = (int) (x + dx * i);
-                int by = (int) (y + dy * i);
-                int bz = (int) (z + dz * i);
-                pos.set(bx, by, bz);
-                if (!gate.mayAlter(pos)) break;
-                BlockState state = level.getBlockState(pos);
-                if (state.liquid()) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                    continue;
-                }
-                if (state.isAir()) continue;
-                if (state.getBlock().getExplosionResistance() > 70F) continue;
-                EntityRubble rubble = new EntityRubble(level, bx + 0.5, by + 0.5, bz + 0.5);
-                rubble.setBlockState(state);
-                // 1.7 :240 discards Vec3.normalize()'s return value, so the velocity scales with the ray length
-                Vec3 back = new Vec3(x - (bx + 0.5), y - (by + 0.5), z - (bz + 0.5)).scale(vel);
-                rubble.setDeltaMovement(back);
-                level.addFreshEntity(rubble);
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                break;
-            }
-        }
     }
 }

@@ -3,24 +3,15 @@ package com.hbm.handler;
 import org.jspecify.annotations.Nullable;
 import dev.golem.core.world.Explosions;
 import com.hbm.Constants;
-import com.hbm.advancement.HbmCriteria;
 import com.hbm.api.data.RadiationDataMaps;
 import com.hbm.api.data.RadiationDataMaps.BiomeRadiation;
 import com.hbm.api.data.RadiationDataMaps.Transformation;
 import com.hbm.api.environment.Environment;
-import com.hbm.config.ServerConfig;
 import com.hbm.config.WorldConfig;
-import com.hbm.handler.pollution.PollutionHandler;
-import com.hbm.handler.pollution.PollutionType;
 import com.hbm.handler.radiation.ChunkRadiationManager;
-import com.hbm.items.ModArmorSetBItems;
-import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.particle.helper.FlameCreator;
 import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.particle.helper.LivingEffects;
-import com.hbm.potion.ModEffects;
-import com.hbm.tileentity.machine.TileEntityMachineRadiolysis;
-import com.hbm.util.ArmorRegistry;
 import com.hbm.world.biome.ModBiomes;
 import dev.golem.core.Ids;
 import dev.golem.core.registry.Entities;
@@ -40,21 +31,13 @@ import com.hbm.config.RadiationConfig;
 import com.hbm.entity.EntityHbmProps;
 import com.hbm.entity.EntityHbmProps.ContaminationEffect;
 import com.hbm.hazard.HazardSystem;
-import com.hbm.items.armor.ArmorFSB;
-import com.hbm.items.armor.JetpackBase;
-import com.hbm.items.armor.ArmorDNT;
-import com.hbm.items.armor.JetpackGlider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import com.hbm.lib.ModDamageSources;
 import com.hbm.packet.EntityPropsSyncPayload;
 import dev.golem.core.net.GolemNetwork;
@@ -109,17 +92,9 @@ public class EntityEffectHandler {
 
     public static void onUpdate(LivingEntity entity) {
 
-        // 1.7 ran the armor-module loop in the same living update, just before EntityEffectHandler.
-        ArmorModEvents.onLivingUpdate(entity);
-
         // Placed first to prevent picking up transient radiation from the handlers below.
         boolean skipDose = skipDose(entity);
         if (!skipDose) handleRadiationEffect(entity);
-
-        // Full-set armour. Runs on both sides because the footstep sound is client-side and the charge
-        // drain is server-side; this is the port's stand-in for 1.12's PlayerTickEvent + onArmorTick.
-        if (entity instanceof Player player) handleArmor(player);
-        else if (GeneralConfig.mobSetBonuses && !entity.level().isClientSide()) ArmorFSB.handleMobTick(entity);
 
         if (entity.level().isClientSide() && entity instanceof Player player && player.isLocalPlayer()) {
             craterAura(player);
@@ -141,8 +116,6 @@ public class EntityEffectHandler {
 
             craterBiomeRadiation(entity);
 
-            // hbm-space ran handleOxy and handleCorrosion here, after the biome radiation: addons that give entities an
-            // atmosphere to breathe listen on com.hbm.api.environment.Environment.LIVING_TICK
             Environment.livingTick(entity);
 
             HazardSystem.tickEntity(entity);
@@ -154,9 +127,7 @@ public class EntityEffectHandler {
                 handleDigamma(entity);
                 handleLungDisease(entity);
             }
-            handleContagion(entity);
             handleOil(entity);
-            handlePollution(entity);
             handleFire(entity);
 
             if (entity instanceof ServerPlayer player && entity.tickCount % SYNC_INTERVAL == 0) {
@@ -164,47 +135,6 @@ public class EntityEffectHandler {
             }
         }
     }
-
-    /**
-     * The full-set-bonus tick: the chestplate's effects and footsteps, then each worn piece's own tick
-     * (a powered suit's idle drain, an unpowered one's geiger click).
-     *
-     * <p>1.12.2 split this across {@code TickEvent.PlayerTickEvent} (the set bonus) and
-     * {@code Item.onArmorTick} (per piece). Neither has a cross-loader equivalent here, since 26.1's
-     * {@code inventoryTick} is server-only, so both ride the {@code MixinLivingEntity} tick, which runs
-     * on both sides exactly as the two Forge hooks did.
-     */
-    private static void handleArmor(Player player) {
-        ArmorFSB.handleTick(player);
-
-        for (EquipmentSlot slot : ARMOR_SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (stack.getItem() instanceof ArmorFSB piece) {
-                piece.armorTick(player.level(), player, stack);
-            }
-            if (ArmorModHandler.hasMods(stack)) {
-                for (ItemStack mod : ArmorModHandler.pryMods(stack)) {
-                    ItemStack before = mod.copy();
-                    if (mod.getItem() instanceof JetpackBase jetpack) {
-                        jetpack.armorTick(player.level(), player, mod);
-                        JetpackHandler.resetFlightTime(player);
-                        if (!ItemStack.matches(before, mod)) ArmorModHandler.applyMod(stack, mod);
-                    } else if (mod.getItem() instanceof JetpackGlider glider) {
-                        glider.tickFlight(player, mod);
-                        if (!ItemStack.matches(before, mod)) ArmorModHandler.applyMod(stack, mod);
-                    }
-                }
-            }
-        }
-        ArmorDNT.updateSprintSpeed(player);
-        ModArmorSetBItems.tickPlayer(player); // steam/diesel modifiers, mining helmet, beta
-        ArmorDashHandler.tick(player); // 1.7 handleDashing: bismuth suit / dash modules
-        SpecialPlayers.tick(player); // 1.7 onWingFlop + PU RADIATION (ShadyUtil players)
-        if (player instanceof ServerPlayer serverPlayer) JetpackHandler.serverTick(serverPlayer);
-    }
-
-    private static final EquipmentSlot[] ARMOR_SLOTS = {
-            EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     /**
      * The three burns HBM tracks separately from vanilla fire: they ignore fire resistance, tick down
@@ -253,10 +183,6 @@ public class EntityEffectHandler {
             if (stagger % 10 == 0) Compat.hurt(entity, server, source, 10F);
             flame(server, entity, FlameCreator.META_BLACK);
         }
-        if ((props.getFire() > 0 || props.getPhosphorus() > 0 || props.getBalefire() > 0 || props.getBlackFire() > 0)
-                && !entity.isAlive()) {
-            ConfettiUtil.decideConfetti(entity, source);
-        }
     }
 
     /** 1.7 "random.fizz" at the entity's middle, pitch 1.5..2. */
@@ -293,37 +219,6 @@ public class EntityEffectHandler {
         }
         if (entity.tickCount % 5 == 0) {
             LivingEffects.sweat(entity, 1, Blocks.COAL_BLOCK, 25D);
-        }
-    }
-
-    /**
-     * 1.7 {@code handlePollution}, every 60 ticks at eye level: poison above 10 (poison I below 25, II below 50,
-     * wither III above) unless the helmet stops blistering gas; heavy metal above 25 gives the lead effect (I below
-     * 50, III above; 1.7 gives III twice) unless it stops fine particles.
-     */
-    private static void handlePollution(LivingEntity entity) {
-        if (!RadiationConfig.enablePollution) return;
-        if (entity.tickCount % 60 != 0) return;
-        BlockPos eye = BlockPos.containing(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ());
-
-        if (RadiationConfig.enablePoison && !ArmorRegistry.hasProtection(entity, EquipmentSlot.HEAD,
-                ArmorRegistry.HazardClass.GAS_BLISTERING)) {
-            float poison = PollutionHandler.getPollution(entity.level(), eye,
-                    PollutionType.POISON);
-            if (poison > 10) {
-                if (poison < 25) Effects.add(entity, MobEffects.POISON, 100, 0);
-                else if (poison < 50) Effects.add(entity, MobEffects.POISON, 100, 1);
-                else Effects.add(entity, MobEffects.WITHER, 100, 2);
-            }
-        }
-
-        if (RadiationConfig.enableLeadPoisoning && !ArmorRegistry.hasProtection(entity, EquipmentSlot.HEAD,
-                ArmorRegistry.HazardClass.PARTICLE_FINE)) {
-            float metal = PollutionHandler.getPollution(entity.level(), eye,
-                    PollutionType.HEAVYMETAL);
-            if (metal > 25) {
-                Effects.addRegistered(entity, ModEffects.LEAD.get(), 100, metal < 50 ? 0 : 2);
-            }
         }
     }
 
@@ -512,10 +407,6 @@ public class EntityEffectHandler {
                 entity.setHealth(0);
                 entity.die(radiation);
             }
-            // 1.7 achRadDeath
-            if (entity instanceof ServerPlayer player && entity.getHealth() <= 0) {
-                HbmCriteria.RADIATION.fire(player, "death");
-            }
         } else if (eRad >= 800) {
             if (rand.nextInt(300) == 0) Effects.add(entity, MobEffects.NAUSEA, 5 * 30, 0);
             if (rand.nextInt(300) == 0) Effects.add(entity, MobEffects.SLOWNESS, 10 * 20, 2);
@@ -534,8 +425,6 @@ public class EntityEffectHandler {
         } else {
             if (rand.nextInt(300) == 0) Effects.add(entity, MobEffects.NAUSEA, 5 * 20, 0);
             if (rand.nextInt(500) == 0) Effects.add(entity, MobEffects.WEAKNESS, 5 * 20, 0);
-            // 1.7 achRadPoison: only the 200-400 band grants it, exactly as 1.7's else-if chain did
-            if (entity instanceof ServerPlayer player) HbmCriteria.RADIATION.fire(player, "poison");
         }
     }
 
@@ -561,104 +450,6 @@ public class EntityEffectHandler {
         }
     }
 
-    /**
-     * 1.7 {@code handleContagion}, the MKU infection, only while {@code /ntmserver ENABLE_MKU} is on: an infected player
-     * marks a random unstackable item (1 in 100 an armour piece) {@code ntm_contagion}, a healthy one holding a marked
-     * item catches it (3 hours) unless wearing hazmat 2 with a bacteria-proof helmet; from 2:55 left the infected
-     * spread it once a second to every living within 2 blocks (16 when wet) and mark dropped items; from 2:00 rare
-     * nausea, from 1:00 nausea and weakness V, from 0:30 1 damage (1 in 400), from 0:05 2 damage (1 in 100), and at
-     * 0 a 1000-damage death. From 0:30 a 20-tick blood-vomit burst every 200 ticks, with its sound on the last tick.
-     */
-    private static void handleContagion(LivingEntity entity) {
-        if (!ServerConfig.ENABLE_MKU.get()) return;
-        if (!(entity.level() instanceof ServerLevel level)) return;
-
-        RandomSource rand = entity.getRandom();
-        int minute = 60 * 20;
-        int hour = 60 * minute;
-        int contagion = HbmLivingProps.getContagion(entity);
-
-        if (entity instanceof Player player) {
-            int randSlot = rand.nextInt(36);
-            ItemStack stack = player.getInventory().getItem(randSlot);
-            if (rand.nextInt(100) == 0) {
-                stack = player.getItemBySlot(MKU_ARMOR_SLOTS[rand.nextInt(4)]);
-            }
-            // only affect unstackables (e.g. tools and armor) so that the NBT tag's stack restrictions isn't noticeable
-            if (!stack.isEmpty() && stack.getMaxStackSize() == 1) {
-                if (contagion > 0) {
-                    TileEntityMachineRadiolysis.CONTAGION.set(stack, true);
-                } else if (TileEntityMachineRadiolysis.CONTAGION.getOr(stack, false)) {
-                    if (!mkuProof(player)) HbmLivingProps.setContagion(player, 3 * hour);
-                }
-            }
-        }
-
-        if (contagion > 0) {
-            HbmLivingProps.setContagion(entity, contagion - 1);
-
-            // aerial transmission only happens once a second 5 minutes into the contagion
-            if (contagion < (2 * hour + 55 * minute) && contagion % 20 == 0) {
-                double range = entity.isInWaterOrRain() ? 16D : 2D; // avoid rain, just avoid it
-                for (Entity ent : level.getEntities(entity, entity.getBoundingBox().inflate(range))) {
-                    if (ent instanceof LivingEntity living) {
-                        if (HbmLivingProps.getContagion(living) <= 0 && !mkuProof(living)) {
-                            HbmLivingProps.setContagion(living, 3 * hour);
-                        }
-                    }
-                    if (ent instanceof ItemEntity item) {
-                        ItemStack stack = item.getItem().copy();
-                        TileEntityMachineRadiolysis.CONTAGION.set(stack, true);
-                        item.setItem(stack);
-                    }
-                }
-            }
-
-            // one hour in, add rare and subtle screen fuckery
-            if (contagion < 2 * hour && rand.nextInt(1000) == 0) {
-                Effects.add(entity, MobEffects.NAUSEA, 20, 0);
-            }
-            // two hours in, give 'em the full blast
-            if (contagion < hour && rand.nextInt(100) == 0) {
-                Effects.add(entity, MobEffects.NAUSEA, 60, 0);
-                Effects.add(entity, MobEffects.WEAKNESS, 300, 4);
-            }
-            // T-30 minutes, take damage every 20 seconds
-            if (contagion < 30 * minute && rand.nextInt(400) == 0) {
-                Compat.hurt(entity, level, ModDamageSources.mku(level), 1F);
-            }
-            // T-5 minutes, take damage every 5 seconds
-            if (contagion < 5 * minute && rand.nextInt(100) == 0) {
-                Compat.hurt(entity, level, ModDamageSources.mku(level), 2F);
-            }
-            if (contagion < 30 * minute && (contagion + entity.getId()) % 200 < 20 && canVomit(entity)) {
-                LivingEffects.vomit(entity, "blood", 25);
-                if ((contagion + entity.getId()) % 200 == 19)
-                    level.playSound(null, entity.blockPosition(), ModSounds.VOMIT.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
-            }
-            // end of contagion, drop dead
-            if (contagion == 0) {
-                Compat.hurt(entity, level, ModDamageSources.mku(level), 1000F);
-            }
-        }
-    }
-
-    private static final EquipmentSlot[] MKU_ARMOR_SLOTS = {
-            EquipmentSlot.FEET, EquipmentSlot.LEGS,
-            EquipmentSlot.CHEST, EquipmentSlot.HEAD};
-
-    /** 1.7: hazmat 2 and a bacteria-proof helmet keep the MKU out ("liable to change to hazmat 1 at bob's pleasure"). */
-    private static boolean mkuProof(LivingEntity living) {
-        return ArmorUtil.checkForHaz2(living) && ArmorRegistry.hasProtection(living,
-                EquipmentSlot.HEAD, ArmorRegistry.HazardClass.BACTERIA);
-    }
-
-    /**
-     * 1.7 {@code handleLungDisease}. Black lung below half the maximum heals a tick at a time; the effects follow the
-     * combined lung damage (weakness III above 75%, nausea above 95%), and the cough frequency also follows a
-     * player's soot at eye level (above 30 soot a player coughs even with healthy lungs) unless the helmet stops
-     * coarse particles. Each cough also sends 1.7's coughed-blood and coughed-coal-smoke bursts.
-     */
     private static void handleLungDisease(LivingEntity entity) {
 
         if (entity instanceof Player player && player.isCreative()) {
@@ -674,15 +465,8 @@ public class EntityEffectHandler {
         double blacklung = Math.min(HbmLivingProps.getBlackLung(entity), EntityHbmProps.MAX_BLACKLUNG);
         double asbestos = Math.min(HbmLivingProps.getAsbestos(entity), EntityHbmProps.MAX_ASBESTOS);
         double soot = 0;
-        if (entity instanceof Player && !ArmorRegistry.hasProtection(entity, EquipmentSlot.HEAD,
-                ArmorRegistry.HazardClass.PARTICLE_COARSE)) {
-            soot = PollutionHandler.getPollution(entity.level(),
-                    BlockPos.containing(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ()),
-                    PollutionType.SOOT);
-        }
 
-        boolean coughs = blacklung / EntityHbmProps.MAX_BLACKLUNG > 0.25D || asbestos / EntityHbmProps.MAX_ASBESTOS > 0.25D
-                || soot > 30;
+        boolean coughs = blacklung / EntityHbmProps.MAX_BLACKLUNG > 0.25D || asbestos / EntityHbmProps.MAX_ASBESTOS > 0.25D;
         if (!coughs) return;
 
         double blacklungDelta = 1D - (blacklung / (double) EntityHbmProps.MAX_BLACKLUNG);

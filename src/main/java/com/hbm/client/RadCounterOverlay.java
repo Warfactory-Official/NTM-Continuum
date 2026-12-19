@@ -3,22 +3,15 @@ package com.hbm.client;
 import com.hbm.Constants;
 import com.hbm.capability.HbmLivingProps;
 import com.hbm.config.ClientConfig;
-import com.hbm.items.ModGearItems;
-import com.hbm.items.armor.ArmorFSB;
 import dev.golem.core.Ids;
-import dev.golem.core.data.Inventories;
 import dev.golem.core.gui.GuiDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 /**
- * 1.7's geiger counter HUD ({@code RenderScreenOverlay.renderRadCounter}): the bar is the player's accumulated
- * radiation out of 1000 RAD, the RAD/s readout its change over the last one-second survey.
+ * Radiation counter HUD: shown whenever the player has accumulated radiation.
  */
 public final class RadCounterOverlay {
 
@@ -32,9 +25,9 @@ public final class RadCounterOverlay {
     public static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.screen != null || mc.options.hideGui) return;
-        if (!carriesCounter(mc.player) || hasCustomGeiger(mc.player)) return;
 
         float in = (float) HbmLivingProps.getRadiation(mc.player);
+        if (in <= 0F) return;
 
         float radiation = lastResult - prevResult;
         long now = System.currentTimeMillis();
@@ -61,18 +54,6 @@ public final class RadCounterOverlay {
         if (radiation > 1000) GuiDraw.text(graphics, font, ">1000 RAD/s", posX, posY - 8, 0xFFFF0000, false);
         else if (radiation >= 1) GuiDraw.text(graphics, font, Math.round(radiation) + " RAD/s", posX, posY - 8, 0xFFFF0000, false);
         else if (radiation > 0) GuiDraw.text(graphics, font, "<1 RAD/s", posX, posY - 8, 0xFFFF0000, false);
-    }
-
-    private static boolean carriesCounter(Player player) {
-        Item geiger = ModGearItems.geiger_counter.get();
-        for (ItemStack stack : Inventories.main(player.getInventory())) if (stack.is(geiger)) return true;
-        return false;
-    }
-
-    /** A full set with its own geiger display (the HEV) hides this one. */
-    private static boolean hasCustomGeiger(Player player) {
-        ArmorFSB set = ArmorFSB.worn(player, true);
-        return set != null && set.customGeiger;
     }
 
     private static int getScaled(double cur, double max, double scale) {

@@ -1,18 +1,16 @@
 package com.hbm.tileentity.bomb;
 
+import com.hbm.inventory.container.ContainerNukePrototype;
 import com.hbm.inventory.fluid.Fluids;
-import com.hbm.items.special.ItemCell;
 import com.hbm.items.ModNuclearMiscItems;
-import com.hbm.items.machine.ItemBreedingRod.BreedingRodType;
-import com.hbm.items.machine.ItemBreedingRod.RodSize;
+import com.hbm.items.special.ItemCell;
+import com.hbm.tileentity.ModBombs2BlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import com.hbm.inventory.container.ContainerNukePrototype;
-import com.hbm.tileentity.ModBombs2BlockEntities;
 
 /**
  * The Prototype's 14-slot core: SAS3 cells on the ends (0, 1, 12, 13) and, in pairs, uranium / lead /
@@ -29,9 +27,9 @@ public class TileEntityNukePrototype extends TileEntityNukeBomb {
         if (stack.isEmpty()) return false;
         return switch (slot) {
             case 0, 1, 12, 13 -> ItemCell.isFullCell(stack, Fluids.SAS3);
-            case 2, 3, 10, 11 -> stack.getItem() == ModNuclearMiscItems.rod(RodSize.QUAD, BreedingRodType.URANIUM);
-            case 4, 5, 8, 9 -> stack.getItem() == ModNuclearMiscItems.rod(RodSize.QUAD, BreedingRodType.LEAD);
-            case 6, 7 -> stack.getItem() == ModNuclearMiscItems.rod(RodSize.QUAD, BreedingRodType.NP237);
+            case 2, 3, 10, 11 -> stack.getItem() == ModNuclearMiscItems.rod_quad_uranium.get();
+            case 4, 5, 8, 9 -> stack.getItem() == ModNuclearMiscItems.rod_quad_lead.get();
+            case 6, 7 -> stack.getItem() == ModNuclearMiscItems.rod_quad_np237.get();
             default -> false;
         };
     }

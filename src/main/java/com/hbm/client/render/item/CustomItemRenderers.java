@@ -30,24 +30,7 @@ public final class CustomItemRenderers {
     static final int FULLBRIGHT = 0xF000F0;
 
     private static final Map<String, Supplier<CustomItemRenderer>> FACTORIES = new ConcurrentHashMap<>(Map.ofEntries(
-            Map.entry("shim", ItemRenderShim::new),
-            Map.entry("gavel", ItemRenderGavel::new),
-            Map.entry("big_sword", ItemRenderBigSword::new),
-            Map.entry("redstone_sword", ItemRenderRedstoneSword::new),
-            Map.entry("chainsaw", ItemRenderChainsaw::new),
-            Map.entry("crucible", ItemRenderCrucible::new),
-            Map.entry("egon", ItemRenderGunEgon::new),
-            Map.entry("jshotgun", ItemRenderJShotgun::new),
-            Map.entry("boltgun", ItemRenderBoltgun::new), // G-C: 1.7 ItemRenderBoltgun (RECOIL bus)
-            Map.entry("missile_custom", ItemRenderMissile::new),
-            Map.entry("detonator_laser", ItemRenderDetonatorLaser::new),
-            Map.entry("grenade", ItemRenderGrenade::new),
-            Map.entry("deco_block", ItemRenderDecoBlock::new),
-            Map.entry("bobblehead", ItemRenderBobble::new),
-            Map.entry("plushie", ItemRenderPlushie::new),
-            Map.entry("jetpack_modular", ItemRenderJetpackModular::new),
-            Map.entry("hot", ItemRendererHot::new),
-            Map.entry("meteorite_sword", ItemRendererMeteorSword::new)));
+            Map.entry("detonator_laser", ItemRenderDetonatorLaser::new)));
 
     private static final Map<String, CustomItemRenderer> BUILT = new HashMap<>();
 

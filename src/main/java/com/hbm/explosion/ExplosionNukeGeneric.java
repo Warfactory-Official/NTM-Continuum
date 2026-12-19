@@ -1,14 +1,7 @@
 package com.hbm.explosion;
 
-import com.hbm.blocks.ModFallingBlocks;
-import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
-import com.hbm.entity.grenade.EntityGrenadeUniversal;
-import com.hbm.entity.projectile.EntityB92Beam;
-import com.hbm.entity.projectile.EntityBulletBaseMK4;
-import com.hbm.entity.projectile.EntityCombineBallNT;
-import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.ModDamageSources;
 import dev.golem.core.hook.Hook;
 import com.hbm.util.EntityDamageUtil;
@@ -34,7 +27,6 @@ import dev.golem.core.world.Protection;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Raycasts;
 import com.hbm.blocks.ModFalloutBlocks;
-import com.hbm.blocks.ModNuclearBlocks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -106,8 +98,6 @@ public final class ExplosionNukeGeneric {
             if (!ENTITY.isEmpty() && ENTITY.invoker().handle(world, e, x, y, z, dist, radius, (float) damage)) continue;
             if (e instanceof LivingEntity living && living.isAlive()) {
                 doKnockback = EntityDamageUtil.attackEntityFromNT(living, source, (float) damage, true, true, 0, 100F, 0);
-                // 1.7:88 gores only what the blast KILLED; balefire/TOM re-damage every tick
-                if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
             } else {
                 Compat.hurt(e, server, source, (float) damage);
             }
@@ -127,10 +117,8 @@ public final class ExplosionNukeGeneric {
         }
     }
 
-    // 1.7's EntityBulletBaseNT shooters fire EntityBulletBaseMK4 here; the combine ball is its one subclass
     private static boolean isExplosionExempt(Entity e) {
-        if (e instanceof Ocelot || e instanceof EntityB92Beam || e instanceof EntityCombineBallNT
-                || e instanceof EntityBulletBaseMK4 || e instanceof EntityGrenadeUniversal) {
+        if (e instanceof Ocelot) {
             return true;
         }
 
@@ -270,17 +258,7 @@ public final class ExplosionNukeGeneric {
             clear(gate, world, pos);
         } else if (state.instrument() == NoteBlockInstrument.BASS && Compat.isSolidRender(state)
                 && b != ModFalloutBlocks.waste_log.get()) {
-            // 1.7 Material.wood and isOpaqueCube; the bass instrument is the modern wood marker (as in solinium)
             set(gate, world, pos, ModBlocks.waste_planks.get());
-        } else if (b == ModNuclearBlocks.ore_uranium.get()) {
-            set(gate, world, pos, random.nextInt(getSchrabOreChance()) == 1
-                    ? ModBlocks.ore_schrabidium.get() : ModNuclearBlocks.ore_uranium_scorched.get());
-        } else if (b == ModNuclearBlocks.ore_nether_uranium.get()) {
-            set(gate, world, pos, random.nextInt(getSchrabOreChance()) == 1
-                    ? ModBlocks.ore_nether_schrabidium.get() : ModNuclearBlocks.ore_nether_uranium_scorched.get());
-        } else if (b == ModNuclearBlocks.ore_gneiss_uranium.get()) {
-            set(gate, world, pos, random.nextInt(getSchrabOreChance()) == 1
-                    ? ModBlocks.ore_gneiss_schrabidium.get() : ModNuclearBlocks.ore_gneiss_uranium_scorched.get());
         }
     }
 
@@ -376,18 +354,7 @@ public final class ExplosionNukeGeneric {
 
     private static void emp(Level world, BlockPos pos, Protection.Gate gate) {
         if (world.isClientSide() || !gate.mayAlter(pos)) return;
-
-        BlockEntity entity = world.getBlockEntity(pos);
-        if (entity instanceof IEnergyHandlerMK2 power) {
-            power.setPower(0);
-            if (world.getRandom().nextInt(5) < 1) {
-                world.setBlock(pos, ModFallingBlocks.block_electrical_scrap.get().defaultBlockState(), Block.UPDATE_ALL);
-            }
-        }
-
-        if (drainForeignEnergy(world, pos) && world.getRandom().nextInt(5) <= 1) {
-            world.setBlock(pos, ModFallingBlocks.block_electrical_scrap.get().defaultBlockState(), Block.UPDATE_ALL);
-        }
+        drainForeignEnergy(world, pos);
     }
 
 /**
@@ -412,7 +379,6 @@ public final class ExplosionNukeGeneric {
      * Whether an EMP has anything to do here - either NTM power or a foreign FE machine.
      */
     public static boolean hasDrainableEnergy(Level world, BlockPos pos) {
-        if (world.getBlockEntity(pos) instanceof IEnergyHandlerMK2) return true;
         for (Direction side : Direction.values()) {
             if (EnergyCompat.find(world, pos, side) != null) return true;
         }

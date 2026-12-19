@@ -45,14 +45,11 @@ public final class EntityDamageUtil {
         if (!(living.level() instanceof ServerLevel level)) return false;
         if (ignoreIFrame) living.invulnerableTime = 0;
         if (!ServerConfig.DAMAGE_COMPATIBILITY_MODE.get()) {
-            return DamageResistanceHandler.hurt(level, living, source, amount, pierceDT, pierce);
+            return Compat.hurt(living, level, source, amount);
         }
-        // 1.7 /ntmserver DAMAGE_COMPATIBILITY_MODE: "attackEntitySuperCompatibility" - vanilla's own hurt, then the
-        // velocity it had put back and HBM's knockback (scaled by knockbackMultiplier) instead of vanilla's.
-        // 1.7 odd thing kept: its velocity cache read motionX three times, so Y and Z come back as the old X.
         if (ignoreIFrame) living.hurtTime = 0;
         Vec3 motion = living.getDeltaMovement();
-        boolean ret = DamageResistanceHandler.hurt(level, living, source, amount, pierceDT, pierce);
+        boolean ret = Compat.hurt(living, level, source, amount);
         living.setDeltaMovement(motion.x, motion.x, motion.x);
         Entity entity = source.getEntity();
         if (entity != null) {

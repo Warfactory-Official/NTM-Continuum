@@ -1,6 +1,5 @@
 package com.hbm.inventory.container;
 
-import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -31,18 +30,12 @@ public final class Containers {
     /** Whether {@code player} is in range of the multiblock cored at {@code pos}. */
     public static boolean inRangeOfMultiblock(BlockGetter level,
                                               BlockPos pos, Player player) {
-        return level.getBlockState(pos).getBlock() instanceof BlockMultiblockCore
-                && BlockMultiblockCore.isWithinInteractionRange(level, pos, player);
+        return player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D;
     }
 
     public static boolean stillValidMultiblock(ContainerLevelAccess access, Player player, Block block) {
         return access.evaluate((level, pos) -> {
             if (!level.getBlockState(pos).is(block)) return false;
-            if (block instanceof BlockMultiblockCore) {
-                return inRangeOfMultiblock(level, pos, player);
-            }
-            // Not a multiblock: vanilla's plain 8-block radius, spelled the era-neutral way
-            // (26.1's isWithinBlockInteractionRange has no counterpart below it).
             return player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) <= 64.0D;
         }, true);
     }

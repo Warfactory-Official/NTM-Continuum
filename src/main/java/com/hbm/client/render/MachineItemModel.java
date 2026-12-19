@@ -2,7 +2,6 @@ package com.hbm.client.render;
 
 import com.hbm.client.model.TextureStrip;
 import com.hbm.client.model.WavefrontObj;
-import com.hbm.tileentity.DoorDecl;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.golem.core.Ids;
@@ -48,13 +47,6 @@ public final class MachineItemModel {
 
     /** Phases sampled over one turn when framing a model that moves. See {@link #sampleExtents}. */
     private static final int ANIMATION_SAMPLES = 16;
-    /** 1.7 {@code ItemRenderLibraryDoors}: these door items show each skin for a second, in turn. */
-    private static final Map<String, DoorDecl> CYCLING_DOORS = Map.of(
-            "door_skins/secure_access_door", DoorDecl.SECURE_ACCESS_DOOR, "door_skins/fire_door", DoorDecl.FIRE_DOOR,
-            "door_skins/sliding_blast_door", DoorDecl.SLIDE_DOOR, "door_skins/large_vehicle_door", DoorDecl.LARGE_VEHICLE_DOOR,
-            "door_skins/water_door", DoorDecl.WATER_DOOR, "door_skins/qe_containment", DoorDecl.QE_CONTAINMENT,
-            "door_skins/qe_sliding_door", DoorDecl.QE_SLIDING, "door_skins/round_airlock_door", DoorDecl.ROUND_AIRLOCK_DOOR,
-            "door_skins/sliding_seal_door", DoorDecl.SLIDING_SEAL_DOOR);
 
     /** The untextured lamp of the lantern item, tinted per frame. */
     private static final Surface LANTERN_LIGHT = Surface.solid("hbm:textures/models/misc/white.png");
@@ -349,10 +341,9 @@ public final class MachineItemModel {
         return animatedBody() || (context == ItemDisplayContext.GUI && guiSpinSpeed != 0F);
     }
 
-    /** Whether the declared body itself moves: the branches of {@link #declare()} that read the clock. */
     private boolean animatedBody() {
         return "pump".equals(animation) || "autosaw".equals(animation) || "radar_large".equals(animation)
-                || "lantern".equals(animation) || "thresher".equals(animation) || CYCLING_DOORS.containsKey(animation)
+                || "lantern".equals(animation) || "thresher".equals(animation)
                 || (spin && !spinParts.isEmpty()) || strip.frames() > 1;
     }
 
@@ -370,10 +361,6 @@ public final class MachineItemModel {
             thresher(builder);
         } else if ("precass".equals(animation)) {
             precass(builder);
-        } else if ("rbmk_gauge".equals(animation)) {
-            RBMKGaugeIcon.declare(builder, model, surface, partSurfaces);
-        } else if (RBMKPanelIcon.handles(animation)) {
-            RBMKPanelIcon.declare(builder, animation, model, surface, partSurfaces);
         } else if ("armor_bj_jetpack_chest".equals(animation) && !partSurfaces.isEmpty()) {
             jetpackChest(builder);
         } else if (!partSurfaces.isEmpty()) {
@@ -601,15 +588,6 @@ public final class MachineItemModel {
                 frames[i] = geometry(model.stripFrame(i, frames.length), primaryParts, exclude);
             }
             primary.mesh(state -> frames[strip.frameAt(System.currentTimeMillis() / 50L)]);
-        }
-        DoorDecl door = CYCLING_DOORS.get(animation);
-        if (primary != null && door != null) {
-            Map<Identifier, Surface> skins = new HashMap<>();
-            boolean noCull = surface.blend() == Surface.Blend.CUTOUT_NO_CULL;
-            for (Identifier skin : door.getSEDNASkins()) {
-                skins.put(skin, noCull ? Surface.cutoutNoCull(skin.toString()) : Surface.cutout(skin.toString()));
-            }
-            primary.skin(state -> skins.get(door.getCyclingSkins(System.currentTimeMillis())));
         }
         if (passes.isEmpty()) return;
         for (ModelPass extra : passes) {

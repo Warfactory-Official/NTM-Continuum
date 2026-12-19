@@ -4,10 +4,6 @@ import java.util.UUID;
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
 import com.hbm.Constants;
-import com.hbm.blocks.ModTerrainBlocks;
-import com.hbm.blocks.bomb.BlockVolcano;
-import com.hbm.blocks.multiblock.BlockMultiblockCell;
-import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.data.Tags;
 
@@ -1039,14 +1035,6 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
             Block block = state.getBlock();
             if (state.isAir() || block == layer) continue;
 
-            // 1.7 stomp:164-167: a volcano core turns into its radioactive twin (same behaviour) and the
-            // column walk carries on below it without counting it
-            if (block instanceof BlockVolcano volcano && !volcano.radioactive) {
-                scan.addStateWrite(pos.asLong(),
-                        ModTerrainBlocks.volcanoCore(volcano.mode.id(true)).defaultBlockState());
-                continue;
-            }
-
             // fallout ash layer on the surface; chance peaks (0.1) at 70% of the scale
             BlockState stateUp = null;
             int upY = y + 1;
@@ -1094,8 +1082,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
             // falling blocks (no drops). 1.7 tests the ORIGINAL block's hardness (stone bricks' 6
             // resistance as the bar) and skips multiblock parts, then drops what is now in the world at
             // y .. y + depth, i.e. the transformed cells. The port had restricted this to untransformed cells.
-            if (distPercent < 65 && y > bottomY && !(block instanceof BlockMultiblockCore)
-                    && !(block instanceof BlockMultiblockCell)) {
+            if (distPercent < 65 && y > bottomY) {
                 float hardnessHere = state.getDestroySpeed(chunk, pos);
                 if (hardnessHere >= 0.0F && hardnessHere <= stonebrickRes) {
                     BlockState below = chunk.getBlockState(posUp.set(x, y - 1, z));

@@ -1,18 +1,15 @@
 package com.hbm.tileentity;
 
-import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.inventory.NTMItemHandler;
-import com.hbm.inventory.container.Containers;
-import com.hbm.lib.Library;
-import com.hbm.sound.ModSounds;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.world.ItemStacks;
@@ -67,13 +64,6 @@ public abstract class TileEntityInventoryBase extends TileEntityLoadedBase imple
 
     /** Post-change hook (after {@link #setChanged()}); default plays the upgrade plug sound. */
     protected void onSlotContentsChanged(int slot, ItemStack stack) {
-        int[] range = getUpgradeSlotRange();
-        if (range != null && slot >= range[0] && slot <= range[1]
-                && Library.isMachineUpgrade(stack)
-                && this.level != null && !this.level.isClientSide()) {
-            this.level.playSound(null, this.worldPosition, ModSounds.UPGRADE_PLUG.get(),
-                    SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
     }
 
     /** Override to gate which items may live in a slot (mirrors the old {@code isItemValidForSlot}). */
@@ -148,14 +138,8 @@ public abstract class TileEntityInventoryBase extends TileEntityLoadedBase imple
     @Override
     public boolean stillValid(Player player) {
         if (this.level == null || this.level.getBlockEntity(this.worldPosition) != this) return false;
-        if (this.level.getBlockState(this.worldPosition).getBlock()
-                instanceof BlockMultiblockCore) {
-            return Containers.inRangeOfMultiblock(this.level, this.worldPosition, player);
-        }
-        // A single-cell machine uses 1.7's isUseableByPlayer: the plain 64-block-squared radius. The multiblock
-        // check answers false for a plain block, which closes the menu on the tick after it opens.
-        return player.distanceToSqr(this.worldPosition.getX() + 0.5D, this.worldPosition.getY() + 0.5D,
-                this.worldPosition.getZ() + 0.5D) <= 64.0D;
+        Vec3 seen = SubLevels.toWorld(this.level, this.worldPosition);
+        return player.distanceToSqr(seen.x, seen.y, seen.z) <= 64.0D;
     }
 
     @Override

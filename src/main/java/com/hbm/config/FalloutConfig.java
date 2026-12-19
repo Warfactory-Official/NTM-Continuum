@@ -22,8 +22,6 @@ import java.util.function.Predicate;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.ModFalloutBlocks;
-import com.hbm.blocks.ModNuclearBlocks;
-import com.hbm.blocks.ModOreBlocks;
 import com.hbm.blocks.generic.BlockSellafieldSlaked;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;

@@ -3,7 +3,6 @@ package com.hbm.hazard.type;
 import java.util.List;
 
 import com.hbm.config.RadiationConfig;
-import com.hbm.handler.ArmorUtil;
 import com.hbm.hazard.helper.HazardHelper;
 import com.hbm.hazard.modifier.IHazardModifier;
 import dev.golem.core.world.Effects;
@@ -21,8 +20,6 @@ public class HazardTypeCold implements IHazardType {
     public void onUpdate(final LivingEntity target, final double level, final ItemStack stack) {
         final boolean reacher = HazardHelper.isHoldingReacher(target);
         if (RadiationConfig.disableCold || reacher) return;
-
-        if (target instanceof Player && ArmorUtil.checkForHazmat(target)) return;
 
         final int baseLevel = (int) level - 1;
         final int witherLevel = (int) level - 3;

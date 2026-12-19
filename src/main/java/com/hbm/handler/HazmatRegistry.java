@@ -1,27 +1,10 @@
 package com.hbm.handler;
 
-import com.google.gson.Gson;
 import dev.golem.core.hook.Hook;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.stream.JsonWriter;
-import com.hbm.Constants;
-import com.hbm.api.data.ArmorDataMaps;
-import com.hbm.config.CustomMachineConfigJSON;
 import com.hbm.util.ShadyUtil;
-import dev.golem.core.Ids;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
-
 import java.util.Map;
-import java.util.TreeMap;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import com.hbm.potion.ModEffects;
 import dev.golem.core.world.Effects;
-import net.minecraft.world.item.Items;
 
 /**
  * Per-armor-item radiation-resistance coefficients, ported from 1.12.2's {@code HazmatRegistry}. The
@@ -86,86 +68,17 @@ public class HazmatRegistry {
         return f != null ? f + cladding : cladding;
     }
 
-    /** A piece's own resistance: the config override, else the data map, else a code registration; null if none. */
     public static Double rawResistance(Item item) {
         Double f = configOverrides.get(item);
-        if (f == null) f = ArmorDataMaps.RADIATION_RESISTANCE.get(item);
         if (f == null) f = entries.get(item);
         return f;
     }
 
-    /** The radiation cladding of the installed cladding module, if any ({@link ArmorDataMaps#RADIATION_CLADDING}). */
     public static double getCladding(ItemStack stack) {
-        ItemStack mod = ArmorModHandler.pryMod(stack, ArmorModHandler.cladding);
-        return mod.isEmpty() ? 0D : ArmorDataMaps.cladding(mod.getItem());
+        return 0D;
     }
 
-    /**
-     * 1.7 {@code HazmatRegistry.registerHazmats}, run once every default is registered: with no
-     * {@code config/hbmConfig/hbmRadResist.json} it writes the defaults to {@code _hbmRadResist.json} as a template;
-     * with one, that file's entries override the items it names. 1.7's file replaced the whole table, which also
-     * dropped every resistance another mod had registered; the defaults are a data map, so the config is an
-     * override layer above it (an item set to 0 there has none).
-     */
     public static void registerHazmats() {
-        Path folder = CustomMachineConfigJSON.configHbmDir();
-        Path config = folder.resolve("hbmRadResist.json");
-        if (!Files.exists(config)) {
-            writeDefault(folder.resolve("_hbmRadResist.json"));
-        } else {
-            HashMap<Item, Double> conf = readConfig(config);
-            if (conf != null) configOverrides = Map.copyOf(conf);
-        }
-    }
-
-    private static void writeDefault(Path file) {
-        try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
-             JsonWriter writer = new JsonWriter(out)) {
-            writer.setIndent("  ");
-            writer.beginObject();
-            writer.name("comment").value("Template file, remove the underscore ('_') from the name to enable the config.");
-            writer.name("entries").beginArray();
-            Map<String, Double> defaults = new TreeMap<>(ArmorDataMaps.RADIATION_RESISTANCE.byId());
-            entries.forEach((item, value) -> defaults.putIfAbsent(
-                    BuiltInRegistries.ITEM.getKey(item).toString(), value));
-            for (Map.Entry<String, Double> entry : defaults.entrySet()) {
-                writer.beginObject();
-                writer.name("item").value(entry.getKey());
-                writer.name("resistance").value(entry.getValue());
-                writer.endObject();
-            }
-            writer.endArray();
-            writer.endObject();
-        } catch (IOException e) {
-            Constants.LOG.error("Unable to write {}", file, e);
-        }
-    }
-
-    private static HashMap<Item, Double> readConfig(Path config) {
-        try (Reader reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
-            JsonObject json = new Gson().fromJson(reader, JsonObject.class);
-            HashMap<Item, Double> conf = new HashMap<>();
-            for (JsonElement element : json.get("entries").getAsJsonArray()) {
-                try {
-                    JsonObject object = element.getAsJsonObject();
-                    String name = object.get("item").getAsString();
-                    // 1.7 names were "hbm:x" / "minecraft:x" as well; a bare name is read as minecraft's.
-                    Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(name));
-                    double resistance = object.get("resistance").getAsDouble();
-                    if (item != null && item != Items.AIR) {
-                        conf.put(item, resistance);
-                    } else {
-                        Constants.LOG.error("Tried loading unknown item {} for hazmat entry.", name);
-                    }
-                } catch (Exception ex) {
-                    Constants.LOG.error("Encountered {} trying to read hazmat entry {}", ex, element);
-                }
-            }
-            return conf;
-        } catch (Exception ex) {
-            Constants.LOG.error("Unable to read {}", config, ex);
-        }
-        return null;
     }
 
     @FunctionalInterface

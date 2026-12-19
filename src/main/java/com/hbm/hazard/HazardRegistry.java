@@ -1,8 +1,10 @@
 package com.hbm.hazard;
 
-import static com.hbm.inventory.OreDictManager.*;
-
+import com.hbm.Constants;
 import com.hbm.api.data.HazardDataMaps;
+import com.hbm.hazard.transformer.HazardTransformerCustom;
+import com.hbm.hazard.transformer.HazardTransformerRadiationNBT;
+import com.hbm.hazard.transformer.IHazardTransformer;
 import com.hbm.hazard.type.HazardTypeAsbestos;
 import com.hbm.hazard.type.HazardTypeBlinding;
 import com.hbm.hazard.type.HazardTypeCoal;
@@ -15,29 +17,11 @@ import com.hbm.hazard.type.HazardTypeHydroactive;
 import com.hbm.hazard.type.HazardTypeRadiation;
 import com.hbm.hazard.type.HazardTypeToxic;
 import com.hbm.hazard.type.IHazardType;
-import com.hbm.hazard.transformer.HazardTransformerCustom;
-import com.hbm.hazard.transformer.HazardTransformerRadiationME;
-import com.hbm.hazard.transformer.HazardTransformerRadiationNBT;
-import com.hbm.hazard.transformer.HazardTransformerZirnox;
-import com.hbm.hazard.transformer.IHazardTransformer;
-import com.hbm.hazard.modifier.HazardModifierFuelRadiation;
-import com.hbm.hazard.modifier.HazardModifierRBMKHot;
-import com.hbm.hazard.modifier.HazardModifierRBMKRadiation;
-import com.hbm.Constants;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
-import com.hbm.items.ModIngredientItems;
-import com.hbm.items.ModRBMKItems;
-import com.hbm.items.machine.ItemRBMKPellet;
-import com.hbm.items.machine.ItemRBMKRod;
-import com.hbm.inventory.material.MaterialShapes;
-import com.hbm.inventory.material.NTMMaterial;
 import com.hbm.items.special.ItemCell;
 import dev.golem.core.Ids;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
@@ -131,10 +115,7 @@ public class HazardRegistry {
 
     public static void registerTrafos() {
         HazardSystem.trafos.add(new HazardTransformerRadiationNBT());
-        HazardSystem.trafos.add(new HazardTransformerZirnox());
         HazardSystem.trafos.add(HazardTransformerCustom.INSTANCE);
-        // 1.7 registered cell_tritium and cell_sas3 as items; here they are one component-backed cell, whose hazards are
-        // the hbm:cell_hazards fluid data map, keyed by the fluid it holds.
         HazardSystem.trafos.add(IHazardTransformer.post((stack, entries) -> {
             if (!(stack.getItem() instanceof ItemCell)) return;
             FluidType fluid = ItemCell.getFluidType(stack);
@@ -142,9 +123,6 @@ public class HazardRegistry {
             HazardSpec spec = HazardDataMaps.CELL_HAZARDS.get(Fluids.toVanilla(fluid));
             if (spec != null) entries.addAll(spec.toData().entries);
         }));
-        // 1.7 HazardRegistry:350-355 (the MK2 pile rods) are item entries of hbm:hazards: one item per rod type here.
-        HazardSystem.trafos.add(new HazardTransformerRadiationME());
-        // RadiationContainer is added by ModUtilityToolContent; ForgeFluid has no port counterpart.
     }
 
     // The item and material hazards that 1.7 registered here ({@code registerItems}, the OreDictManager hazard frames,

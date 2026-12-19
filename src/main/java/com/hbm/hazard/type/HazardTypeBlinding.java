@@ -4,13 +4,10 @@ import java.util.List;
 
 import com.hbm.config.RadiationConfig;
 import com.hbm.hazard.modifier.IHazardModifier;
-import com.hbm.util.ArmorRegistry;
-import com.hbm.util.ArmorRegistry.HazardClass;
 import dev.golem.core.world.Effects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,12 +21,7 @@ public class HazardTypeBlinding implements IHazardType {
         if (RadiationConfig.disableBlinding)
             return;
 
-        if (!ArmorRegistry.hasProtection(target, EquipmentSlot.HEAD, HazardClass.LIGHT)) {
-            // 1.7 re-applied blindness for ceil(level) ticks every tick, so it lasts ceil(level) ticks after the item
-            // is gone. Applied every hazardRate ticks here, the duration is padded by one interval so it never lapses
-            // while carried; a duration is not a dose, so it is not multiplied by the rate.
-            Effects.add(target, MobEffects.BLINDNESS, (int) Math.ceil(level) + hazardRate, 0);
-        }
+        Effects.add(target, MobEffects.BLINDNESS, (int) Math.ceil(level) + hazardRate, 0);
     }
 
     @Override

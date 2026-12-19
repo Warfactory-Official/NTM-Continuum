@@ -1,7 +1,6 @@
 package com.hbm.capability;
 
 import com.hbm.util.ContaminationUtil;
-import com.hbm.advancement.HbmCriteria;
 import com.hbm.config.ServerConfig;
 import com.hbm.packet.PlayerInformPayload;
 import com.hbm.particle.helper.LivingEffects;
@@ -153,13 +152,6 @@ public class HbmLivingProps {
             }
             // 1.7 setDigamma: a 50-particle soul-sand sweat burst on the digamma death, sent 50 blocks
             LivingEffects.sweat(entity, 50, Blocks.SOUL_SAND, 50D);
-        }
-        // 1.7 setDigamma: digammaSee above 0, digammaFeel from 2, digammaKnow from 10
-        if (entity instanceof ServerPlayer player) {
-            double di = getDigamma(entity);
-            if (di > 0D) HbmCriteria.DIGAMMA.fire(player, "see", ItemStack.EMPTY, di);
-            if (di >= 2D) HbmCriteria.DIGAMMA.fire(player, "feel", ItemStack.EMPTY, di);
-            if (di >= 10D) HbmCriteria.DIGAMMA.fire(player, "know", ItemStack.EMPTY, di);
         }
     }
 

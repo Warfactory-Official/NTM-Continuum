@@ -50,9 +50,6 @@ public final class MachineItemModels {
 private static Map<Identifier, MachineItemModel> models = Map.of();
  private static Map<Identifier, Map<Integer, MachineItemModel>> variantModels = Map.of();
     private static Map<Identifier, BlockStateChoice> blockStateModels = Map.of();
-    private static Map<Identifier, com.hbm.client.jetpack.JetpackGliderItemModel> gliders = Map.of();
-    private static Map<Identifier, RBMKColumnItemModel> rbmkColumns = Map.of();
-    private static Map<Identifier, RBMKBlockColumnItemModel> blockColumns = Map.of();
     private static Set<Identifier> oversized = Set.of();
 
     /^ The model for an item, or null if that item is not an OBJ machine. ^/
@@ -75,32 +72,18 @@ public static MachineItemModel get(Identifier item, ItemStack stack) {
 
     /^ Whether any OBJ item models are loaded (used to skip work when a pack removes them all). ^/
     public static boolean isEmpty() {
-        return models.isEmpty() && gliders.isEmpty() && rbmkColumns.isEmpty() && blockColumns.isEmpty();
+        return models.isEmpty();
     }
-
-    public static boolean isGlider(Identifier item) { return gliders.containsKey(item); }
 
     /^ Whether the definition opted out of slot clipping, the way 26.1's item properties do. ^/
     public static boolean isOversizedInGui(Identifier item) { return oversized.contains(item); }
 
-    /^ The dedicated four-section fuel-channel model, or null for every other item. ^/
-    public static RBMKColumnItemModel rbmkColumn(Identifier item) { return rbmkColumns.get(item); }
-
-    /^ The plain/piped/lidded column preview, or null for every other item. ^/
-    public static RBMKBlockColumnItemModel blockColumn(Identifier item) { return blockColumns.get(item); }
-
     /^ Reparses every item definition. Call from a client resource-reload listener. ^/
     public static void reload(ResourceManager resources) {
-        // One reload listener drives both parsers: guns read the same item definitions for the weapon
-        // renderer they name.
-        com.hbm.client.render.weapon.GunLegacyModels.reload(resources);
         reloadCustom(resources);
         Map<Identifier, MachineItemModel> built = new HashMap<>();
         Map<Identifier, Map<Integer, MachineItemModel>> builtVariants = new HashMap<>();
         Map<Identifier, BlockStateChoice> builtStates = new HashMap<>();
-        Map<Identifier, RBMKColumnItemModel> columns = new HashMap<>();
-        Map<Identifier, RBMKBlockColumnItemModel> blocks = new HashMap<>();
-        Map<Identifier, com.hbm.client.jetpack.JetpackGliderItemModel> gliderItems = new HashMap<>();
         Set<Identifier> oversizedItems = new HashSet<>();
         for (Map.Entry<Identifier, Resource> entry :
                 resources.listResources("items", path -> path.getPath().endsWith(".json")).entrySet()) {
@@ -112,8 +95,6 @@ public static MachineItemModel get(Identifier item, ItemStack stack) {
                 String path = file.getPath();
                 String name = path.substring("items/".length(), path.length() - ".json".length());
                 Identifier item = dev.golem.core.Ids.of(file.getNamespace(), name);
-                if (jetpackGliderOf(root) != null) gliderItems.put(item,
-                        new com.hbm.client.jetpack.JetpackGliderItemModel());
                 if (machine != null) built.put(item, parse(machine, isBlockFramed(root)));
                 if (root.isJsonObject() && bool(root.getAsJsonObject(), "oversized_in_gui", false)) {
                     oversizedItems.add(item);
@@ -129,10 +110,6 @@ public static MachineItemModel get(Identifier item, ItemStack stack) {
                 }
                 JsonObject byState = blockStateSelectOf(root);
                 if (byState != null) readBlockStateSelect(byState, item, built, builtStates);
-                JsonObject column = rbmkColumnOf(root);
-                if (column != null) columns.put(item, parseColumn(column));
-                JsonObject block = blockColumnOf(root);
-                if (block != null) blocks.put(item, parseBlockColumn(block));
             } catch (Exception e) {
                 Constants.LOG.warn("Skipping OBJ item model {}: {}", file, e.toString());
             }
@@ -140,27 +117,8 @@ public static MachineItemModel get(Identifier item, ItemStack stack) {
         models = Map.copyOf(built);
         variantModels = Map.copyOf(builtVariants);
         blockStateModels = Map.copyOf(builtStates);
-        rbmkColumns = Map.copyOf(columns);
-        blockColumns = Map.copyOf(blocks);
-        gliders = Map.copyOf(gliderItems);
         oversized = Set.copyOf(oversizedItems);
-        // Logged at info, not debug: a silently-empty map renders every machine as an invisible item and
-        // produces no warning anywhere, so the count is the only positive signal that this worked.
-        Constants.LOG.info("Loaded {} OBJ item model(s) and {} RBMK fuel-column item model(s)", models.size(), rbmkColumns.size());
-    }
-
-    private static JsonObject jetpackGliderOf(JsonElement root) {
-        if (!root.isJsonObject()) return null;
-        JsonElement model = root.getAsJsonObject().get("model");
-        if (model == null || !model.isJsonObject()
-                ) return null;
-        if ("hbm:jetpack_glider".equals(string(model.getAsJsonObject(), "type", "")))
-            return model.getAsJsonObject();
-        if (!"minecraft:special".equals(string(model.getAsJsonObject(), "type", ""))) return null;
-        JsonElement inner = model.getAsJsonObject().get("model");
-        return inner != null && inner.isJsonObject()
-                && "hbm:jetpack_glider".equals(string(inner.getAsJsonObject(), "type", ""))
-                ? inner.getAsJsonObject() : null;
+        Constants.LOG.info("Loaded {} OBJ item model(s)", models.size());
     }
 
      /^ 
@@ -277,45 +235,6 @@ public static MachineItemModel get(Identifier item, ItemStack stack) {
         if (inner == null || !inner.isJsonObject()) return null;
         JsonObject machine = inner.getAsJsonObject();
         return "hbm:machine_obj".equals(string(machine, "type", "")) ? machine : null;
-    }
-
-    private static JsonObject rbmkColumnOf(JsonElement root) {
-        if (!root.isJsonObject()) return null;
-        JsonElement model = root.getAsJsonObject().get("model");
-        if (model == null || !model.isJsonObject()) return null;
-        JsonObject special = model.getAsJsonObject();
-        if (!"minecraft:special".equals(string(special, "type", ""))) return null;
-        JsonElement inner = special.get("model");
-        if (inner == null || !inner.isJsonObject()) return null;
-        JsonObject column = inner.getAsJsonObject();
-        return "hbm:rbmk_fuel_column".equals(string(column, "type", "")) ? column : null;
-    }
-
-     /^ 
-     * The `hbm:rbmk_block_column` object inside an item definition, or null if this definition is not
-     * one. Same shape as {@link #rbmkColumnOf}, only the type id differs.
-     ^/
-    private static JsonObject blockColumnOf(JsonElement root) {
-        if (!root.isJsonObject()) return null;
-        JsonElement model = root.getAsJsonObject().get("model");
-        if (model == null || !model.isJsonObject()) return null;
-        JsonObject special = model.getAsJsonObject();
-        if (!"minecraft:special".equals(string(special, "type", ""))) return null;
-        JsonElement inner = special.get("model");
-        if (inner == null || !inner.isJsonObject()) return null;
-        JsonObject column = inner.getAsJsonObject();
-        return "hbm:rbmk_block_column".equals(string(column, "type", "")) ? column : null;
-    }
-
-    private static RBMKColumnItemModel parseColumn(JsonObject json) {
-        return new RBMKColumnItemModel(id(json, "side", null), id(json, "top", null), id(json, "inner", null),
-                id(json, "fuel", null), f(json, "scale", .35F), f(json, "yaw", 0F), f(json, "lift", -.675F));
-    }
-
-    private static RBMKBlockColumnItemModel parseBlockColumn(JsonObject json) {
-        return new RBMKBlockColumnItemModel(id(json, "side", null), id(json, "top", null), id(json, "bottom", null),
-                id(json, "pipe_side", null), id(json, "pipe_top", null), id(json, "lid_texture", null),
-                f(json, "scale", 1F), f(json, "yaw", 0F), f(json, "lift", -0.5F));
     }
 
     private static MachineItemModel parse(JsonObject json, boolean blockFramed) {

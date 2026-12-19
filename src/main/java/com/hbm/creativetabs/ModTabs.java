@@ -1,6 +1,5 @@
 package com.hbm.creativetabs;
 
-import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -185,9 +184,7 @@ public final class ModTabs {
 
     /** Applies upstream's weapon-quality rule at the shared tab boundary, for every loader. */
     public static boolean shouldDisplay(ResourceKey<CreativeModeTab> tab, Item item) {
-        if (!get(HbmTab.WEAPONS).getKey().equals(tab)) return true;
-        return !(item instanceof ItemGunBaseNT gun)
-                || gun.isCreativeTabVisible();
+        return true;
     }
 
     /** Forces class initialization so the static registrations above run. */

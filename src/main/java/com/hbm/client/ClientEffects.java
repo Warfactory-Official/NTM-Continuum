@@ -5,22 +5,11 @@ import net.minecraft.core.BlockPos;
 import com.hbm.particle.RocketFlameColor;
 import com.hbm.client.particle.ParticleContrail;
 import com.hbm.client.particle.ParticleExSmoke;
-import com.hbm.client.particle.ParticleGasFlame;
 import com.hbm.client.particle.ParticleRocketFlame;
-import com.hbm.entity.mob.EntityTaintCrab;
-import com.hbm.entity.mob.EntityTeslaCrab;
-import com.hbm.particle.helper.HbmEffectNT;
-import dev.golem.core.data.Tags;
 import dev.golem.core.render.Particles;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The client-side particle entry points the copied ntm-next entities call directly (a missile or plane
@@ -34,36 +23,13 @@ public final class ClientEffects {
     private ClientEffects() {
     }
 
-    /** Installs the entity-effect handlers on the shared particle bus. Client only. */
     public static void install() {
-        HbmEffectNT.TeslaArc.setHandler((level, x, y, z, data) -> {
-            Entity entity = level.getEntity(Tags.getIntOr(data, "entityID", -1));
-            List<Vec3> targets = new ArrayList<>();
-            ListTag list = Tags.getListOrEmpty(data, "targets");
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag point = Tags.getCompoundOrEmpty(list, i);
-                targets.add(new Vec3(Tags.getDoubleOr(point, "x", 0D),
-                        Tags.getDoubleOr(point, "y", 0D), Tags.getDoubleOr(point, "z", 0D)));
-            }
-            if (entity instanceof EntityTeslaCrab tesla) {
-                tesla.targets = targets;
-            } else if (entity instanceof EntityTaintCrab taint) {
-                taint.targets = targets;
-            }
-        });
-        HbmEffectNT.GasFlame.setHandler((level, x, y, z, data) -> spawnGasFlame(level, x, y, z,
-                Tags.getDoubleOr(data, "moX", 0D), Tags.getDoubleOr(data, "moY", 0D),
-                Tags.getDoubleOr(data, "moZ", 0D), Tags.getFloatOr(data, "scale", GAS_FLAME_DEFAULT_SCALE)));
     }
 
-    /** 1.7 {@code ParticleUtil.spawnGasFlame} sets no scale; the gasfire handler defaults to 6.5. */
     public static final float GAS_FLAME_DEFAULT_SCALE = 6.5F;
 
     public static void spawnGasFlame(Level level, double x, double y, double z,
                                      double motionX, double motionY, double motionZ, float scale) {
-        if (level instanceof ClientLevel client) {
-            ParticleGasFlame.spawn(client, x, y, z, motionX, motionY, motionZ, scale);
-        }
     }
 
     private static void spawnGasFlame(Level level, double x, double y, double z, double spread) {

@@ -14,8 +14,6 @@ import com.hbm.blocks.generic.BlockFallout;
 import com.hbm.blocks.generic.BlockSellafieldSlaked;
 import com.hbm.blocks.generic.BlockTrinitite;
 import com.hbm.blocks.generic.BlockWasteEarth;
-import com.hbm.creativetabs.HbmTab;
-import com.hbm.creativetabs.ModTabs;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
 import java.util.function.Function;
@@ -141,7 +139,7 @@ public final class ModFalloutBlocks {
             3, p -> p.requiresCorrectToolForDrops().strength(5.0F, 5.0F))
             .model(d -> d.models(sellafieldOre("hbm:blocks/ore_overlay_radgem")).states(Variants.product(Variants.uniformRange("shade", 0, 15), Variants.pool(4))))
             .icon(d -> d.models(Models.blockItem("hbm:block/ore_sellafield_radgem_0")))
-            .loot(Loot.oreMultiplied("hbm:gem_rad", 1, 1))
+            .loot(Loot.self())
             .tag(BlockTag.PICKAXE);
     public static final RegistryObject<BlockSellafieldSlaked> ore_sellafield_schrabidium = sellafield("ore_sellafield_schrabidium",
             0, p -> p.requiresCorrectToolForDrops().strength(5.0F, 5.0F))
@@ -171,8 +169,7 @@ public final class ModFalloutBlocks {
             Function<BlockBehaviour.Properties, B> factory,
             UnaryOperator<BlockBehaviour.Properties> props) {
         Reg.Handle<B> block = REG.block(id, factory, props);
-        Reg.Handle<BlockItem> item = REG.blockItem(block, p -> Compat.blockDescription(p));
-        ModTabs.addTo(HbmTab.BLOCKS, item);
+        REG.blockItem(block, p -> Compat.blockDescription(p));
         return block;
     }
 

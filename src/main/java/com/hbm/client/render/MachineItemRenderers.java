@@ -34,21 +34,12 @@ public final class MachineItemRenderers {
     /^ Renders {@code stack} if it is an OBJ machine; does nothing otherwise. ^/
     public static void render(ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
                               MultiBufferSource buffers, int light, int overlay) {
-        // Guns share this hook: it is the one place below 26.1 that is handed the display context, which
-        // a weapon needs in order to tell a held body from an inventory icon.
-        if (com.hbm.client.render.weapon.GunLegacyModels.render(stack, context, poseStack, buffers, light, overlay)) return;
-        // Ported 1.7 IItemRenderers (hbm:custom_item) are context-driven for the same reason.
+        // Ported 1.7 IItemRenderers (hbm:custom_item) are context-driven.
         if (MachineItemModels.renderCustom(stack, context, poseStack, buffers, light, overlay)) return;
         Identifier id = ItemModels.id(stack.getItem());
-        if (MachineItemModels.isGlider(id)) {
-            com.hbm.client.jetpack.JetpackGliderLegacyRenderer.render(stack, context, poseStack, buffers, light, overlay);
-            return;
-        }
         if (MachineItemModels.isEmpty()) return;
         MachineItemModel model = MachineItemModels.get(id, stack);
-        RBMKColumnItemModel column = MachineItemModels.rbmkColumn(id);
-        RBMKBlockColumnItemModel block = MachineItemModels.blockColumn(id);
-        if (model == null && column == null && block == null) return;
+        if (model == null) return;
 
         // In a GUI these models must not paint outside their slot; see clipToSlot.
         boolean clip = context == ItemDisplayContext.GUI && !MachineItemModels.isOversizedInGui(id);
@@ -57,9 +48,7 @@ public final class MachineItemRenderers {
         boolean clipped = clip && clipToSlot(poseStack, stack);
 
         RecordingSubmitSink sink = new RecordingSubmitSink();
-        if (column != null) column.submit(poseStack, sink, light, overlay);
-        else if (block != null) block.submit(poseStack, sink, light, overlay);
-        else model.submit(poseStack, sink, light, overlay, context);
+        model.submit(poseStack, sink, light, overlay, context);
         // No level: these draws happen in inventory/hand space, and the sink only needs one for item
         // sub-draws, which an OBJ machine never makes.
         sink.flush(buffers, null);

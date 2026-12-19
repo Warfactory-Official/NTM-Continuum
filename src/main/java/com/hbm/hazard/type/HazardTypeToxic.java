@@ -3,15 +3,12 @@ package com.hbm.hazard.type;
 import java.util.List;
 
 import com.hbm.config.RadiationConfig;
-import com.hbm.handler.ArmorUtil;
 import com.hbm.hazard.helper.HazardHelper;
 import com.hbm.hazard.modifier.IHazardModifier;
-import com.hbm.util.ArmorRegistry;
 import dev.golem.core.world.Effects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,20 +22,7 @@ public class HazardTypeToxic implements IHazardType {
         if (RadiationConfig.disableToxic) return;
 
         final boolean reacher = HazardHelper.isHoldingReacher(target);
-        boolean hasToxFilter = false;
-        boolean hasHazmat = false;
-
-        if (target instanceof Player player) {
-            hasToxFilter = ArmorRegistry.hasProtection(player, EquipmentSlot.HEAD, ArmorRegistry.HazardClass.NERVE_AGENT);
-
-            if (hasToxFilter) {
-                ArmorUtil.damageGasMaskFilter(player, hazardRate);
-            }
-
-            hasHazmat = ArmorUtil.checkForHazmat(player);
-        }
-
-        final boolean isUnprotected = !(hasToxFilter || hasHazmat || reacher);
+        final boolean isUnprotected = !reacher;
 
         if (isUnprotected) {
             Effects.add(target, MobEffects.WEAKNESS, 110, (int) (level - 1));
@@ -56,14 +40,12 @@ public class HazardTypeToxic implements IHazardType {
             }
         }
 
-        if (!hasHazmat || !hasToxFilter || !reacher) {
-            if (level > 8) {
-                Effects.add(target, MobEffects.MINING_FATIGUE, 110, (int) (level - 8));
-            }
+        if (level > 8) {
+            Effects.add(target, MobEffects.MINING_FATIGUE, 110, (int) (level - 8));
+        }
 
-            if (level > 16) {
-                Effects.add(target, MobEffects.INSTANT_DAMAGE, 110, (int) (level - 16));
-            }
+        if (level > 16) {
+            Effects.add(target, MobEffects.INSTANT_DAMAGE, 110, (int) (level - 16));
         }
     }
 

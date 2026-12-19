@@ -1,12 +1,8 @@
 package com.hbm.entity.logic;
 
 import com.hbm.Constants;
-import com.hbm.advancement.AwardRegions;
-import com.hbm.advancement.DetonationTrigger;
-import com.hbm.advancement.HbmCriteria;
 import com.hbm.api.environment.Environment;
 import com.hbm.config.GeneralConfig;
-import com.hbm.saveddata.satellites.SatelliteDetector;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.data.Tags;
 
@@ -172,12 +168,6 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
             return;
         }
 
-        // 1.7 MK5.onUpdate: achManhattan for every player in the world, on every tick the blast lives
-        if (level() instanceof ServerLevel server) {
-            AwardRegions.inLevel(server, p -> HbmCriteria.detonation(p,
-                    DetonationTrigger.Kind.NUKE));
-        }
-
         double r2 = this.radius * 2.0D;
         List<Entity> list = level().getEntities(this,
                 new AABB(getX() - r2, getY() - r2, getZ() - r2, getX() + r2, getY() + r2, getZ() + r2));
@@ -200,8 +190,6 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
             IExplosionRay custom = RAY.isEmpty() ? null : RAY.invoker().create(level(), x, y, z, strength, radius);
             explosion = custom != null ? custom : new ExplosionNukeRayBatched(level(), x, y, z, strength, radius);
             explosion.setDetonator(detonator);
-            SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
-                    SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
             SubLevelBlasts.crater(level(), position(), radius);
             initialized = true;
         }

@@ -1,17 +1,21 @@
 package com.hbm.util;
 
 import com.hbm.Constants;
-import com.hbm.world.gen.nbt.LegacyStructurePalette;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import dev.golem.core.Ids;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.NbtFiles;
 import dev.golem.core.data.Tags;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,14 +64,50 @@ public final class SavedIds {
     // block states
 
     public static String stateName(BlockState state) {
-        return LegacyStructurePalette.stateString(state);
+        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        var props = state.getProperties();
+        if (props.isEmpty()) return id;
+        StringBuilder sb = new StringBuilder(id).append('[');
+        boolean first = true;
+        for (Property<?> prop : props) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append(prop.getName()).append('=').append(propName(prop, state.getValue(prop)));
+        }
+        return sb.append(']').toString();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static String propName(Property prop, Comparable value) {
+        return prop.getName(value);
     }
 
     public static BlockState stateFromName(String name, BlockState fallback) {
         if (name == null || name.isEmpty()) return fallback;
-        BlockState state = LegacyStructurePalette.parseState(name);
-        return state.isAir() && !name.startsWith("minecraft:air") && !name.startsWith("minecraft:cave_air")
-                && !name.startsWith("minecraft:void_air") ? fallback : state;
+        int bracket = name.indexOf('[');
+        String blockId = bracket >= 0 ? name.substring(0, bracket) : name;
+        var id = Ids.parse(blockId);
+        if (id == null) return fallback;
+        var opt = BuiltInRegistries.BLOCK.getOptional(id);
+        if (opt.isEmpty()) return fallback;
+        Block block = opt.get();
+        BlockState state = block.defaultBlockState();
+        if (bracket >= 0 && name.endsWith("]")) {
+            String props = name.substring(bracket + 1, name.length() - 1);
+            if (!props.isEmpty()) {
+                for (String part : props.split(",")) {
+                    int eq = part.indexOf('=');
+                    if (eq <= 0) continue;
+                    Property<?> prop = block.getStateDefinition().getProperty(part.substring(0, eq).trim());
+                    if (prop != null) state = applyProp(state, prop, part.substring(eq + 1).trim());
+                }
+            }
+        }
+        return state;
+    }
+
+    private static <T extends Comparable<T>> BlockState applyProp(BlockState state, Property<T> prop, String val) {
+        return prop.getValue(val).map(v -> state.setValue(prop, v)).orElse(state);
     }
 
     public static void putState(CompoundTag tag, String key, BlockState state) {

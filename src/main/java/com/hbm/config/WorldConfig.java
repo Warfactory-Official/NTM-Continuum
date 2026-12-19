@@ -280,66 +280,11 @@ public final class WorldConfig {
         enableSulfurCave = CommonConfig.createConfigBool(config, CATEGORY_OREGEN, "2.C00_enableSulfurCave", "Toggles sulfur caves", true);
         enableAsbestosCave = CommonConfig.createConfigBool(config, CATEGORY_OREGEN, "2.C01_enableAsbestosCave", "Toggles asbestos caves", true);
 
-        final String CATEGORY_DUNGEON = CommonConfig.CATEGORY_DUNGEONS;
-        // the legacy dungeon chances are read at generation by hbm:config_spread
-        DungeonConfig.antennaStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.01_antennaSpawn", "Spawn antenna on every nTH chunk", 250);
-        DungeonConfig.atomStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.02_atomSpawn", "Spawn power plant on every nTH chunk", 500);
-        DungeonConfig.dungeonStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.04_dungeonSpawn", "Spawn library dungeon on every nTH chunk", 64);
-        satelliteStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.06_satelliteSpawn", "Spawn satellite dish on every nTH chunk", 500);
-        DungeonConfig.dudStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.10_dudSpawn", "Spawn dud on every nTH chunk", 500);
-        DungeonConfig.spaceshipStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.11_spaceshipSpawn", "Spawn spaceship on every nTH chunk", 1000);
-        DungeonConfig.barrelStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.12_barrelSpawn", "Spawn waste tank on every nTH chunk", 5000);
-        DungeonConfig.broadcaster = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.13_broadcasterSpawn", "Spawn corrupt broadcaster on every nTH chunk", 5000);
-        DungeonConfig.minefreq = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.14_landmineSpawn", "Spawn AP landmine on every nTH chunk", 64);
-        radfreq = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.15_radHotspotSpawn", "Spawn radiation hotspot on every nTH chunk", 5000);
-        DungeonConfig.vaultfreq = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.16_vaultSpawn", "Spawn locked safe on every nTH chunk", 2500);
-        geyserChlorine = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.18_geyserChlorineSpawn", "Spawn poison geyser on every nTH chunk", 3000);
-        geyserVapor = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.19_geyserVaporSpawn", "Spawn vapor geyser on every nTH chunk", 250);
-        DungeonConfig.capsuleStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.21_capsuleSpawn", "Spawn landing capsule on every nTH chunk", 100);
-        DungeonConfig.arcticStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.22_arcticVaultSpawn", "Spawn arctic code vault on every nTH chunk", 500);
-        DungeonConfig.jungleStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.23_jungleDungeonSpawn", "Spawn jungle dungeon on every nTH chunk", 2000);
-        DungeonConfig.pyramidStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.24_pyramidSpawn", "Spawn pyramid on every nTH chunk", 4000);
-
-        DungeonConfig.lanternStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.25_lanternSpawn", "Spawn broken behemoth lantern on every nTH chunk", 2000);
-        DungeonConfig.blueprintGrid = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.26_blueprintChestGrid", "Grid in blocks of the obsidian-encased blueprint chests, half of whose sites hold one. 0 turns them off", 5000);
-        DungeonConfig.pinkTreeStructure = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.27_pinkTreeSpawn", "Turn a tree pink on every nTH chunk", 1000);
-        DungeonConfig.keyholeStone = CommonConfig.createConfigInt(config, CATEGORY_DUNGEON, "4.28_keyholeStoneSpawn", "Place one keyhole stone on every nTH chunk", 4);
-
-        final String CATEGORY_METEOR = CommonConfig.CATEGORY_METEORS;
-        enableMeteorStrikes = CommonConfig.createConfigBool(config, CATEGORY_METEOR, "5.00_enableMeteorStrikes", "Toggles the spawning of meteors", true);
-        enableMeteorShowers = CommonConfig.createConfigBool(config, CATEGORY_METEOR, "5.01_enableMeteorShowers", "Toggles meteor showers, which start with a 1% chance for every spawned meteor", true);
-        enableMeteorTails = CommonConfig.createConfigBool(config, CATEGORY_METEOR, "5.02_enableMeteorTails", "Toggles the particle effect created by falling meteors", true);
-        enableSpecialMeteors = CommonConfig.createConfigBool(config, CATEGORY_METEOR, "5.03_enableSpecialMeteors", "Toggles rare, special meteor types with different impact effects", true);
-        meteorStrikeChance = CommonConfig.createConfigInt(config, CATEGORY_METEOR, "5.03_meteorStrikeChance", "The probability of a meteor spawning (an average of once every nTH ticks)", 20 * 60 * 60 * 5);
-        meteorShowerChance = CommonConfig.createConfigInt(config, CATEGORY_METEOR, "5.04_meteorShowerChance", "The probability of a meteor spawning during meteor shower (an average of once every nTH ticks)", 20 * 60 * 15);
-        meteorShowerDuration = CommonConfig.createConfigInt(config, CATEGORY_METEOR, "5.05_meteorShowerDuration", "Max duration of meteor shower in ticks", 20 * 60 * 30);
-
         final String CATEGORY_BIOMES = CommonConfig.CATEGORY_BIOMES;
-        // 17.B00..17.B02 (numeric crater biome ids) are not ported: biomes are registered by name
         enableCraterBiomes = CommonConfig.createConfigBool(config, CATEGORY_BIOMES, "17.B_toggle", "Enables the biome change caused by nuclear explosions", true);
         craterBiomeRad = (float) CommonConfig.createConfigDouble(config, CATEGORY_BIOMES, "17.R00_craterBiomeRad", "RAD/s for the crater biome", 5D);
         craterBiomeInnerRad = (float) CommonConfig.createConfigDouble(config, CATEGORY_BIOMES, "17.R01_craterBiomeInnerRad", "RAD/s for the inner crater biome", 25D);
         craterBiomeOuterRad = (float) CommonConfig.createConfigDouble(config, CATEGORY_BIOMES, "17.R02_craterBiomeOuterRad", "RAD/s for the outer crater biome", 0.5D);
         craterBiomeWaterMult = (float) CommonConfig.createConfigDouble(config, CATEGORY_BIOMES, "17.R03_craterBiomeWaterMult", "Multiplier for RAD/s in crater biomes when in water", 5D);
-
-        DungeonConfig.antennaStructure = CommonConfig.setDefZero(DungeonConfig.antennaStructure, 1000);
-        DungeonConfig.atomStructure = CommonConfig.setDefZero(DungeonConfig.atomStructure, 1000);
-        DungeonConfig.dungeonStructure = CommonConfig.setDefZero(DungeonConfig.dungeonStructure, 1000);
-        satelliteStructure = CommonConfig.setDefZero(satelliteStructure, 1000);
-        DungeonConfig.dudStructure = CommonConfig.setDefZero(DungeonConfig.dudStructure, 1000);
-        DungeonConfig.spaceshipStructure = CommonConfig.setDefZero(DungeonConfig.spaceshipStructure, 1000);
-        DungeonConfig.barrelStructure = CommonConfig.setDefZero(DungeonConfig.barrelStructure, 1000);
-        geyserChlorine = CommonConfig.setDefZero(geyserChlorine, 1000);
-        geyserVapor = CommonConfig.setDefZero(geyserVapor, 1000);
-        DungeonConfig.broadcaster = CommonConfig.setDefZero(DungeonConfig.broadcaster, 1000);
-        DungeonConfig.minefreq = CommonConfig.setDefZero(DungeonConfig.minefreq, 1000);
-        radfreq = CommonConfig.setDefZero(radfreq, 1000);
-        DungeonConfig.vaultfreq = CommonConfig.setDefZero(DungeonConfig.vaultfreq, 1000);
-        DungeonConfig.jungleStructure = CommonConfig.setDefZero(DungeonConfig.jungleStructure, 1000);
-        DungeonConfig.capsuleStructure = CommonConfig.setDefZero(DungeonConfig.capsuleStructure, 100);
-        DungeonConfig.arcticStructure = CommonConfig.setDefZero(DungeonConfig.arcticStructure, 500);
-
-        meteorStrikeChance = CommonConfig.setDef(meteorStrikeChance, 1000);
-        meteorShowerChance = CommonConfig.setDef(meteorShowerChance, 1000);
     }
 }

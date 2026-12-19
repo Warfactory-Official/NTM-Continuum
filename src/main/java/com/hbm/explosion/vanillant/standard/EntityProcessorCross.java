@@ -1,6 +1,5 @@
 package com.hbm.explosion.vanillant.standard;
 
-import com.hbm.entity.projectile.EntityBulletBaseMK4;
 import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.interfaces.ICustomDamageHandler;
 import com.hbm.explosion.vanillant.interfaces.IEntityProcessor;
@@ -214,7 +213,7 @@ public class EntityProcessorCross implements IEntityProcessor {
     }
 
     public static boolean shouldDealKnockback(Entity entity) {
-        return !(entity instanceof EntityBulletBaseMK4);
+        return true;
     }
 
     public void attackEntity(Entity entity, ExplosionVNT source, float amount) {

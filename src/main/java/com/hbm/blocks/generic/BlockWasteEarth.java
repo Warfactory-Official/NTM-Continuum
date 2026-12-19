@@ -1,7 +1,6 @@
 package com.hbm.blocks.generic;
 
 import com.hbm.blocks.ModFalloutBlocks;
-import com.hbm.blocks.ModTerrainBlocks;
 import com.hbm.config.TerrainConfig;
 import com.hbm.potion.ModEffects;
 import dev.golem.core.world.Compat;
@@ -77,11 +76,6 @@ public class BlockWasteEarth extends CompatBlock {
         if (TerrainConfig.cleanupDeadDirt || (LightLevels.combined(level, above) < 4
                 && LightLevels.opacity(level, above) > 2)) {
             level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
-        }
-
-        // 1.7: a BlockMushroom on top turns into the glowing mushroom
-        if (level.getBlockState(above).getBlock() instanceof MushroomBlock) {
-            level.setBlockAndUpdate(above, ModTerrainBlocks.mush.get().defaultBlockState());
         }
     }
 

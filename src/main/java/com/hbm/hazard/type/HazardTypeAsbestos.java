@@ -4,13 +4,9 @@ import java.util.List;
 
 import com.hbm.capability.HbmLivingProps;
 import com.hbm.config.RadiationConfig;
-import com.hbm.handler.ArmorUtil;
 import com.hbm.hazard.modifier.IHazardModifier;
-import com.hbm.util.ArmorRegistry;
-import com.hbm.util.ArmorRegistry.HazardClass;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,10 +20,7 @@ public class HazardTypeAsbestos implements IHazardType {
         if (RadiationConfig.disableAsbestos)
             return;
 
-        if (ArmorRegistry.hasProtection(target, EquipmentSlot.HEAD, HazardClass.PARTICLE_FINE))
-            ArmorUtil.damageGasMaskFilter(target, (int) level * hazardRate);
-        else
-            HbmLivingProps.incrementAsbestos(target, (int) Math.min(level, 10) * hazardRate);
+        HbmLivingProps.incrementAsbestos(target, (int) Math.min(level, 10) * hazardRate);
     }
 
     @Override

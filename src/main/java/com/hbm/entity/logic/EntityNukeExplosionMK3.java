@@ -3,14 +3,10 @@ package com.hbm.entity.logic;
 import com.hbm.util.Owners;
 import com.hbm.Constants;
 import com.hbm.packet.PlasmaBlastPayload;
-import com.hbm.saveddata.satellites.SatelliteDetector;
 import dev.golem.core.data.Tags;
 
 import com.hbm.entity.ModNtmEntities;
 import com.hbm.config.GeneralConfig;
-import com.hbm.advancement.AwardRegions;
-import com.hbm.advancement.DetonationTrigger;
-import com.hbm.advancement.HbmCriteria;
 import com.hbm.config.BombConfig;
 import com.hbm.explosion.ExplosionFleija;
 import com.hbm.explosion.ExplosionHurtUtil;
@@ -122,17 +118,12 @@ public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
         }
 
         if (!this.did) {
-            if (level() instanceof ServerLevel server) {
-                AwardRegions.inLevel(server, p -> HbmCriteria.detonation(p, DetonationTrigger.Kind.NUKE));
-            }
             if (!level().isClientSide() && GeneralConfig.enableExtendedLogging)
                 Constants.LOG.info("[NUKE] Initialized mk3 explosion at {} / {} / {} with strength {}!",
                         getX(), getY(), getZ(), destructionRange);
 
             initExplosion();
             SubLevelBlasts.crater(level(), position(), destructionRange);
-            SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
-                    SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
             this.did = true;
         }
 

@@ -3,7 +3,6 @@ package com.hbm.util;
 import com.hbm.explosion.ExplosionNukeGeneric;
 import dev.golem.core.world.Protection;
 import java.util.Objects;
-import com.hbm.entity.mob.EntityDuck;
 import dev.golem.core.hook.Hook;
 import dev.golem.core.hook.Verdict;
 import dev.golem.core.world.Compat;
@@ -16,7 +15,6 @@ import com.hbm.capability.HbmLivingProps;
 import com.hbm.config.RadiationConfig;
 import com.hbm.entity.EntityHbmProps;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
-import com.hbm.handler.ArmorUtil;
 import com.hbm.handler.HazmatRegistry;
 import com.hbm.handler.radiation.ChunkRadiationManager;
 import com.hbm.hazard.HazardSystem;
@@ -360,17 +358,7 @@ public class ContaminationUtil {
         if (e instanceof Player && e.tickCount < 200)
             return;
 
-        if (ArmorRegistry.hasProtection(entity, EquipmentSlot.HEAD, ArmorRegistry.HazardClass.PARTICLE_FINE)) {
-            if (chance > 1) {
-                if (entity.getRandom().nextInt(chance) == 0) {
-                    ArmorUtil.damageGasMaskFilter(entity, 1);
-                }
-            } else {
-                ArmorUtil.damageGasMaskFilter(entity, dmg);
-            }
-        } else {
-            HbmLivingProps.incrementAsbestos(entity, i);
-        }
+        HbmLivingProps.incrementAsbestos(entity, i);
     }
 
     /// COAL ///
@@ -388,17 +376,7 @@ public class ContaminationUtil {
         if (e instanceof Player && e.tickCount < 200)
             return;
 
-        if (ArmorRegistry.hasProtection(entity, EquipmentSlot.HEAD, ArmorRegistry.HazardClass.PARTICLE_COARSE)) {
-            if (chance > 1) {
-                if (entity.getRandom().nextInt(chance) == 0) {
-                    ArmorUtil.damageGasMaskFilter(entity, 1);
-                }
-            } else {
-                ArmorUtil.damageGasMaskFilter(entity, dmg);
-            }
-        } else {
-            HbmLivingProps.incrementBlackLung(entity, i);
-        }
+        HbmLivingProps.incrementBlackLung(entity, i);
     }
 
     /// DIGAMMA ///
@@ -407,7 +385,7 @@ public class ContaminationUtil {
         if (!(e instanceof LivingEntity entity))
             return;
 
-        if (e instanceof EntityDuck || e instanceof Ocelot || e instanceof Cat)
+        if (e instanceof Ocelot || e instanceof Cat)
             return;
 
         if (!Protection.mayHarm(e.level(), e, Protection.Source.NONE, Protection.Hazard.CONTAMINATION))
@@ -421,8 +399,7 @@ public class ContaminationUtil {
 
         if (Effects.hasRegistered(entity, ModEffects.STABILITY.get())) return;
 
-        if (!(entity instanceof Player player && ArmorUtil.checkForDigamma(player)))
-            HbmLivingProps.incrementDigamma(entity, f);
+        HbmLivingProps.incrementDigamma(entity, f);
     }
 
     public static double getDigamma(Entity e) {
@@ -561,14 +538,6 @@ public class ContaminationUtil {
 
         if (entity instanceof Player player) {
             if (player.isSpectator()) return false;
-            switch (cont) {
-                case FARADAY: if (ArmorUtil.checkForFaraday(player)) return false; break;
-                case HAZMAT: if (ArmorUtil.checkForHazmat(player)) return false; break;
-                case HAZMAT2: if (ArmorUtil.checkForHaz2(player)) return false; break;
-                case DIGAMMA: if (ArmorUtil.checkForDigamma(player)) return false; if (ArmorUtil.checkForDigamma2(player)) return false; break;
-                case DIGAMMA2: if (ArmorUtil.checkForDigamma2(player)) return false; break;
-                default: break;
-            }
 
             // 1.7: creative mode protects from everything but NONE and DIGAMMA2 (the Spear reaches creative players)
             if (player.isCreative() && cont != ContaminationType.NONE && cont != ContaminationType.DIGAMMA2) {

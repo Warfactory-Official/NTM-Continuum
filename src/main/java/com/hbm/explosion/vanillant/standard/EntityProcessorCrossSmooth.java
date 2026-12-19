@@ -1,7 +1,6 @@
 package com.hbm.explosion.vanillant.standard;
 
 import com.hbm.explosion.vanillant.ExplosionVNT;
-import com.hbm.items.weapon.sedna.factory.ConfettiUtil;
 import com.hbm.lib.ModDamageSources;
 import com.hbm.lib.ModDamageSources.DamageClass;
 import com.hbm.util.EntityDamageUtil;
@@ -60,8 +59,7 @@ public class EntityProcessorCrossSmooth extends EntityProcessorCross {
             Compat.hurt(entity, level, dmg, damage);
         } else {
             EntityDamageUtil.attackEntityFromNT(living, dmg, damage, true, false, 0F, pierceDT, pierceDR);
-            if (!living.isAlive()) ConfettiUtil.decideConfetti(living, dmg);
-        }
+            }
     }
 
     /**

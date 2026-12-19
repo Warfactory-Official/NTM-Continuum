@@ -21,19 +21,7 @@ public enum BlastInfo {
     FLEIJA(Kind.SCHRABIDIUM, () -> BombConfig.fleijaRadius, BlastInfo.NO_FALLOUT),
     PROTOTYPE(Kind.SCHRABIDIUM, () -> BombConfig.prototypeRadius, BlastInfo.NO_FALLOUT),
     SOLINIUM(Kind.SOLINIUM, () -> BombConfig.soliniumRadius, BlastInfo.NO_FALLOUT),
-    BALEFIRE(Kind.BALEFIRE, () -> 250, BlastInfo.NO_FALLOUT),
-    DUD_BALEFIRE(Kind.BALEFIRE, () -> (int) (BombConfig.fatmanRadius * 1.25), BlastInfo.NO_FALLOUT),
-    DUD_NUKE(Kind.NUCLEAR, () -> 35, 0),
-    DUD_SALTED(Kind.NUCLEAR, () -> 25, 25),
-    NUCLEAR_CHARGE(Kind.NUCLEAR, () -> BombConfig.missileRadius, 0),
-    FISSURE(Kind.NUCLEAR, () -> (int) ExplosionNukeSmall.PARAMS_MEDIUM.blastRadius, BlastInfo.NO_FALLOUT),
-    FAT_MINE(Kind.NUCLEAR, () -> 10, BlastInfo.NO_FALLOUT),
-    MISSILE_MICRO(Kind.NUCLEAR, () -> BombConfig.fatmanRadius, 0),
-    MISSILE_SCHRABIDIUM(Kind.SCHRABIDIUM, () -> BombConfig.aSchrabRadius, BlastInfo.NO_FALLOUT),
-    MISSILE_NUCLEAR(Kind.NUCLEAR, () -> BombConfig.missileRadius, 0),
-    MISSILE_MIRV(Kind.NUCLEAR, () -> BombConfig.missileRadius * 2, 0),
-    MISSILE_DOOMSDAY(Kind.NUCLEAR, () -> BombConfig.missileRadius * 2, 100),
-    MISSILE_DOOMSDAY_RUSTED(Kind.NUCLEAR, () -> BombConfig.missileRadius, 100);
+    BALEFIRE(Kind.BALEFIRE, () -> 250, BlastInfo.NO_FALLOUT);
 
     private static final int NO_FALLOUT = -1;
 

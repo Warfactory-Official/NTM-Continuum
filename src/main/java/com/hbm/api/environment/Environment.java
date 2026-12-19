@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
-import com.hbm.inventory.fluid.trait.FluidTraitSimple;
 import dev.golem.core.hook.Hook;
 import dev.golem.core.hook.Verdict;
 import java.util.function.BooleanSupplier;
@@ -250,7 +249,7 @@ public final class Environment {
     public static FluidType groundwater(Level level, BlockPos pos) {
         if (inOrbit(level)) return Fluids.NONE;
         FluidType table = GROUNDWATER.invoker().groundwater(level, pos);
-        return table == null ? Fluids.WATER : table;
+        return table == null ? Fluids.NONE : table;
     }
 
     /** The water table an addon has declared at {@code pos}, or {@code null} where nobody answered (plain HBM). */
@@ -311,7 +310,6 @@ public final class Environment {
      */
     public static void releaseGas(Level level, BlockPos pos, FluidType type, double mB) {
         if (level.isClientSide() || GAS_RELEASE.isEmpty()) return;
-        if (!type.hasTrait(FluidTraitSimple.FT_Gaseous.class) && !type.hasTrait(FluidTraitSimple.FT_Gaseous_ART.class)) return;
         for (GasRelease listener : GAS_RELEASE) listener.release(level, pos, type, mB);
     }
 

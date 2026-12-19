@@ -7,7 +7,6 @@ import dev.golem.core.data.Tags;
 import com.hbm.blocks.bomb.ModBombBlocks;
 import com.hbm.blocks.ModFalloutBlocks;
 import com.hbm.blocks.ModBlocks;
-import com.hbm.blocks.ModDecoContent;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -230,10 +229,10 @@ public class ExplosionBalefire {
     }
 
     private static boolean isSchrabidiumCluster(BlockState state) {
-        return state.is(ModDecoContent.block_schrabidium_cluster.get());
+        return false;
     }
 
     private static BlockState euphemiumClusterOf(BlockState state) {
-        return copyPillarAxis(state, ModDecoContent.block_euphemium_cluster.get());
+        return state;
     }
 }

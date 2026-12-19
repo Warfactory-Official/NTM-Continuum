@@ -2,11 +2,7 @@ package com.hbm.inventory.gui;
 
 import dev.golem.core.Ids;
 import dev.golem.core.gui.GuiDraw;
-import com.hbm.util.BobMathUtil;
-import com.hbm.inventory.fluid.tank.FluidTankNTM;
-import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.lib.Library;
-import com.hbm.tileentity.IUpgradeInfoProvider;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -98,11 +94,6 @@ public final class GuiUtil {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch));
     }
 
-    /** The exact legacy fluid-tank tooltip: name, fill, optional pressure, then fluid metadata. */
-    public static List<Component> tankTooltip(FluidTankNTM tank) {
-        return TankDisplay.tooltip(tank, true);
-    }
-
     /** The shared HBM {@code gui_utility.png} icon sheet (info/warning glyphs), the 1.12.2 {@code GuiInfoContainer.guiUtil}. */
     private static final Identifier GUI_UTILITY = Ids.of("hbm", "textures/gui/gui_utility.png");
 
@@ -139,89 +130,11 @@ public final class GuiUtil {
     }
 
     /**
-     * The "Acceptable Upgrades:" list shown when hovering a machine's upgrade slots, as the 1.12.2
-     * {@code GuiInfoContainer.getUpgradeInfo}: one {@code upgrade.gui.<type>} line (with the machine's max stack
-     * level) per upgrade type the machine reacts to ({@code canProvideInfo} probed with the level-0 sentinel).
-     */
-    public static List<Component> upgradeInfo(IUpgradeInfoProvider provider) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("upgrade.gui.title"));
-        for (UpgradeType type : UpgradeType.values()) {
-            if (!provider.canProvideInfo(type, 0, false)) continue;
-            Integer maxLevel = provider.getValidUpgrades().get(type);
-            if (maxLevel == null) continue;
-            String key = switch (type) {
-                case SPEED -> "upgrade.gui.speed";
-                case POWER -> "upgrade.gui.power";
-                case EFFECT -> "upgrade.gui.effectiveness";
-                case AFTERBURN -> "upgrade.gui.afterburner";
-                case OVERDRIVE -> "upgrade.gui.overdrive";
-                default -> null;
-            };
-            if (key != null) lines.add(Component.translatable(key, maxLevel));
-        }
-        return lines;
-    }
-
-    // 1:1 equivalents of the 1.7.10 GuiInfoContainer / FluidTank GUI helpers, in absolute
-    // screen coordinates exactly as the 1.7 calls pass them (guiLeft + x).
-
-
-    /**
      * 1.7's hover test used by {@code drawElectricityInfo}, {@code drawCustomInfoStat} and {@code renderTankInfo}:
      * {@code x <= mx < x + w} and {@code y < my <= y + h} (note the one-pixel downward shift on y, kept as in 1.7).
      */
     public static boolean hover(double mouseX, double mouseY, int x, int y, int width, int height) {
         return x <= mouseX && x + width > mouseX && y < mouseY && y + height >= mouseY;
-    }
-
-    /**
-     * 1.7 {@code FluidTank.renderTank(x, y, z, width, height)} (orientation 0): {@code y} is the BOTTOM edge; the
-     * fluid texture is tiled upward from the bottom with V wrapping, U spanning {@code width/16}, tinted with
-     * {@code getTint()}. Fill height is {@code fluid * height / maxFluid} (integer, as 1.7).
-     */
-    public static void tank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int yBottom, int width, int height) {
-        int max = tank.getMaxFill();
-        int i = max <= 0 ? 0 : tank.getFill() * height / max;
-        if (i <= 0) return;
-        int top = yBottom - i;
-        int tint = 0xFF000000 | (tank.getTankType().clientMetadata().getTint() & 0xFFFFFF);
-        Identifier tex = tank.getTankType().clientMetadata().getTexture();
-        if (Minecraft.getInstance().getResourceManager().getResource(tex).isEmpty()) {
-            graphics.fill(x, top, x + width, yBottom, TankDisplay.color(tank));
-            return;
-        }
-        graphics.enableScissor(x, top, x + width, yBottom);
-        for (int ty = yBottom - 16; ty > top - 16; ty -= 16) {
-            for (int tx = x; tx < x + width; tx += 16) {
-                GuiDraw.blit(graphics, tex, tx, ty, 0F, 0F, Math.min(16, x + width - tx), 16, 16, 16, tint);
-            }
-        }
-        graphics.disableScissor();
-    }
-
-    /**
-     * 1.7 {@code renderTank(..., orientation 1)}: fills from the left edge to {@code fluid * width / maxFluid};
-     * {@code yBottom} is still the bottom edge of the {@code height}-tall gauge.
-     */
-    public static void tankHorizontal(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int yBottom, int width, int height) {
-        int max = tank.getMaxFill();
-        int i = max <= 0 ? 0 : tank.getFill() * width / max;
-        if (i <= 0) return;
-        int top = yBottom - height;
-        int tint = 0xFF000000 | (tank.getTankType().clientMetadata().getTint() & 0xFFFFFF);
-        Identifier tex = tank.getTankType().clientMetadata().getTexture();
-        if (Minecraft.getInstance().getResourceManager().getResource(tex).isEmpty()) {
-            graphics.fill(x, top, x + i, yBottom, TankDisplay.color(tank));
-            return;
-        }
-        graphics.enableScissor(x, top, x + i, yBottom);
-        for (int ty = top; ty < yBottom; ty += 16) {
-            for (int tx = x; tx < x + i; tx += 16) {
-                GuiDraw.blit(graphics, tex, tx, ty, 0F, 0F, 16, 16, 16, 16, tint);
-            }
-        }
-        graphics.disableScissor();
     }
 
     /** Shorthand for a plain multi-line tooltip at the mouse. */
