@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import dev.golem.core.fluid.TokenFluids;
 import dev.golem.core.registry.RegistryObject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -58,6 +59,11 @@ public final class Fluids {
         BY_NAME.put(name.toLowerCase(Locale.US), ft);
         ALL.add(ft);
         return ft;
+    }
+
+    public static List<FluidType> getAll() {
+        init();
+        return Collections.unmodifiableList(ALL);
     }
 
     public static FluidType byRegistryName(String name) {

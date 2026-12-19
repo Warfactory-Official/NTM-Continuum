@@ -1,6 +1,7 @@
 package com.hbm;
 
 import com.hbm.api.data.HbmDataMaps;
+import com.hbm.api.script.HbmScripts;
 import com.hbm.handler.ExplosivesEntityHooks;
 import com.hbm.hazard.Hazards;
 import com.hbm.packet.HbmPackets;
@@ -14,6 +15,7 @@ public class HbmEntry implements ModEntry {
         CommonClass.init();
         HbmPackets.declare();
         HbmDataMaps.declare();
+        HbmScripts.declare();
     }
 
     @Override
