@@ -2,7 +2,7 @@ package com.hbm.handler.jei;
 
 //? if jei {
 
-import dev.golem.core.jei.JeiViewer;
+/*import dev.golem.core.jei.JeiViewer;
 import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
@@ -13,19 +13,19 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import java.util.List;
 import java.util.function.Supplier;
 
-/**
+/^*
  * The loader-agnostic body of the mod's JEI plugin. Each loader's thin {@code @JeiPlugin} entrypoint delegates its
  * phases here, and each phase hands HBM's recipe-viewer declarations ({@link HbmRecipeViewer},
  * {@link HbmViewerSubtypes}) to Golem Core's {@link JeiViewer}; the REI plugins ({@code com.hbm.handler.rei}) feed the
  * same declarations to REI. Only the JEI fluid-ingredient read-back below is JEI's alone.
- */
+ ^/
 public final class HbmJeiPluginCommon {
 
     private HbmJeiPluginCommon() {}
 
-    /** The names of the HBM fluid ingredients JEI lists; set once its runtime exists, read by the harness. */
+    /^* The names of the HBM fluid ingredients JEI lists; set once its runtime exists, read by the harness. ^/
     public static volatile Supplier<List<String>> fluidNames = null;
-    /** The fluid ingredients JEI files under a tag, as {@code name = fluid id}; read by the harness. */
+    /^* The fluid ingredients JEI files under a tag, as {@code name = fluid id}; read by the harness. ^/
     public static volatile java.util.function.Function<String, List<String>> fluidsInTag = null;
 
     public static void registerItemSubtypes(ISubtypeRegistration reg) {
@@ -56,11 +56,11 @@ public final class HbmJeiPluginCommon {
         JeiViewer.stations(reg, HbmRecipeViewer.INSTANCE);
     }
 
-    /**
+    /^*
      * Runs once JEI's runtime exists: HBM's runtime categories (the arc furnace's furnace pass, {@link HbmRecipeViewer#runtime}),
      * then the JEI-only read-back of HBM fluids as JEI fluid ingredients. JEI lists every
      * registered source fluid itself; this only reads the list back, for the log and the harness.
-     */
+     ^/
     public static void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
         JeiViewer.runtime(runtime, HbmRecipeViewer.INSTANCE);
         java.util.List<String> fluids = hbmFluidIngredients(runtime);
@@ -69,7 +69,7 @@ public final class HbmJeiPluginCommon {
         com.hbm.Constants.LOG.info("[JEI] {} HBM fluid(s) listed as fluid ingredients", fluids.size());
     }
 
-    /** The display names of the JEI fluid ingredients that are HBM fluids. */
+    /^* The display names of the JEI fluid ingredients that are HBM fluids. ^/
     private static java.util.List<String> hbmFluidIngredients(mezz.jei.api.runtime.IJeiRuntime runtime) {
         return hbmFluidIngredients(runtime, runtime.getJeiHelpers().getPlatformFluidHelper());
     }
@@ -101,4 +101,4 @@ public final class HbmJeiPluginCommon {
         return names;
     }
 }
-//?}
+*///?}

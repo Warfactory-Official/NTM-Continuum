@@ -76,8 +76,8 @@ public final class ForeignFluidHarnessQueries {
         JsonObject json = new JsonObject();
         Supplier<List<String>> source = null;
         //? if jei {
-        source = com.hbm.handler.jei.HbmJeiPluginCommon.fluidNames;
-        //?}
+        /*source = com.hbm.handler.jei.HbmJeiPluginCommon.fluidNames;
+        *///?}
         json.addProperty("ready", source != null);
         if (source == null) return json;
         List<String> names = source.get();
@@ -92,8 +92,8 @@ public final class ForeignFluidHarnessQueries {
         JsonObject json = new JsonObject();
         Function<String, List<String>> source = null;
         //? if jei {
-        source = com.hbm.handler.jei.HbmJeiPluginCommon.fluidsInTag;
-        //?}
+        /*source = com.hbm.handler.jei.HbmJeiPluginCommon.fluidsInTag;
+        *///?}
         json.addProperty("ready", source != null);
         if (source == null) return json;
         JsonArray array = new JsonArray();

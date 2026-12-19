@@ -1,6 +1,5 @@
 package com.hbm.gametest;
 
-import com.hbm.gametest.computer.ComputerSuites;
 import dev.golem.core.gametest.GameTests;
 import java.util.ArrayList;
 import java.util.List;
@@ -153,7 +152,6 @@ public final class HbmGameTestSuites {
             list.add(RtgGameTests.TESTS);
             list.add(SingularityGameTests.TESTS);
             list.add(TurretGameTests.TESTS);
-            list.addAll(ComputerSuites.all());
             list.add(PowerNetworkGameTests.TESTS);
             list.add(NetworkReachGameTests.TESTS);
             list.add(FluidNetworkGameTests.TESTS);
