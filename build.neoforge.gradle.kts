@@ -448,9 +448,6 @@ if (propOrNull("feature.happy_ghast") == "true") {
     sourceSets["main"].java.srcDir(rootProject.file("src/happyghast-neoforge/java"))
 }
 
-// World importers (src/portimport and the source roots that plug into it), per node feature flags; see the script.
-apply(from = rootProject.file("gradle/port-import.gradle.kts"))
-
 val resourceProps = mapOf(
     "mod_id" to modId,
     "mod_name" to prop("mod.name"),
