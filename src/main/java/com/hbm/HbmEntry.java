@@ -1,7 +1,6 @@
 package com.hbm;
 
 import com.hbm.api.data.HbmDataMaps;
-import com.hbm.api.script.HbmScripts;
 import com.hbm.config.GeneralConfig;
 import com.hbm.config.MachineDynConfig;
 import com.hbm.handler.ExplosivesEntityHooks;
@@ -46,7 +45,6 @@ public class HbmEntry implements ModEntry {
         PoolFill.register();
         EntityLoot.register(); // golemcore:looting, read by the entity loot tables
         FluidProperties.declare(); // fluid_property + fluid_property_patch
-        HbmScripts.declare(); // the HBM script global and HBMEvents (inert without KubeJS)
         FlatWorlds.placeStructures(Constants.MOD_ID); // 1.7 world generation ran in superflat worlds too
     }
 
@@ -64,7 +62,5 @@ public class HbmEntry implements ModEntry {
         // the missile item -> entity table, its own start-up step (separate from Hazards.init)
         TileEntityLaunchPadBase.registerLaunchables();
         FluidIcons.declare(ModFluidItems.fluid_icon.get(), ItemFluidIcon::viewerFluid);
-        // materials requested by startup scripts (HBMEvents.registry), once every register is filled
-        HbmScripts.registered();
     }
 }

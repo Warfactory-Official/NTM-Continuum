@@ -1,5 +1,6 @@
 package com.hbm.gametest;
 
+import com.hbm.Constants;
 import com.hbm.blocks.bomb.ModBombBlocks;
 import com.hbm.blocks.bomb.NukeN2;
 import com.hbm.config.BombConfig;
@@ -21,6 +22,7 @@ import com.hbm.tileentity.bomb.TileEntityNukeTsar;
 import com.hbm.world.chunk.ChunkLoadingManager;
 import com.hbm.world.chunk.PendingDetonations;
 import dev.golem.core.gametest.GameTestHelpers;
+import dev.golem.core.gametest.GameTests;
 import dev.golem.core.net.GolemBuffers;
 import io.netty.buffer.Unpooled;
 import java.util.UUID;
@@ -38,6 +40,21 @@ import net.minecraft.world.phys.AABB;
 
 /** Focused contracts for the component-built MK5/Torex bomb blocks. */
 public final class NukeBombGameTests {
+
+    public static final GameTests.Suite TESTS = GameTests.suite(Constants.MOD_ID);
+
+    static {
+        TESTS.function("nuke_bomb_slot_predicates", 40, () -> NukeBombGameTests::slotPredicates);
+        TESTS.function("nuke_bomb_radius_effects", 40, 40, () -> NukeBombGameTests::n2RadiusAndEffects);
+        TESTS.function("nuke_bomb_menu_routing", 40, () -> NukeBombGameTests::menuRoutesComponents);
+        TESTS.function("nuke_bomb_persistence_sync", 40, () -> NukeBombGameTests::persistenceAndSync);
+        TESTS.function("nuke_bomb_redstone_detonator", 40, 40, () -> NukeBombGameTests::redstoneAndDetonator);
+        TESTS.function("nuke_bomb_chunk_lifecycle", 40, 40, () -> NukeBombGameTests::consumptionAndChunkLifecycle);
+        TESTS.function("nuke_detonator_loads_target", 600, 40, () -> NukeBombGameTests::detonatorLoadsTarget);
+        TESTS.function("nuke_torex_tracking_age", 40, () -> NukeBombGameTests::torexTrackingAge);
+    }
+
+    public static void init() {}
 
     private NukeBombGameTests() {}
 

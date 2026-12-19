@@ -619,12 +619,9 @@ public final class HbmClientRegistrations {
     public static void installKeybinds() {
         HbmKeybindsClient.register();
         ArmorSetClient.registerKeys(); // final armor sets A: bismuth dash key
-        QMAWClient.register();
-        CanneryClient.register(); // 1.7 WIAJ presentations: Left Shift + QMAW key on a hovered item
         ArmorModTooltips.register();
         BlockTraitTooltips.register();
         BlockTags.register();
-        StandardInfo.setShiftHeldPoll(CanneryClient::shiftHeld);
         GunRecoil.register();
         LampLights.register();
         SpinnyLightRenderer.registerLights();

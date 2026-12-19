@@ -4,7 +4,6 @@ import com.hbm.client.jetpack.JetpackClientVisuals;
 import com.hbm.config.GeneralConfig;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
 import com.hbm.handler.JetpackHandler;
-import com.hbm.inventory.gui.GUIScreenCalculator;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.items.weapon.sedna.impl.ItemGunChargeThrower;
 import com.hbm.packet.DuckPayload;
@@ -52,8 +51,6 @@ public final class HbmKeybindsClient {
     public static KeyMappings.Mapping toggleJetpackKey;
     public static KeyMappings.Mapping toggleHeadKey;
     public static KeyMappings.Mapping cycleJetpackKey;
-    /** 1.7 {@code calculatorKey} (N): opens {@link GUIScreenCalculator} from the world. */
-    public static KeyMappings.Mapping calculatorKey;
 
     private static boolean lastJetpack;
     private static boolean lastJetpackHover;
@@ -82,7 +79,6 @@ public final class HbmKeybindsClient {
         toggleHeadKey = KeyMappings.register(CATEGORY, "key.hbm.toggleHUD", InputConstants.KEY_V, CATEGORY);
         // port: 1.7 binds F, vanilla's swap-hands key here; H is shared with hover, which only the glider jetpack uses
         cycleJetpackKey = KeyMappings.register(CATEGORY, "key.hbm.cycleJetpack", InputConstants.KEY_H, CATEGORY);
-        calculatorKey = KeyMappings.register(CATEGORY, "key.hbm.calculator", InputConstants.KEY_N, CATEGORY);
 
         MouseInput.onButton(HbmKeybindsClient::onMouseButton);
         ClientTicks.onEndTick(HbmKeybindsClient::onEndTick);
@@ -100,10 +96,6 @@ public final class HbmKeybindsClient {
             return;
         }
 
-        // 1.7 KeyInputEvent: only fires with no screen open; the calculator replaces the (absent) screen.
-        while (calculatorKey.consumeClick()) {
-            if (mc.screen == null) mc.setScreen(new GUIScreenCalculator());
-        }
 
         // 1.7 reads the raw O key, not a mapping: there is no Controls entry for it.
         if (!ducked && mc.screen == null && KeyMappings.isKeyDown(GLFW.GLFW_KEY_O)) {
