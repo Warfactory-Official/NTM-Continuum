@@ -41,5 +41,17 @@ public class FluidType {
     public MutableComponent getLocalizedName() { return Component.translatable(getUnlocalizedName()); }
 
     @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof FluidType other)) return false;
+        return namespace.equals(other.namespace) && key.equals(other.key);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * namespace.hashCode() + key.hashCode();
+    }
+
+    @Override
     public String toString() { return getRegistryName(); }
 }

@@ -14,6 +14,7 @@ import com.hbm.config.WorldConfig;
 import com.hbm.creativetabs.ModTabs;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.ModNtmEntities;
+import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.radiation.RadiationFog;
 import com.hbm.handler.radiation.RadiationWalls;
 import com.hbm.inventory.ModMenus;
@@ -86,6 +87,7 @@ public final class MainRegistry {
         ModSounds.init();
         ModTabs.init();
 
+        HbmPlayerProps.init();
         Owners.init();
         RadiationFog.init();
         RadiationWalls.init();
