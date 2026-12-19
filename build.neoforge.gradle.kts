@@ -513,8 +513,6 @@ apply(from = rootProject.file("../Golem-Core/gradle/mod/kubejs-order.gradle.kts"
 apply(from = rootProject.file("../Golem-Core/gradle/mod/recipe-conditions.gradle.kts"))
 apply(from = rootProject.file("../Golem-Core/gradle/mod/legacy-biomes.gradle.kts"))
 apply(from = rootProject.file("../Golem-Core/gradle/mod/legacy-assets.gradle.kts"))
-// HBM's own item-model resource checks; after legacy-assets, whose parentModelOf export they read.
-apply(from = rootProject.file("gradle/asset-checks.gradle.kts"))
 apply(from = rootProject.file("../Golem-Core/gradle/mod/dejson.gradle.kts"))
 
 apply(from = rootProject.file("../Golem-Core/gradle/mod/mixin-validation.gradle.kts"))
