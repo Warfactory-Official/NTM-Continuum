@@ -1,0 +1,24 @@
+{
+  "values": {
+    "hbm:amat": {
+      "type": "amat",
+      "value": 5.0
+    },
+    "hbm:aschrab": {
+      "type": "schrab",
+      "value": 15.0
+    },
+    "hbm:deuterium": {
+      "type": "hydro",
+      "value": 20.0
+    },
+    "hbm:sas3": {
+      "type": "schrab",
+      "value": 7.5
+    },
+    "hbm:tritium": {
+      "type": "hydro",
+      "value": 30.0
+    }
+  }
+}

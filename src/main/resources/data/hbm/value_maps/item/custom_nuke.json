@@ -1,0 +1,220 @@
+{
+  "values": {
+    "hbm:block_schrabidium": {
+      "type": "schrab",
+      "value": 50.0
+    },
+    "hbm:block_waste": {
+      "type": "dirty",
+      "value": 1.25,
+      "op": "mult"
+    },
+    "hbm:custom_amat": {
+      "type": "amat",
+      "value": 15.0
+    },
+    "hbm:custom_dirty": {
+      "type": "dirty",
+      "value": 10.0
+    },
+    "hbm:custom_hydro": {
+      "type": "hydro",
+      "value": 30.0
+    },
+    "hbm:custom_nuke": {
+      "type": "nuke",
+      "value": 30.0
+    },
+    "hbm:custom_schrab": {
+      "type": "schrab",
+      "value": 15.0
+    },
+    "hbm:custom_tnt": {
+      "type": "tnt",
+      "value": 10.0
+    },
+    "hbm:det_charge": {
+      "type": "tnt",
+      "value": 15.0
+    },
+    "hbm:det_cord": {
+      "type": "tnt",
+      "value": 1.5
+    },
+    "hbm:egg_balefire": {
+      "type": "amat",
+      "value": 150.0
+    },
+    "hbm:egg_balefire_shard": {
+      "type": "amat",
+      "value": 15.0
+    },
+    "hbm:ingot_euphemium": {
+      "type": "euph",
+      "value": 1.0
+    },
+    "hbm:ingot_neptunium": {
+      "type": "nuke",
+      "value": 30.0
+    },
+    "hbm:ingot_plutonium": {
+      "type": "nuke",
+      "value": 1.15,
+      "op": "mult"
+    },
+    "hbm:ingot_pu238": {
+      "type": "nuke",
+      "value": 1.15,
+      "op": "mult"
+    },
+    "hbm:ingot_pu239": {
+      "type": "nuke",
+      "value": 25.0
+    },
+    "hbm:ingot_pu240": {
+      "type": "dirty",
+      "value": 1.05,
+      "op": "mult"
+    },
+    "hbm:ingot_pu241": {
+      "type": "nuke",
+      "value": 25.0
+    },
+    "hbm:ingot_schrabidium": {
+      "type": "schrab",
+      "value": 5.0
+    },
+    "hbm:ingot_semtex": {
+      "type": "tnt",
+      "value": 8.0
+    },
+    "hbm:ingot_tungsten": {
+      "type": "dirty",
+      "value": 1.0
+    },
+    "hbm:ingot_u233": {
+      "type": "nuke",
+      "value": 15.0
+    },
+    "hbm:ingot_u235": {
+      "type": "nuke",
+      "value": 15.0
+    },
+    "hbm:ingot_u238": {
+      "type": "nuke",
+      "value": 1.1,
+      "op": "mult"
+    },
+    "hbm:ingot_uranium": {
+      "type": "nuke",
+      "value": 1.05,
+      "op": "mult"
+    },
+    "hbm:lithium": {
+      "type": "hydro",
+      "value": 20.0
+    },
+    "hbm:nuclear_waste": {
+      "type": "dirty",
+      "value": 1.025,
+      "op": "mult"
+    },
+    "hbm:nugget_euphemium": {
+      "type": "euph",
+      "value": 1.0
+    },
+    "hbm:nugget_neptunium": {
+      "type": "nuke",
+      "value": 3.0
+    },
+    "hbm:nugget_plutonium": {
+      "type": "nuke",
+      "value": 1.15,
+      "op": "mult"
+    },
+    "hbm:nugget_pu238": {
+      "type": "nuke",
+      "value": 1.015,
+      "op": "mult"
+    },
+    "hbm:nugget_pu239": {
+      "type": "nuke",
+      "value": 2.5
+    },
+    "hbm:nugget_pu241": {
+      "type": "nuke",
+      "value": 2.5
+    },
+    "hbm:nugget_schrabidium": {
+      "type": "schrab",
+      "value": 0.5
+    },
+    "hbm:nugget_u233": {
+      "type": "nuke",
+      "value": 1.5
+    },
+    "hbm:nugget_u235": {
+      "type": "nuke",
+      "value": 1.5
+    },
+    "hbm:nugget_u238": {
+      "type": "nuke",
+      "value": 1.01,
+      "op": "mult"
+    },
+    "hbm:nugget_uranium": {
+      "type": "nuke",
+      "value": 1.005,
+      "op": "mult"
+    },
+    "hbm:pink_barrel": {
+      "type": "tnt",
+      "value": 4.0
+    },
+    "hbm:powder_neptunium": {
+      "type": "nuke",
+      "value": 30.0
+    },
+    "hbm:powder_plutonium": {
+      "type": "nuke",
+      "value": 1.15,
+      "op": "mult"
+    },
+    "hbm:powder_schrabidium": {
+      "type": "schrab",
+      "value": 5.0
+    },
+    "hbm:powder_uranium": {
+      "type": "nuke",
+      "value": 1.05,
+      "op": "mult"
+    },
+    "hbm:red_barrel": {
+      "type": "tnt",
+      "value": 2.5
+    },
+    "hbm:yellow_barrel": {
+      "type": "dirty",
+      "value": 1.2,
+      "op": "mult"
+    },
+    "minecraft:gunpowder": {
+      "type": "tnt",
+      "value": 0.8
+    },
+    "minecraft:redstone": {
+      "type": "tnt",
+      "value": 1.05,
+      "op": "mult"
+    },
+    "minecraft:redstone_block": {
+      "type": "tnt",
+      "value": 1.5,
+      "op": "mult"
+    },
+    "minecraft:tnt": {
+      "type": "tnt",
+      "value": 4.0
+    }
+  }
+}

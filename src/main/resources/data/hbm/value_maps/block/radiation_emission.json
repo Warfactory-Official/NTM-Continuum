@@ -1,0 +1,91 @@
+{
+  "values": {
+    "hbm:block_actinium": {
+      "radiation": 300.0
+    },
+    "hbm:block_au198": {
+      "radiation": 5000.0
+    },
+    "hbm:block_corium": {
+      "radiation": 150.0
+    },
+    "hbm:block_mox_fuel": {
+      "radiation": 25.0
+    },
+    "hbm:block_neptunium": {
+      "radiation": 25.0
+    },
+    "hbm:block_plutonium": {
+      "radiation": 75.0
+    },
+    "hbm:block_plutonium_fuel": {
+      "radiation": 42.5
+    },
+    "hbm:block_polonium": {
+      "radiation": 750.0
+    },
+    "hbm:block_pu238": {
+      "radiation": 100.0
+    },
+    "hbm:block_pu239": {
+      "radiation": 50.0
+    },
+    "hbm:block_pu240": {
+      "radiation": 75.0
+    },
+    "hbm:block_pu_mix": {
+      "radiation": 62.5
+    },
+    "hbm:block_ra226": {
+      "radiation": 75.0
+    },
+    "hbm:block_schrabidate": {
+      "radiation": 15.0
+    },
+    "hbm:block_schrabidium": {
+      "radiation": 150.0
+    },
+    "hbm:block_schrabidium_fuel": {
+      "radiation": 58.5
+    },
+    "hbm:block_schraranium": {
+      "radiation": 15.0
+    },
+    "hbm:block_solinium": {
+      "radiation": 175.0
+    },
+    "hbm:block_thorium": {
+      "radiation": 1.0
+    },
+    "hbm:block_thorium_fuel": {
+      "radiation": 17.5
+    },
+    "hbm:block_trinitite": {
+      "radiation": 1.0
+    },
+    "hbm:block_u233": {
+      "radiation": 50.0
+    },
+    "hbm:block_u235": {
+      "radiation": 10.0
+    },
+    "hbm:block_u238": {
+      "radiation": 2.5
+    },
+    "hbm:block_uranium": {
+      "radiation": 3.5
+    },
+    "hbm:block_uranium_fuel": {
+      "radiation": 5.0
+    },
+    "hbm:block_waste": {
+      "radiation": 150.0
+    },
+    "hbm:block_waste_painted": {
+      "radiation": 150.0
+    },
+    "hbm:block_waste_vitrified": {
+      "radiation": 75.0
+    }
+  }
+}
