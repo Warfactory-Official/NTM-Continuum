@@ -1,52 +1,42 @@
-# NTM - Continuum
+# NTM - Continuum (Only Bombs)
 
-## Setting up the project
+A stripped-down NeoForge fork of [Warfactory-Official/NTM-Continuum](https://github.com/Warfactory-Official/NTM-Continuum) keeping **only the 11 nuclear bombs, their assembly components, detonators, fallout/radiation aftermath, and the Sable & Happy Ghast integrations**.
 
-1. **Clone this repository and Golem Core next to each other.** The build includes Golem Core from `../Golem-Core`, so
-   the folder must have that name:
+## Included Content
 
-   ```bash
-   git clone https://github.com/Warfactory-Official/Golem-Core.git
-   git clone https://github.com/Warfactory-Official/NTM-Continuum.git
+- **Classic Nuclear Bombs (6):** Fat Man (`nuke_man`), Little Boy (`nuke_boy`), The Gadget (`nuke_gadget`), Ivy Mike (`nuke_mike`), Tsar Bomba (`nuke_tsar`), and N² Mine (`nuke_n2`).
+- **Exotic Nuclear Bombs (5):** Custom Nuke (`nuke_custom`), F.L.E.I.J.A. (`nuke_fleija`), Solinium Bomb (`nuke_solinium`), The Prototype (`nuke_prototype`), and Balefire Bomb (`nuke_fstbmb`).
+- **Detonators:** Remote Detonator, Multi-Detonator, Laser Detonator, Dead Man's Detonator, and Drop Detonator.
+- **Assembly Components & Cells:** Cores, igniters, lenses/explosives, shielding, cooling units, quad fuel rods, fluid cells (`DEUTERIUM`, `TRITIUM`, `SAS3`, `AMAT`, `ASCHRAB`), Custom Nuke payload items, and Balefire Eggs.
+- **Nuclear Aftermath:** Torex mushroom clouds, shockwaves, fallout rain, terrain vitrification (`waste_*`, `sellafield_*`, `fallout`, `balefire`), crater biomes, and radiation/hazard effects.
+- **Integrations:**
+  - **Happy Ghast** (`26.1-neoforge`): Rigged Fat Man aerial drop integration.
+  - **Sable** (`1.21.1-neoforge`): Sub-level ship blast support (`SubLevelBlasts`).
+
+## Supported Targets (NeoForge only)
+
+- `26.1-neoforge` (Stonecutter active / source of truth, includes Happy Ghast)
+- `1.21.1-neoforge` (includes Sable)
+
+## Building
+
+1. Clone this repository and [Golem-Core](https://github.com/Warfactory-Official/Golem-Core) side-by-side (`../Golem-Core`).
+2. Build **one Stonecutter node at a time** (recommended on machines with ≤16 GB RAM instead of `chiseledBuild`):
+
+   ```powershell
+   .\gradlew.bat :26.1-neoforge:jar
+   .\gradlew.bat :1.21.1-neoforge:jar
    ```
 
-2. **Java.** Any JDK 17 or newer runs Gradle. The JDKs each Minecraft version needs (25 for 26.1, 21 for 1.21.1, 17 for
-   1.20.1) are downloaded by Gradle on first use.
+3. Run the dev client on a specific node:
 
-3. **Build Golem Core, then the mod**, on every version:
-
-   ```bash
-   cd Golem-Core && ./gradlew chiseledBuild
-   cd ../NTM-Continuum && ./gradlew chiseledBuild
+   ```powershell
+   .\gradlew.bat :26.1-neoforge:runClient
+   .\gradlew.bat :1.21.1-neoforge:runClient
    ```
 
-   Rebuild Golem Core this way whenever you change it or its version.
+## License & Credits
 
-4. **Open `NTM-Continuum` in IntelliJ IDEA** and import it as a Gradle project. Golem Core comes in with it.
+Licensed under **LGPL-3.0** (see [`LICENSE`](LICENSE) and [`LICENSE.LESSER`](LICENSE.LESSER)).
 
-## Running
-
-The source tree is shared by six versions (Stonecutter); `26.1-neoforge` is the active one by default.
-
-```bash
-./gradlew :26.1-neoforge:runClient            # a client
-./gradlew :26.1-neoforge:runGameTestServer    # the GameTests, headless
-./gradlew :1.20.1-forge:runClient             # any other version: 26.1-fabric, 1.21.1-neoforge, 1.21.1-fabric, 1.20.1-fabric
-```
-
-To edit against another version, run the Stonecutter task `Set active project to <version>` from the Gradle panel, and
-`Reset active project` before committing.
-
-The in-game test harness is documented in [`../Golem-Core/harness/README.md`](../Golem-Core/harness/README.md).
-
-## Wiki
-[https://warfactory-official.github.io/Continuum-Wiki/](https://warfactory-official.github.io/Continuum-Wiki/)
-
-## Addon policies
-
-Addons provide environment policy through `Environment` hooks. `TERRAIN_FOG_RANGE` lets an addon own the
-terrain fog range while HBM's soot color remains active; without a listener, HBM retains its default range.
-Fog ranges use Golem Core's linear fog facade for compatibility with shader packs.
-
-Material ingredients accept every item in their common material tag. Their typed material/shape recipe
-declarations retain the canonical item used to generate recipe names.
+Original mod by **HbMinecraft** and the HBM's Nuclear Tech Mod 1.7.10 team, NTM Community Edition, NTM Reloaded, NTM NEXT, and **Warfactory-Official / Golem** (NTM - Continuum).
