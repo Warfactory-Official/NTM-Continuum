@@ -14,6 +14,7 @@ import com.hbm.items.machine.ItemBlueprints;
 import com.hbm.util.BobMathUtil;
 import dev.golem.core.viewer.ViewerType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -72,16 +73,7 @@ public class JEIGenericRecipeHandler extends HbmRecipeCategory<GenericRecipe> {
         recipeSet.registerRecipes(); // idempotent; JEI runs client-side before the machine's first server tick
         List<GenericRecipe> out = new ArrayList<>();
         for (GenericRecipe recipe : recipeSet.recipeOrderedList) {
-            if (recipe.isPooled() && recipe.blueprintPools != null) {
-                boolean secret = false;
-                for (String pool : recipe.blueprintPools) {
-                    if (pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) {
-                        secret = true;
-                        break;
-                    }
-                }
-                if (secret) continue;
-            }
+            if (recipe.isSecret()) continue;
             if (!inputs(recipe).isEmpty() || !outputs(recipe).isEmpty()) out.add(recipe);
         }
         return out;
@@ -158,7 +150,11 @@ public class JEIGenericRecipeHandler extends HbmRecipeCategory<GenericRecipe> {
 
         if (!templates.isEmpty()) {
             builder.addSlot(Role.OUTPUT, 75 + off, 10)
-                    .addItemStacks(templates);
+                    .addItemStacks(templates)
+                    .addTooltipCallback((shown, tooltip) -> {
+                        tooltip.add(Component.translatable("gui.recipe.needsBlueprint").withStyle(ChatFormatting.RED));
+                        tooltip.add(Component.translatable("gui.recipe.needsBlueprint.desc").withStyle(ChatFormatting.GOLD));
+                    });
         }
     }
 
@@ -169,6 +165,10 @@ public class JEIGenericRecipeHandler extends HbmRecipeCategory<GenericRecipe> {
             machinePill.draw(g, 74 + xOffset(recipe), 14);
         } else {
             blueprintPill.draw(g, 74 + xOffset(recipe), 7);
+            // port: under at most two input rows and left of the stat line; taller grids and the PUREX line leave no room
+            if (inputs(recipe).size() <= 6 && extras != Extras.PUREX) {
+                text(g, Component.translatable("gui.recipe.needsBlueprint").getString(), 4, 57, 0xA00000);
+            }
         }
         drawExtras(recipe, g);
     }

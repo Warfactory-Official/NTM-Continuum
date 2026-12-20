@@ -7,12 +7,14 @@ import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 293. JEI shows the infinite water tank's recipe and other component recipes (they were missing on 26.1
- * Fabric). As in 1.7, a selector searches recipe names only ("Oxygen" makes liquid oxygen) and offers a pooled recipe
- * only with its blueprint installed ("Minimalist Circuits" makes the integrated circuit).
+ * Fabric). A selector finds a recipe by name ("Oxygen") or by what it makes ("Liquid Oxygen"), and shows one whose blueprint
+ * is missing greyed out, not selectable ("Minimalist Circuits" makes the integrated circuit board).
  */
 public final class Gh293ViewerRecipes implements Scenario {
 
     private static final int Y = 100, G = 101;
+    /** GUI y of the first recipe's blueprint on a JEI page. */
+    private static final int BLUEPRINT_Y = 107;
     /** Each Core recipe type (shaped twice, shapeless, copying, smelting), and a plain shaped recipe as a control. */
     private static final String[][] MADE = {
             {"hbm:inf_water", "minecraft:crafting"}, {"hbm:upgrade_crystallizer", "minecraft:crafting"},
@@ -41,6 +43,7 @@ public final class Gh293ViewerRecipes implements Scenario {
             if (!found.getAsJsonObject("counts").has(made[1])) missing.append(' ').append(made[0]);
         }
         page(c, "hbm:inf_water");
+        blueprintPage(c);
         Expect.that(missing.isEmpty(), "JEI has no recipe for" + missing);
         Expect.logCleanSinceMark(c, "/(ERROR|FATAL)[]]");
     }
@@ -49,8 +52,9 @@ public final class Gh293ViewerRecipes implements Scenario {
         machine(c, "hbm:machine_chemical_plant", 0, "GUIMachineChemicalPlant");
         search(c, "Liquid Oxygen", "10-search-liquid-oxygen");
         close(c);
-        Expect.that(!c.blockEntity(0, G, 0).toString().contains("chem.oxygen"), "the fluid's name finds no recipe, as in 1.7");
-        open(c, 0, "GUIMachineChemicalPlant");
+        Expect.that(c.blockEntity(0, G, 0).toString().contains("chem.oxygen"), "the fluid's name finds and picks chem.oxygen");
+        Fixtures.setBlock(c, 0, G, 0, "minecraft:air");
+        machine(c, "hbm:machine_chemical_plant", 0, "GUIMachineChemicalPlant");
         search(c, "Oxygen", "11-search-oxygen");
         close(c);
         Expect.that(c.blockEntity(0, G, 0).toString().contains("chem.oxygen"), "'Oxygen' finds and picks chem.oxygen");
@@ -59,9 +63,9 @@ public final class Gh293ViewerRecipes implements Scenario {
     /** "Minimalist Circuits" makes the integrated circuit and belongs to the alt..circuit blueprint. */
     private static void assemblyMachine(Client c) {
         machine(c, "hbm:machine_assembly_machine", 7, "GUIMachineAssemblyMachine");
-        search(c, "Minimalist", "12-search-without-blueprint");
+        search(c, "Integrated Circuit Board", "12-search-without-blueprint");
         close(c);
-        Expect.that(!c.blockEntity(7, G, 0).toString().contains("ass.factorioChip"), "without its blueprint the recipe is not offered");
+        Expect.that(!c.blockEntity(7, G, 0).toString().contains("ass.factorioChip"), "without its blueprint the recipe cannot be picked");
         c.cmd("clear @s");
         c.cmd("give @s " + (c.node().startsWith("1.20.") ? "hbm:blueprints{\"hbm:blueprint_pool\":\"alt..circuit\"}"
                 : "hbm:blueprints[hbm:blueprint_pool=\"alt..circuit\"]") + " 1");
@@ -74,7 +78,7 @@ public final class Gh293ViewerRecipes implements Scenario {
         c.clickSlot(1);
         c.waitTicks(5);
         Expect.slotHolds(c, 1, "hbm:blueprints", 1);
-        search(c, "Minimalist", "13-search-with-blueprint");
+        search(c, "Integrated Circuit Board", "13-search-with-blueprint");
         close(c);
         Expect.that(c.blockEntity(7, G, 0).toString().contains("ass.factorioChip"), "with its blueprint the recipe is offered and picked");
     }
@@ -138,6 +142,35 @@ public final class Gh293ViewerRecipes implements Scenario {
         c.mouseMove(status.get("gui_width").getAsInt() / 2.0 - 49, status.get("gui_height").getAsInt() / 2.0 - 68);
         c.waitTicks(5);
         c.screenshot("21-jei-hover-water");
+        close(c);
+        c.cmd("gamemode creative");
+    }
+
+    /** The recipes a blueprint unlocks, with the note on the page and on the blueprint above the arrow. */
+    private static void blueprintPage(Client c) {
+        c.cmd("gamemode survival");
+        c.cmd("clear @s");
+        c.cmd("give @s " + (c.node().startsWith("1.20.") ? "hbm:blueprints{\"hbm:blueprint_pool\":\"alt..circuit\"}"
+                : "hbm:blueprints[hbm:blueprint_pool=\"alt..circuit\"]") + " 1");
+        c.key("key.inventory");
+        c.waitScreen("Inventory", 5_000L);
+        c.waitTicks(10);
+        for (JsonElement e : c.screen().getAsJsonArray("slots")) {
+            JsonObject slot = e.getAsJsonObject();
+            if (!slot.has("id") || !"hbm:blueprints".equals(slot.get("id").getAsString())) continue;
+            c.mouseMove(slot.get("center_x").getAsDouble(), slot.get("center_y").getAsDouble());
+            break;
+        }
+        c.waitTicks(5);
+        c.key("r");
+        c.waitTicks(20);
+        c.mouseMove(2, 2);
+        c.waitTicks(3);
+        c.screenshot("22-jei-blueprint-page");
+        JsonObject status = c.status();
+        c.mouseMove(status.get("gui_width").getAsInt() / 2.0, BLUEPRINT_Y);
+        c.waitTicks(5);
+        c.screenshot("23-jei-hover-blueprint");
         close(c);
         c.cmd("gamemode creative");
     }

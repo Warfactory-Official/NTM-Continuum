@@ -7,7 +7,10 @@ import com.hbm.blocks.generic.BlockPedestal;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.recipes.AssemblyMachineRecipes;
+import com.hbm.inventory.recipes.ChemicalPlantRecipes;
 import com.hbm.inventory.recipes.HeatRecipes;
+import com.hbm.inventory.recipes.loader.GenericRecipe;
 import com.hbm.tileentity.machine.TileEntityHeatBoilerIndustrial;
 import com.hbm.tileentity.machine.TileEntityMachineCombustionEngine;
 import com.hbm.tileentity.machine.TileEntityMachineFluidTank;
@@ -24,7 +27,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
-/** GitHub issues 288 (red key ritual), 293 (a fluid ingredient in viewers), 296 (what a boiler heats) and 297 (an input-only tank between two pipes). */
+/** GitHub issues 288 (red key ritual), 293 (a fluid ingredient in viewers, the recipe selector's search), 296 (what a boiler heats) and 297 (an input-only tank between two pipes). */
 public final class Gh288To297GameTests {
 
     private Gh288To297GameTests() {}
@@ -34,6 +37,8 @@ public final class Gh288To297GameTests {
             TESTS.function("gh288_red_key_ritual", 40, 10, () -> Gh288To297GameTests::redKey);
     public static final GameTests.Function FLUID_SHOWN =
             TESTS.function("gh293_fluid_ingredient_shows_full_containers", 20, () -> Gh288To297GameTests::fluidShown);
+    public static final GameTests.Function SEARCH =
+            TESTS.function("gh293_selector_finds_outputs_and_locked_recipes", 20, () -> Gh288To297GameTests::search);
     public static final GameTests.Function BOILABLE =
             TESTS.function("gh296_boilers_heat_what_1_7_heats", 20, 8, () -> Gh288To297GameTests::boilable);
     public static final GameTests.Function INPUT_TANK =
@@ -76,6 +81,28 @@ public final class Gh288To297GameTests {
         List<ItemStack> shown = water.displayStacks();
         helper.assertTrue(water.hasDisplayComponents(), "viewers would be given the bare items");
         helper.assertTrue(shown.size() > 1 && shown.stream().allMatch(water::test), "not every shown stack is accepted: " + shown);
+        helper.succeed();
+    }
+
+    /** A selector finds a recipe by what it makes, lists one missing its blueprint last, and never a secret one. */
+    private static void search(GameTestHelper helper) {
+        ChemicalPlantRecipes chemistry = ChemicalPlantRecipes.INSTANCE;
+        AssemblyMachineRecipes assembly = AssemblyMachineRecipes.INSTANCE;
+        chemistry.registerRecipes();
+        assembly.registerRecipes();
+        GenericRecipe oxygen = chemistry.getRecipe("chem.oxygen"), chip = assembly.getRecipe("ass.factorioChip");
+        helper.assertTrue(chemistry.search(Fluids.OXYGEN.getDisplayNameString(), null).contains(oxygen), "the fluid's name does not find its recipe");
+
+        String made = chip.outputItem[0].getHoverName().getString(), pool = chip.blueprintPools[0];
+        List<GenericRecipe> without = assembly.search(made, null), with = assembly.search(made, pool);
+        helper.assertTrue(without.contains(chip) && !chip.isUnlocked(null) && chip.isUnlocked(pool), "the blueprint recipe is not shown locked");
+        helper.assertTrue(with.contains(chip), "the blueprint recipe is not found with its blueprint");
+        boolean locked = false;
+        for (GenericRecipe recipe : assembly.search("", null)) {
+            helper.assertTrue(!recipe.isSecret(), recipe.name + " is secret");
+            helper.assertTrue(!locked || !recipe.isUnlocked(null), recipe.name + " comes after a locked recipe");
+            locked |= !recipe.isUnlocked(null);
+        }
         helper.succeed();
     }
 

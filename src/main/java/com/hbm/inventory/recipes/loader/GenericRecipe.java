@@ -422,6 +422,18 @@ public class GenericRecipe {
 
     public boolean isPooled() { return blueprintPools != null; }
 
+    /** Whether one of its blueprints is secret: such a recipe is shown only by its blueprint. */
+    public boolean isSecret() {
+        if (!isPooled()) return false;
+        for (String pool : blueprintPools) if (pool.startsWith(GenericRecipes.POOL_PREFIX_SECRET)) return true;
+        return false;
+    }
+
+    /** Whether a machine holding the blueprint of {@code installedPool} (null: none) may run it. */
+    public boolean isUnlocked(String installedPool) {
+        return !isPooled() || isPartOfPool(installedPool);
+    }
+
     public boolean isPartOfPool(String lookingFor) {
         if (!isPooled() || lookingFor == null) return false;
         for (String pool : blueprintPools) if (pool.equals(lookingFor)) return true;
@@ -587,6 +599,24 @@ public class GenericRecipe {
 
     /** Whether this recipe's localized name contains {@code substring} (case-insensitive). */
     public boolean matchesSearch(String substring) {
-        return TextSearch.contains(getLocalizedName().toLowerCase(Locale.US), substring.toLowerCase(Locale.US));
+        return contains(getLocalizedName(), substring);
+    }
+
+    /** port: whether something the recipe makes is called so; 1.7 searches recipe names alone. */
+    public boolean outputMatchesSearch(String substring) {
+        for (String made : outputNames()) if (contains(made, substring)) return true;
+        return false;
+    }
+
+    protected List<String> outputNames() {
+        List<String> names = new ArrayList<>();
+        if (outputChoices != null) for (OutputChoice choice : outputChoices) names.add(choice.stack().getHoverName().getString());
+        if (outputItem != null) for (ItemStack stack : outputItem) names.add(stack.getHoverName().getString());
+        if (outputFluid != null) for (FluidStack fluid : outputFluid) names.add(fluid.type.getDisplayNameString());
+        return names;
+    }
+
+    private static boolean contains(String name, String substring) {
+        return TextSearch.contains(name.toLowerCase(Locale.US), substring.toLowerCase(Locale.US));
     }
 }

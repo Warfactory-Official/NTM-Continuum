@@ -885,6 +885,8 @@
   "gui.recipe.consumption": "Consumption",
   "gui.recipe.duration": "Duration",
   "gui.recipe.input": "Input",
+  "gui.recipe.needsBlueprint": "Needs blueprint",
+  "gui.recipe.needsBlueprint.desc": "Put the blueprint in the machine to unlock this recipe",
   "gui.recipe.output": "Output",
   "gui.recipe.selector": "Select Recipe",
   "gui.recipe.setRecipe": "Click to set a recipe",

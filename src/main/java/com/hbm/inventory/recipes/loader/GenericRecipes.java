@@ -107,4 +107,21 @@ public abstract class GenericRecipes {
     public void addToGroup(String group, GenericRecipe recipe) {
         autoSwitchGroups.computeIfAbsent(group, k -> new ArrayList<>()).add(recipe);
     }
+
+    /**
+     * What a selector lists for {@code term}: recipes of that name, then (port: 1.7 stops there) those making something
+     * of that name, then matches whose blueprint is not installed, except secret ones.
+     */
+    public List<GenericRecipe> search(String term, String installedPool) {
+        List<GenericRecipe> named = new ArrayList<>(), making = new ArrayList<>(), locked = new ArrayList<>();
+        for (GenericRecipe recipe : recipeOrderedList) {
+            boolean byName = recipe.matchesSearch(term);
+            if (!byName && !recipe.outputMatchesSearch(term)) continue;
+            if (recipe.isUnlocked(installedPool)) (byName ? named : making).add(recipe);
+            else if (!recipe.isSecret()) locked.add(recipe);
+        }
+        named.addAll(making);
+        named.addAll(locked);
+        return named;
+    }
 }

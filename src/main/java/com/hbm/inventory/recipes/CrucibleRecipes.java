@@ -124,6 +124,13 @@ public class CrucibleRecipes extends GenericRecipes {
             for (Mats.MaterialStack stack : output) list.add(materialLine(stack));
         }
 
+        @Override
+        protected List<String> outputNames() {
+            List<String> names = new ArrayList<>();
+            for (Mats.MaterialStack stack : output) names.add(stack.material.getLocalizedName().getString());
+            return names;
+        }
+
         private static Component materialLine(Mats.MaterialStack stack) {
             return Component.empty().append(stack.material.getLocalizedName())
                     .append(": " + Mats.formatAmount(stack.amount, StandardInfo.shiftHeld()));
