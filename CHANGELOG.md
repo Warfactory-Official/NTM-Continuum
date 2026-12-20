@@ -3,6 +3,79 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.9 (Only Bombs Fork)
+
+Initial **NTM - Continuum (Only Bombs)** fork release, stripped down from upstream `Warfactory-Official/NTM-Continuum`
+(base commit `b0aa8b5d`) to keep **only the 11 nuclear bombs, their assembly components, fluid cells, detonators,
+nuclear aftermath/radiation systems, and relevant integrations**, targeting **NeoForge only**.
+
+Requires Golem Core 1.0.9. Built and verified for both `26.1-neoforge` (~5.04 MB JAR) and `1.21.1-neoforge` (~5.02 MB JAR).
+
+### Kept Content
+- **Classic Nuclear Bombs (6):** Fat Man (`nuke_man`), Little Boy (`nuke_boy`), The Gadget (`nuke_gadget`),
+  Ivy Mike (`nuke_mike`), Tsar Bomba (`nuke_tsar`), and N² Mine (`nuke_n2`), plus `balefire` flame residue.
+- **Exotic Nuclear Bombs (5):** Custom Nuke (`nuke_custom`), F.L.E.I.J.A. (`nuke_fleija`), Solinium / Blue Rinse
+  (`nuke_solinium`), The Prototype (`nuke_prototype`), and Balefire Bomb (`nuke_fstbmb`).
+- **Detonators (5):** Remote Detonator (`detonator`), Multi-Detonator (`detonator_multi`), Laser Detonator
+  (`detonator_laser`), Dead Man's Detonator (`detonator_deadman`), and Drop Detonator (`detonator_de`).
+- **Assembly Components & Fluid Cells:** All nuclear bomb cores, igniters, lenses/explosives, shielding, cooling units,
+  quad fuel rods (`rod_quad_uranium`, `rod_quad_lead`, `rod_quad_np237`), fluid cells (`DEUTERIUM`, `TRITIUM`, `SAS3`,
+  `AMAT`, `ASCHRAB`), Custom Nuke payload items (`custom_*`), Balefire Eggs (`egg_balefire`, `egg_balefire_shard`),
+  spark/trixite batteries, and fallout drops (`falloutitem`, `trinitite`, `burnt_bark`).
+- **Nuclear Aftermath & Effects:** Torex mushroom clouds, shockwaves, debris particles (`DebrisParticles`), fallout
+  rain (`EntityFalloutRain`), terrain vitrification blocks (`fallout`, `waste_*`, `sellafield_*`, `ore_sellafield_*`),
+  crater biomes (`crater`, `crater_inner`, `crater_outer`), radiation sickness, digamma, and item hazard tooltips.
+- **Creative Tab:** Consolidated into a single `HbmTab.BOMBS` tab holding only the 11 nuclear bombs, their components,
+  fluid cells, and detonators.
+
+### Integrations
+- **Kept — Happy Ghast (`26.1-neoforge`):** Full Rigged Fat Man aerial carry/drop integration (`src/happyghast`,
+  `src/happyghast-neoforge`).
+- **Kept — Sable (`1.21.1-neoforge`):** Ship/sub-level blast integration (`SubLevelBlasts`, `src/sable`,
+  `src/sable-neoforge`), decoupled from removed multiblocks, conveyors, and energy networks.
+- **Kept/Restored — KubeJS:** Restored `HbmScripts` and `HbmScriptApi` via Golem Core's neutral `Scripts` adapter
+  (zero hard dependency). Exposes `HBMEvents` (`nuclearBlast`, `explosion`, `bombDetonated`, `entityIrradiated`) and
+  the `HBM` script global for entity/chunk radiation, contamination, item hazards, and bomb fluids.
+- **Kept/Restored — JEI / REI / EMI:** Restored compile-only viewer plugins (`HbmJeiPluginForgelike`,
+  `HbmJeiPluginCommon`, `HbmReiCommonPlugin`, `HbmReiClientPlugin`, `HbmEmiPlugin` on 1.21.1) with `HbmViewerSubtypes`
+  and `HbmRecipeViewer` so all 5 bomb fluid `cell` variants stay distinct and searchable.
+- **Kept — Rendering Dev Peers:** Sodium, GemRender, and Iris properties retained for client rendering/testing.
+- **Removed (not applicable to nuclear bombs):** AE2 (crafting machines & mass storage only), CC: Tweaked /
+  OpenComputers (missile launch pads, reactors, machines & turrets only — nuclear bombs had no CC peripherals
+  upstream), Pipez (machine FE/HE energy cable test bridge only), plus unrelated dev-run peer mods.
+
+### Build, Code & Asset Changes
+- **Targets Reduced to NeoForge Only:** Trimmed Stonecutter nodes in `settings.gradle.kts` to `26.1-neoforge` (active
+  source of truth) and `1.21.1-neoforge`; deleted `build.fabric.gradle.kts`, `build.forge.gradle.kts`, all Fabric/Forge
+  version configs, `src/happyghast-fabric`, `src/sable-fabric`, and `src/main/java/com/hbm/platform/{fabric,forge}`.
+- **Removed Recipes Generator & World Importers:** Removed `src/recipes` and `runGenerateData`, plus all 9 world
+  importer source roots (`portimport*`, `deimport`, `delegacy`, `import-*`; -381 files / -57,433 lines).
+- **Vendored & Pruned Static Data JSONs:** Kept static datapack JSONs under `src/main/resources/data/hbm/` for full
+  fallout terrain vitrification (`fallout_transform/default.json`), Custom Nuke ingredients (`value_maps/*/custom_nuke.json`),
+  and radiation/hazards (`value_maps/*/hazards.json`, `cell_hazards.json`, `radiation_transformation.json`), then
+  filtered out all references to deleted HBM block/item/entity IDs.
+- **Codebase & Test Pruning:** Removed ~3,574 non-bomb Java classes (machines, reactors, guns, armor, mobs, turrets,
+  missiles/launchers, trains, dungeons, satellites, non-nuclear explosives, guide/QMAW/WIAJ UIs, 39 harness query
+  classes, and non-bomb GameTests). Retained `NukeBombGameTests` and bomb-focused `SableGameTests`.
+- **Dejson & Model Cleanup:** Trimmed `gradle/dejson-classes.txt` to 16 active declaration classes and
+  `gradle/dejson-authored.txt` to 6 authored JSON models (`dejsonGenerate` emits 354 files cleanly on both nodes).
+  Pruned unused OBJ/JSON models, manuals, and structures (-1,184 files), keeping only the 10 bomb `.obj` meshes,
+  `detonator_laser.obj`, `sphere.obj`, `sphere_new.obj`, and `lil_boy.obj`.
+- **Texture, Sound & Localization Cleanup:**
+  - Pruned 5,724 unused textures (170 kept across bomb models, schematics, items, fallout blocks, particles, and mob effects).
+  - Slimmed `ModSounds` and `sounds.json` to the 15 referenced detonation/detonator/radiation sound events and removed
+    592 unused `.ogg` files (25 kept).
+  - Pruned deleted `block.hbm.*`, `item.hbm.*`, `entity.hbm.*`, and advancement keys across all 10 `lang/*.json` files
+    while preserving all general tooltips, damage messages, biome/effect names, and Happy Ghast strings.
+- **Metadata & Repo Polish:** Updated `README.md` and `gradle.properties` (`mod.name=NTM - Continuum (Only Bombs)`),
+  removed upstream CurseForge/Modrinth release workflows, and preserved `LICENSE`, `LICENSE.LESSER`, and upstream credits.
+
+### Fixed
+- Registered `HbmPlayerProps.init()` / `HbmLivingProps.init()` during `MainRegistry.bootstrap()` so the
+  `hbm:living_props` entity data attachment is registered before world load on NeoForge.
+- Implemented `equals` and `hashCode` on the slimmed `FluidType` class so NeoForge validates `ModDataComponents.FLUID`
+  on bomb fluid cells when building Creative Mode tab contents.
+
 ## 1.0.8
 
 Requires Golem Core 1.0.8. Built and tested with GemRender 0.2.0 (0.1.22 also works). Fabric needs Fabric Loader 0.20.1,
