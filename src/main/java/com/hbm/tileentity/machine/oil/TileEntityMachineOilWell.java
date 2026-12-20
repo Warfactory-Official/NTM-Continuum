@@ -97,7 +97,7 @@ public class TileEntityMachineOilWell extends TileEntityOilDrillBase {
     @Override
     public void onSuck(BlockPos pos, DepositDataMaps.Deposit deposit) {
         level.playSound(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
-                SoundEvents.GENERIC_SWIM, SoundSource.BLOCKS, 2.0F, 0.5F);
+                SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 2.0F, 0.5F);
         suckDeposit(pos, deposit, oilPerDeposit, gasPerDepositMin, gasPerDepositMax, drainChance);
     }
 

@@ -497,6 +497,8 @@ public final class HbmGameTestFunctions {
     public static final GameTests.Function MACHINE_DRAIN_LAYOUT_PORTS =
             TESTS.function("machine_drain_layout_ports", 100, 8,
                     () -> FluidValveDrainGameTests::drainLayoutAndPorts);
+    public static final GameTests.Function GH299_DRAIN_OUTLET_EFFECTS =
+            TESTS.function("gh299_drain_outlet_effects", 20, () -> FluidValveDrainGameTests::drainOutletEffects);
     public static final GameTests.Function MACHINE_DRAIN_SPILL_RATE =
             TESTS.function("machine_drain_spill_rate", 100, 8,
                     () -> FluidValveDrainGameTests::drainSpillRate);

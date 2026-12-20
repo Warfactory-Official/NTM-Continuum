@@ -22,7 +22,7 @@ import com.hbm.util.ContaminationUtil;
 import com.hbm.util.Owners;
 import com.hbm.util.ContaminationUtil.ContaminationType;
 import com.hbm.util.ContaminationUtil.HazardType;
-import net.minecraft.core.BlockPos;
+import com.hbm.util.Shielding;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,9 +34,11 @@ import net.minecraft.world.level.block.Block;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.hook.Hook;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.UUID;
@@ -237,32 +239,14 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
      * summed resistance and the squared distance, then applies as RAD_BYPASS (no hazmat reduction).
      */
     private void radiate(List<Entity> entities, float rads) {
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (Entity entity : entities) {
             if (!(entity instanceof LivingEntity living)) continue;
 
-            double dx = living.getX() - getX();
-            double dy = (living.getY() + living.getEyeHeight()) - getY();
-            double dz = living.getZ() - getZ();
-            double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (len <= 0.0001D) continue;
-            dx /= len; dy /= len; dz /= len;
+            Vec3 eye = SubLevels.toWorld(level(), living.getX(), living.getY() + living.getEyeHeight(), living.getZ());
+            if (eye.distanceTo(position()) <= 0.0001D) continue;
 
-            double res = 0D;
-            int steps = (int) Math.floor(len);
-            for (int i = 1; i < steps; i++) {
-                int ix = (int) Math.floor(getX() + dx * i);
-                int iy = (int) Math.floor(getY() + dy * i);
-                int iz = (int) Math.floor(getZ() + dz * i);
-                res += level().getBlockState(pos.set(ix, iy, iz)).getBlock().getExplosionResistance();
-            }
-            if (res < 1.0) res = 1.0;
-
-            double eRads = rads;
-            eRads /= res;
-            eRads /= len * len;
-            ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.RAD_BYPASS, eRads,
-                    Owners.sourceOf(this));
+            ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.RAD_BYPASS,
+                    Shielding.dose(level(), position(), eye, rads), Owners.sourceOf(this));
         }
     }
 

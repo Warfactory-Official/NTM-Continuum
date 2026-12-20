@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,7 +24,7 @@ public class ContainerPneumoStorageExporter extends PneumaticMenuBase<TileEntity
                 TileEntityPneumoStorageExporter.SLOT_COUNT);
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new SlotPattern(machine, i, 17 + (i % 3) * 18, 17 + (i / 3) * 18));
+            addSlot(new SlotPattern(machine, i, 17 + (i % 3) * 18, 17 + (i / 3) * 18).allowStackSize());
         }
 
         for (int row = 0; row < 3; row++) {
@@ -41,8 +42,7 @@ public class ContainerPneumoStorageExporter extends PneumaticMenuBase<TileEntity
         if (slotId < 0 || slotId >= 9) return false;
         Slot slot = getSlot(slotId);
         ItemStack carried = getCarried();
-        machine.setItem(slotId, carried.isEmpty() ? ItemStack.EMPTY : carried.copy());
-        slot.setChanged();
+        slot.set(carried);
         if (tile != null) tile.setChanged();
         return true;
     }

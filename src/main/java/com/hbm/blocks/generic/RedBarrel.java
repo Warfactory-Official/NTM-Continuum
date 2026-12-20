@@ -2,6 +2,7 @@ package com.hbm.blocks.generic;
 
 import dev.golem.core.world.Protection;
 import dev.golem.core.world.Explosions;
+import dev.golem.core.world.SubLevels;
 import com.hbm.blocks.bomb.BlockTaint;
 import com.hbm.blocks.bomb.ModBombBlocks;
 import com.hbm.entity.explosive.EntityPrimedExplosive;
@@ -76,10 +77,8 @@ public class RedBarrel extends BlockBarrelDeco {
         for (Entity entity : level.getEntities((Entity) null, box)) {
             double d4 = Math.sqrt(entity.distanceToSqr(x, y, z)) / (strength * 2.0D);
             if (d4 > 1.0D) continue;
-            double d5 = entity.getX() - x;
-            double d6 = entity.getY() + entity.getEyeHeight() - y;
-            double d7 = entity.getZ() - z;
-            double d9 = Math.sqrt(d5 * d5 + d6 * d6 + d7 * d7);
+            double d9 = Math.sqrt(SubLevels.distanceSq(level, entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ(),
+                    x, y, z));
             if (d9 < wat && !(entity instanceof Ocelot) && !(entity instanceof Cat) && entity instanceof LivingEntity living) {
                 for (int a = (int) entity.getX() - 2; a < (int) entity.getX() + 1; a++) {
                     for (int b = (int) entity.getY(); b < (int) entity.getY() + 3; b++) {

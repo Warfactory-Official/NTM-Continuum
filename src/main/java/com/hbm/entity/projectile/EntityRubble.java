@@ -13,6 +13,7 @@ import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Raycasts;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -90,7 +91,7 @@ public final class EntityRubble extends CompatFallingEntity {
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE);
         Vec3 entityEnd = blockHit.getType() == HitResult.Type.MISS
-                ? to : blockHit.getLocation();
+                ? to : SubLevels.toWorld(level(), blockHit.getLocation());
 
         if (!level().isClientSide() && level() instanceof ServerLevel server) {
             Entity entity = Raycasts.sweepEntities(level(), this, from, entityEnd, 0.3D, ignored -> true)

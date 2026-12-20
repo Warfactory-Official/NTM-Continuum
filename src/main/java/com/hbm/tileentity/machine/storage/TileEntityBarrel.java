@@ -62,8 +62,7 @@ import com.hbm.tileentity.TilePortShapes;
  * rules that eat a barrel filled with the wrong thing ({@link #checkFluidInteraction}). Its item form
  * keeps the tank ({@link #collectCarriedData}), the 1.7 {@code IPersistentNBT}.
  *
- * <p>Its six faces are one passthrough port, so ducts on two sides are one net in every mode; the mode only sets
- * the speeds and buffer mode's LOW priority.
+ * <p>In buffer mode it joins the ducts on its faces into one net and has LOW priority; in the other modes they stay apart.
  */
 public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvider, IFluidStandardTransceiverMK2, IRORValueProvider, IRORInteractive,
         WorldlyContainer, IOverpressurable {
@@ -134,7 +133,7 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
             networkPackNT();
             return;
         }
-        setupFluidPorts(getPorts());
+        setupStoragePorts(getPorts(), mode == MODE_BUFFER);
         updatePortFIFO();
 
         byte comp = getComparatorPower();

@@ -10,22 +10,29 @@ import com.hbm.inventory.recipes.StorageDrumRecipes;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.ContaminationUtil;
+import com.hbm.util.ContaminationUtil.ContaminationType;
+import com.hbm.util.ContaminationUtil.HazardType;
+import com.hbm.util.Shielding;
 import com.hbm.util.TickPhase;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.hook.Hook;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.TilePortShapes;
 
@@ -118,8 +125,16 @@ public class TileEntityStorageDrum extends TileEntityMachineBase implements IFlu
         drum.networkPackNT();
 
         if (rad > 0) {
-            // Preserve the legacy call's X/Z argument order; old storage drums emitted at (z,y,x).
-            ContaminationUtil.radiate(level, pos.getZ(), pos.getY(), pos.getX(), 32, (float) rad);
+            radiate(level, pos, (float) rad);
+        }
+    }
+
+    private static void radiate(Level level, BlockPos pos, float rads) {
+        Vec3 drum = SubLevels.toWorld(level, pos);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(drum, drum).inflate(32D))) {
+            Vec3 eye = SubLevels.toWorld(level, e.getX(), e.getY() + e.getEyeHeight(), e.getZ());
+            ContaminationUtil.contaminate(e, HazardType.RADIATION, ContaminationType.CREATIVE,
+                    Shielding.dose(level, drum, eye, rads));
         }
     }
 

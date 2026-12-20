@@ -24,6 +24,8 @@ public final class PortNode {
     public final ReferenceOpenHashSet<Object> providers = new ReferenceOpenHashSet<>(2);
 
     public boolean expired;
+    /** Whether the nets its connections touch become one. Otherwise the port sits in each of them, and they stay apart. */
+    public boolean passthrough = true;
     /** The net of the last round, for the gauges, the network tools and {@code TilePort.getNetwork}. */
     public @Nullable PortNet<?> net;
     int[] receiverCursors;

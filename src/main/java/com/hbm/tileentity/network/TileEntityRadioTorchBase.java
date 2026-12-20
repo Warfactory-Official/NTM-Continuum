@@ -7,6 +7,7 @@ import com.hbm.tileentity.TileEntityLoadedBase;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Shared persisted and synchronized configuration for sender and receiver torches. */
@@ -98,10 +100,7 @@ public abstract class TileEntityRadioTorchBase extends TileEntityLoadedBase
 
     @Override
     public boolean hasPermission(Player player) {
-        double dx = worldPosition.getX() - player.getX();
-        double dy = worldPosition.getY() - player.getY();
-        double dz = worldPosition.getZ() - player.getZ();
-        return dx * dx + dy * dy + dz * dz < 16D * 16D;
+        return SubLevels.distanceSq(level, player.position(), Vec3.atLowerCornerOf(worldPosition)) < 16D * 16D;
     }
 
     @Override

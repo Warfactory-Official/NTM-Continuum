@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import com.hbm.lib.Library;
 import dev.golem.core.gui.CompatContainerMenu;
 import dev.golem.core.world.Compat;
@@ -45,7 +46,7 @@ public final class ContainerAutocrafter extends CompatContainerMenu {
                 addSlot(new SlotPattern(machine, j + i * 3, 44 + j * 18, 22 + i * 18));
             }
         }
-        addSlot(new SlotPattern(machine, 9, 116, 40));
+        addSlot(new SlotPattern(machine, 9, 116, 40).allowStackSize());
 
         /* RECIPE */
         for (int i = 0; i < 3; i++) {
@@ -91,8 +92,7 @@ public final class ContainerAutocrafter extends CompatContainerMenu {
             return true;
         }
 
-        machine.setItem(slotId, held.copy());
-        slot.setChanged();
+        slot.set(held);
         if (autocrafter != null && autocrafter.getLevel() != null) {
             autocrafter.matcher.initPatternSmart(autocrafter.getLevel(), slot.getItem(), slotId);
             autocrafter.updateTemplateGrid();
@@ -128,15 +128,5 @@ public final class ContainerAutocrafter extends CompatContainerMenu {
             if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         }
         return result;
-    }
-
-    /** 1.7 SlotPattern: a filter slot that never takes or gives items. */
-    public static class SlotPattern extends Slot {
-        public SlotPattern(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override public boolean mayPlace(ItemStack stack) { return false; }
-        @Override public boolean mayPickup(Player player) { return false; }
     }
 }

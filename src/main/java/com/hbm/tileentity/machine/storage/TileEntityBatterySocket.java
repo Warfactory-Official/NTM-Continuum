@@ -38,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -163,16 +164,18 @@ public class TileEntityBatterySocket extends TileEntityBatteryBase implements Me
         double x = xCoord + 0.5 - dir.offsetX * 0.5 + rot.offsetX * 0.5;
         double y = yCoord + 1;
         double z = zCoord + 0.5 - dir.offsetZ * 0.5 + rot.offsetX * 0.5; // 1.7 adds rot.offsetX here too; ported as written
+        Vec3 arc = SubLevels.toWorld(level, x, y, z);
+        Vec3 corner = SubLevels.toWorld(level, xCoord, yCoord, zCoord);
 
         double range = 15;
         List<LivingEntity> potentialTargets = level.getEntitiesOfClass(
                 LivingEntity.class,
-                new AABB(x, y, z, x, y, z).inflate(range, range, range));
+                new AABB(arc, arc).inflate(range));
         Collections.shuffle(potentialTargets);
 
         for (LivingEntity target : potentialTargets) {
-            Vec3 initialDelta = new Vec3(target.getX() - x,
-                    target.getY() + target.getBbHeight() / 2 - y, target.getZ() - z);
+            Vec3 initialDelta = new Vec3(target.getX() - arc.x,
+                    target.getY() + target.getBbHeight() / 2 - arc.y, target.getZ() - arc.z);
             if (initialDelta.length() > range) continue;
             EntityBulletBeamBase sub =
                     new EntityBulletBeamBase(level, discharge, 50F);
@@ -180,7 +183,7 @@ public class TileEntityBatterySocket extends TileEntityBatteryBase implements Me
             double dominantAxis = Math.max(Math.abs(initialDelta.x), Math.max(Math.abs(initialDelta.y), Math.abs(initialDelta.z)));
             initialDelta = initialDelta.scale(1.125D / dominantAxis); // move 1.125 blocks outwards
             // 1.7 starts the arc from the block corner, not from the arc point above
-            sub.setPos(xCoord + initialDelta.x, yCoord + initialDelta.y, zCoord + initialDelta.z);
+            sub.setPos(corner.add(initialDelta));
             Vec3 actualDelta = new Vec3(target.getX() - sub.getX(),
                     target.getY() + target.getBbHeight() / 2 - sub.getY(), target.getZ() - sub.getZ());
             sub.setRotationsFromVector(actualDelta);

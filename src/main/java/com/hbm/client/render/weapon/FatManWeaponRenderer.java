@@ -82,7 +82,7 @@ public final class FatManWeaponRenderer extends WeaponRenderer {
      * and in every other context (renderOther draws it too).
      */
     @Override
-    protected void overlays(WeaponPose state, PoseStack poseStack, SubmitSink collector) {
+    protected void overlays(WeaponPose state, PoseStack poseStack, SubmitSink collector, int light) {
         if (!SpecialWeaponRenderers.ammoPath(state).equals("nuke_balefire")) return;
         Gem.walk(gem(), state, poseStack, (part, geometry, posed) -> {
             if (BALEFIRE.equals(part.surfaceOf(state)))

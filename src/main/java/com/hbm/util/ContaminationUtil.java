@@ -8,6 +8,7 @@ import dev.golem.core.hook.Hook;
 import dev.golem.core.hook.Verdict;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.SubLevels;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -449,30 +450,22 @@ public class ContaminationUtil {
      * the ray to each entity.
      */
     public static void radiate(Level level, double x, double y, double z, double range, float rad3d, float dig3d, float fire3d, float blast3d, double blastRange) {
-        List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(x - range, y - range, z - range, x + range, y + range, z + range));
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        Vec3 centre = SubLevels.toWorld(level, x, y, z);
+        List<Entity> entities = level.getEntitiesOfClass(Entity.class, new AABB(centre, centre).inflate(range));
         for (Entity e : entities) {
             if (isExplosionExempt(e)) continue;
 
-            Vec3 vec = new Vec3(e.getX() - x, (e.getY() + e.getEyeHeight()) - y, e.getZ() - z);
+            Vec3 eye = SubLevels.toWorld(level, e.getX(), e.getY() + e.getEyeHeight(), e.getZ());
+            Vec3 vec = eye.subtract(centre);
             double len = vec.length();
 
             if (len > range) continue;
             vec = vec.normalize();
             double dmgLen = Math.max(len, range * 0.05D);
 
-            float res = 0;
-
-            for (int i = 1; i < len; i++) {
-                int ix = (int) Math.floor(x + vec.x * i);
-                int iy = (int) Math.floor(y + vec.y * i);
-                int iz = (int) Math.floor(z + vec.z * i);
-                res += level.getBlockState(pos.set(ix, iy, iz)).getBlock().getExplosionResistance();
-            }
+            float res = Math.max(Shielding.between(level, centre, eye), 1F);
             boolean isLiving = e instanceof LivingEntity;
 
-            if (res < 1)
-                res = 1;
             if (isLiving && rad3d > 0) {
                 float eRads = rad3d;
                 eRads /= (float) (dmgLen * dmgLen * Math.sqrt(res));
@@ -499,7 +492,7 @@ public class ContaminationUtil {
                 float blastDmg = blast3d;
                 blastDmg /= (float) (dmgLen * dmgLen * res);
                 if (!ExplosionNukeGeneric.ENTITY.isEmpty()
-                        && ExplosionNukeGeneric.ENTITY.invoker().handle(level, e, x, y, z, len, blastRange, blastDmg)) continue;
+                        && ExplosionNukeGeneric.ENTITY.invoker().handle(level, e, centre.x, centre.y, centre.z, len, blastRange, blastDmg)) continue;
                 if (blastDmg > 0.025) {
                     // TODO(damage): dedicated nuclearBlast/blast damage types
                     Compat.hurt(e, serverLevel, serverLevel.damageSources().explosion(null, null), blastDmg);

@@ -61,6 +61,7 @@ import net.minecraft.world.level.block.StainedGlassPaneBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -346,7 +347,7 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
             vec3 = vec31.add(vel);
 
             if (mop != null) {
-                vec3 = mop.getLocation();
+                vec3 = SubLevels.toWorld(level(), mop.getLocation());
             }
 
             Entity entity = null;
@@ -521,7 +522,7 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
                     this.tileZ = hitPos.getZ();
                     this.stuckBlock = level().getBlockState(hitPos);
                     this.inData = 0; // 1.7: block metadata, gone in 26.1
-                    Vec3 hitVec = blockResult.getLocation();
+                    Vec3 hitVec = SubLevels.toWorld(level(), blockResult.getLocation());
                     double motionX = hitVec.x - this.getX();
                     double motionY = hitVec.y - this.getY();
                     double motionZ = hitVec.z - this.getZ();

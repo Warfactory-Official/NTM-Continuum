@@ -15,6 +15,7 @@ import dev.golem.core.data.DataOut;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Raycasts;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -95,7 +96,8 @@ public final class EntityShrapnel extends CompatEntity {
         Vec3 motion = getDeltaMovement();
         Vec3 to = from.add(motion);
         BlockHitResult blockHit = Compat.clip(level(), from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE);
-        Vec3 entityEnd = blockHit.getType() == HitResult.Type.MISS ? to : blockHit.getLocation();
+        Vec3 entityEnd = blockHit.getType() == HitResult.Type.MISS ? to
+                : SubLevels.toWorld(level(), blockHit.getLocation());
 
         if (!level().isClientSide() && level() instanceof ServerLevel server) {
             boolean hitEntity = false;

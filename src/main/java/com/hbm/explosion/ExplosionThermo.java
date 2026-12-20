@@ -9,6 +9,7 @@ import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.handler.ArmorUtil;
 import com.hbm.items.ModArmorItems;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -189,10 +190,8 @@ public final class ExplosionThermo {
             double d4 = Math.sqrt(entity.distanceToSqr(x, y, z)) / doubled;
             if (d4 > 1.0D) continue;
 
-            double d5 = entity.getX() - x;
-            double d6 = entity.getY() + entity.getEyeHeight() - y;
-            double d7 = entity.getZ() - z;
-            double d9 = Math.sqrt(d5 * d5 + d6 * d6 + d7 * d7);
+            double d9 = Math.sqrt(SubLevels.distanceSq(level, entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ(),
+                    x, y, z));
             if (d9 < wat && !(entity instanceof Ocelot) && entity instanceof LivingEntity living
                     && Protection.mayHarm(level, entity, source, Protection.Hazard.FIRE)) {
                 for (int a = (int) entity.getX() - 2; a < (int) entity.getX() + 1; a++) {

@@ -49,7 +49,7 @@ public abstract class TileEntityMachineGiantTank extends TileEntityMachineBase
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityMachineGiantTank tank) {
-        tank.setupFluidPorts(tank.getPorts());
+        tank.setupStoragePorts(tank.getPorts(), tank.mode == 1);
         tank.updatePortFIFO();
 
         tank.tankNew.setType(tank.inventory, 0, 1);

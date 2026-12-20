@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import com.hbm.tileentity.network.TileEntityRadioTorchCounter;
 import dev.golem.core.gui.CompatContainerMenu;
 import dev.golem.core.world.Compat;
@@ -35,7 +36,7 @@ public final class RadioCounterMenu extends CompatContainerMenu {
         this.counter = counter;
         this.machine = counter == null ? new SimpleContainer(MACHINE_SLOTS) : counter;
 
-        for (int i = 0; i < MACHINE_SLOTS; i++) addSlot(new PatternSlot(machine, i, 138, 18 + 44 * i));
+        for (int i = 0; i < MACHINE_SLOTS; i++) addSlot(new SlotPattern(machine, i, 138, 18 + 44 * i));
         Compat.addPlayerInventory(this::addSlot, playerInventory, 12, 156);
     }
 
@@ -60,8 +61,7 @@ public final class RadioCounterMenu extends CompatContainerMenu {
             }
 
             ItemStack carried = getCarried();
-            machine.setItem(slotId, carried.isEmpty() ? ItemStack.EMPTY : carried.copyWithCount(1));
-            slot.setChanged();
+            slot.set(carried);
             if (counter != null && counter.getLevel() != null) {
                 counter.matcher.initPatternStandard(counter.getLevel(), machine.getItem(slotId), slotId);
                 counter.dataChanged();
@@ -80,16 +80,5 @@ public final class RadioCounterMenu extends CompatContainerMenu {
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         return ItemStack.EMPTY;
-    }
-
-    private static final class PatternSlot extends Slot {
-        private PatternSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override
-        public boolean mayPickup(Player player) {
-            return false;
-        }
     }
 }

@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.Optional;
 import org.lwjgl.glfw.GLFW;
 
-/** The two 1.7.10 electrolyser screens ({@code GUIElectrolyserMetal} / {@code GUIElectrolyserFluid}) share this renderer and select their background by menu mode. */
-public final class GUIMachineElectrolyser extends CompatContainerScreen<ContainerMachineElectrolyser>
+/** What 1.7's {@link GUIElectrolyserFluid} and {@link GUIElectrolyserMetal} share, drawn by the menu's mode. */
+public abstract class GUIMachineElectrolyser extends CompatContainerScreen<ContainerMachineElectrolyser>
         implements IUpgradeInfoProviderSource {
 
     private static final Identifier FLUID_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_fluid.png");
     private static final Identifier METAL_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_metal.png");
 
-    public GUIMachineElectrolyser(ContainerMachineElectrolyser menu, Inventory playerInventory, Component title) {
+    protected GUIMachineElectrolyser(ContainerMachineElectrolyser menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 210, 204);
     }
 

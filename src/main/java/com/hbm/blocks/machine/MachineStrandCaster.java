@@ -11,11 +11,13 @@ import com.hbm.inventory.material.Mats;
 import com.hbm.items.machine.ItemMold;
 import com.hbm.items.machine.ItemScraps;
 import com.hbm.lib.ForgeDirection;
+import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.machine.TileEntityMachineStrandCaster;
 import dev.golem.core.gui.Menus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -93,6 +95,8 @@ public class MachineStrandCaster extends BlockMultiblockMachine
             if (!level.isClientSide()) {
                 caster.inventory.setStackInSlot(0, stack.copyWithCount(1));
                 stack.shrink(1);
+                level.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                        ModSounds.UPGRADE_PLUG.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 caster.setChanged();
             }
             return InteractionResult.SUCCESS;

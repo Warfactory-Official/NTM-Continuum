@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import com.hbm.lib.Library;
 import dev.golem.core.gui.CompatContainerMenu;
 import net.minecraft.core.BlockPos;
@@ -37,10 +38,7 @@ public abstract class ContainerCraneBase<T extends BlockEntity & Container> exte
 
     /** 1.7 {@code SlotPattern}: a ghost filter, never taken and never placed through vanilla. */
     protected Slot pattern(int index, int x, int y) {
-        return new Slot(machine, index, x, y) {
-            @Override public boolean mayPickup(Player player) { return false; }
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-        };
+        return new SlotPattern(machine, index, x, y);
     }
 
     /** 1.7 {@code SlotUpgrade}: machine upgrades only, one at a time. */

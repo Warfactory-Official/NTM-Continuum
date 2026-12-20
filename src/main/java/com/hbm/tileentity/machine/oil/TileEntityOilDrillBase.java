@@ -167,8 +167,9 @@ public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
     /** Called with the y of each block the drill goes through; the derrick and pumpjack release gas from some ores. */
     public void onDrill(int y) {}
 
+    /** 1.7 stops at y 5, five blocks above its world floor. */
     public int getDrillDepth() {
-        return 5;
+        return level.getMinY() + 5;
     }
 
     public boolean trySuck(int y) {

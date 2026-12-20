@@ -405,6 +405,12 @@ dependencies {
         devModJar("maven.modrinth:immersiveengineering:$it") { isTransitive = false }
         ccServerMod("maven.modrinth:immersiveengineering:$it") { isTransitive = false }
     }
+    // TerraFirmaCraft with Patchouli, client dev runs only (`-Pterrafirmacraft.run=true`): its right-click-block listener
+    // uses the block itself for an empty main hand (harness Gh291ControlsEmptyHand).
+    if (propOrNull("terrafirmacraft.run") == "true") {
+        propOrNull("deps.terrafirmacraft")?.let { devModJar("maven.modrinth:terrafirmacraft:$it") { isTransitive = false } }
+        propOrNull("deps.terrafirmacraft_patchouli")?.let { devModJar("maven.modrinth:patchouli:$it") { isTransitive = false } }
+    }
     // Immersive Petroleum (needs IE, so `-Pimmersiveengineering.run=true` too): its oil products share HBM fluids' tags.
     if (propOrNull("immersivepetroleum.run") == "true") propOrNull("deps.immersivepetroleum")?.let {
         devModJar("maven.modrinth:immersivepetroleum:$it") { isTransitive = false }

@@ -5,16 +5,23 @@ import com.hbm.client.model.WavefrontObj;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.MachineCore;
 import com.hbm.tileentity.machine.TileEntityMachineStrandCaster;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import dev.golem.core.Ids;
+import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.CompatRenderState;
+import dev.golem.core.render.CompatRenderTypes;
+import dev.golem.core.render.SubmitSink;
 import dev.golem.core.render.gem.Gem;
 import dev.golem.core.render.gem.GemBER;
 import dev.golem.core.render.gem.Geometry;
 import dev.golem.core.render.gem.Quads;
 import dev.golem.core.render.gem.Surface;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.phys.Vec3;
 
-/** Strand Caster BER: old caster/plate parts plus a fullbright tinted molten surface. */
+/** The strand caster: its body, the billet sliding out of the mold and the molten surface, both in the metal's colour. */
 public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, StrandCasterRenderer.State> {
 
     public static class State extends CompatRenderState {
@@ -25,10 +32,10 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
         public float plateOffset;
     }
 
-    private final WavefrontObj model = WavefrontObj.load(
-            Ids.of(Constants.MOD_ID, "models/machines/strand_caster.obj"));
-    private final Surface body = Surface.cutout(
-            Constants.MOD_ID + ":textures/models/machines/strand_caster.png");
+    private static final String TEXTURE = Constants.MOD_ID + ":textures/models/machines/strand_caster.png";
+    private static final RenderType BILLET = CompatRenderTypes.flatCutout(Ids.parse(TEXTURE));
+    /** 1.7's clip plane {@code z <= 0.5}: the billet's hidden end never leaves the back of the mold. */
+    private static final double[][] MOLD_BACK = {{0D, 0D, -1D, 0.5D}};
     private static final Surface LAVA =
             Surface.emissive(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
 
@@ -37,6 +44,11 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
             .vertex(-0.9F, 0F, -0.999F, 0F, 0F).vertex(-0.9F, 0F, 0.999F, 0F, 1F)
             .vertex(0.9F, 0F, 0.999F, 1F, 1F).vertex(0.9F, 0F, -0.999F, 1F, 0F)
             .build();
+
+    private final WavefrontObj model = WavefrontObj.load(
+            Ids.of(Constants.MOD_ID, "models/machines/strand_caster.obj"));
+    private final ClippedObjPart billet = new ClippedObjPart(model, "plate");
+    private final Surface body = Surface.cutout(TEXTURE);
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -48,10 +60,6 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
                 .rotate(Gem.Axes.Y, 180F);
 
         machine.child(model.part("caster"), body);
-        machine.child(model.part("plate"), body)
-                .visibleIf(state -> state.hasMelt)
-                .slide(Gem.Axes.Z, state -> Math.max(-state.plateOffset + 3.4F, 0F));
-
         machine.child(MELT, LAVA)
                 .visibleIf(state -> state.hasMelt)
                 .slide(Gem.Axes.Y, state -> 2.3F + state.level)
@@ -73,7 +81,21 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
         }
     }
 
-    /** The melt surface is one quad whose height is the fill level, built rather than placed. */
+    @Override
+    protected void submitUndeclared(State state, PoseStack pose, SubmitSink sink, CameraInfo camera) {
+        if (!state.hasMelt) return;
+        float slide = Math.max(3.4F - state.plateOffset, 0F);
+        int color = state.color, light = state.lightCoords;
+        pose.pushPose();
+        pose.translate(0.5F, 0F, 0.5F);
+        pose.mulPose(Axis.YP.rotationDegrees(yaw(state.direction)));
+        pose.translate(0.5F, 0F, 0.5F);
+        pose.mulPose(Axis.YP.rotationDegrees(180F));
+        pose.translate(0F, 0F, slide);
+        sink.submitCustomGeometry(pose, BILLET, (p, buffer) -> billet.draw(p, buffer, color, light,
+                OverlayTexture.NO_OVERLAY, MOLD_BACK, 0D, 0D, slide));
+        pose.popPose();
+    }
 
     private static float yaw(ForgeDirection direction) {
         return switch (direction) {

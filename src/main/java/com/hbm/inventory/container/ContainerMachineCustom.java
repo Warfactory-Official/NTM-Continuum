@@ -1,6 +1,7 @@
 package com.hbm.inventory.container;
 
 import com.hbm.inventory.ModCustomMachineMenus;
+import com.hbm.inventory.SlotPattern;
 import com.hbm.tileentity.machine.TileEntityCustomMachine;
 import dev.golem.core.gui.CompatContainerMenu;
 import dev.golem.core.world.Compat;
@@ -112,22 +113,11 @@ public final class ContainerMachineCustom extends CompatContainerMenu {
 
         } else {
 
-            machine.setItem(index, held.isEmpty() ? ItemStack.EMPTY : held.copy());
-            slot.setChanged();
+            slot.set(held);
             if (custom != null) custom.matcher.initPatternSmart(player.level(), slot.getItem(), index - 10);
 
             return true;
         }
-    }
-
-    /** 1.7 {@code SlotPattern}: a filter that never takes or gives items through the vanilla paths. */
-    public static class SlotPattern extends Slot {
-        public SlotPattern(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override public boolean mayPlace(ItemStack stack) { return false; }
-        @Override public boolean mayPickup(Player player) { return false; }
     }
 
     /** 1.7 {@code SlotCraftingOutput}: output only. */

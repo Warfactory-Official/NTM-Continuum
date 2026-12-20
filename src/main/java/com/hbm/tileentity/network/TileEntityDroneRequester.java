@@ -8,6 +8,7 @@ import com.hbm.tileentity.network.RequestNetwork.PathNode;
 import com.hbm.tileentity.network.RequestNetwork.RequestNode;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -98,7 +99,7 @@ public class TileEntityDroneRequester extends TileEntityRequestNetwork
 
     @Override
     public boolean hasPermission(Player player) {
-        return player.position().distanceTo(Vec3.atLowerCornerOf(worldPosition)) < CONTROL_RANGE;
+        return SubLevels.distanceSq(level, player.position(), Vec3.atLowerCornerOf(worldPosition)) < CONTROL_RANGE * CONTROL_RANGE;
     }
 
     /** The delivery bank alone answers automation; the filters are not items. */

@@ -1,6 +1,25 @@
 package com.hbm.compat.sable;
 
 import com.hbm.Constants;
+import com.hbm.blocks.ModDecoContent;
+import com.hbm.blocks.ModDecoCrateBlocks;
+import com.hbm.blocks.ModExplosivesBlocks;
+import com.hbm.blocks.machine.DemonLamp;
+import com.hbm.capability.HbmLivingProps;
+import com.hbm.entity.ModNtmEntities;
+import com.hbm.entity.grenade.EntityGrenadeBouncyGeneric;
+import com.hbm.entity.projectile.EntityCog;
+import com.hbm.entity.projectile.EntityShrapnel;
+import com.hbm.interfaces.IControlReceiver;
+import com.hbm.tileentity.bomb.TileEntityCrashedBomb;
+import com.hbm.tileentity.machine.TileEntityBroadcaster;
+import com.hbm.tileentity.machine.TileEntityForceField;
+import com.hbm.tileentity.machine.TileEntityTesla;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.config.GeneralConfig;
 import com.hbm.blocks.ModConveyorBlocks;
@@ -110,6 +129,10 @@ final class SableGameTests {
         TESTS.function("sable_designator_on_ship", 40, () -> SableGameTests::designatorOnShip);
         TESTS.function("sable_drone_meets_moving_crate", 120, () -> SableGameTests::droneMeetsMovingCrate);
         TESTS.function("sable_place_onto_ship", 40, () -> SableGameTests::placeOntoShip);
+        TESTS.function("sable_demon_lamp_on_ship", 60, () -> SableGameTests::demonLampOnShip);
+        TESTS.function("sable_demon_lamp_meets_ship_entity", 60, () -> SableGameTests::demonLampMeetsShipEntity);
+        TESTS.function("sable_area_effects_on_ship", 60, () -> SableGameTests::areaEffectsOnShip);
+        TESTS.function("sable_shell_hits_before_ship", 60, () -> SableGameTests::shellHitsBeforeShip);
     }
 
     /** A burning turbofan on a ship in the air pushes it forward; the ship had no horizontal speed before. */
@@ -806,6 +829,200 @@ final class SableGameTests {
         container.physicsSystem().getPipeline().teleport(sub, lifted, turned);
         sub.logicalPose().position().set(lifted);
         sub.logicalPose().orientation().set(turned);
+    }
+
+    /**
+     * A demon lamp on a turned ship irradiates a pig in the world by 1.7's formula, 100000 / resistance / distance², with
+     * stone (resistance 6) standing in the world or on the ship in the way.
+     */
+    private static void demonLampOnShip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fixture(helper, 30);
+        BlockPos lamp = centre.above();
+        Set<BlockPos> blocks = deck(level, centre, 2, Blocks.IRON_BLOCK.defaultBlockState());
+        level.setBlock(lamp, ModDecoContent.lamp_demon.get().defaultBlockState(), 3);
+        level.setBlock(lamp.west(2), Blocks.STONE.defaultBlockState(), 3);
+        blocks.add(lamp);
+        blocks.add(lamp.west(2));
+        ServerSubLevel sub = assemble(level, centre, blocks);
+        BlockPos plotLamp = new SubLevelAssemblyHelper.AssemblyTransform(
+                centre, sub.getPlot().getCenterBlock(), 0, Rotation.NONE, level).apply(lamp);
+        turnAndLift(level, sub);
+
+        helper.runAfterDelay(2, () -> {
+            Pig open = pig(level, plotLamp, new Vec3(0D, 0D, 6D));
+            Pig behindShip = pig(level, plotLamp, new Vec3(-6D, 0D, 0D));
+            Pig behindWall = pig(level, plotLamp, new Vec3(0D, 0D, -6D));
+            BlockPos wall = BlockPos.containing(SubLevels.toWorld(level, Vec3.atCenterOf(plotLamp).add(0D, 0D, -3D)));
+            level.setBlock(wall, Blocks.STONE.defaultBlockState(), 3);
+            List<Pig> pigs = List.of(open, behindShip, behindWall);
+            pigs.forEach(pig -> HbmLivingProps.setRadEnv(pig, 0D));
+
+            DemonLamp.TileEntityDemonLamp.radiate(level, plotLamp);
+
+            List<Double> doses = pigs.stream().map(HbmLivingProps::getRadEnv).toList();
+            pigs.forEach(Entity::discard);
+            level.setBlock(wall, Blocks.AIR.defaultBlockState(), 3);
+            assertDose(helper, "in the open", doses.get(0), 100_000D / 36D);
+            assertDose(helper, "behind the ship's stone", doses.get(1), 100_000D / 6D / 36D);
+            assertDose(helper, "behind a stone in the world", doses.get(2), 100_000D / 6D / 36D);
+            helper.succeed();
+        });
+    }
+
+    /** A lamp in the world irradiates an armor stand, which Sable keeps at its position in the ship's plot. */
+    private static void demonLampMeetsShipEntity(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fixture(helper, 31);
+        ServerSubLevel sub = assemble(level, centre, deck(level, centre, 1, Blocks.IRON_BLOCK.defaultBlockState()));
+        BlockPos plotCentre = new SubLevelAssemblyHelper.AssemblyTransform(
+                centre, sub.getPlot().getCenterBlock(), 0, Rotation.NONE, level).apply(centre);
+
+        helper.runAfterDelay(2, () -> {
+            ArmorStand stand = EntityType.ARMOR_STAND.create(level);
+            stand.setNoGravity(true);
+            stand.setPos(plotCentre.getX() + 0.5D, plotCentre.getY() + 1D, plotCentre.getZ() + 0.5D);
+            level.addFreshEntity(stand);
+            helper.assertTrue(SubLevels.isOnSubLevel(level, stand.position()), "the armor stand left the plot");
+            Vec3 eye = SubLevels.toWorld(level, stand.getX(), stand.getEyeY(), stand.getZ());
+            BlockPos lamp = BlockPos.containing(eye).east(8);
+
+            DemonLamp.TileEntityDemonLamp.radiate(level, lamp);
+
+            double dose = HbmLivingProps.getRadEnv(stand);
+            stand.discard();
+            assertDose(helper, "on the ship", dose, 100_000D / eye.distanceToSqr(Vec3.atCenterOf(lamp)));
+            helper.succeed();
+        });
+    }
+
+    /** Machines that measure their own distance to an entity reach one beside the ship; a torch's menu takes controls. */
+    private static void areaEffectsOnShip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fixture(helper, 32);
+        Set<BlockPos> blocks = deck(level, centre, 2, Blocks.IRON_BLOCK.defaultBlockState());
+        BlockPos[] at = {centre.offset(-2, 1, -2), centre.offset(2, 1, -2), centre.offset(0, 1, 0), centre.offset(2, 1, 2),
+                centre.offset(-2, 1, 2)};
+        Block[] machines = {ModEnergyNetBlocks.tesla.get(), ModDecoCrateBlocks.broadcaster_pc.get(),
+                ModExplosivesBlocks.crashed_bomb_nuke.get(), ModRadarUtilityBlocks.machine_forcefield.get(),
+                ModMachineBlocks.radio_torch_sender.get()};
+        for (int i = 0; i < at.length; i++) {
+            level.setBlock(at[i], machines[i].defaultBlockState(), 3);
+            blocks.add(at[i]);
+        }
+        ServerSubLevel sub = assemble(level, centre, blocks);
+        SubLevelAssemblyHelper.AssemblyTransform up = new SubLevelAssemblyHelper.AssemblyTransform(
+                centre, sub.getPlot().getCenterBlock(), 0, Rotation.NONE, level);
+        turnAndLift(level, sub);
+
+        helper.runAfterDelay(2, () -> {
+            BlockPos coil = up.apply(at[0]);
+            TileEntityTesla tesla = (TileEntityTesla) level.getBlockEntity(coil);
+            Pig zapped = pig(level, coil, new Vec3(-4D, 1D, 0D));
+            tesla.power = TileEntityTesla.maxPower;
+            TileEntityTesla.serverTick(level, coil, level.getBlockState(coil), tesla);
+            List<Vec3> arcs = List.copyOf(tesla.targets);
+            Vec3 expected = new Vec3(coil.getX() - 3.5D, coil.getY(), coil.getZ() + 0.5D);
+            zapped.discard();
+            helper.assertTrue(arcs.size() == 1 && arcs.get(0).distanceTo(expected) < 1.5D,
+                    "the coil's arcs end at " + arcs + ", the pig is near " + expected + " in the ship's grid");
+
+            BlockPos speaker = up.apply(at[1]);
+            Pig listener = pig(level, speaker, new Vec3(10D, 0D, 0D));
+            float health = listener.getHealth();
+            TileEntityBroadcaster.serverTick(level, speaker, level.getBlockState(speaker),
+                    (TileEntityBroadcaster) level.getBlockEntity(speaker));
+            float lost = health - listener.getHealth();
+            listener.discard();
+            helper.assertTrue(lost > 2.5F && lost < 4.5F, "the broadcaster took " + lost + " health at ten blocks, 1.7 takes 3.3");
+
+            BlockPos dud = up.apply(at[2]);
+            Pig near = pig(level, dud, new Vec3(0D, 0D, 5D));
+            List<Float> intensity = new ArrayList<>();
+            ((TileEntityCrashedBomb) level.getBlockEntity(dud)).affectEntities((entity, value) -> {
+                if (entity == near) intensity.add(value);
+            }, 10D);
+            near.discard();
+            helper.assertTrue(intensity.size() == 1 && Math.abs(intensity.get(0) - 0.5F) < 0.05F,
+                    "the dud irradiates at " + intensity + " of full strength, five of ten blocks away");
+
+            BlockPos emitter = up.apply(at[3]);
+            TileEntityForceField field = (TileEntityForceField) level.getBlockEntity(emitter);
+            field.isOn = true;
+            field.power = 1_000_000L;
+            Vec3 middle = SubLevels.toWorld(level, emitter);
+            Pig intruder = pig(level, emitter, new Vec3(0D, 20D, 0D));
+            TileEntityForceField.tick(level, emitter, level.getBlockState(emitter), field);
+            intruder.setPos(middle.add(intruder.position().subtract(middle).scale(0.5D)));
+            TileEntityForceField.tick(level, emitter, level.getBlockState(emitter), field);
+            double pushedTo = intruder.position().distanceTo(middle);
+            intruder.discard();
+            helper.assertTrue(Math.abs(pushedTo - 17D) < 0.1D, "the field put the intruder " + pushedTo + " blocks out, not 17");
+
+            BlockPos torch = up.apply(at[4]);
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setPos(SubLevels.toWorld(level, torch).add(3D, 0D, 0D));
+            boolean allowed = ((IControlReceiver) level.getBlockEntity(torch)).hasPermission(player);
+            helper.assertTrue(allowed, "the radio torch refuses a player three blocks away");
+            helper.succeed();
+        });
+    }
+
+    /** A shell or shard whose step ends in a ship's wall still meets the pig before that wall; a grenade bounces off it. */
+    private static void shellHitsBeforeShip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fixture(helper, 33);
+        assemble(level, centre, deck(level, centre, 2, Blocks.IRON_BLOCK.defaultBlockState()));
+
+        helper.runAfterDelay(2, () -> {
+            List<HitResult> hits = new ArrayList<>();
+            EntityCog shell = new EntityCog(ModNtmEntities.COG.get(), level) {
+                @Override
+                protected void onImpact(HitResult hit) {
+                    hits.add(hit);
+                    discard();
+                }
+            };
+            Vec3 start = Vec3.atCenterOf(centre).add(0D, 8D, 0D);
+            Pig pig = EntityType.PIG.create(level);
+            pig.setNoAi(true);
+            pig.setNoGravity(true);
+            pig.setPos(start.add(0D, -4D, 0D));
+            level.addFreshEntity(pig);
+            shell.setPos(start);
+            shell.setDeltaMovement(0D, -12D, 0D);
+            shell.tick();
+            helper.assertTrue(hits.size() == 1 && hits.get(0) instanceof EntityHitResult hit && hit.getEntity() == pig,
+                    "the shell hit " + hits);
+
+            EntityShrapnel shard = new EntityShrapnel(level, start.x, start.y, start.z);
+            shard.setDeltaMovement(0D, -12D, 0D);
+            shard.tick();
+            float health = pig.getHealth();
+            pig.discard();
+            helper.assertTrue(health < pig.getMaxHealth(), "a shard passed the pig before the ship");
+
+            EntityGrenadeBouncyGeneric grenade = new EntityGrenadeBouncyGeneric(level, start.x, start.y, start.z);
+            grenade.setDeltaMovement(0D, -12D, 0D);
+            grenade.tick();
+            helper.assertTrue(grenade.getDeltaMovement().y > 0D && grenade.position().distanceTo(start) < 8D,
+                    "the grenade bounced off the ship to " + grenade.position() + " from " + start);
+            helper.succeed();
+        });
+    }
+
+    /** A still pig in the world, its eyes at {@code offset} (in the ship's axes) from the centre of block {@code pos}. */
+    private static Pig pig(ServerLevel level, BlockPos pos, Vec3 offset) {
+        Pig pig = EntityType.PIG.create(level);
+        pig.setNoAi(true);
+        pig.setNoGravity(true);
+        pig.setPos(SubLevels.toWorld(level, Vec3.atCenterOf(pos).add(offset)).subtract(0D, pig.getEyeHeight(), 0D));
+        level.addFreshEntity(pig);
+        return pig;
+    }
+
+    private static void assertDose(GameTestHelper helper, String where, double dose, double expected) {
+        helper.assertTrue(Math.abs(dose - expected) < expected * 0.01D, "the dose " + where + " is " + dose + ", 1.7 gives " + expected);
     }
 
     /**

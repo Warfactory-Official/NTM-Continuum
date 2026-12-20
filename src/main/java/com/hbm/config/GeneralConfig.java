@@ -67,6 +67,8 @@ public final class GeneralConfig {
     public static boolean deImportBackup = true;
     /** Port-only {@code 1.94_mobSetBonuses}: a full armor set's bonuses also work on mobs wearing it. */
     public static boolean mobSetBonuses = false;
+    /** Port-only {@code 1.95_tanksAlwaysJoinPipes}: tanks and barrels join the pipes on their ports in every mode, as 1.7 since X5838. */
+    public static boolean tanksAlwaysJoinPipes = false;
 
     /** Old {@code 1.99_enableExpensiveMode}; selects the alternate Exposure Chamber catalyst. */
     public static boolean enableExpensiveMode = false;
@@ -210,6 +212,7 @@ public final class GeneralConfig {
                 "Sable masses for single blocks, as namespace:block=mass with the mass in iron blocks (e.g. hbm:machine_press=4). Wins over 1.91; Sable's own datapack masses win over both.", new String[0]);
         deImportBackup = config.get(CATEGORY_GENERAL, "1.93_deImportBackup", true, "The NTM: Decentralized Edition world importer copies the whole world next to itself before converting it. False skips the copy; make your own backup first.").getBoolean(true);
         mobSetBonuses = config.get(CATEGORY_GENERAL, "1.94_mobSetBonuses", false, "Full armor set bonuses (effects, step height, damage protection) also apply to mobs wearing the whole set, such as modded companions. False keeps them player-only.").getBoolean(false);
+        tanksAlwaysJoinPipes = config.get(CATEGORY_GENERAL, "1.95_tanksAlwaysJoinPipes", false, "Fluid tanks and barrels join the pipes on all their ports into one network in every mode, as the newest 1.7.10 versions do. False joins them in buffer mode only, so an input-only tank keeps its pipes apart.").getBoolean(false);
         enableExpensiveMode = config.get(CATEGORY_GENERAL, "1.99_enableExpensiveMode", false, "It does what the name implies.").getBoolean(false);
 
         final String CATEGORY_528 = CommonConfig.CATEGORY_528;

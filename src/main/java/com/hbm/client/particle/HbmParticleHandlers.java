@@ -113,6 +113,15 @@ public final class HbmParticleHandlers {
                 Particles.add(new ParticleDeadLeaf(clientLevel, x, y, z));
             }
         });
+        HbmEffectNT.Splash.setHandler((level, x, y, z, data) -> {
+            if (!(level instanceof ClientLevel clientLevel)) return;
+            Particles.Quality quality = Particles.quality();
+            if (quality == Particles.Quality.MINIMAL
+                    || (quality == Particles.Quality.DECREASED && level.getRandom().nextBoolean())) return;
+            ParticleSplash splash = new ParticleSplash(clientLevel, x, y, z);
+            if (Tags.hasInt(data, "color")) splash.tint(Tags.getIntOr(data, "color", 0xFFFFFF));
+            Particles.add(splash);
+        });
         LivingEffectParticles.register(); // 1.7 sweat / vomit / radiation / exhaust / haze / ufo
         HbmEffectNT.RadFog.setHandler((level, x, y, z, data) -> {
             if (level instanceof ClientLevel clientLevel) Particles.add(new ParticleRadiationFog(clientLevel, x, y, z));

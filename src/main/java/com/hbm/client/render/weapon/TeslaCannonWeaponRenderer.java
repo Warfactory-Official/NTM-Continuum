@@ -60,8 +60,9 @@ public final class TeslaCannonWeaponRenderer extends WeaponRenderer {
                         .translate(0, 1.625F, 0);
             } else if (i == 4) {
                 caps = caps.joint()
-                        .angle(Gem.Axes.Z, state -> (float) -state.bus("CYCLE")[2])
-                        .slide(Gem.Axes.X, state -> (float) (-state.bus("CYCLE")[2] * 0.5 / 22.5));
+                        .spin(Gem.Axes.Z, 0F, -1.625F, 0F, state -> (float) -state.bus("CYCLE")[2])
+                        .slide(Gem.Axes.X, state -> (float) (-state.bus("CYCLE")[2] * 0.5 / 22.5))
+                        .translate(0.5F, 0, 0);
             } else {
                 caps = caps.joint().translate(0.5F, 0, 0);
             }

@@ -1,6 +1,6 @@
 package com.hbm.inventory.container;
 
-import com.hbm.inventory.container.PneumaticMenuBase.SlotPattern;
+import com.hbm.inventory.SlotPattern;
 import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -49,8 +49,7 @@ public class ContainerDroneRequester extends DroneMenuBase<TileEntityDroneReques
         }
 
         ItemStack carried = getCarried();
-        machine.setItem(slotId, carried.isEmpty() ? ItemStack.EMPTY : carried.copy());
-        slot.setChanged();
+        slot.set(carried);
         if (tile != null && tile.getLevel() != null) {
             tile.matcher.initPatternStandard(tile.getLevel(), machine.getItem(slotId), slotId);
             tile.setChanged();

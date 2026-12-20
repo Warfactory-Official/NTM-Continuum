@@ -9,6 +9,7 @@ import dev.golem.core.data.CompatEntity;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.SynchedData;
+import dev.golem.core.world.SubLevels;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -207,7 +208,7 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
                     ClipContext.Fluid.NONE, this));
             if (blockHit.getType() != HitResult.Type.MISS) {
                 hit = blockHit;
-                to = blockHit.getLocation();
+                to = SubLevels.toWorld(level(), blockHit.getLocation());
             }
         }
 

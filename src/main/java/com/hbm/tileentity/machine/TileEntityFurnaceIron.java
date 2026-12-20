@@ -99,7 +99,7 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements Menu
             furnace.burnTime--;
 
             if (furnace.progress % 15 == 0 && !furnace.muffled) {
-                level.playSound(null, pos, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS,
+                level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS,
                         1.0F, 0.5F + level.getRandom().nextFloat() * 0.5F);
             }
 

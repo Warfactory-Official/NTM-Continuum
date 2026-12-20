@@ -108,7 +108,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityMachineFluidTank tank) {
-        tank.setupFluidPorts(tank.getPorts());
+        tank.setupStoragePorts(tank.getPorts(), tank.mode == 1 && !tank.hasExploded);
         tank.updatePortFIFO();
         tank.ensureClimbRegistered();
         FluidType type = tank.tank.getTankType();

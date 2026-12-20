@@ -11,6 +11,7 @@ import com.hbm.tileentity.ModRadarUtilityBlockEntities;
 import com.hbm.tileentity.TileEntityMachineBase;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -219,14 +220,13 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
         outside.clear();
         inside.clear();
 
-        double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY() + 0.5, cz = worldPosition.getZ() + 0.5;
-        List<Entity> list = level.getEntities((Entity) null,
-                new AABB(cx - (rad + 25), cy - (rad + 25), cz - (rad + 25), cx + (rad + 25), cy + (rad + 25), cz + (rad + 25)));
+        Vec3 centre = SubLevels.toWorld(level, worldPosition);
+        List<Entity> list = level.getEntities((Entity) null, new AABB(centre, centre).inflate(rad + 25));
 
         for (Entity entity : list) {
             if (entity instanceof Player) continue;
 
-            double dist = Math.sqrt(Math.pow(cx - entity.getX(), 2) + Math.pow(cy - entity.getY(), 2) + Math.pow(cz - entity.getZ(), 2));
+            double dist = entity.position().distanceTo(centre);
             boolean out = dist > rad;
 
             // if the entity has not been registered yet
@@ -260,14 +260,14 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
      * and then steps it back by that new motion.
      */
     private void bounce(Level level, Entity entity, float shell, int sign) {
-        double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY() + 0.5, cz = worldPosition.getZ() + 0.5;
-        Vec3 vec = new Vec3(cx - entity.getX(), cy - entity.getY(), cz - entity.getZ()).normalize();
+        Vec3 centre = SubLevels.toWorld(level, worldPosition);
+        Vec3 vec = centre.subtract(entity.position()).normalize();
 
         double mx = -vec.x * shell;
         double my = -vec.y * shell;
         double mz = -vec.z * shell;
 
-        entity.snapTo(cx + mx, cy + my, cz + mz, 0, 0);
+        entity.snapTo(centre.x + mx, centre.y + my, centre.z + mz, 0, 0);
 
         Vec3 motion = entity.getDeltaMovement();
         double mo = motion.length();

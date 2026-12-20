@@ -16,6 +16,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -82,7 +83,7 @@ public class EntityChopperMine extends CompatEntity {
             BlockHitResult blockHit = level().clip(
                     new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             HitResult mop = blockHit.getType() == HitResult.Type.MISS ? null : blockHit;
-            if (mop != null) to = mop.getLocation();
+            if (mop != null) to = SubLevels.toWorld(level(), mop.getLocation());
 
             // 1.7: sweep the motion segment against nearby collidable boxes, nearest intercept wins
             Entity hit = null;

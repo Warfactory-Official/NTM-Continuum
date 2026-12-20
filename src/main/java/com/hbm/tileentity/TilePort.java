@@ -36,6 +36,7 @@ public class TilePort {
 
     public boolean needsRebuild = false;
     protected boolean isEnabled = true;
+    private boolean passthrough = true;
     /** Usually a block entity, can be a delegate object too. */
     protected Object owner;
     /** The level the owner was last marked ported in for the current type. */
@@ -72,7 +73,7 @@ public class TilePort {
             fluidAliases[index - 1] = new TilePort().setupOwner(owner).setupPositions(positions)
                     .setupConnections(connections).setupType(FluidNetProvider.of(types[index]));
             fluidAliases[index - 1].isEnabled = isEnabled;
-            fluidAliases[index - 1].isEnabled = isEnabled;
+            fluidAliases[index - 1].passthrough = passthrough;
         }
         return this;
     }
@@ -92,6 +93,12 @@ public class TilePort {
         this.connections = pos;
         this.needsRebuild = true;
         return this;
+    }
+
+    /** Whether the port joins the nets on its connections into one (1.7) or sits in each of them. Applied on the next update. */
+    public void setPassthrough(boolean passthrough) {
+        this.passthrough = passthrough;
+        if (fluidAliases != null) for (var alias : fluidAliases) alias.setPassthrough(passthrough);
     }
 
     public void update(Level world) {
@@ -122,6 +129,7 @@ public class TilePort {
         if (this.node == null || this.node.expired) {
             this.createNode(world);
         }
+        PortNodes.setPassthrough(world, this.node, passthrough);
     }
 
     public void disableIfPresent(Level world) {

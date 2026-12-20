@@ -2,6 +2,7 @@ package com.hbm.tileentity;
 
 import dev.golem.core.world.Protection;
 import io.netty.buffer.ByteBuf;
+import com.hbm.config.GeneralConfig;
 import com.hbm.util.Owners;
 import java.util.Arrays;
 import java.util.UUID;
@@ -99,6 +100,14 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
     public void setupFluidPorts(PortDef[] ports) {
         if (fluidInPorts == null && this instanceof IFluidStandardReceiverMK2 receiver) this.setupFluidInPorts(receiver.getReceivingTanks(), PortDef.combine(ports));
         if (fluidOutPorts == null && this instanceof IFluidStandardSenderMK2 sender) this.setupFluidOutPorts(sender.getSendingTanks(), PortDef.combine(ports));
+    }
+
+    /** {@link #setupFluidPorts} of a tank: only one in {@code buffer} mode joins the pipes on its ports, like a pipe block. */
+    protected void setupStoragePorts(PortDef[] ports, boolean buffer) {
+        setupFluidPorts(ports);
+        boolean joins = buffer || GeneralConfig.tanksAlwaysJoinPipes;
+        if (fluidInPorts != null) for (TilePort port : fluidInPorts) port.setPassthrough(joins);
+        if (fluidOutPorts != null) for (TilePort port : fluidOutPorts) port.setPassthrough(joins);
     }
 
     public void setupFluidInPorts(FluidTankNTM[] tanks, PortDef ports) {

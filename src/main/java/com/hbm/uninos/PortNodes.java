@@ -5,6 +5,8 @@ import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.uninos.networkproviders.FluidNetProvider;
 import com.hbm.uninos.networkproviders.PowerNetProvider;
+import it.unimi.dsi.fastutil.ints.IntIterator;
+import it.unimi.dsi.fastutil.ints.IntLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
@@ -87,6 +89,13 @@ public final class PortNodes {
             list.remove(node);
             if (list.isEmpty()) space.byConnection.remove(cell);
         }
+    }
+
+    /** Changes whether {@code node} joins the nets it touches; they are joined again the next round. */
+    public static void setPassthrough(Level level, PortNode node, boolean passthrough) {
+        if (node.passthrough == passthrough) return;
+        node.passthrough = passthrough;
+        of(level).portVersions.addTo(node.type, 1L);
     }
 
     /** Records that {@code owner} connects through ports for this kind, so no duct finds it by its faces. */
@@ -179,7 +188,8 @@ public final class PortNodes {
 
     /**
      * The nets of one round for one kind: every graph net in {@code graphNets}, each joined with the ports that reach
-     * it and with whatever those ports reach. A cell answers for {@code type} when {@code carries} accepts its datum.
+     * it and with whatever those ports reach. A port that is no passthrough is in every net it touches, and each facing
+     * port without a net of its own makes a net with it. A cell answers for {@code type} when {@code carries} accepts its datum.
      */
     public static <D> List<PortNet<D>> nets(Level level, LevelNodeGraph<D> graph, Collection<NodeNetwork<D>> graphNets,
                                          INetworkProvider type, Predicate<D> carries) {
@@ -212,8 +222,11 @@ public final class PortNodes {
         for (int i = 0; i < parent.length; i++) parent[i] = i;
 
         Long2ObjectOpenHashMap<PortNode> portAt = space.byPos.get(type);
+        Reference2ObjectOpenHashMap<PortNode, IntLinkedOpenHashSet> touched = new Reference2ObjectOpenHashMap<>();
         for (PortNode port : ports) {
             int self = index.getInt(port);
+            IntLinkedOpenHashSet apart = port.passthrough ? null : new IntLinkedOpenHashSet();
+            if (apart != null) touched.put(port, apart);
             for (int k = 0; k < port.conCells.length; k++) {
                 long cell = port.conCells[k];
                 ForgeDirection dir = port.connections[k].getDir();
@@ -222,19 +235,24 @@ public final class PortNodes {
                     if (data == null || !carries.test(data) || !graph.isOpenAt(cell, dir.getOpposite().toDirection())) continue;
                     NodeNetwork<D> net = graph.networkAt(cell);
                     int other = net == null ? -1 : index.getInt(net);
-                    if (other >= 0) union(parent, self, other);
+                    if (other < 0) continue;
+                    if (apart == null) union(parent, self, other);
+                    else apart.add(other);
                     continue;
                 }
                 PortNode facing = portAt == null ? null : portAt.get(cell);
                 if (facing == null || facing == port) continue;
                 long origin = LevelNodeGraph.offset(cell, dir.getOpposite().toDirection());
-                if (facing.connectsTo(origin, dir.getOpposite())) union(parent, self, index.getInt(facing));
+                if (!facing.connectsTo(origin, dir.getOpposite())) continue;
+                if (apart != null) apart.add(index.getInt(facing));
+                else if (facing.passthrough) union(parent, self, index.getInt(facing));
             }
         }
 
         @SuppressWarnings("unchecked")
         PortNet<D>[] byRoot = new PortNet[members.size()];
         for (int i = 0; i < members.size(); i++) {
+            if (members.get(i) instanceof PortNode port && !port.passthrough) continue;
             int root = find(parent, i);
             PortNet<D> net = byRoot[root];
             if (net == null) {
@@ -251,7 +269,32 @@ public final class PortNodes {
                 net.nets.add(graphNet);
             }
         }
+        touched.forEach((port, others) -> {
+            int self = index.getInt(port);
+            IntIterator it = others.iterator();
+            while (it.hasNext()) {
+                int other = it.nextInt();
+                if (members.get(other) instanceof PortNode facing && !facing.passthrough) {
+                    if (self < other) out.add(portsOnly(type, port, facing));
+                    continue;
+                }
+                PortNet<D> net = byRoot[find(parent, other)];
+                if (net.ports.contains(port)) continue;
+                net.ports.add(port);
+                port.net = net;
+            }
+            if (others.isEmpty()) out.add(portsOnly(type, port));
+        });
         return out;
+    }
+
+    private static <D> PortNet<D> portsOnly(INetworkProvider type, PortNode... ports) {
+        PortNet<D> net = new PortNet<>(type);
+        for (PortNode port : ports) {
+            net.ports.add(port);
+            port.net = net;
+        }
+        return net;
     }
 
     private static int find(int[] parent, int i) {

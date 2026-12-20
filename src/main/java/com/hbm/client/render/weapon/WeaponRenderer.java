@@ -221,7 +221,7 @@ public abstract class WeaponRenderer {
             pose.tableIndex = tableIndex;
         }
         Gem.replay(gem(), pose, poseStack, collector, light);
-        overlays(pose, poseStack, collector);
+        overlays(pose, poseStack, collector, light);
         WeaponEffects.render(pose, poseStack, collector, light, overlay);
     }
 
@@ -229,7 +229,7 @@ public abstract class WeaponRenderer {
      * Passes a weapon draws over its own declared parts after them (1.7's Fat Man balefire glint). Walk the
      * declaration with {@code Gem.walk} so each pass gets the exact pose its part was drawn at.
      */
-    protected void overlays(WeaponPose state, PoseStack poseStack, SubmitSink collector) {}
+    protected void overlays(WeaponPose state, PoseStack poseStack, SubmitSink collector, int light) {}
 
     /**
      * The pose upstream puts a weapon in for every context that is not the first-person hand.

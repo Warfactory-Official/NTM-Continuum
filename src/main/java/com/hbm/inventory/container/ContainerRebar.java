@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import com.hbm.items.tool.ItemRebarPlacer.InventoryRebar;
 import dev.golem.core.gui.CompatContainerMenu;
 import dev.golem.core.world.Compat;
@@ -23,10 +24,7 @@ public class ContainerRebar extends CompatContainerMenu {
         super(type, containerId);
         this.rebar = rebar;
 
-        addSlot(new Slot(rebar, 0, 53, 36) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-            @Override public boolean mayPickup(Player player) { return false; }
-        });
+        addSlot(new SlotPattern(rebar, 0, 53, 36));
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
@@ -64,7 +62,7 @@ public class ContainerRebar extends CompatContainerMenu {
         // 1.7: the pattern slot takes a copy of whatever is carried, the carried stack stays in hand
         Slot slot = getSlot(0);
         ItemStack held = getCarried();
-        slot.set(held.isEmpty() ? ItemStack.EMPTY : held.copy());
+        slot.set(held);
         rebar.setChanged();
         return true;
     }

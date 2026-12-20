@@ -33,6 +33,7 @@ import dev.golem.core.world.Protection;
 
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Raycasts;
+import dev.golem.core.world.SubLevels;
 import com.hbm.blocks.ModFalloutBlocks;
 import com.hbm.blocks.ModNuclearBlocks;
 import net.minecraft.server.level.ServerLevel;
@@ -115,9 +116,10 @@ public final class ExplosionNukeGeneric {
             Effects.ignite(e, 5F);
 
             if (doKnockback) {
-                double knockX = e.getX() - x;
-                double knockY = e.getY() + e.getEyeHeight() - y;
-                double knockZ = e.getZ() - z;
+                Vec3 centre = SubLevels.toWorld(world, x, y, z);
+                double knockX = e.getX() - centre.x;
+                double knockY = e.getY() + e.getEyeHeight() - centre.y;
+                double knockZ = e.getZ() - centre.z;
                 double len = Math.sqrt(knockX * knockX + knockY * knockY + knockZ * knockZ);
                 // 1.7 Vec3.normalize() returns the zero vector below 1e-4
                 if (len >= 1.0E-4D) {

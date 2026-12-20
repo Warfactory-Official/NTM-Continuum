@@ -15,6 +15,7 @@ import com.hbm.lib.ModDamageSources;
 import com.hbm.util.ArmorRegistry;
 import dev.golem.core.world.Effects;
 import dev.golem.core.world.Fires;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -92,10 +93,8 @@ public final class ExplosionChaos {
                         level.getRandom().nextInt(2) == 0 ? "Dinnerbone" : "Grumm"));
             }
 
-            double dx = entity.getX() - center.getX();
-            double dy = entity.getY() + entity.getEyeHeight() - center.getY();
-            double dz = entity.getZ() - center.getZ();
-            if (dx * dx + dy * dy + dz * dz < reach * reach) {
+            if (SubLevels.distanceSq(level, entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ(),
+                    center.getX(), center.getY(), center.getZ()) < reach * reach) {
                 entity.setPos(entity.getX() + a, entity.getY() + b, entity.getZ() + c);
             }
         }

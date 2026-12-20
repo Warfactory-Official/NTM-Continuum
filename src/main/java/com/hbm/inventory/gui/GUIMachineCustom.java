@@ -1,5 +1,6 @@
 package com.hbm.inventory.gui;
 
+import com.hbm.inventory.SlotPattern;
 import com.hbm.inventory.container.ContainerMachineCustom;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.module.ModulePatternMatcher;
@@ -50,7 +51,7 @@ public final class GUIMachineCustom extends CompatContainerScreen<ContainerMachi
         if (menu.getCarried().isEmpty()) {
             for (Slot slot : menu.slots) {
                 int tileIndex = slot.getContainerSlot();
-                if (slot instanceof ContainerMachineCustom.SlotPattern && isHovering(slot.x, slot.y, 16, 16, x, y)
+                if (slot instanceof SlotPattern && isHovering(slot.x, slot.y, 16, 16, x, y)
                         && tileIndex - 10 < custom.matcher.modes.length && custom.matcher.modes[tileIndex - 10] != null) {
                     GuiDraw.tooltip(graphics, font, List.of(
                             Component.literal("Right click to change").withStyle(ChatFormatting.RED),

@@ -3,6 +3,7 @@ package com.hbm.tileentity.deco;
 import com.hbm.tileentity.ModArmorSetBBlockEntities;
 import dev.golem.core.data.CompatBlockEntity;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.SubLevels;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -43,10 +44,8 @@ public class TileEntityDecoBlockAltF extends CompatBlockEntity {
         for (Entity entity : list) {
             double d4 = Math.sqrt(entity.distanceToSqr(x, y, z)) / 4;
             if (d4 > 1.0D) continue;
-            double d5 = entity.getX() - x;
-            double d6 = entity.getY() + entity.getEyeHeight() - y;
-            double d7 = entity.getZ() - z;
-            double d9 = Math.sqrt(d5 * d5 + d6 * d6 + d7 * d7);
+            double d9 = Math.sqrt(SubLevels.distanceSq(level, entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ(),
+                    x, y, z));
             if (d9 < wat && entity instanceof Player player) {
                 player.addEffect(Effects.instance(Effects.instantHealth(), 5, 99));
                 player.addEffect(Effects.instance(MobEffects.SATURATION, 5, 99));

@@ -83,7 +83,7 @@ public final class FollyWeaponRenderer extends WeaponRenderer {
     }
 
     @Override
-    protected void overlays(WeaponPose state, PoseStack pose, SubmitSink sink) {
+    protected void overlays(WeaponPose state, PoseStack pose, SubmitSink sink, int light) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (!state.animated || player == null) return;
 
