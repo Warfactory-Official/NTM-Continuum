@@ -1,6 +1,7 @@
 package com.hbm.items.armor;
 
 import com.hbm.api.energymk2.IBatteryItem;
+import com.hbm.config.ServerConfig;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.machine.ItemSelfcharger;
 import com.hbm.items.ModDataComponents;
@@ -111,10 +112,11 @@ public class ArmorFSBPowered extends ArmorFSB implements IBatteryItem {
         super.armorTick(level, player, stack);
         if (player.isCreative() || this.drain <= 0) return;
         if (!ArmorFSB.hasFSBArmor(player)) return;
-        long netDrain = drain;
+        // the held self-charger still charges the suit with the idle drain switched off
+        long netDrain = ServerConfig.ARMOR_PASSIVE_DRAIN.get() ? drain : 0L;
         ItemSelfcharger selfcharger = heldSelfcharger(player);
         if (selfcharger != null) netDrain -= selfcharger.getDischargeRate(stack) / 4L;
-        dischargeBattery(stack, netDrain);
+        if (netDrain != 0) dischargeBattery(stack, netDrain);
     }
 
     private static ItemSelfcharger heldSelfcharger(Player player) {

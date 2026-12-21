@@ -1578,6 +1578,18 @@
       "hbm:weapon/fire/mk108"
     ]
   },
+  "weapon.fire.jetpacklmg": {
+    "category": "player",
+    "sounds": [
+      "hbm:weapon/fire/jetpacklmg"
+    ]
+  },
+  "weapon.fire.jetpackhmg": {
+    "category": "player",
+    "sounds": [
+      "hbm:weapon/fire/jetpackhmg"
+    ]
+  },
   "weapon.fire.shotgun": {
     "category": "player",
     "sounds": [

@@ -209,7 +209,7 @@ public class EntityMist extends CompatEntity implements Owners.Carrier {
         LivingEntity living = e instanceof LivingEntity ? (LivingEntity) e : null;
         int temperature = type.getTemperature();
 
-        if (temperature >= 100) {
+        if (temperature >= 100 && this.tickCount % 5 == 0) {
             EntityDamageUtil.attackEntityFromIgnoreIFrame(e, ModDamageSources.source(server, ModDamageSources.BOIL),
                     0.2F + (temperature - 100) * 0.02F);
             if (temperature >= 500) Effects.ignite(e, 10);

@@ -33,6 +33,13 @@ public final class ClientConfig extends RunningConfig {
     /** Draws reeds down to the floor of the water they stand in (old {@code RENDER_REEDS}); off draws the top only. */
     public static boolean RENDER_REEDS = true;
 
+    /** 1.7 {@code JETPACK_HUD_*}: the modular jetpack HUD's offsets, which screen corner it mirrors to, its scale. */
+    public static int JETPACK_HUD_OFFSET_HORIZONTAL = 5;
+    public static int JETPACK_HUD_OFFSET_VERTICAL = 5;
+    public static boolean JETPACK_HUD_MIRROR_HORIZONTALLY = true;
+    public static boolean JETPACK_HUD_MIRROR_VERTICALLY = true;
+    public static double JETPACK_HUD_SCALE = 0.75D;
+
     /** Selects the hand-authored gun animation/casing branch, matching upstream's client setting. */
     public static boolean GUN_ANIMS_LEGACY = false;
 
@@ -67,6 +74,15 @@ public final class ClientConfig extends RunningConfig {
                 v -> RenderInfoSystem.infoOffsetVertical = v));
         configMap.put("INFO_POSITION", ConfigWrapper.bound(() -> RenderInfoSystem.infoPosition,
                 v -> RenderInfoSystem.infoPosition = v));
+        configMap.put("JETPACK_HUD_OFFSET_HORIZONTAL", ConfigWrapper.bound(() -> JETPACK_HUD_OFFSET_HORIZONTAL,
+                v -> JETPACK_HUD_OFFSET_HORIZONTAL = v));
+        configMap.put("JETPACK_HUD_OFFSET_VERTICAL", ConfigWrapper.bound(() -> JETPACK_HUD_OFFSET_VERTICAL,
+                v -> JETPACK_HUD_OFFSET_VERTICAL = v));
+        configMap.put("JETPACK_HUD_MIRROR_HORIZONTALLY", ConfigWrapper.bound(() -> JETPACK_HUD_MIRROR_HORIZONTALLY,
+                v -> JETPACK_HUD_MIRROR_HORIZONTALLY = v));
+        configMap.put("JETPACK_HUD_MIRROR_VERTICALLY", ConfigWrapper.bound(() -> JETPACK_HUD_MIRROR_VERTICALLY,
+                v -> JETPACK_HUD_MIRROR_VERTICALLY = v));
+        configMap.put("JETPACK_HUD_SCALE", ConfigWrapper.bound(() -> JETPACK_HUD_SCALE, v -> JETPACK_HUD_SCALE = v));
         configMap.put("GUN_ANIMS_LEGACY", ConfigWrapper.bound(() -> GUN_ANIMS_LEGACY, v -> GUN_ANIMS_LEGACY = v));
         configMap.put("GUN_MODEL_FOV", new ConfigWrapper<>(false));
         configMap.put("GUN_VISUAL_RECOIL", ConfigWrapper.bound(() -> GUN_VISUAL_RECOIL, v -> GUN_VISUAL_RECOIL = v));

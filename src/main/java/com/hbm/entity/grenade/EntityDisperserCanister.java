@@ -81,7 +81,7 @@ public class EntityDisperserCanister extends EntityGrenadeBase {
             mist.setType(getFluid());
             mist.setPos(getX(), getY(), getZ());
             mist.setArea(10, 5);
-            mist.setDuration(80);
+            mist.setDuration(mist.getFluid().getTemperature() >= 100 ? 20 : 80);
             level().addFreshEntity(Owners.inherit(mist, this));
             discard();
         }

@@ -72,18 +72,6 @@ public final class ModComponentRecipes {
                 rows(" P ", "NSN", " P "),
                 key("P", tag(TagIds.nuggets_pu239)), key("N", item(ItemIds.neutron_reflector)),
                 key("S", item("hbm:ammo_arty")));
-        componentShaped(NS, "ams_core_eyeofharmony", stack(ItemIds.ams_core_eyeofharmony), rows("ALA", "LSL", "ALA"),
-                key("A", item(ItemIds.plate_dalekanium)),
-                key("L", item(ItemIds.fluid_barrel).with(ComponentIds.fluid, "minecraft:lava").with(ComponentIds.fluid_amount, 16000).remainder(ItemIds.fluid_barrel)),
-                key("S", item(ItemIds.singularity_bhole)));
-        // 1.7 CraftingManager:600/342/325 use cell_anti_schrabidium (fluid 34 ASCHRAB), not the antimatter cell
-        componentShaped(NS, "ams_core_sing", stack(ItemIds.ams_core_sing), rows("EAE", "ASA", "EAE"),
-                key("E", item(ItemIds.plate_euphemium)),
-                key("A", item(ItemIds.cell).with(ComponentIds.fluid, "hbm:aschrab").with(ComponentIds.fluid_amount, 1000).remainder(ItemIds.cell)),
-                key("S", item(ItemIds.singularity_standard)));
-        componentShaped(NS, "ams_core_wormhole", stack(ItemIds.ams_core_wormhole), rows("DPD", "PSP", "DPD"),
-                key("D", item(ItemIds.plate_dineutronium)), key("P", item(ItemIds.powder_spark_mix)),
-                key("S", item(ItemIds.singularity_standard)));
         componentShaped(NS, "ams_lens", stack(ItemIds.ams_lens), rows("PDP", "GDG", "PDP"),
                 key("P", item(ItemIds.plate_dineutronium)), key("G", item(ItemIds.reinforced_glass)),
                 key("D", item(VanillaIds.diamond_block)));

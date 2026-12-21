@@ -93,8 +93,8 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
 
         if (tank.setType(inventory, SLOT_FLUID_ID, SLOT_FLUID_ID)) setChanged();
 
-        // port: 1.7 provides from a sending crate and draws into a receiving one, which starves both; the pipes
-        // feed the tank the way the drone takes it
+        // 1.7 provides to the pipes in receiving mode and draws from them in sending mode; the mode picks the
+        // sending or receiving tanks, so both port sets are built over every tank
         this.setupFluidInPorts(this.getAllTanks(), getPorts()[0]);
         this.setupFluidOutPorts(this.getAllTanks(), getPorts()[0]);
         this.updatePortPIFIFO();

@@ -63,12 +63,12 @@ public final class ContainerSatDock extends AbstractContainerMenu {
             ItemStack stack = slot.getItem();
             result = stack.copy();
 
-            // 1.7: from the pad to the player; from the player into slots 0..14. 1.7's mergeItemStack ignored
-            // isItemValid and so filled the take-only slots; moveItemStackTo honours mayPlace, as in every other
-            // container of this port, so the shift-click finds no room.
+            // 1.7: from the pad to the player; from the player only a chip, into the chip slot
             if (index <= 15) {
                 if (!this.moveItemStackTo(stack, 16, this.slots.size(), true)) return ItemStack.EMPTY;
-            } else if (!this.moveItemStackTo(stack, 0, 15, false)) {
+            } else if (stack.getItem() instanceof ItemSatChip) {
+                if (!this.moveItemStackTo(stack, 15, 16, false)) return ItemStack.EMPTY;
+            } else {
                 return ItemStack.EMPTY;
             }
 

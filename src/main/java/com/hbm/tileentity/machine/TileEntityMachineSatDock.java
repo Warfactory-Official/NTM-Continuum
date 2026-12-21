@@ -92,10 +92,10 @@ public class TileEntityMachineSatDock extends TileEntityMachineBase implements M
         return stack;
     }
 
-    /** 1.7: only the chip slot accepts automation. */
+    /** 1.7: automation inserts only a plain satellite chip, into the chip slot. */
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        return slot == 15;
+        return slot == 15 && stack.is(ModSatelliteItems.sat_chip.get());
     }
 
     @Override

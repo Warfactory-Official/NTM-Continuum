@@ -48,12 +48,16 @@ public final class ServerConfig extends RunningConfig {
             ConfigWrapper.bound(() -> AutocalConfig.AUTOCAL_MAX_CLOCK, v -> AutocalConfig.AUTOCAL_MAX_CLOCK = v);
     public static final ConfigWrapper<Integer> MAX_BUFFER_LENGTH = new ConfigWrapper<>(256);
     public static final ConfigWrapper<Integer> MAX_STACK_SIZE = new ConfigWrapper<>(256);
+    /** A RoR channel read in the tick "ping" was sent answers "pong" ({@code RTTYSystem.listen}). */
+    public static final ConfigWrapper<Boolean> ROR_ALLOW_PING = new ConfigWrapper<>(true);
     public static final ConfigWrapper<Integer> CONVEYOR_CRAM_MAX = new ConfigWrapper<>(25);
     public static final ConfigWrapper<Boolean> CONVEYOR_CRAM_EXPLODE = new ConfigWrapper<>(true);
     /** Large doors open by redstone only, except those with {@code DoorDecl.neverDemandRedstone}. */
     public static final ConfigWrapper<Boolean> ULTRA_LARP_MODE = new ConfigWrapper<>(false);
     /** Machine ports show their connections with particles ({@code TilePort.checkSubscribe/checkProvide}). */
     public static final ConfigWrapper<Boolean> DEBUG_PORT_VIEW = new ConfigWrapper<>(false);
+    /** A complete powered suit spends its idle drain each tick. */
+    public static final ConfigWrapper<Boolean> ARMOR_PASSIVE_DRAIN = new ConfigWrapper<>(true);
 
     private static final String FILE = "hbmServer.json";
 
@@ -73,10 +77,12 @@ public final class ServerConfig extends RunningConfig {
         configMap.put("AUTOCAL_MAX_CLOCK", AUTOCAL_MAX_CLOCK);
         configMap.put("MAX_BUFFER_LENGTH", MAX_BUFFER_LENGTH);
         configMap.put("MAX_STACK_SIZE", MAX_STACK_SIZE);
+        configMap.put("ROR_ALLOW_PING", ROR_ALLOW_PING);
         configMap.put("CONVEYOR_CRAM_MAX", CONVEYOR_CRAM_MAX);
         configMap.put("CONVEYOR_CRAM_EXPLODE", CONVEYOR_CRAM_EXPLODE);
         configMap.put("ULTRA_LARP_MODE", ULTRA_LARP_MODE);
         configMap.put("DEBUG_PORT_VIEW", DEBUG_PORT_VIEW);
+        configMap.put("ARMOR_PASSIVE_DRAIN", ARMOR_PASSIVE_DRAIN);
 
         GunValues.initDefaults();
     }

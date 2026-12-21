@@ -7,6 +7,7 @@ import java.util.List;
 
 import io.netty.buffer.ByteBuf;
 import com.hbm.handler.EnumCraneKey;
+import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
 import net.minecraft.util.Mth;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
@@ -73,6 +74,13 @@ public class EntityHbmProps {
     public boolean radMark = false;
     /** 1.7 player PERSISTED_NBT_TAG "hasDucked": the one duck O throws has been thrown. Kept on death. */
     public boolean hasDucked = false;
+    /** 1.7 HbmPlayerProps modular jetpack state for its renderer: wings, tilt, engines. Never saved or synced. */
+    public double wingExtension;
+    public double prevWingExtension;
+    public boolean wasFlying = false;
+    public double prevVelocity = 0D;
+    public boolean jetpackPowered = false;
+    public JetpackMode lastJetpackMode = null;
 
     /**
      * 1.7 {@code ModEventHandler.onPlayerClone}: the respawned (or End-returned) player gets the old one's

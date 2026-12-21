@@ -20,4 +20,9 @@ public class JetpackFlightModelWinged extends JetpackFlightModelBase {
         wingedGlide(player);
         return true;
     }
+
+    @Override
+    public boolean tiltsPlayer() {
+        return true;
+    }
 }

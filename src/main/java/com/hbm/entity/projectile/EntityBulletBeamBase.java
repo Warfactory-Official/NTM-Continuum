@@ -126,6 +126,14 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         setYRot((float) (-Math.atan2(normalized.x, normalized.z) * 180D / Math.PI));
     }
 
+    /** Unit heading from the current yaw and pitch, for a caller that set the rotation itself. */
+    public void setHeadingFromCurrentRotation() {
+        Vec3 direction = directionFromRotations(getYRot(), getXRot());
+        headingX = direction.x;
+        headingY = direction.y;
+        headingZ = direction.z;
+    }
+
     /** Applies the server's source render state without re-running hitscan on the client. */
     public void applyRenderState(ProjectileStatePayload payload,
             @Nullable BulletConfig syncedConfig) {

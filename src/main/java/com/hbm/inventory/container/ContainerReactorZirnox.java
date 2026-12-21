@@ -25,8 +25,10 @@ import org.jspecify.annotations.Nullable;
 public class ContainerReactorZirnox extends AbstractContainerMenu {
 
     public static final int ROD_SLOTS = 24;
+    /** Inventory size of the reactor; 1.7 keeps 28 slots, of which 26 and 27 are no longer used. */
     public static final int MACHINE_SLOTS = 28;
-    private static final int PLAYER_INV_START = MACHINE_SLOTS;
+    private static final int MENU_MACHINE_SLOTS = 26;
+    private static final int PLAYER_INV_START = MENU_MACHINE_SLOTS;
     private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
     private final Container machine;
@@ -52,30 +54,27 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         this.access = access;
 
         int[][] rodPositions = {
-                {26, 16}, {62, 16}, {98, 16},
-                {8, 34}, {44, 34}, {80, 34}, {116, 34},
-                {26, 52}, {62, 52}, {98, 52},
-                {8, 70}, {44, 70}, {80, 70}, {116, 70},
-                {26, 88}, {62, 88}, {98, 88},
-                {8, 106}, {44, 106}, {80, 106}, {116, 106},
-                {26, 124}, {62, 124}, {98, 124}
+                {28, 10}, {64, 10}, {100, 10},
+                {10, 28}, {46, 28}, {82, 28}, {118, 28},
+                {28, 46}, {64, 46}, {100, 46},
+                {10, 64}, {46, 64}, {82, 64}, {118, 64},
+                {28, 82}, {64, 82}, {100, 82},
+                {10, 100}, {46, 100}, {82, 100}, {118, 100},
+                {28, 118}, {64, 118}, {100, 118}
         };
         for (int slot = 0; slot < ROD_SLOTS; slot++) {
             // 1.7 ContainerReactorZirnox: plain Slots - a rod slot takes anything by hand (the bred meteorite sword)
             this.addSlot(new Slot(this.machine, slot, rodPositions[slot][0], rodPositions[slot][1]));
         }
 
-        // 1.7 order: each container's input before its output, carbon dioxide before water
-        this.addSlot(validated(24, 143, 124)); // carbon dioxide container in
-        this.addSlot(takeOnly(26, 143, 142));  // carbon dioxide container out
-        this.addSlot(validated(25, 179, 124)); // water container in
-        this.addSlot(takeOnly(27, 179, 142));  // water container out
+        this.addSlot(validated(24, 154, 122)); // carbon dioxide container in
+        this.addSlot(takeOnly(25, 172, 122));  // carbon dioxide container out
 
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 174 + row * 18));
+            this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 35 + column * 18, 169 + row * 18));
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(playerInventory, column, 8 + column * 18, 232));
+            this.addSlot(new Slot(playerInventory, column, 35 + column * 18, 227));
         }
     }
 
@@ -123,12 +122,10 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
 
         ItemStack stack = slot.getItem();
         result = stack.copy();
-        if (index < MACHINE_SLOTS) {
+        if (index < MENU_MACHINE_SLOTS) {
             if (!this.moveItemStackTo(stack, PLAYER_INV_START, PLAYER_INV_END, true)) return ItemStack.EMPTY;
         } else if (provides(stack, Fluids.CARBONDIOXIDE)) {
             if (!this.moveItemStackTo(stack, 24, 25, false)) return ItemStack.EMPTY;
-        } else if (provides(stack, Fluids.WATER)) {
-            if (!this.moveItemStackTo(stack, 26, 27, false)) return ItemStack.EMPTY;
         } else if (stack.getItem() instanceof ItemZirnoxRod) {
             // 1.7 fills the rod slots from the last one back
             if (!this.moveItemStackTo(stack, 0, ROD_SLOTS, true)) return ItemStack.EMPTY;

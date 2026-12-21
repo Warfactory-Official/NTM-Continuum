@@ -153,7 +153,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         drawCustomInfoStat(graphics, mouseX, mouseY, 7, 43, 18, 18, "Sorting: " + ChatFormatting.YELLOW + "Name");
         drawCustomInfoStat(graphics, mouseX, mouseY, 7, 61, 18, 18, "Sorting: " + ChatFormatting.YELLOW + "Internal Name");
         drawCustomInfoStat(graphics, mouseX, mouseY, 7, 79, 18, 18, "Focus search by default: " + onOff(startFocussed));
-        drawCustomInfoStat(graphics, mouseX, mouseY, 7, 97, 18, 18, "Inlude tooltips in search: " + onOff(detailedSearch));
+        drawCustomInfoStat(graphics, mouseX, mouseY, 7, 97, 18, 18, "Include tooltips in search: " + onOff(detailedSearch));
     }
 
     private int scrollKnobY() {

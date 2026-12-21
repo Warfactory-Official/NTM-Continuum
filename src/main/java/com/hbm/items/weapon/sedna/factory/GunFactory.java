@@ -67,6 +67,7 @@ public class GunFactory {
         XFactoryTool.init();
         XFactoryDrill.init();
         XFactoryPA.init();
+        XFactoryJetpack.init();
         // 1.7 TileEntityBatterySocket.discharge (a static BulletConfig of the battery socket)
         TileEntityBatterySocket.registerDischarge();
         CasingRegistry.install();

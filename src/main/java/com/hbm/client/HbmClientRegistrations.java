@@ -11,6 +11,7 @@ import com.hbm.client.gun.GunSmokeClient;
 import com.hbm.client.jetpack.JetpackClientBridge;
 import com.hbm.client.jetpack.JetpackClientVisuals;
 import com.hbm.client.jetpack.JetpackHudOverlay;
+import com.hbm.client.jetpack.JetpackModularClient;
 import com.hbm.client.jetpack.JetpackRenderLayer;
 import com.hbm.client.gun.GluonGunClient;
 import com.hbm.client.gun.JadeShotgunClient;
@@ -399,6 +400,7 @@ public final class HbmClientRegistrations {
         sink.register("armor_hud", ArmorHudOverlay::render);
         ArmorSetClient.registerHud(sink); // final armor sets A: dash bar, HEV health/armour replacement
         sink.register("jetpack_hud", JetpackHudOverlay::render);
+        sink.register("jetpack_modular_hud", JetpackModularClient::renderHud);
         AbilityToolClientRegistrations.registerHud(sink);
         RenderInputClientRegistrations.registerHud(sink); // armour-mod shield bar
         if (System.getenv("HBM_JETPACK_SCREENSHOTS") != null && Platform.isDevelopment())
@@ -563,6 +565,7 @@ public final class HbmClientRegistrations {
             return invisibility != null && invisibility.getAmplifier() > 0;
         });
         PlayerRenderHooks.POSE.register("hbm:player", (player, pose, partialTick) -> ModelMan.posing(player));
+        JetpackModularClient.init(); // 1.7 modular jetpack glide tilt and crosshair
         PlayerRenderHooks.MODEL.addPhaseOrdering("hbm:player", Hook.DEFAULT_PHASE);
         PlayerRenderHooks.MODEL.register("hbm:player", parts -> {
             // The source applies gun aimedBow during model setup; keep its arm pose after the glider's

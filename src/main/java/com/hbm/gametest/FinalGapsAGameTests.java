@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.hbm.Constants;
 import com.hbm.blocks.ModCustomMachineBlocks;
 import com.hbm.blocks.ModDecoCrateBlocks;
+import com.hbm.blocks.ModGlassBlocks;
 import com.hbm.blocks.ModHazardBlocks;
 import com.hbm.blocks.ModNuclearMiscBlocks;
 import com.hbm.blocks.ModRadarUtilityBlocks;
@@ -189,17 +190,18 @@ public final class FinalGapsAGameTests {
         ItemStack aschrab = ItemCell.getFullCell(Fluids.ASCHRAB);
         ItemStack amat = ItemCell.getFullCell(Fluids.AMAT);
         helper.assertTrue(craft(helper, singularity(aschrab)).isEmpty(), "1.7 has no crafting recipe for a singularity");
-        ItemStack sing = new ItemStack(ModSingularityItems.singularity_standard.get());
-        ItemStack euph = new ItemStack(ModItems.plate_euphemium.get());
-        List<ItemStack> ams = grid(euph, aschrab, euph, aschrab, sing, aschrab, euph, aschrab, euph);
-        ItemStack core = craft(helper, ams);
-        helper.assertTrue(!core.isEmpty() && BuiltInRegistries.ITEM.getKey(core.getItem()).getPath().equals("ams_core_sing"),
-                "1.7 CraftingManager:600: ams_core_sing takes anti-schrabidium cells, got " + core);
-        List<ItemStack> amsAmat = grid(euph, amat, euph, amat, sing, amat, euph, amat, euph);
-        helper.assertTrue(craft(helper, amsAmat).isEmpty(), "ams_core_sing no longer takes antimatter cells");
-        List<ItemStack> remainders = Recipes.craftingRemainders(helper.getLevel(), 3, 3, ams).orElse(List.of());
-        helper.assertTrue(remainders.stream().filter(ItemCell::isEmptyCell).count() == 4,
-                "the four anti-schrabidium cells come back empty: " + remainders);
+        ItemStack quartz = new ItemStack(ModGlassBlocks.glass_quartz.get());
+        ItemStack cmb = new ItemStack(ModItems.ingot_combine_steel.get());
+        ItemStack sbd = new ItemStack(ModItems.ingot_schrabidate.get());
+        List<ItemStack> crystal = grid(quartz, cmb, quartz, sbd, aschrab, sbd, quartz, cmb, quartz);
+        ItemStack made = craft(helper, crystal);
+        helper.assertTrue(!made.isEmpty() && BuiltInRegistries.ITEM.getKey(made.getItem()).getPath().equals("laser_crystal_cmb"),
+                "1.7 CraftingManager:340: laser_crystal_cmb takes an anti-schrabidium cell, got " + made);
+        List<ItemStack> crystalAmat = grid(quartz, cmb, quartz, sbd, amat, sbd, quartz, cmb, quartz);
+        helper.assertTrue(craft(helper, crystalAmat).isEmpty(), "laser_crystal_cmb does not take an antimatter cell");
+        List<ItemStack> remainders = Recipes.craftingRemainders(helper.getLevel(), 3, 3, crystal).orElse(List.of());
+        helper.assertTrue(remainders.stream().filter(ItemCell::isEmptyCell).count() == 1,
+                "the anti-schrabidium cell comes back empty: " + remainders);
         helper.succeed();
     }
 

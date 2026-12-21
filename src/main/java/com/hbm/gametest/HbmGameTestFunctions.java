@@ -2874,9 +2874,9 @@ public final class HbmGameTestFunctions {
         // 20 base recipes; +12 ICF parts (plsm.icf*) and plsm.schrabhammer make 33 of
         // the original's 34; plsm.gerald (the construction satellite) completes them; the 35th is
         // ass.fensusan (the REDD); the nine expensive-mode parts and the CMB tubes make 45;
-        // plsm.bhole and plsm.sparksing (the singularities) make 47.
-        helper.assertTrue(recipes.recipeOrderedList.size() == 47,
-                "Expected 47 plasma-forge recipes, found " + recipes.recipeOrderedList.size());
+        // plsm.bhole and plsm.sparksing (the singularities) make 47; the four DFC cores make 51.
+        helper.assertTrue(recipes.recipeOrderedList.size() == 51,
+                "Expected 51 plasma-forge recipes, found " + recipes.recipeOrderedList.size());
         helper.assertTrue(recipes.autoSwitchGroups.getOrDefault("autoswitch.weldPlates", List.of()).size() == 11,
                 "Expected 11 welded-plate variants in the auto-switch group");
 

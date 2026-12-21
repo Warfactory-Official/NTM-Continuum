@@ -39,7 +39,12 @@ public class HbmKeybinds {
         /** Held while the cycle key is not bound to Use, so the use click stops cycling. */
         ABILITY_CYCLE_REBOUND,
         /** 1.7 {@code CYCLE_JETPACK} (F): the modular jetpack's next flight mode. */
-        CYCLE_JETPACK;
+        CYCLE_JETPACK,
+        /** 1.7 {@code THROTTLE_UP_JETPACK} (Up) and {@code THROTTLE_DOWN_JETPACK} (Down): the modular jetpack's throttle. */
+        THROTTLE_UP_JETPACK,
+        THROTTLE_DOWN_JETPACK,
+        /** 1.7 {@code GUN_JETPACK}: the attack button, firing the modular jetpack's wing guns. */
+        GUN_JETPACK;
 
         public static final EnumKeybind[] VALUES = values();
 

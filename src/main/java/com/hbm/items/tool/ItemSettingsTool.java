@@ -149,9 +149,13 @@ public class ItemSettingsTool extends CompatItem {
         } else if (tag(stack) != null) {
             if (!world.isClientSide()) {
                 CompoundTag nbt = tag(stack);
-                copiable.pasteSettings(nbt.copy(), Tags.getIntOr(nbt, "copyIndex", 0), world, player, pos);
-                BlockEntity be = world.getBlockEntity(pos);
-                if (be != null) be.setChanged();
+                int index = Tags.getIntOr(nbt, "copyIndex", 0);
+                // port: a creative client can write a negative index, which 1.7's paste bodies index arrays with
+                if (index >= 0) {
+                    copiable.pasteSettings(nbt.copy(), index, world, player, pos);
+                    BlockEntity be = world.getBlockEntity(pos);
+                    if (be != null) be.setChanged();
+                }
             }
         }
 

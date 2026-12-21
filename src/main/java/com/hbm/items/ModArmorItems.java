@@ -27,8 +27,8 @@ import com.hbm.items.armor.JetpackBreak;
 import com.hbm.items.armor.JetpackVectorized;
 import com.hbm.items.armor.JetpackBooster;
 import com.hbm.items.armor.JetpackGlider;
-import com.hbm.items.armor.JetpackPart;
-import com.hbm.items.armor.JetpackPart.EnumJetpackPart;
+import com.hbm.items.armor.jetpack.JetpackPart;
+import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.IArmorDisableModel.EnumPlayerPart;
 import com.hbm.sound.ModSounds;
@@ -228,8 +228,8 @@ public final class ModArmorItems {
                     JetpackModular::new, p -> p.stacksTo(1)).tab(HbmTab.CONTROL)
             .andThen(h -> ItemRendererDeclarations.model(h.path(), "jetpack_modular", "machine"));
     public static final ItemFamily<EnumJetpackPart, JetpackPart> jetpack_part = ItemFamily.of(EnumJetpackPart.class,
-            e -> REG.item("jetpack_part_" + e.id(), p -> new JetpackPart(p, e), p -> p)
-                    .transform(Presets.sprite()).tab(HbmTab.CONTROL));
+            e -> REG.item("jetpack_part_" + e.id(), p -> new JetpackPart(p, e), p -> p).tab(HbmTab.CONTROL)
+                    .andThen(h -> ItemRendererDeclarations.model(h.path(), "jetpack_part", "machine")));
 
     public static Item jetpack_part(EnumJetpackPart part) {
         return jetpack_part.get(part);

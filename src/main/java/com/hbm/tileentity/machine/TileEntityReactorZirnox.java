@@ -119,8 +119,8 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         if (slot < 24) return stack.getItem() instanceof ItemZirnoxRod;
-        // 1.7 ContainerReactorZirnox: the fluid inputs are plain slots
-        return slot == 24 || slot == 25;
+        // 1.7 ContainerReactorZirnox: the carbon dioxide input is a plain slot
+        return slot == 24;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityReactorZirnox te) {
@@ -128,8 +128,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         te.updatePortFIFO();
 
         if (te.redstonePowered) te.isOn = true;
-        MachineFluidContainerIO.load(te.carbonDioxide, te.inventory, 24, 26);
-        MachineFluidContainerIO.load(te.water, te.inventory, 25, 27);
+        MachineFluidContainerIO.load(te.carbonDioxide, te.inventory, 24, 25);
         if (te.isOn) te.decayRods();
 
         te.pressure = te.carbonDioxide.getFill() * 2

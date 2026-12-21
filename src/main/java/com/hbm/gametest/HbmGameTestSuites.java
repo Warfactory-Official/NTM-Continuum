@@ -80,6 +80,7 @@ public final class HbmGameTestSuites {
             list.add(Gh155GameTests.TESTS);
             list.add(X5894GameTests.TESTS);
             list.add(X5896GameTests.TESTS);
+            list.add(X5911GameTests.TESTS);
             list.add(Gh159To160GameTests.TESTS);
             list.add(DerrickBlastGameTests.TESTS);
             list.add(ArmorSightGameTests.TESTS);
@@ -243,6 +244,7 @@ public final class HbmGameTestSuites {
         Gh155GameTests.init();
         X5894GameTests.init();
         X5896GameTests.init();
+        X5911GameTests.init();
         Gh159To160GameTests.init();
         DerrickBlastGameTests.init();
         ArmorSightGameTests.init();

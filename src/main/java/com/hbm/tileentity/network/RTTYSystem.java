@@ -1,5 +1,6 @@
 package com.hbm.tileentity.network;
 
+import com.hbm.config.ServerConfig;
 import com.hbm.util.NoteBuilder;
 import com.hbm.util.NoteBuilder.Instrument;
 import com.hbm.util.NoteBuilder.Note;
@@ -37,7 +38,13 @@ public final class RTTYSystem {
         }
         newMessages.put(key, signal);
     }
-    public static RTTYChannel listen(Level level, String channelName) { return broadcast.get(new ChannelKey(level.dimension(), channelName)); }
+    public static RTTYChannel listen(Level level, String channelName) {
+        RTTYChannel channel = broadcast.get(new ChannelKey(level.dimension(), channelName));
+        if (channel != null && channel.timeStamp >= level.getGameTime() - 1 && ServerConfig.ROR_ALLOW_PING.get()) {
+            if ("ping".equalsIgnoreCase(channel.signal.toString())) broadcast(level, channelName, "pong");
+        }
+        return channel;
+    }
     /** Must run before machine ticks, preserving the legacy one-tick delivery delay. */
     public static void updateBroadcastQueue(MinecraftServer server) {
         for (Entry<ChannelKey, Object> entry : newMessages.entrySet()) {
