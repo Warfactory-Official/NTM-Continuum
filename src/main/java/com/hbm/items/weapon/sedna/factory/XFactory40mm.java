@@ -2,6 +2,7 @@ package com.hbm.items.weapon.sedna.factory;
 
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
+import dev.golem.core.world.Regions;
 import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
 import com.hbm.capability.HbmLivingProps;
@@ -161,16 +162,16 @@ public final class XFactory40mm {
             level.playSound(null, thrower.getX(), thrower.getY(), thrower.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
         }
-        EntityC130 c130 = new EntityC130(
-                ModNtmEntities.C130.get(), level);
         int x = (int) Math.floor(bullet.getX());
         int z = (int) Math.floor(bullet.getZ());
-        // 1.7 World.getHeightValue: the column's surface height.
-        int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-        c130.fac(level, x, y, z, payload);
-        // 1.7 WorldUtil.loadAndSpawnEntityInWorld + TrackerUtil.setTrackingRange(250): fac() force-loads the spawn
-        // chunk and the C130 entity type already tracks far beyond 250 blocks.
-        c130.addToLevel();
+        // fac() blocks on a chunk load and addToLevel() spawns far from the caller's region: server thread only.
+        Regions.onMain(level, null, () -> {
+            EntityC130 c130 = new EntityC130(ModNtmEntities.C130.get(), level);
+            // 1.7 World.getHeightValue: the column's surface height.
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+            c130.fac(level, x, y, z, payload);
+            c130.addToLevel();
+        });
     }
 
     public static void init() {

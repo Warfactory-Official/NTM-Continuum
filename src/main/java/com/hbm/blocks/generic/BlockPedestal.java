@@ -18,9 +18,11 @@ import dev.golem.core.data.DataOut;
 import dev.golem.core.registry.TickingBlock;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.Skies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -39,10 +41,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * 1.7 {@code BlockPedestal}: a stone pedestal (a quarter-block foot and head around a narrower column, drawn by
@@ -102,10 +104,13 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
             player.getInventory().setItem(Compat.selectedSlot(player), holder.getItem().copy());
             holder.setItem(ItemStack.EMPTY);
             if (holder instanceof TileEntityPedestal pedestal && pedestal.trapped) {
-                level.destroyBlock(pos, false);
-                EntityMass mass = new EntityMass(ModNtmEntities.MASS.get(), level);
-                mass.setPos(pos.getX() + 0.5, pos.getY() - 10, pos.getZ() + 0.5);
-                level.addFreshEntity(mass);
+                pedestal.trapped = false;
+                Regions.onOwner((ServerLevel) level, pos, () -> {
+                    level.destroyBlock(pos, false);
+                    EntityMass mass = new EntityMass(ModNtmEntities.MASS.get(), level);
+                    mass.setPos(pos.getX() + 0.5, pos.getY() - 10, pos.getZ() + 0.5);
+                    level.addFreshEntity(mass);
+                });
             }
             return InteractionResult.SUCCESS;
         }
@@ -245,10 +250,11 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
         }
     }
 
-    public static final Map<ResourceKey<Level>, List<PedestalEntry>> pedestalEntries = new HashMap<>();
+    /** Pushed from region workers, read and expired on main. */
+    public static final Map<ResourceKey<Level>, List<PedestalEntry>> pedestalEntries = new ConcurrentHashMap<>();
 
     public static void pushPedestalEntry(Level level, PedestalEntryType type, BlockPos pos) {
-        pedestalEntries.computeIfAbsent(level.dimension(), key -> new ArrayList<>())
+        pedestalEntries.computeIfAbsent(level.dimension(), key -> new CopyOnWriteArrayList<>())
                 .add(new PedestalEntry(type, pos, level.getGameTime()));
     }
 

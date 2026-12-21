@@ -146,7 +146,7 @@ public final class Calculator {
         if (in < 0) throw new IllegalArgumentException("Factorial needs n >= 0");
         if (in < 2) return 1;
         int p = 1, r = 1;
-        factorialCurrentN = 1;
+        int[] current = {1};
         int h = 0, shift = 0, high = 1;
         int log2n = log2(in);
         while (h != in) {
@@ -156,20 +156,18 @@ public final class Calculator {
             high = (h - 1) | 1;
             len = (high - len) / 2;
             if (len > 0) {
-                p *= factorialProduct(len);
+                p *= factorialProduct(len, current);
                 r *= p;
             }
         }
         return r << shift;
     }
 
-    private static int factorialCurrentN;
-
-    private static int factorialProduct(int in) {
+    private static int factorialProduct(int in, int[] current) {
         int m = in / 2;
-        if (m == 0) return factorialCurrentN += 2;
-        if (in == 2) return (factorialCurrentN += 2) * (factorialCurrentN += 2);
-        return factorialProduct(in - m) * factorialProduct(m);
+        if (m == 0) return current[0] += 2;
+        if (in == 2) return (current[0] += 2) * (current[0] += 2);
+        return factorialProduct(in - m, current) * factorialProduct(m, current);
     }
 
     private static int log2(int in) {

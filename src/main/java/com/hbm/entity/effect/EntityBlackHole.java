@@ -1,5 +1,6 @@
 package com.hbm.entity.effect;
 
+import com.hbm.explosion.ExclusiveWork;
 import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 import com.hbm.util.Owners;
@@ -119,6 +120,11 @@ public class EntityBlackHole extends CompatEntity implements Owners.Carrier {
 
         float size = getSize();
         double range = size * 15D;
+        if (level().isClientSide()) pull(size, range);
+        else ExclusiveWork.run(this, () -> pull(size, range));
+    }
+
+    private void pull(float size, double range) {
         if (!level().isClientSide()) {
             if (breaksBlocks) pullBlocks(size, getX(), getY(), getZ());
             pullSubLevels(size, range);

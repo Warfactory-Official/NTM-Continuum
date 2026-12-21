@@ -257,11 +257,11 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
     public void removeDummy(BlockPos pos) {
         if (level == null) return;
         if (level.getBlockState(pos).getBlock() == ModDoorBlocks.DUMMY_BLOCK_BLAST.get()) {
-            DummyBlockBlast.safeBreak = true;
+            DummyBlockBlast.setSafeBreak(true);
             try {
                 level.removeBlock(pos, false);
             } finally {
-                DummyBlockBlast.safeBreak = false;
+                DummyBlockBlast.setSafeBreak(false);
             }
         }
     }

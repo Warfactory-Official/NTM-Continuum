@@ -147,7 +147,7 @@ public abstract class Satellite {
     }
 
     /** Sends the waiting cargo down to {@code x, z} in a drop pod; false if there was none or it could not spawn. */
-    public boolean tryRequestItems(ServerLevel level, int x, int y, int z) {
+    public synchronized boolean tryRequestItems(ServerLevel level, int x, int y, int z) {
         if (this.requestableSlots.length <= 0) return false;
 
         EntitySatellitePod pod = new EntitySatellitePod(level).setup(y, requestableSlots);

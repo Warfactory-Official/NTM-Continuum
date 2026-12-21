@@ -1490,6 +1490,10 @@ public final class HbmGameTestFunctions {
 
     public static final GameTests.Function CONVEYOR_ROUTE_VERTICAL_THEN_TURN =
             TESTS.function("conveyor_route_vertical_then_turn", 40, 16, () -> ConveyorRouteGameTests::verticalThenTurn);
+    public static final GameTests.Function RAIL_CAR_COUPLED_TRAIN_MOVES_TOGETHER =
+            TESTS.function("rail_car_coupled_train_moves_together", 100, 40, () -> RailCarCouplingGameTests::coupledTrainMovesTogether);
+    public static final GameTests.Function RAIL_CAR_DERAIL_DECOUPLES =
+            TESTS.function("rail_car_derail_decouples", 40, 40, () -> RailCarCouplingGameTests::derailedCarDecouplesNeighbours);
 
     public static final GameTests.Function RC_LOGI_BOXER_SURVIVES =
             TESTS.function("rc_logi_boxer_survives", 20, () -> RcLogiGameTests::boxerSurvives);

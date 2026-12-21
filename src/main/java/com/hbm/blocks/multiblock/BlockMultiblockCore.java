@@ -101,6 +101,8 @@ public abstract class BlockMultiblockCore extends CompatBlock implements Ticking
     public static final int PASSIVE_DOMAINS = 3;
 
     private static final ThreadLocal<Boolean> BUSY = ThreadLocal.withInitial(() -> false);
+
+    static { MultiblockCoreIndex.init(); }
     private static final ThreadLocal<Boolean> SAFE_REM = ThreadLocal.withInitial(() -> false);
 
     /**

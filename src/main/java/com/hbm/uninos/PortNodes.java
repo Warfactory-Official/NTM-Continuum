@@ -18,10 +18,9 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -35,13 +34,13 @@ import java.util.function.Supplier;
  */
 public final class PortNodes {
 
-    private static final Reference2ObjectOpenHashMap<Level, PortNodes> LEVELS = new Reference2ObjectOpenHashMap<>();
+    private static final ConcurrentHashMap<Level, PortNodes> LEVELS = new ConcurrentHashMap<>();
 
     private final Reference2ObjectOpenHashMap<INetworkProvider, Long2ObjectOpenHashMap<PortNode>> byPos = new Reference2ObjectOpenHashMap<>();
     private final Reference2ObjectOpenHashMap<INetworkProvider, ReferenceLinkedOpenHashSet<PortNode>> nodes = new Reference2ObjectOpenHashMap<>();
     private final Long2ObjectOpenHashMap<ArrayList<PortNode>> byConnection = new Long2ObjectOpenHashMap<>();
-    private final Set<Object> portedPower = Collections.newSetFromMap(new WeakHashMap<>());
-    private final Set<Object> portedFluid = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Set<Object> portedPower = new WeakIdentitySet<>();
+    private final Set<Object> portedFluid = new WeakIdentitySet<>();
     /** Per kind, bumped whenever one of its nodes is created or destroyed. */
     private final Reference2LongOpenHashMap<INetworkProvider> portVersions = new Reference2LongOpenHashMap<>();
     private final Reference2ObjectOpenHashMap<INetworkProvider, Joined<?>> joined = new Reference2ObjectOpenHashMap<>();
@@ -65,6 +64,10 @@ public final class PortNodes {
 
     /** Adds a node at all its positions. */
     public static void createNode(Level level, PortNode node) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> createNode(level, node));
+            return;
+        }
         PortNodes space = of(level);
         Long2ObjectOpenHashMap<PortNode> map = space.byPos.computeIfAbsent(node.type, k -> new Long2ObjectOpenHashMap<>());
         for (long pos : node.positions) map.put(pos, node);
@@ -76,6 +79,10 @@ public final class PortNodes {
     /** Removes a node from all its positions; its roles go with it. */
     public static void destroyNode(Level level, PortNode node) {
         node.expired = true;
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> destroyNode(level, node));
+            return;
+        }
         PortNodes space = LEVELS.get(level);
         if (space == null) return;
         space.portVersions.addTo(node.type, 1L);
@@ -230,6 +237,7 @@ public final class PortNodes {
             for (int k = 0; k < port.conCells.length; k++) {
                 long cell = port.conCells[k];
                 ForgeDirection dir = port.connections[k].getDir();
+                if (dir == ForgeDirection.UNKNOWN) continue; // deprecated battery: ports connect to nothing
                 if (graph.containsCell(cell)) {
                     D data = graph.dataAt(cell);
                     if (data == null || !carries.test(data) || !graph.isOpenAt(cell, dir.getOpposite().toDirection())) continue;

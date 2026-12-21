@@ -5,10 +5,12 @@ import com.hbm.entity.logic.EntityBomber;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -92,11 +94,14 @@ public class ItemBombCaller extends CompatItem {
         HitResult hit = player.pick(RANGE, 1.0F, false);
         BlockPos pos = hit instanceof BlockHitResult block ? block.getBlockPos() : BlockPos.containing(hit.getLocation());
 
-        if (!level.isClientSide()) {
-            BomberPayload called = BomberPayload.byName(payload);
-            if (called == null) called = BomberPayload.CARPET; // 1.7 default branch
-            EntityBomber bomber = called.create(level, pos.getX(), pos.getY(), pos.getZ());
-            bomber.addToLevel(); // 1.7: WorldUtil.loadAndSpawnEntityInWorld
+        if (level instanceof ServerLevel server) {
+            BomberPayload byName = BomberPayload.byName(payload);
+            BomberPayload called = byName == null ? BomberPayload.CARPET : byName; // 1.7 default branch
+            // create() loads the spawn chunk and addToLevel() spawns far from the caller's region: server thread only.
+            Regions.onMain(server, null, () -> {
+                EntityBomber bomber = called.create(server, pos.getX(), pos.getY(), pos.getZ());
+                bomber.addToLevel(); // 1.7: WorldUtil.loadAndSpawnEntityInWorld
+            });
             player.sendSystemMessage(Component.literal(message));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);

@@ -13,15 +13,12 @@ import com.hbm.explosion.vanillant.ExplosionVNT;
 import com.hbm.explosion.vanillant.standard.BlockAllocatorStandard;
 import com.hbm.explosion.vanillant.standard.BlockMutatorFire;
 import com.hbm.explosion.vanillant.standard.BlockProcessorStandard;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
 /** The parameterised small-nuke helper used by the legacy micro missile. */
 @Deprecated
@@ -57,10 +54,7 @@ public final class ExplosionNukeSmall {
         }
 
         if (params.killRadius > 0) {
-            List<Entity> entities = world.getEntities(null,
-                    new AABB(x - params.killRadius, y - params.killRadius, z - params.killRadius,
-                            x + params.killRadius, y + params.killRadius, z + params.killRadius));
-            ExplosionNukeGeneric.dealDamage(world, entities, x, y, z, params.killRadius);
+            ExplosionNukeGeneric.dealDamage(world, x, y, z, params.killRadius);
         }
 
         if (!params.miniNuke && world instanceof ServerLevel server) {

@@ -75,8 +75,8 @@ public final class ExplosionNukeGeneric {
     }
 
     /**
-     * 1.7 ExplosionNukeGeneric.dealDamage (:67-110) over a caller-supplied entity list (the MK5 and the
-     * small nukes already gathered one). Damages, ignites and knocks back every entity within
+     * 1.7 ExplosionNukeGeneric.dealDamage (:67-110) over a caller-supplied entity list (the MK5
+     * already gathered one). Damages, ignites and knocks back every entity within
      * {@code radius}, scaled linearly by distance and blocked by line of sight: {@code nuclearBlast}
      * through {@code attackEntityFromNT(..., true, true, 0, 100F, 0)} (bypasses armor, pierces up to
      * DT 100), creative players and the 1.7 exempt projectiles are skipped, and a living entity the
@@ -102,30 +102,33 @@ public final class ExplosionNukeGeneric {
             if (isExplosionExempt(e) || !Protection.mayHarm(world, e, responsible, Protection.Hazard.BLAST)
                     || isObstructed(world, x, y, z, entX, entY, entZ, e)) continue;
 
-            boolean doKnockback = true;
-            double damage = maxDamage * (radius - dist) / radius;
-            if (!ENTITY.isEmpty() && ENTITY.invoker().handle(world, e, x, y, z, dist, radius, (float) damage)) continue;
-            if (e instanceof LivingEntity living && living.isAlive()) {
-                doKnockback = EntityDamageUtil.attackEntityFromNT(living, source, (float) damage, true, true, 0, 100F, 0);
-                // 1.7:88 gores only what the blast KILLED; balefire/TOM re-damage every tick
-                if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
-            } else {
-                Compat.hurt(e, server, source, (float) damage);
-            }
-
-            Effects.ignite(e, 5F);
-
-            if (doKnockback) {
-                Vec3 centre = SubLevels.toWorld(world, x, y, z);
-                double knockX = e.getX() - centre.x;
-                double knockY = e.getY() + e.getEyeHeight() - centre.y;
-                double knockZ = e.getZ() - centre.z;
-                double len = Math.sqrt(knockX * knockX + knockY * knockY + knockZ * knockZ);
-                // 1.7 Vec3.normalize() returns the zero vector below 1e-4
-                if (len >= 1.0E-4D) {
-                    e.setDeltaMovement(e.getDeltaMovement().add(knockX / len * 0.2D, knockY / len * 0.2D, knockZ / len * 0.2D));
+            final double fdist = dist;
+            ExclusiveWork.onVictim(server, e, () -> {
+                boolean doKnockback = true;
+                double damage = maxDamage * (radius - fdist) / radius;
+                if (!ENTITY.isEmpty() && ENTITY.invoker().handle(world, e, x, y, z, fdist, radius, (float) damage)) return;
+                if (e instanceof LivingEntity living && living.isAlive()) {
+                    doKnockback = EntityDamageUtil.attackEntityFromNT(living, source, (float) damage, true, true, 0, 100F, 0);
+                    // 1.7:88 gores only what the blast KILLED; balefire/TOM re-damage every tick
+                    if (!living.isAlive()) ConfettiUtil.decideConfetti(living, source);
+                } else {
+                    Compat.hurt(e, server, source, (float) damage);
                 }
-            }
+
+                Effects.ignite(e, 5F);
+
+                if (doKnockback) {
+                    Vec3 centre = SubLevels.toWorld(world, x, y, z);
+                    double knockX = e.getX() - centre.x;
+                    double knockY = e.getY() + e.getEyeHeight() - centre.y;
+                    double knockZ = e.getZ() - centre.z;
+                    double len = Math.sqrt(knockX * knockX + knockY * knockY + knockZ * knockZ);
+                    // 1.7 Vec3.normalize() returns the zero vector below 1e-4
+                    if (len >= 1.0E-4D) {
+                        e.setDeltaMovement(e.getDeltaMovement().add(knockX / len * 0.2D, knockY / len * 0.2D, knockZ / len * 0.2D));
+                    }
+                }
+            });
         }
     }
 
@@ -153,6 +156,10 @@ public final class ExplosionNukeGeneric {
      */
     public static void transformWaste(Level level, Protection.Source source, BlockPos center, int radius) {
         if (!(level instanceof ServerLevel) || radius <= 0) return;
+        ExclusiveWork.run(() -> transformWasteNow(level, source, center.immutable(), radius));
+    }
+
+    private static void transformWasteNow(Level level, Protection.Source source, BlockPos center, int radius) {
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.RADIATION_BLOCK_CONVERSION);
 
         int radiusSquared = radius * radius;
@@ -198,6 +205,10 @@ public final class ExplosionNukeGeneric {
 
     private static void sweep(Level world, Protection.Source source, BlockPos center, int radius, boolean noSchrab) {
         if (!(world instanceof ServerLevel)) return;
+        ExclusiveWork.run(() -> sweepNow(world, source, center.immutable(), radius, noSchrab));
+    }
+
+    private static void sweepNow(Level world, Protection.Source source, BlockPos center, int radius, boolean noSchrab) {
         Protection.Gate gate = Protection.gate(world, source, Protection.Cause.RADIATION_BLOCK_CONVERSION);
         int r = radius;
         int r22 = r * r / 2;
@@ -354,6 +365,10 @@ public final class ExplosionNukeGeneric {
     public static void empBlast(Level world, Protection.Source source, BlockPos center, int bombStartStrength) {
         if (world.isClientSide()) return;
         if (!EMP_BLAST.isEmpty() && EMP_BLAST.invoker().claim(world, source, center, bombStartStrength)) return;
+        ExclusiveWork.run(() -> empBlastNow(world, source, center.immutable(), bombStartStrength));
+    }
+
+    private static void empBlastNow(Level world, Protection.Source source, BlockPos center, int bombStartStrength) {
         int radius = bombStartStrength;
         int threshold = radius * radius / 2;
         Protection.Gate gate = Protection.gate(world, source, Protection.Cause.EXPLOSION);
@@ -463,8 +478,12 @@ public final class ExplosionNukeGeneric {
 
     public static void dealDamage(Level world, Protection.Source responsible, double x, double y, double z,
                                   double radius, float maxDamage) {
-        AABB box = new AABB(x, y, z, x, y, z).inflate(radius);
-        // 1.7: not just LivingEntity.
-        dealDamage(world, responsible, world.getEntities(null, box), x, y, z, radius, maxDamage);
+        if (!(world instanceof ServerLevel)) return;
+        // the gather and raycasts read foreign regions' entities and chunks
+        ExclusiveWork.run(() -> {
+            AABB box = new AABB(x, y, z, x, y, z).inflate(radius);
+            // 1.7: not just LivingEntity.
+            dealDamage(world, responsible, world.getEntities(null, box), x, y, z, radius, maxDamage);
+        });
     }
 }

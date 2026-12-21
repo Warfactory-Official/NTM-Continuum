@@ -1,23 +1,24 @@
 package com.hbm.handler.neutron;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
-/** Per-world queued streams and cached nodes. */
+/** Per-world queued streams and cached nodes. Rod/pile ticks on region workers register; interaction pass runs in the exclusive window. */
 public final class NeutronNodeWorld {
     private NeutronNodeWorld() {}
-    public static final HashMap<Level, StreamWorld> streamWorlds = new HashMap<>();
+    public static final ConcurrentHashMap<Level, StreamWorld> streamWorlds = new ConcurrentHashMap<>();
     public static NeutronNode getNode(Level world, BlockPos pos) { StreamWorld state = streamWorlds.get(world); return state == null ? null : state.nodeCache.get(pos); }
     public static void removeNode(Level world, BlockPos pos) { StreamWorld state = streamWorlds.get(world); if (state != null) state.removeNode(pos); }
     public static StreamWorld getOrAddWorld(Level world) { return streamWorlds.computeIfAbsent(world, ignored -> new StreamWorld()); }
     public static void removeAllWorlds() { streamWorlds.clear(); }
     public static void removeEmptyWorlds() { streamWorlds.values().removeIf(state -> state.streams.isEmpty()); }
     public static class StreamWorld {
-        private final List<NeutronStream> streams = new ArrayList<>();
-        private final HashMap<BlockPos, NeutronNode> nodeCache = new HashMap<>();
+        private final ConcurrentLinkedQueue<NeutronStream> streams = new ConcurrentLinkedQueue<>();
+        private final ConcurrentHashMap<BlockPos, NeutronNode> nodeCache = new ConcurrentHashMap<>();
         public void runStreamInteractions(Level world) { for (NeutronStream stream : streams) stream.runStreamInteraction(world, this); }
         public void addStream(NeutronStream stream) { streams.add(stream); }
         public void removeAllStreams() { streams.clear(); }

@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.entity.ModEntities;
 import dev.golem.core.data.CompatEntity;
@@ -67,13 +68,15 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
             return;
         }
         chunkLoader.tick();
-        if (machines == null) allocate();
-        else shock();
-        if (!LISTENERS.isEmpty() && level() instanceof ServerLevel server) {
-            for (Listener listener : LISTENERS) listener.area(server, getX(), getY(), getZ(), RADIUS);
-        }
-
-        if (tickCount > LIFE) discard();
+        ExclusiveWork.run(this, () -> {
+            if (machines == null) allocate();
+            else shock();
+            if (!LISTENERS.isEmpty() && level() instanceof ServerLevel server) {
+                for (Listener listener : LISTENERS) listener.area(server, getX(), getY(), getZ(), RADIUS);
+            }
+            // inside the op: a queued op of a removed owner is skipped, which would lose the last shock
+            if (tickCount > LIFE) discard();
+        });
     }
 
     private void allocate() {

@@ -5,6 +5,7 @@ import com.hbm.util.NoteBuilder;
 import com.hbm.util.NoteBuilder.Instrument;
 import com.hbm.util.NoteBuilder.Note;
 import com.hbm.util.NoteBuilder.Octave;
+import dev.golem.core.world.Regions;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -28,35 +29,43 @@ public final class RTTYSystem {
 
     /** Pushes a signal for the next read band; numeric sends on a channel accumulate during the tick. */
     public static void broadcast(Level level, String channelName, Object signal) {
-        ChannelKey key = new ChannelKey(level.dimension(), channelName);
-        if (NumberUtils.isCreatable("" + signal) && newMessages.containsKey(key)) {
-            Object existing = newMessages.get(key);
-            if (NumberUtils.isCreatable("" + existing)) {
-                try { newMessages.put(key, "" + (Long.parseLong("" + signal) + Long.parseLong("" + existing))); return; }
-                catch (Exception ignored) { }
-            }
-        }
-        newMessages.put(key, signal);
+        newMessages.merge(new ChannelKey(level.dimension(), channelName), signal, RTTYSystem::accumulate);
     }
+
+    private static Object accumulate(Object existing, Object signal) {
+        if (NumberUtils.isCreatable("" + signal) && NumberUtils.isCreatable("" + existing)) {
+            try { return "" + (Long.parseLong("" + signal) + Long.parseLong("" + existing)); }
+            catch (NumberFormatException e) { } // creatable but not a long (a decimal or hex): the new signal replaces it
+        }
+        return signal;
+    }
+    /** Published by every dimension on every tick, so computed on read: never queued, never stored. */
+    public static final String TEST_CHANNEL = "2012-08-06";
     public static RTTYChannel listen(Level level, String channelName) {
+        if (TEST_CHANNEL.equals(channelName)) {
+            RTTYChannel channel = new RTTYChannel();
+            channel.timeStamp = level.getGameTime() - 1;
+            channel.signal = getTestSender(channel.timeStamp);
+            return channel;
+        }
         RTTYChannel channel = broadcast.get(new ChannelKey(level.dimension(), channelName));
         if (channel != null && channel.timeStamp >= level.getGameTime() - 1 && ServerConfig.ROR_ALLOW_PING.get()) {
             if ("ping".equalsIgnoreCase(channel.signal.toString())) broadcast(level, channelName, "pong");
         }
         return channel;
     }
-    /** Must run before machine ticks, preserving the legacy one-tick delivery delay. */
+    /** 1.7 publishes at tick start; hosted, region workers may run there, so the exclusive window publishes instead. */
+    public static void publishAtTickStart(MinecraftServer server) { if (!Regions.hosted()) updateBroadcastQueue(server); }
+    public static void publishInWindow(MinecraftServer server) { if (Regions.hosted()) updateBroadcastQueue(server); }
+    public static boolean due(MinecraftServer server) { return Regions.hosted() && !newMessages.isEmpty(); }
+    /** Sends of tick N read in N+1; in the window it is atomic across channels against region workers. */
     public static void updateBroadcastQueue(MinecraftServer server) {
-        for (Entry<ChannelKey, Object> entry : newMessages.entrySet()) {
-            ServerLevel level = server.getLevel(entry.getKey().level());
+        for (ChannelKey key : newMessages.keySet()) {
+            Object signal = newMessages.remove(key);
+            ServerLevel level = signal == null ? null : server.getLevel(key.level());
             if (level == null) continue;
-            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = entry.getValue(); broadcast.put(entry.getKey(), channel);
+            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = signal; broadcast.put(key, channel);
         }
-        for (ServerLevel level : server.getAllLevels()) {
-            RTTYChannel channel = new RTTYChannel(); channel.timeStamp = level.getGameTime(); channel.signal = getTestSender(channel.timeStamp);
-            broadcast.put(new ChannelKey(level.dimension(), "2012-08-06"), channel);
-        }
-        newMessages.clear();
     }
     /**
      * Publishes only the named pending channels for deterministic GameTests. Unlike the server-tick

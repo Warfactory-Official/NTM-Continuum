@@ -207,6 +207,10 @@ public final class ExplosionLarge {
     /** Tears out the old jolt rays and launches block rubble toward their source. */
     public static void jolt(Level world, @Nullable Entity detonator, double x, double y, double z,
                             double strength, int count, double vel) {
+        if (ExclusiveWork.deferred(world)) {
+            ExclusiveWork.run(() -> jolt(world, detonator, x, y, z, strength, count, vel));
+            return;
+        }
         if (!CompatibilityConfig.isWarDim(world)) return;
         var random = world.getRandom();
         Protection.Gate gate = Protection.gate(world, Protection.Source.of(detonator), Protection.Cause.EXPLOSION);
@@ -303,6 +307,10 @@ public final class ExplosionLarge {
      */
     public static void jolt(Level level, Protection.Source source, double x, double y, double z, double strength,
                             int count, double vel) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> jolt(level, source, x, y, z, strength, count, vel));
+            return;
+        }
         RandomSource rand = level.getRandom();
         Protection.Gate gate = Protection.gate(level, source, Protection.Cause.EXPLOSION);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

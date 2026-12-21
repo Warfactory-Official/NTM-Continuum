@@ -102,18 +102,21 @@ public abstract class TileEntityPylonBase extends TileEntityLoadedBase implement
         LevelNodeGraph<CableData> graph = PowerGraph.get(server);
         BlockPos[] ports = getCellPos();
         long anchor = ports[0].asLong();
-        for (int i = 0; i < ports.length; i++) {
-            long key = ports[i].asLong();
-            if (graph.containsCell(key)) {
-                graph.updateConnections(key, getCellMask(i));
-            } else {
-                graph.addNode(key, PowerGraphProvider.INSTANCE.createData(getBlockState()), getCellMask(i));
-            }
-        }
-        for (int i = 1; i < ports.length; i++) graph.addRemoteLink(anchor, ports[i].asLong());
         cells = new long[ports.length];
         for (int i = 0; i < ports.length; i++) cells[i] = ports[i].asLong();
-        for (BlockPos peer : connected) graph.addRemoteLink(anchor, peer.asLong());
+        BlockPos[] peers = connected.toArray(new BlockPos[0]);
+        graph.edit(() -> {
+            for (int i = 0; i < ports.length; i++) {
+                long key = ports[i].asLong();
+                if (graph.containsCell(key)) {
+                    graph.updateConnections(key, getCellMask(i));
+                } else {
+                    graph.addNode(key, PowerGraphProvider.INSTANCE.createData(getBlockState()), getCellMask(i));
+                }
+            }
+            for (int i = 1; i < ports.length; i++) graph.addRemoteLink(anchor, ports[i].asLong());
+            for (BlockPos peer : peers) graph.addRemoteLink(anchor, peer.asLong());
+        });
     }
 
     public void addConnection(BlockPos pos) {

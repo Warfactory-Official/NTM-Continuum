@@ -8,12 +8,14 @@ import com.hbm.interfaces.IBomb.BombReturnCode;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.SubLevels;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -51,23 +53,25 @@ public class ItemLaserDetonator extends CompatItem {
         BlockPos pos = hit instanceof BlockHitResult block ? block.getBlockPos() : BlockPos.containing(hit.getLocation());
 
         if (!level.isClientSide()) {
-            IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
-            if (bomb != null) {
-                BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
-                if (GeneralConfig.enableExtendedLogging) {
-                    Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
-                            pos.getZ(), player.getName().getString());
+            Regions.onOwner((ServerLevel) level, pos, () -> {
+                IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
+                if (bomb != null) {
+                    BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
+                    if (GeneralConfig.enableExtendedLogging) {
+                        Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
+                                pos.getZ(), player.getName().getString());
+                    }
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
+                            SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.sendSystemMessage(Component.translatable(ret.getUnlocalizedMessage())
+                            .withStyle(ret.wasSuccessful() ? ChatFormatting.YELLOW : ChatFormatting.RED));
+                } else {
+                    level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
+                            SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.sendSystemMessage(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
+                            .withStyle(ChatFormatting.RED));
                 }
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
-                        SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.sendSystemMessage(Component.translatable(ret.getUnlocalizedMessage())
-                        .withStyle(ret.wasSuccessful() ? ChatFormatting.YELLOW : ChatFormatting.RED));
-            } else {
-                level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
-                        SoundSource.PLAYERS, 1.0F, 1.0F);
-                player.sendSystemMessage(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
-                        .withStyle(ChatFormatting.RED));
-            }
+            });
         } else {
             // A block on a Sable sub-level has its grid position far from where it is seen.
             Vec3 vec = SubLevels.toWorld(level, pos).subtract(player.position());

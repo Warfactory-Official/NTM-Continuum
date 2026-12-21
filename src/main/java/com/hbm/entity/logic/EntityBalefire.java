@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.util.Owners;
 import com.hbm.Constants;
 import dev.golem.core.Ids;
@@ -66,34 +67,39 @@ public class EntityBalefire extends EntityExplosionChunkloading {
                 Constants.LOG.info("[NUKE] Initialized BF explosion at {} / {} / {} with strength {}!", getX(),
                         getY(), getZ(), destructionRange);
 
-            exp = createExplosion();
-            exp.variant = ExplosionBalefire.variant(this.variant);
-            exp.detonator = protectionOwner();
-            SubLevelBlasts.crater(level(), position(), destructionRange);
-
-            this.did = true;
+            // set by the init itself, which may run in a later window; until then every tick re-queues it
+            ExclusiveWork.run(this, () -> {
+                if (this.did) return;
+                this.did = true;
+                exp = createExplosion();
+                exp.variant = ExplosionBalefire.variant(this.variant);
+                exp.detonator = protectionOwner();
+                SubLevelBlasts.crater(level(), position(), destructionRange);
+            });
         }
 
         speed += 1; // increase speed to keep up with expansion
 
-        boolean flag = false;
-        for (int i = 0; i < this.speed; i++) {
-            flag = exp.update();
+        ExclusiveWork.run(this, () -> {
+            boolean flag = false;
+            for (int i = 0; i < this.speed; i++) {
+                flag = exp.update();
 
-            if (flag) {
-                clearChunkLoader();
-                this.discard();
+                if (flag) {
+                    clearChunkLoader();
+                    this.discard();
+                }
             }
-        }
 
-        if (!level().isClientSide()) {
-            for (Tick listener : TICK) listener.tick(this, flag);
-        }
+            if (!level().isClientSide()) {
+                for (Tick listener : TICK) listener.tick(this, flag);
+            }
 
-        // 1.7 does not break out on finish; damage is skipped on the finishing tick only
-        if (!flag) {
-            ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), getX(), getY(), getZ(), this.destructionRange * 2);
-        }
+            // 1.7 does not break out on finish; damage is skipped on the finishing tick only
+            if (!flag) {
+                ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), getX(), getY(), getZ(), this.destructionRange * 2);
+            }
+        });
 
         age++;
     }

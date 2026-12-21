@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,8 +42,8 @@ public class TileEntityMachineFunnel extends TileEntityMachineBase
     private static final int[] OUTPUT = {9, 10, 11, 12, 13, 14, 15, 16, 17};
 
     // 1.7 from4Cache/from9Cache: one recipe search per ingredient, cleared when the recipes may change.
-    private static final Map<Key, ItemStack> FROM_4 = new HashMap<>();
-    private static final Map<Key, ItemStack> FROM_9 = new HashMap<>();
+    private static final Map<Key, ItemStack> FROM_4 = new ConcurrentHashMap<>();
+    private static final Map<Key, ItemStack> FROM_9 = new ConcurrentHashMap<>();
 
     public TileEntityMachineFunnel(BlockPos pos, BlockState state) {
         super(ModProductionBlockEntities.FUNNEL.get(), pos, state, 18);

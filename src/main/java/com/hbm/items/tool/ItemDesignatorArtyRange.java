@@ -6,11 +6,13 @@ import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.turret.TileEntityTurretBaseArtillery;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import java.util.List;
 import dev.golem.core.world.SubLevels;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -19,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -86,12 +87,13 @@ public class ItemDesignatorArtyRange extends CompatItem {
         if (hit.getType() != HitResult.Type.BLOCK) return InteractionResult.TRY_WITH_EMPTY_HAND;
         BlockPos aim = SubLevels.toWorldBlock(level, ((BlockHitResult) hit).getBlockPos());
 
-        BlockEntity blockEntity = level.getBlockEntity(BlockPos.of(packed));
-        if (blockEntity instanceof TileEntityTurretBaseArtillery arty) {
+        BlockPos turret = BlockPos.of(packed);
+        Regions.onOwner((ServerLevel) level, turret, () -> {
+            if (!(level.getBlockEntity(turret) instanceof TileEntityTurretBaseArtillery arty)) return;
             arty.enqueueTarget(aim.getX() + 0.5D, aim.getY() + 0.5D, aim.getZ() + 0.5D);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-        }
+        });
         return InteractionResult.SUCCESS;
     }
 }

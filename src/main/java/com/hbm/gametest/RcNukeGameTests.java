@@ -265,7 +265,7 @@ public final class RcNukeGameTests {
         for (int i = 0; i < cells.length; i++) helper.setBlock(cells[i], blocks[i].defaultBlockState());
         BlockEntityRBMKRod rod = GameTestHelpers.blockEntity(helper, cells[0], BlockEntityRBMKRod.class);
         rod.inventory.setStackInSlot(0, new ItemStack(ModRBMKItems.rbmk_fuel_ueu.get()));
-        RBMKBase.digamma = false;
+        RBMKBase.setDigamma(false);
         rod.meltdown();
 
         int[] counts = new int[DebrisType.values().length];

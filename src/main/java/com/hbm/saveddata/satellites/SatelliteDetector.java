@@ -9,9 +9,11 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
+import dev.golem.core.world.Regions;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * Watches the whole dimension for detonations. Where the ray scanner reports a running machine at its exact
@@ -85,11 +87,24 @@ public class SatelliteDetector extends Satellite {
         return cachedResults.get(IRORInteractive.parseInt(cmd, 1, cachedResults.size()) - 1);
     }
 
+    /** Written only in the exclusive window or host-less; elsewhere reports queue in {@link #INBOX}. */
     public static final List<RadiationBurst> bursts = new ArrayList<>();
+    private static final ConcurrentLinkedQueue<RadiationBurst> INBOX = new ConcurrentLinkedQueue<>();
 
     public static void reportEvent(Level level, int lifetime, BurstIntensity intensity, double x, double z) {
         if (level == null || level.isClientSide()) return;
-        bursts.add(new RadiationBurst(level, lifetime, intensity, (int) Math.floor(x), (int) Math.floor(z)));
+        RadiationBurst burst = new RadiationBurst(level, lifetime, intensity, (int) Math.floor(x), (int) Math.floor(z));
+        if (Regions.inExclusive()) bursts.add(burst);
+        else INBOX.add(burst);
+    }
+
+    /** Anything to age out or admit. */
+    public static boolean active() {
+        return !bursts.isEmpty() || !INBOX.isEmpty();
+    }
+
+    public static void drainInbox() {
+        for (RadiationBurst burst; (burst = INBOX.poll()) != null; ) bursts.add(burst);
     }
 
     public static void updateSystem(Level level) {

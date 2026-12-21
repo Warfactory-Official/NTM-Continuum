@@ -14,6 +14,7 @@ import dev.golem.core.data.CompatEntity;
 import com.hbm.config.BombConfig;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.effect.EntityFalloutRain;
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.explosion.ExplosionNukeGeneric;
 import com.hbm.explosion.ExplosionNukeRayBatched;
 import com.hbm.explosion.SubLevelBlasts;
@@ -180,46 +181,49 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
                     DetonationTrigger.Kind.NUKE));
         }
 
-        double r2 = this.radius * 2.0D;
-        List<Entity> list = level().getEntities(this,
-                new AABB(getX() - r2, getY() - r2, getZ() - r2, getX() + r2, getY() + r2, getZ() + r2));
+        ExclusiveWork.run(this, () -> {
+            // entity gather, ray reads and victim hand-offs span foreign regions
+            double r2 = this.radius * 2.0D;
+            List<Entity> list = level().getEntities(this,
+                    new AABB(getX() - r2, getY() - r2, getZ() - r2, getX() + r2, getY() + r2, getZ() + r2));
 
-        // The initial radiation pulse: enormous at detonation, falling off hard over the first 10
-        // ticks (the explosion != null gate means it starts on tick 2, like the original).
-        if (fallout && explosion != null && tickCount < 10 && strength >= 75) {
-            radiate(list, 2_500_000F / (tickCount * 5 + 1));
-        }
-
-        ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), list, getX(), getY(), getZ(), r2, 250F);
-
-        if (fallout && tickCount == 42) {
-            // TODO(mobs): EntityGlowingOne.convertInRadiusToGlow(level, x, y, z, radius * 1.5) once the mob lands
-        }
-
-        // Create the crater raytracer once.
-        if (!initialized) {
-            int x = (int) getX(), y = (int) getY(), z = (int) getZ();
-            IExplosionRay custom = RAY.isEmpty() ? null : RAY.invoker().create(level(), x, y, z, strength, radius);
-            explosion = custom != null ? custom : new ExplosionNukeRayBatched(level(), x, y, z, strength, radius);
-            explosion.setDetonator(detonator);
-            SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
-                    SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
-            SubLevelBlasts.crater(level(), position(), radius);
-            initialized = true;
-        }
-
-        if (!explosion.isComplete()) {
-            explosion.update(BombConfig.mk5);
-        } else {
-            if (explosion instanceof ExplosionNukeRayBatched batched && batched.hasFailed()) {
-                Constants.LOG.error("[NUKE] blast aborted after a ray worker failure; fallout suppressed");
-                discard();
-                return;
+            // The initial radiation pulse: enormous at detonation, falling off hard over the first 10
+            // ticks (the explosion != null gate means it starts on tick 2, like the original).
+            if (fallout && explosion != null && tickCount < 10 && strength >= 75) {
+                radiate(list, 2_500_000F / (tickCount * 5 + 1));
             }
-            if (GeneralConfig.logDiagnostics()) Constants.LOG.info("[NUKE] blast entity finished at tick {}", tickCount);
-            spawnFallout();
-            discard();
-        }
+
+            ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), list, getX(), getY(), getZ(), r2, 250F);
+
+            if (fallout && tickCount == 42) {
+                // TODO(mobs): EntityGlowingOne.convertInRadiusToGlow(level, x, y, z, radius * 1.5) once the mob lands
+            }
+
+            // Create the crater raytracer once.
+            if (!initialized) {
+                int x = (int) getX(), y = (int) getY(), z = (int) getZ();
+                IExplosionRay custom = RAY.isEmpty() ? null : RAY.invoker().create(level(), x, y, z, strength, radius);
+                explosion = custom != null ? custom : new ExplosionNukeRayBatched(level(), x, y, z, strength, radius);
+                explosion.setDetonator(detonator);
+                SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
+                        SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
+                SubLevelBlasts.crater(level(), position(), radius);
+                initialized = true;
+            }
+
+            if (!explosion.isComplete()) {
+                explosion.update(BombConfig.mk5);
+            } else {
+                if (explosion instanceof ExplosionNukeRayBatched batched && batched.hasFailed()) {
+                    Constants.LOG.error("[NUKE] blast aborted after a ray worker failure; fallout suppressed");
+                    discard();
+                    return;
+                }
+                if (GeneralConfig.logDiagnostics()) Constants.LOG.info("[NUKE] blast entity finished at tick {}", tickCount);
+                spawnFallout();
+                discard();
+            }
+        });
     }
 
     private void spawnFallout() {
@@ -245,8 +249,10 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
             Vec3 eye = SubLevels.toWorld(level(), living.getX(), living.getY() + living.getEyeHeight(), living.getZ());
             if (eye.distanceTo(position()) <= 0.0001D) continue;
 
-            ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.RAD_BYPASS,
-                    Shielding.dose(level(), position(), eye, rads), Owners.sourceOf(this));
+            double dose = Shielding.dose(level(), position(), eye, rads);
+            ExclusiveWork.onVictim((ServerLevel) level(), living, () ->
+                    ContaminationUtil.contaminate(living, HazardType.RADIATION, ContaminationType.RAD_BYPASS, dose,
+                            Owners.sourceOf(this)));
         }
     }
 

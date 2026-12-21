@@ -1,7 +1,7 @@
 package com.hbm.handler;
 
 import com.hbm.items.IEquipReceiver;
-import dev.golem.core.platform.Lifecycle;
+import com.hbm.uninos.NetInbox;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * last tick's ({@code previousEquipment[0]}), now holding an {@link IEquipReceiver}, gets {@code onEquip}.
  *
  * <p>1.7 compared against the equipment snapshot vanilla took at the end of the previous update; the port keeps that
- * snapshot itself, once per server tick for every player. A player who just joined starts from "nothing held", as
+ * snapshot itself, once per server tick for every player, in the exclusive window (players tick on region workers). A player who just joined starts from "nothing held", as
  * 1.7's {@code previousEquipment} did, so logging in with a crucible in hand deploys it.
  */
 public final class EquipReceiverHandler {
@@ -29,7 +29,9 @@ public final class EquipReceiverHandler {
     private EquipReceiverHandler() {}
 
     public static void init() {
-        Lifecycle.onServerTick(EquipReceiverHandler::tick);
+        NetInbox.install();
+        NetInbox.exclusive(EquipReceiverHandler::tick,
+                server -> server.getPlayerList().getPlayerCount() > 0 || !PREVIOUS.isEmpty(), server -> {});
     }
 
     private static void tick(MinecraftServer server) {

@@ -2,9 +2,11 @@ package com.hbm.uninos;
 
 import com.hbm.lib.DirPos;
 import com.hbm.lib.ForgeDirection;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
+
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 1.7 {@code GenNode} of a machine port: the positions the port occupies and the connections it makes. Ducts and
@@ -20,10 +22,10 @@ public final class PortNode {
     final long[] conCells;
 
     /** 1.7 {@code NodeNet.receiverEntries/providerEntries}, held per node: only its owners ever sit on it. */
-    public final ReferenceOpenHashSet<Object> receivers = new ReferenceOpenHashSet<>(2);
-    public final ReferenceOpenHashSet<Object> providers = new ReferenceOpenHashSet<>(2);
+    public final Set<Object> receivers = ConcurrentHashMap.newKeySet(2);
+    public final Set<Object> providers = ConcurrentHashMap.newKeySet(2);
 
-    public boolean expired;
+    public volatile boolean expired;
     /** Whether the nets its connections touch become one. Otherwise the port sits in each of them, and they stay apart. */
     public boolean passthrough = true;
     /** The net of the last round, for the gauges, the network tools and {@code TilePort.getNetwork}. */

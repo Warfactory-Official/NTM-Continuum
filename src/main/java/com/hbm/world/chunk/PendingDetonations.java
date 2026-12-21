@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatSavedData;
+import dev.golem.core.world.Regions;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -24,7 +25,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** Persistent detonator requests that actively load and tick their target chunks before firing. */
+/**
+ * Persistent detonator requests that actively load and tick their target chunks before firing. The request state is
+ * the server thread's: a region worker's queue and handoff wait for it, and each request fires on its bomb's region.
+ */
 public final class PendingDetonations extends CompatSavedData<PendingDetonations> {
 
     private static final String ID = "hbm_pending_detonations";
@@ -51,9 +55,11 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
     }
 
     public static void queue(ServerLevel level, BlockPos pos, UUID detonator) {
-        PendingDetonations data = get(level);
-        if (!detonator.equals(data.entries.put(pos.asLong(), detonator))) data.setDirty();
-        claim(level, pos.getX() >> 4, pos.getZ() >> 4);
+        ChunkLoadingManager.onMain(() -> {
+            PendingDetonations data = get(level);
+            if (!detonator.equals(data.entries.put(pos.asLong(), detonator))) data.setDirty();
+            claim(level, pos.getX() >> 4, pos.getZ() >> 4);
+        });
     }
 
     public static boolean isPending(ServerLevel level, BlockPos pos) {
@@ -70,12 +76,14 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
 
     /** Removes a duplicate queued request while retaining its ticket for the spawned entity handoff. */
     public static void handoff(ServerLevel level, BlockPos pos) {
-        PendingDetonations data = get(level);
-        if (data.entries.remove(pos.asLong()) == null) return;
-        data.setDirty();
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
-        if (!hasRequestInChunk(data, chunkX, chunkZ)) scheduleRelease(level, chunkX, chunkZ);
+        ChunkLoadingManager.onMain(() -> {
+            PendingDetonations data = get(level);
+            if (data.entries.remove(pos.asLong()) == null) return;
+            data.setDirty();
+            int chunkX = pos.getX() >> 4;
+            int chunkZ = pos.getZ() >> 4;
+            if (!hasRequestInChunk(data, chunkX, chunkZ)) scheduleRelease(level, chunkX, chunkZ);
+        });
     }
 
     /** Ensures saved requests are loading, polls completion, and retires handoff tickets. */
@@ -131,23 +139,25 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
         for (Entry entry : ready) {
             BlockPos pos = BlockPos.of(entry.pos());
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.detonator());
-            IBomb bomb = IBomb.at(level, pos, chunk.getBlockState(pos));
-            if (bomb == null) {
-                if (player != null) {
-                    player.sendSystemMessage(Component.translatable("chat.postoofarerror")
-                            .withStyle(ChatFormatting.RED));
+            Regions.onOwner(level, pos, () -> {
+                IBomb bomb = IBomb.at(level, pos, chunk.getBlockState(pos));
+                if (bomb == null) {
+                    if (player != null) {
+                        player.sendSystemMessage(Component.translatable("chat.postoofarerror")
+                                .withStyle(ChatFormatting.RED));
+                    }
+                    return;
                 }
-                continue;
-            }
 
-            IBomb.BombReturnCode result = HbmEvents.detonate(bomb, level, pos, player, entry.detonator());
-            if (player != null) {
-                Component message = result.getUnlocalizedMessage().isEmpty()
-                        ? Component.translatable("chat.detonated")
-                        : Component.translatable(result.getUnlocalizedMessage());
-                player.sendSystemMessage(Component.literal("[").append(message).append("]")
-                        .withStyle(result.wasSuccessful() ? ChatFormatting.DARK_GREEN : ChatFormatting.RED));
-            }
+                IBomb.BombReturnCode result = HbmEvents.detonate(bomb, level, pos, player, entry.detonator());
+                if (player != null) {
+                    Component message = result.getUnlocalizedMessage().isEmpty()
+                            ? Component.translatable("chat.detonated")
+                            : Component.translatable(result.getUnlocalizedMessage());
+                    player.sendSystemMessage(Component.literal("[").append(message).append("]")
+                            .withStyle(result.wasSuccessful() ? ChatFormatting.DARK_GREEN : ChatFormatting.RED));
+                }
+            });
         }
         scheduleRelease(level, loadedX, loadedZ);
     }

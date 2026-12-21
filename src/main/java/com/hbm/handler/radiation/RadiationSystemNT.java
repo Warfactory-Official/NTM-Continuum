@@ -14,6 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.hbm.config.RadiationConfig;
 import com.hbm.interfaces.IRadResistantBlock;
+import com.hbm.uninos.NetInbox;
+import dev.golem.core.world.Regions;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -21,6 +23,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -43,7 +46,8 @@ import org.jspecify.annotations.Nullable;
  * <p>A step is in two halves and the split is the safety property, not an optimisation. {@link
  * WorldRadiationData#prepare()} builds every section the sweep will touch <b>on the server thread</b>,
  * because building reads block state; the sweep that follows runs on {@link #RAD_POOL} and touches
- * nothing but plain numeric arrays. The fork flood-fills off-thread and this does not.
+ * nothing but plain numeric arrays. The fork flood-fills off-thread and this does not. Hosted, region workers
+ * never build: reads of an unbuilt section answer 0, writes queue to the exclusive window.
  *
  * <p>The sweeps are parity-bucketed exactly as the fork's are. In a pass only chunks of one coordinate
  * parity exchange with their {@code +axis} neighbour, so every chunk is written by at most one pair and
@@ -209,14 +213,41 @@ public final class RadiationSystemNT {
 
     // Lifecycle (wired from the loader entrypoints)
 
-    /**
-     * Ticks every loaded level's radiation once per server tick (subject to {@code radTickRate}). Faithful
-     * to the fork's structure: build sections on the server thread, then launch the parallel diffusion +
-     * decay on {@link #RAD_POOL} and <b>join</b> before returning (the server thread blocks for the whole
-     * parallel phase).
-     */
-    public static void tickServer(MinecraftServer server) {
+    private static boolean initialized;
+
+    /** Registers the per-tick step as an exclusive task, the end-of-tick listener host-less. */
+    public static void init() {
+        if (initialized) return;
+        initialized = true;
+        NetInbox.install();
+        NetInbox.exclusive(RadiationSystemNT::tick, RadiationSystemNT::due, RadiationSystemNT::idle);
+    }
+
+    private static boolean radsOn() {
+        return GeneralConfig.enableRads && RadiationConfig.enableChunkRads;
+    }
+
+    /** False exactly when {@link #tick} would change nothing but the counters {@link #idle} advances. */
+    private static boolean due(MinecraftServer server) {
+        if (backend() != null) return false;
+        boolean hosted = Regions.hosted();
+        boolean rads = radsOn();
+        for (WorldRadiationData data : worldMap.values()) {
+            if (hosted && data.hostedWork()) return true;
+            if (rads && (data.active.get() || RadiationConfig.worldRadEffects && data.destructionQueueSize.get() > 0)) return true;
+        }
+        return false;
+    }
+
+    private static void idle(MinecraftServer server) {
+        if (backend() != null || !radsOn()) return;
+        ticks++;
+        if ((ticks + 17) % Math.max(1, RadiationConfig.radTickRate) == 0) workEpoch++;
+    }
+
+    private static void tick(MinecraftServer server) {
         if (backend() != null) return;
+        if (Regions.hosted()) for (WorldRadiationData data : worldMap.values()) data.drainHosted();
         // 1.7 RADIATION_01_enableChunkRads gated the chunk system's tick (ChunkRadiationManager); only the switch is
         // ported, the engine is unchanged
         if (!GeneralConfig.enableRads || !RadiationConfig.enableChunkRads) return;
@@ -238,7 +269,7 @@ public final class RadiationSystemNT {
         List<WorldRadiationData> worlds = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             WorldRadiationData data = worldMap.get(level);
-            if (data != null) worlds.add(data);
+            if (data != null && (data.active.get() || Regions.hosted() && data.hasPendingReads())) worlds.add(data);
         }
         if (worlds.isEmpty()) return;
 
@@ -251,6 +282,8 @@ public final class RadiationSystemNT {
                 // The failed step was rolled back. Leave the world live and retry on the next gate;
                 // reporting failure here is important because a joined worker failure is not success.
                 Constants.LOG.error("[HBM] radiation step {} failed; retrying", workEpoch);
+            } else {
+                data.refreshActive();
             }
         }
     }
@@ -326,13 +359,19 @@ public final class RadiationSystemNT {
         final int minSectionY;
         final ChunkSidecar sidecar;
         /** Live per-chunk data, loaded chunks only. */
-        final Long2ObjectMap<ChunkRad> chunks = new Long2ObjectOpenHashMap<>();
+        final ConcurrentHashMap<Long, ChunkRad> chunks = new ConcurrentHashMap<>();
         /**
          * Sidecar reads started when a chunk arrived and not yet taken. Deferring the take to first use
          * gives the read a tick of other work to hide behind instead of stalling the chunk-load callback.
          */
-        private final Long2ObjectMap<CompletableFuture<byte[]>> pendingReads = new Long2ObjectOpenHashMap<>();
+        private final ConcurrentHashMap<Long, CompletableFuture<byte[]>> pendingReads = new ConcurrentHashMap<>();
 
+        /** Section writes a region worker could not apply (unbuilt section); drained in the exclusive window. */
+        final ConcurrentLinkedQueue<Runnable> deferred = new ConcurrentLinkedQueue<>();
+        /** False only while no section holds more than {@link #RAD_EPSILON}, when a step changes nothing. */
+        final AtomicBoolean active = new AtomicBoolean(true);
+        /** A region worker created a chunk entry; the next hosted drain checks it against the loaded chunks. */
+        private volatile boolean strays;
         /**
          * High-radiation pockets queued for world block decay ({@code {cx, sy, cz, pocketIndex}}).
          * Offered from RAD_POOL workers during the joined decay pass (pure numeric phase, mirroring the
@@ -377,11 +416,11 @@ public final class RadiationSystemNT {
         private ChunkRad chunkAt(int cx, int cz, boolean create) {
             long key = ChunkPos.pack(cx, cz);
             ChunkRad cr = chunks.get(key);
-            if (cr == null && create) {
-                cr = new ChunkRad(this, cx, cz);
-                chunks.put(key, cr);
-            }
-            if (cr != null && !pendingReads.isEmpty()) settle(key, cr);
+            if (cr == null && create) cr = chunks.computeIfAbsent(key, k -> {
+                if (Regions.onRegionThread()) strays = true;
+                return new ChunkRad(this, cx, cz);
+            });
+            if (cr != null && !pendingReads.isEmpty() && !Regions.onRegionThread()) settle(key, cr);
             return cr;
         }
 
@@ -395,18 +434,25 @@ public final class RadiationSystemNT {
          * since it arrived, and what the sidecar holds for it is still what it should hold.
          */
         private void settle(long key, ChunkRad cr) {
-            CompletableFuture<byte[]> pending = pendingReads.remove(key);
-            if (pending == null) return;
-            byte[] payload = pending.join();
-            if (payload == null) return;
-            double[][] densities = RadiationPayload.decode(payload);
-            if (densities == null) {
-                Constants.LOG.warn("[HBM] discarding unreadable stored radiation for chunk [{}, {}]",
-                        cr.cx, cr.cz);
-                return;
+            if (!pendingReads.containsKey(key)) return;
+            synchronized (cr) {
+                CompletableFuture<byte[]> pending = pendingReads.get(key);
+                if (pending == null) return;
+                try {
+                    byte[] payload = pending.join();
+                    if (payload == null) return;
+                    double[][] densities = RadiationPayload.decode(payload);
+                    if (densities == null) {
+                        Constants.LOG.warn("[HBM] discarding unreadable stored radiation for chunk [{}, {}]",
+                                cr.cx, cr.cz);
+                        return;
+                    }
+                    cr.applyPending(densities);
+                    cr.storedFingerprint = RadiationPayload.fingerprint(payload);
+                } finally {
+                    pendingReads.remove(key);
+                }
             }
-            cr.applyPending(densities);
-            cr.storedFingerprint = RadiationPayload.fingerprint(payload);
         }
 
         /**
@@ -453,25 +499,73 @@ public final class RadiationSystemNT {
 
         void onChunkLoaded(ChunkPos pos) {
             int cx = Compat.chunkX(pos), cz = Compat.chunkZ(pos);
-            ChunkRad cr = chunkAt(cx, cz, true);
-            if (cr.hasRadiation()) return;
-            pendingReads.put(ChunkPos.pack(cx, cz), sidecar.read(pos));
+            long key = ChunkPos.pack(cx, cz);
+            chunks.compute(key, (k, cr) -> {
+                if (cr == null) cr = new ChunkRad(this, cx, cz);
+                if (!cr.hasRadiation() && !pendingReads.containsKey(key)) pendingReads.put(key, sidecar.read(pos));
+                return cr;
+            });
         }
 
         void onChunkUnloaded(ChunkPos pos) {
             long key = ChunkPos.pack(Compat.chunkX(pos), Compat.chunkZ(pos));
             ChunkRad cr = chunks.remove(key);
-            if (pendingReads.remove(key) != null) return;
-            if (cr != null) persist(pos, cr);
+            if (cr == null) {
+                pendingReads.remove(key);
+                return;
+            }
+            saveOne(key, cr);
+            pendingReads.remove(key);
+        }
+
+        /** A chunk with its read outstanding is untouched and its stored data stands, unless region workers wrote to it. */
+        private void saveOne(long key, ChunkRad cr) {
+            if (pendingReads.containsKey(key)) {
+                if (!Regions.hosted() || !cr.hasRadiation()) return;
+                settle(key, cr);
+            }
+            persist(new ChunkPos(cr.cx, cr.cz), cr);
         }
 
         void flushForSave(boolean flush) {
-            for (Long2ObjectMap.Entry<ChunkRad> e : chunks.long2ObjectEntrySet()) {
-                if (pendingReads.containsKey(e.getLongKey())) continue;
-                ChunkRad cr = e.getValue();
-                persist(new ChunkPos(cr.cx, cr.cz), cr);
-            }
+            for (ChunkRad cr : chunks.values()) saveOne(ChunkPos.pack(cr.cx, cr.cz), cr);
             if (flush) sidecar.flush();
+        }
+
+        boolean hasPendingReads() {
+            return !pendingReads.isEmpty();
+        }
+
+        boolean hostedWork() {
+            return strays || !deferred.isEmpty() || !pendingReads.isEmpty();
+        }
+
+        void refreshActive() {
+            active.set(false);
+            for (ChunkRad cr : chunks.values()) {
+                if (cr.hasRadiation()) {
+                    active.set(true);
+                    return;
+                }
+            }
+        }
+
+        /** Exclusive window, hosted: workers defer builds, never join reads, and may recreate an unloaded chunk's entry. */
+        void drainHosted() {
+            strays = false;
+            for (Runnable op; (op = deferred.poll()) != null; ) op.run();
+            for (var e : pendingReads.entrySet()) {
+                if (!e.getValue().isDone()) continue;
+                ChunkRad cr = chunks.get(e.getKey());
+                if (cr == null) pendingReads.remove(e.getKey());
+                else settle(e.getKey(), cr);
+            }
+            for (ChunkRad cr : chunks.values()) {
+                long key = ChunkPos.pack(cr.cx, cr.cz);
+                if (pendingReads.containsKey(key) || level.getChunkSource().getChunkNow(cr.cx, cr.cz) != null) continue;
+                // built by a worker after the unload had saved this chunk: saving it would overwrite that save
+                chunks.remove(key, cr);
+            }
         }
 
         void close() {
@@ -502,9 +596,19 @@ public final class RadiationSystemNT {
         /** Snapshot of the live chunks taken on the server thread; the parallel sweep iterates this (never
          * the live map, which stays fixed during the join since chunk load/unload runs on the server thread). */
         private transient List<ChunkRad> snapshot = List.of();
+        /** Primitive-keyed view of {@link #snapshot} for the sweeps' neighbour lookups; read-only during the join. */
+        private transient Long2ObjectMap<ChunkRad> index = new Long2ObjectOpenHashMap<>();
 
         // Server-thread pre-pass: build the sections the sweep will touch (reads block state)
         void prepare() {
+            // Region workers never settle a read, so hosted every read settles here; host-less only on first use
+            if (Regions.hosted()) {
+                for (Long key : new ArrayList<>(pendingReads.keySet())) {
+                    ChunkRad cr = chunks.get(key);
+                    if (cr == null) pendingReads.remove(key);
+                    else settle(key, cr);
+                }
+            }
             snapshot = new ArrayList<>(chunks.values());
             for (ChunkRad cr : snapshot) {
                 for (int i = 0; i < cr.sections.length; i++) {
@@ -523,6 +627,8 @@ public final class RadiationSystemNT {
             }
             // re-snapshot in case building created new frontier chunks
             snapshot = new ArrayList<>(chunks.values());
+            index = new Long2ObjectOpenHashMap<>(snapshot.size() * 2);
+            for (ChunkRad cr : snapshot) index.put(ChunkPos.pack(cr.cx, cr.cz), cr);
         }
 
         private void ensureBuilt(ChunkRad cr, int sectionIndex) {
@@ -609,8 +715,8 @@ public final class RadiationSystemNT {
                     int coord = (axis == Axis.X) ? a.cx : a.cz;
                     if ((coord & 1) != p) return;
                     ChunkRad b = (axis == Axis.X)
-                            ? chunks.get(ChunkPos.pack(a.cx + 1, a.cz))
-                            : chunks.get(ChunkPos.pack(a.cx, a.cz + 1));
+                            ? index.get(ChunkPos.pack(a.cx + 1, a.cz))
+                            : index.get(ChunkPos.pack(a.cx, a.cz + 1));
                     if (b == null) return;
                     for (int i = 0; i < a.sections.length; i++) {
                         exchangeFace(a.sections[i], b.sections[i], axis);
@@ -650,9 +756,10 @@ public final class RadiationSystemNT {
             if (sectionIndex < 0 || sectionIndex >= sections.length) return null;
             SectionRad sr = sections[sectionIndex];
             if (sr == null && create) {
-                int sy = sectionIndex + world.minSectionY;
-                sr = new SectionRad(world, cx, sy, cz);
-                sections[sectionIndex] = sr;
+                synchronized (sections) {
+                    sr = sections[sectionIndex];
+                    if (sr == null) sections[sectionIndex] = sr = new SectionRad(world, cx, sectionIndex + world.minSectionY, cz);
+                }
             }
             return sr;
         }
@@ -707,7 +814,7 @@ public final class RadiationSystemNT {
                 SectionRad sr = sections[i];
                 if (sr == null || sr.maxDensity <= RAD_EPSILON) continue;
                 if (out == null) out = new double[sections.length][];
-                out[i] = sr.density.clone();
+                synchronized (sr) { out[i] = sr.density.clone(); }
             }
             return out;
         }
@@ -716,10 +823,8 @@ public final class RadiationSystemNT {
             for (int i = 0; i < pending.length && i < sections.length; i++) {
                 if (pending[i] == null) continue;
                 SectionRad sr = section(i, true);
-                sr.ensureBuilt();
-                double[] d = pending[i];
-                for (int p = 0; p < d.length && p < sr.density.length; p++) sr.density[p] = d[p];
-                sr.recomputeMax();
+                // Hosted, region workers may have written before the read settled, so the store adds to it
+                sr.applyStored(pending[i], Regions.hosted());
             }
         }
     }
@@ -840,7 +945,7 @@ public final class RadiationSystemNT {
         final int cx, sy, cz;
 
         boolean built;
-        boolean dirty;
+        volatile boolean dirty;
         /** No wall in the section, so one pocket of all 4096 blocks with every face distance 8. */
         boolean uniform;
         short[] pocketOf;   // 4096, pocket index per block, WALL for rad-resistant
@@ -860,11 +965,28 @@ public final class RadiationSystemNT {
             this.cz = cz;
         }
 
-        void ensureBuilt() {
+        /** False on a region worker for an unbuilt section, since building reads other regions' blocks. */
+        private boolean usable() {
+            if (built) {
+                if (dirty && !Regions.onRegionThread()) ensureBuilt();
+                return true;
+            }
+            if (Regions.onRegionThread()) return false;
+            ensureBuilt();
+            return true;
+        }
+
+        synchronized void ensureBuilt() {
             if (built && !dirty) return;
+            dirty = false;
             double[] oldDensity = built ? density : null;
             short[] oldPocketOf = built ? pocketOf : null;
-            build();
+            try {
+                build();
+            } catch (RuntimeException | Error e) {
+                dirty = true;
+                throw e;
+            }
             // Preserve radiation across a wall-change rebuild by carrying each old pocket's density to the
             // new pocket its first block maps to (best-effort; walls rarely change under active radiation).
             if (oldDensity != null && oldPocketOf != null) {
@@ -879,7 +1001,6 @@ public final class RadiationSystemNT {
                 density = carried;
                 recomputeMax();
             }
-            dirty = false;
         }
 
         private void build() {
@@ -966,24 +1087,37 @@ public final class RadiationSystemNT {
             return sp;
         }
 
-        double densityAt(int x, int y, int z) {
+        synchronized void applyStored(double[] stored, boolean add) {
             ensureBuilt();
+            for (int p = 0; p < stored.length && p < density.length; p++) density[p] = add ? density[p] + stored[p] : stored[p];
+            recomputeMax();
+        }
+
+        synchronized double densityAt(int x, int y, int z) {
+            if (!usable()) return 0D;
             short p = pocketOf[idx(x, y, z)];
             return p == WALL ? 0D : density[p];
         }
 
-        void setAt(int x, int y, int z, double amount) {
-            ensureBuilt();
+        synchronized void setAt(int x, int y, int z, double amount) {
+            if (!usable()) {
+                world.deferred.add(() -> setAt(x, y, z, amount));
+                return;
+            }
             short p = pocketOf[idx(x, y, z)];
             if (p == WALL) return;
             double d = sanitize(amount);
             density[p] = d;
             if (d > maxDensity) maxDensity = d;
+            noteActive();
         }
 
-        void incrementAt(int x, int y, int z, double amount, double max) {
+        synchronized void incrementAt(int x, int y, int z, double amount, double max) {
             if (Math.abs(amount) < RAD_EPSILON) return; // fork: increments below epsilon are dropped
-            ensureBuilt();
+            if (!usable()) {
+                world.deferred.add(() -> incrementAt(x, y, z, amount, max));
+                return;
+            }
             short p = pocketOf[idx(x, y, z)];
             if (p == WALL) return;
             double current = density[p];
@@ -993,6 +1127,11 @@ public final class RadiationSystemNT {
             next = sanitize(next);
             density[p] = next;
             if (next > maxDensity) maxDensity = next;
+            noteActive();
+        }
+
+        private void noteActive() {
+            if (maxDensity > RAD_EPSILON && !world.active.get()) world.active.set(true);
         }
 
         void decay(double retention) {
@@ -1034,6 +1173,7 @@ public final class RadiationSystemNT {
             double max = 0;
             if (density != null) for (double d : density) if (d > max) max = d;
             maxDensity = max;
+            noteActive();
         }
 
         static final int SECTION_BLOCKS = 4096;

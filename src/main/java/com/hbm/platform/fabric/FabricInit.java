@@ -8,9 +8,12 @@ import com.hbm.creativetabs.ModTabs;
 import com.hbm.items.ModFuelItems;
 import com.hbm.packet.AnvilCraftPayload;
 import com.hbm.handler.radiation.RadiationSystemNT;
+import com.hbm.tileentity.network.RTTYSystem;
+import com.hbm.uninos.NetInbox;
 import dev.golem.core.platform.ModEntry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.hbm.packet.BlockEntitySyncPayload;
 import com.hbm.packet.ControlEventPayload;
 import com.hbm.packet.EntityPropsSyncPayload;
@@ -60,15 +63,12 @@ public class FabricInit implements ModEntry {
                 Tabs.modifyEntries(tabKey, output -> ModTabs.accept(tabKey, output::accept)));
 
         // Power/network engine driver: tick the nodespace each server tick, clear it on level unload.
-        // The radiation engine ticks on the same hook.
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(
-                com.hbm.tileentity.network.RTTYSystem::updateBroadcastQueue);
-        dev.golem.core.platform.Lifecycle.onServerTick(server -> {
-            RadiationSystemNT.tickServer(server);
-        });
+        ServerTickEvents.START_SERVER_TICK.register(RTTYSystem::publishAtTickStart);
+        NetInbox.install();
+        NetInbox.exclusive(RTTYSystem::publishInWindow, RTTYSystem::due, server -> {});
         dev.golem.core.platform.Lifecycle.onLevelUnload((server, level) -> {
             RadiationSystemNT.closeWorld(level);
-            com.hbm.tileentity.network.RTTYSystem.clearLevel(level);
+            RTTYSystem.clearLevel(level);
         });
 
         // Radiation chunk lifecycle: (re)build pockets on load, persist on unload. Unload is 2-arg on

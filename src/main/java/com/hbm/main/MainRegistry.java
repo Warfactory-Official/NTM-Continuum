@@ -76,6 +76,8 @@ import com.hbm.entity.ModMobSpawns;
 import com.hbm.entity.ModNtmEntities;
 import com.hbm.entity.ModRBMKEntities;
 import com.hbm.entity.missile.ModMissileEntities;
+import com.hbm.entity.train.EntityRailCarBase;
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.BossSpawnHandler;
 import com.hbm.handler.ImpactSky;
@@ -379,12 +381,14 @@ public final class MainRegistry {
         ModEventHandlerHooks.init();    // food eaten, block break, sleep, potential spawns
         Owners.init();                  // placer UUID on placed block entities
         ImpactSky.register();         // Tom impact sky darkening (1.7 WorldProviderNTM)
+        RadiationWalls.init(); // the hbm:radiation_resistant tag as radiation walls; ticks the radiation before the fog reads it
         RadiationFog.init(); // 1.7 radFog, read from the chunk radiation
-        RadiationWalls.init(); // the hbm:radiation_resistant tag as radiation walls
         ChunkLoadingManager.init();   // forced-chunk bookkeeping + restart reconciliation
+        ExclusiveWork.install();
         Lifecycle.onLevelUnload((server, level) -> JetpackHandler.clear(level));
         Lifecycle.onServerTick(server ->
                 server.getAllLevels().forEach(JetpackHandler::cleanup));
+        EntityRailCarBase.init(); // trains move at tick end, after ExclusiveWork's deferred couplings
         // ntm-next entity port: item pools resolve their registry ids once the server holds registries; the
         // TOM impact gate is republished for off-thread worldgen readers; per-server caches clear on stop.
         Lifecycle.onServerStarted(server -> {

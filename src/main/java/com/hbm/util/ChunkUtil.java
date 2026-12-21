@@ -3,6 +3,7 @@ package com.hbm.util;
 import com.hbm.world.chunk.ChunkLoaderTicket;
 import com.hbm.world.chunk.ChunkLoadingManager;
 import dev.golem.core.world.Chunks;
+import dev.golem.core.world.Regions;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,8 @@ import java.util.Map;
  * reconciled on restart, reference-counted, so the same six calls are answered from one manager ticket
  * per level instead of a second ticket registry. The refcount semantics are ntm-next's: a chunk is held
  * while any anchor or claim on it is outstanding, and the last release drops it.
+ *
+ * <p>Callable from region workers: bookkeeping is queued to the server thread in call order.
  */
 public final class ChunkUtil {
 
@@ -54,13 +57,19 @@ public final class ChunkUtil {
 
     /** Holds {@code chunkPos} loaded and ticking for one more owner. Server thread. */
     public static void addAnchor(ServerLevel level, long chunkPos) {
-        LevelClaims claims = claims(level);
-        hold(claims, chunkPos);
-        claims.anchors.addTo(chunkPos, 1);
+        ChunkLoadingManager.onMain(() -> {
+            LevelClaims claims = claims(level);
+            hold(claims, chunkPos);
+            claims.anchors.addTo(chunkPos, 1);
+        });
     }
 
     /** Drops one anchor on {@code chunkPos}; the chunk is unforced once no anchor or claim remains. */
     public static void releaseAnchor(ServerLevel level, long chunkPos) {
+        ChunkLoadingManager.onMain(() -> releaseAnchorNow(level, chunkPos));
+    }
+
+    private static void releaseAnchorNow(ServerLevel level, long chunkPos) {
         LevelClaims claims = CLAIMS.get(level.dimension());
         if (claims == null) return;
         int remaining = claims.anchors.get(chunkPos);
@@ -73,21 +82,28 @@ public final class ChunkUtil {
         drop(claims, chunkPos);
     }
 
-    /** Waits for the caller's held chunk to tick entities and finish loading its stored entities. */
+    /** Waits for the caller's held chunk to tick entities and finish loading its stored entities. Blocks: never from a region worker. */
     public static void loadEntityTickingChunk(ServerLevel level, long chunkPos) {
+        Regions.assertMainOrExclusive("ChunkUtil.loadEntityTickingChunk");
         Chunks.loadEntityTicking(level, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos));
     }
 
     /** Force-loads {@code chunkPos} for one of our own holders; always ours, so always {@code true}. */
     public static boolean claimForced(ServerLevel level, long chunkPos) {
-        LevelClaims claims = claims(level);
-        hold(claims, chunkPos);
-        claims.forced.addTo(chunkPos, 1);
+        ChunkLoadingManager.onMain(() -> {
+            LevelClaims claims = claims(level);
+            hold(claims, chunkPos);
+            claims.forced.addTo(chunkPos, 1);
+        });
         return true;
     }
 
     /** Drops one forced claim on {@code chunkPos}. */
     public static void releaseForced(ServerLevel level, long chunkPos) {
+        ChunkLoadingManager.onMain(() -> releaseForcedNow(level, chunkPos));
+    }
+
+    private static void releaseForcedNow(ServerLevel level, long chunkPos) {
         LevelClaims claims = CLAIMS.get(level.dimension());
         if (claims == null) return;
         int remaining = claims.forced.get(chunkPos);
@@ -102,12 +118,12 @@ public final class ChunkUtil {
 
     /** Holds a blast's chunk loaded without simulating it; paired with {@link #releaseChunkAsync}. */
     public static void addBlastTicket(ServerLevel level, long chunkPos) {
-        Chunks.claimForLoading(level, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos));
+        ChunkLoadingManager.onMain(() -> Chunks.claimForLoading(level, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos)));
     }
 
     /** Releases one loading-only blast claim without waiting for a chunk to unload. */
     public static void releaseChunkAsync(ServerLevel level, long chunkPos) {
-        Chunks.releaseForLoading(level, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos));
+        ChunkLoadingManager.onMain(() -> Chunks.releaseForLoading(level, ChunkPos.getX(chunkPos), ChunkPos.getZ(chunkPos)));
     }
 
     /** Forgets every claim; the manager already released the tickets with the level. */

@@ -9,12 +9,15 @@ import com.hbm.sound.ModSounds;
 import dev.golem.core.data.GolemComponent;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -84,26 +87,35 @@ public class ItemMultiDetonator extends CompatItem {
         }
 
         if (!player.isShiftKeyDown()) {
-            int succ = 0;
+            AtomicInteger succ = new AtomicInteger();
+            // one count per location plus this call, so the summary follows the bleep and the last detonation
+            AtomicInteger pending = new AtomicInteger(locations.size() + 1);
+            Runnable report = () -> {
+                if (pending.decrementAndGet() == 0) {
+                    player.sendSystemMessage(prefix().append(Component.literal("Triggered " + succ.get() + "/" + locations.size() + "!")
+                            .withStyle(ChatFormatting.YELLOW)));
+                }
+            };
             if (!level.isClientSide()) {
                 for (BlockPos pos : locations) {
-                    IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
-                    if (bomb != null) {
-                        BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
-                        if (ret.wasSuccessful()) succ++;
-                        if (GeneralConfig.enableExtendedLogging) {
-                            Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
-                                    pos.getZ(), player.getName().getString());
+                    Runnable fire = () -> {
+                        IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
+                        if (bomb != null) {
+                            BombReturnCode ret = HbmEvents.detonate(bomb, level, pos, player);
+                            if (ret.wasSuccessful()) succ.incrementAndGet();
+                            if (GeneralConfig.enableExtendedLogging) {
+                                Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by {}!", pos.getX(), pos.getY(),
+                                        pos.getZ(), player.getName().getString());
+                            }
                         }
-                    }
+                        report.run();
+                    };
+                    Regions.onOwner((ServerLevel) level, pos, fire);
                 }
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-            if (!level.isClientSide()) {
-                player.sendSystemMessage(prefix().append(Component.literal("Triggered " + succ + "/" + locations.size() + "!")
-                        .withStyle(ChatFormatting.YELLOW)));
-            }
+            if (!level.isClientSide()) report.run();
         } else {
             POSITIONS.remove(stack);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),

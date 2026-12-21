@@ -1,5 +1,6 @@
 package com.hbm.entity.effect;
 
+import com.hbm.explosion.ExclusiveWork;
 import java.util.UUID;
 import com.hbm.util.Owners;
 import dev.golem.core.world.Protection;
@@ -293,7 +294,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
         // fourth tick at the default 4). Ported as written, including its oddity: with fDelay 0
         // the counter goes negative after the first burst and the sweep never applies again. Loading and scanning
         // (port-only, off the server thread) keep running every tick; only the block writes wait.
-        if (tickDelay.step(BombConfig.fDelay)) applyScans(server);
+        if (tickDelay.step(BombConfig.fDelay)) ExclusiveWork.run(this, () -> applyScans(server));
 
         sweepTicks++;
         // The sweep can time its own work but not the server's. The gap between its ticks is the rest of

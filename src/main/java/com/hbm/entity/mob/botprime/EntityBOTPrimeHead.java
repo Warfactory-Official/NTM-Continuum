@@ -6,6 +6,7 @@ import com.hbm.entity.ModNtmEntities;
 import com.hbm.advancement.BossKilledTrigger;
 import com.hbm.advancement.HbmCriteria;
 import com.hbm.entity.mob.ai.EntityAINearestAttackableTargetNT;
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.items.ModItems;
 import dev.golem.core.registry.Entities;
 import dev.golem.core.world.LivingHurtAccess;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -158,9 +160,12 @@ public class EntityBOTPrimeHead extends EntityBOTPrimeBase {
         // 1.7 pushed the coin straight into the inventory rather than dropping it (addItemStackToInventory: a
         // full inventory loses it), for every player in boundingBox.expand(200)
         if (level() instanceof ServerLevel server) {
-            for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(200D))) {
-                player.getInventory().add(new ItemStack(ModItems.coin_worm.get()));
-            }
+            AABB reach = getBoundingBox().inflate(200D);
+            ExclusiveWork.run(() -> {
+                for (Player player : server.getEntitiesOfClass(Player.class, reach)) {
+                    player.getInventory().add(new ItemStack(ModItems.coin_worm.get()));
+                }
+            });
         }
     }
 

@@ -8,6 +8,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.world.chunk.PendingDetonations;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -85,23 +86,28 @@ public class ItemDetonator extends CompatItem {
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             return InteractionResult.SUCCESS;
         }
-        IBomb bomb = IBomb.at(server, bound, server.getBlockState(bound));
-        if (bomb == null) {
-            player.sendSystemMessage(prefix().append(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
-                    .withStyle(ChatFormatting.RED)));
-            return InteractionResult.TRY_WITH_EMPTY_HAND;
-        }
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
-                SoundSource.PLAYERS, 1.0F, 1.0F);
-        PendingDetonations.handoff(server, bound);
-        BombReturnCode result = HbmEvents.detonate(bomb, level, bound, player);
-        // A block that answers UNDEFINED has no message of its own; it still fired.
-        String key = result.getUnlocalizedMessage().isEmpty()
-                ? BombReturnCode.DETONATED.getUnlocalizedMessage() : result.getUnlocalizedMessage();
-        player.sendSystemMessage(prefix().append(Component.translatable(key)
-                .withStyle(result.wasSuccessful() || result == BombReturnCode.UNDEFINED
-                        ? ChatFormatting.YELLOW : ChatFormatting.RED)));
-        return InteractionResult.SUCCESS;
+        // Set only when the check runs inline; a run queued to the bomb's region answers in chat alone.
+        boolean[] noBomb = new boolean[1];
+        Regions.onOwner(server, bound, () -> {
+            IBomb bomb = IBomb.at(server, bound, server.getBlockState(bound));
+            if (bomb == null) {
+                player.sendSystemMessage(prefix().append(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
+                        .withStyle(ChatFormatting.RED)));
+                noBomb[0] = true;
+                return;
+            }
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
+                    SoundSource.PLAYERS, 1.0F, 1.0F);
+            PendingDetonations.handoff(server, bound);
+            BombReturnCode result = HbmEvents.detonate(bomb, level, bound, player);
+            // A block that answers UNDEFINED has no message of its own; it still fired.
+            String key = result.getUnlocalizedMessage().isEmpty()
+                    ? BombReturnCode.DETONATED.getUnlocalizedMessage() : result.getUnlocalizedMessage();
+            player.sendSystemMessage(prefix().append(Component.translatable(key)
+                    .withStyle(result.wasSuccessful() || result == BombReturnCode.UNDEFINED
+                            ? ChatFormatting.YELLOW : ChatFormatting.RED)));
+        });
+        return noBomb[0] ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.SUCCESS;
     }
 
     private static MutableComponent prefix() {

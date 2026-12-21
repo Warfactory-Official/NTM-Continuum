@@ -144,7 +144,7 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
         Entity closest = null;
         double dist = 1_000;
 
-        for (Entity e : TileEntityMachineRadarNT.matchingEntities) {
+        for (Entity e : TileEntityMachineRadarNT.matching()) {
             if (e.level() != level()) continue;
             if (!(e instanceof EntityMissileBaseNT)) continue;
             if (e instanceof EntityMissileStealth) continue;

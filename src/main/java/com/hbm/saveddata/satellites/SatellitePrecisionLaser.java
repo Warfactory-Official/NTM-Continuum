@@ -5,7 +5,9 @@ import com.hbm.items.machine.ItemSatellite.EnumSatType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.golem.core.world.Regions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -69,29 +71,31 @@ public class SatellitePrecisionLaser extends Satellite {
         if (cmd[0].equals(CMD_FIRE)) {
             if (!(level instanceof ServerLevel server)) return;
 
-            if (this.targetedEntity != -1) {
-                Entity e = level.getEntity(this.targetedEntity);
-                this.targetedEntity = -1;
+            Regions.onMain(server, new BlockPos((int) targetX, 0, (int) targetZ), () -> {
+                if (this.targetedEntity != -1) {
+                    Entity e = level.getEntity(this.targetedEntity);
+                    this.targetedEntity = -1;
 
-                if (e == null || e.isRemoved()) return;
+                    if (e == null || e.isRemoved()) return;
 
-                int x = (int) Math.floor(e.getX());
-                int z = (int) Math.floor(e.getZ());
+                    int x = (int) Math.floor(e.getX());
+                    int z = (int) Math.floor(e.getZ());
 
-                double dX = x - targetX;
-                double dZ = z - targetZ;
+                    double dX = x - targetX;
+                    double dZ = z - targetZ;
 
-                if (dX * dX + dZ * dZ <= MAX_TARGET_RANGE * MAX_TARGET_RANGE) {
-                    // 1.7: a small random offset varies the damage and skirts an ExVNT issue
-                    double offX = level.getRandom().nextDouble() * 0.05 - 0.025;
-                    double offY = level.getRandom().nextDouble() * 0.05 - 0.025;
-                    double offZ = level.getRandom().nextDouble() * 0.05 - 0.025;
-                    this.deathBlast(server, e.getX() + offX, e.getY() + offY, e.getZ() + offZ);
-                    return;
+                    if (dX * dX + dZ * dZ <= MAX_TARGET_RANGE * MAX_TARGET_RANGE) {
+                        // 1.7: a small random offset varies the damage and skirts an ExVNT issue
+                        double offX = level.getRandom().nextDouble() * 0.05 - 0.025;
+                        double offY = level.getRandom().nextDouble() * 0.05 - 0.025;
+                        double offZ = level.getRandom().nextDouble() * 0.05 - 0.025;
+                        this.deathBlast(server, e.getX() + offX, e.getY() + offY, e.getZ() + offZ);
+                        return;
+                    }
                 }
-            }
 
-            deathBlast(server, targetX, targetZ);
+                deathBlast(server, targetX, targetZ);
+            });
             return;
         }
 
@@ -112,20 +116,24 @@ public class SatellitePrecisionLaser extends Satellite {
     }
 
     public void deathBlast(ServerLevel level, int x, int z) {
-        int y = Heights.heightValue(level, x, z);
-        deathBlast(level, x + 0.5, y, z + 0.5);
+        Regions.onMain(level, new BlockPos(x, 0, z), () -> {
+            int y = Heights.heightValue(level, x, z);
+            deathBlast(level, x + 0.5, y, z + 0.5);
+        });
     }
 
     public void deathBlast(ServerLevel level, double x, double y, double z) {
-        if (lastShot + CHARGE_TIME < level.getGameTime()) {
-            lastShot = level.getGameTime();
-            this.markDirty();
+        Regions.onMain(level, BlockPos.containing(x, 0, z), () -> {
+            if (lastShot + CHARGE_TIME < level.getGameTime()) {
+                lastShot = level.getGameTime();
+                this.markDirty();
 
-            EntityOrbitalLaser blast = new EntityOrbitalLaser(level);
-            blast.setPos(x, y, z);
-            blast.explode();
+                EntityOrbitalLaser blast = new EntityOrbitalLaser(level);
+                blast.setPos(x, y, z);
+                blast.explode();
 
-            level.addFreshEntity(blast);
-        }
+                level.addFreshEntity(blast);
+            }
+        });
     }
 }

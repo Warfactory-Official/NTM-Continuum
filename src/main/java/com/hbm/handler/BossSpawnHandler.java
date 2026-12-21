@@ -1,5 +1,6 @@
 package com.hbm.handler;
 
+import com.hbm.uninos.NetInbox;
 import com.hbm.api.environment.Environment;
 import com.hbm.blocks.generic.BlockPedestal;
 import com.hbm.blocks.generic.BlockPedestal.PedestalEntry;
@@ -14,6 +15,7 @@ import com.hbm.entity.ModNtmEntities;
 import com.hbm.entity.mob.EntityRADBeast;
 import com.hbm.extprop.HbmPlayerProps;
 import dev.golem.core.registry.Entities;
+import dev.golem.core.world.Regions;
 import dev.golem.core.world.Spawns;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -37,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -96,15 +99,49 @@ public final class BossSpawnHandler {
     public static void init() {
         if (registered) return;
         registered = true;
-        Lifecycle.onServerTick(BossSpawnHandler::tick);
+        NetInbox.install();
+        Lifecycle.onServerTick(BossSpawnHandler::serverTick);
+        Lifecycle.onServerStopping(server -> STRIKES.clear());
+        NetInbox.exclusive(BossSpawnHandler::tick, BossSpawnHandler::due, server -> {});
+    }
+
+    /** Levels whose meteor roll hit; the strike itself needs the exclusive window. */
+    private static final List<ServerLevel> STRIKES = new ArrayList<>();
+
+    /** Host-less the whole roll runs here, as in 1.7; hosted only the meteor roll does and the rest waits for the window. */
+    private static void serverTick(MinecraftServer server) {
+        if (!Regions.hosted()) {
+            for (ServerLevel level : server.getAllLevels()) rollTheDice(level);
+        } else if (WorldConfig.enableMeteorStrikes) {
+            for (ServerLevel level : server.getAllLevels()) meteorRoll(level, false);
+        }
+    }
+
+    private static boolean due(MinecraftServer server) {
+        if (!Regions.hosted()) return false;
+        if (!STRIKES.isEmpty()) return true;
+        for (ServerLevel level : server.getAllLevels()) {
+            long time = level.getGameTime();
+            if (time % 20 == 0
+                    || MobConfig.enableRaids && MobConfig.raidDelay > 0 && time % MobConfig.raidDelay == 0
+                    || MobConfig.enableElementals && MobConfig.elementalDelay > 0 && time % MobConfig.elementalDelay == 0) return true;
+        }
+        return false;
     }
 
     private static void tick(MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) rollTheDice(level);
+        if (!Regions.hosted()) return;
+        for (ServerLevel level : server.getAllLevels()) rollTheDice(level, false);
+        for (ServerLevel level : STRIKES) meteorStrike(level);
+        STRIKES.clear();
     }
 
     /** 1.7 {@code rollTheDice(world)}. */
     public static void rollTheDice(ServerLevel level) {
+        rollTheDice(level, true);
+    }
+
+    private static void rollTheDice(ServerLevel level, boolean meteors) {
         long time = level.getGameTime();
         // 1.7 provider.isSurfaceWorld(): the overworld, unless an addon names more surface worlds (hbm-space's planets
         // are WorldProviderSurface subclasses) through com.hbm.api.environment.Environment.SURFACE
@@ -164,7 +201,7 @@ public final class BossSpawnHandler {
             }
         }
 
-        if (WorldConfig.enableMeteorStrikes) meteorUpdate(level);
+        if (meteors && WorldConfig.enableMeteorStrikes) meteorRoll(level, true);
 
         if (time % 20 == 0) {
             if (rand.nextInt(5) == 0 && !level.players().isEmpty() && surface) {
@@ -268,17 +305,12 @@ public final class BossSpawnHandler {
         }
     }
 
-    private static void meteorUpdate(ServerLevel level) {
+    /** A hit strikes at once, before the shower roll as in 1.7, unless deferred to the window. */
+    private static void meteorRoll(ServerLevel level, boolean strikeNow) {
         int chance = meteorShower > 0 ? WorldConfig.meteorShowerChance : WorldConfig.meteorStrikeChance;
         if (chance > 0 && meteorRand.nextInt(chance) == 0) {
-            List<ServerPlayer> players = level.players();
-            if (!players.isEmpty()) {
-                ServerPlayer p = players.get(meteorRand.nextInt(players.size()));
-                // 1.7 p.dimension == 0; hbm-space: p.worldObj.provider instanceof WorldProviderSurface
-                if (p != null && Environment.isSurface(p.level())) {
-                    strike(level, p);
-                }
-            }
+            if (strikeNow) meteorStrike(level);
+            else STRIKES.add(level);
         }
 
         if (meteorShower > 0) {
@@ -289,6 +321,14 @@ public final class BossSpawnHandler {
                 && WorldConfig.enableMeteorShowers) {
             meteorShower = (int) (WorldConfig.meteorShowerDuration * 0.75 + WorldConfig.meteorShowerDuration * 0.25 * meteorRand.nextFloat());
         }
+    }
+
+    private static void meteorStrike(ServerLevel level) {
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) return;
+        ServerPlayer p = players.get(meteorRand.nextInt(players.size()));
+        // 1.7 p.dimension == 0; hbm-space: p.worldObj.provider instanceof WorldProviderSurface
+        if (p != null && Environment.isSurface(p.level())) strike(level, p);
     }
 
     /** The charm checks of one strike on {@code p}, then the meteor. Returns the meteor, or null when a Meteor Charm stopped it. */

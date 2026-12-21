@@ -9,6 +9,8 @@ import dev.golem.core.registry.RegistryObject;
 import com.hbm.hazard.HazardSystem;
 import com.hbm.util.TooltipColours;
 import com.hbm.handler.radiation.RadiationSystemNT;
+import com.hbm.tileentity.network.RTTYSystem;
+import com.hbm.uninos.NetInbox;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
@@ -45,16 +47,13 @@ public class NeoForgeInit {
         }
 
         // Power/network engine driver: tick the nodespace each server tick, clear it on level unload.
-        // The radiation engine ticks on the same hook (both are server-thread, end-of-tick).
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) ->
-                com.hbm.tileentity.network.RTTYSystem.updateBroadcastQueue(event.getServer()));
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
-            RadiationSystemNT.tickServer(event.getServer());
-        });
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Pre event) -> RTTYSystem.publishAtTickStart(event.getServer()));
+        NetInbox.install();
+        NetInbox.exclusive(RTTYSystem::publishInWindow, RTTYSystem::due, server -> {});
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 RadiationSystemNT.closeWorld(level);
-                com.hbm.tileentity.network.RTTYSystem.clearLevel(level);
+                RTTYSystem.clearLevel(level);
             }
         });
 

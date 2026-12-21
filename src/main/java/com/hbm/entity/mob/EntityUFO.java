@@ -9,6 +9,7 @@ import dev.golem.core.data.CompatMob;
 import com.hbm.advancement.BossKilledTrigger;
 import com.hbm.advancement.HbmCriteria;
 import com.hbm.entity.projectile.EntityBulletBaseMK4;
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.explosion.ExplosionNukeSmall;
 import com.hbm.interfaces.IRadiationImmune;
 import com.hbm.items.ModItems;
@@ -405,9 +406,12 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
             HbmCriteria.bossKilled(this, BossKilledTrigger.Kind.UFO, 200D);
 
             // 1.7: boundingBox.expand(200) box, and addItemStackToInventory - a full inventory loses the coin
-            for (Player player : server.getEntitiesOfClass(Player.class, getBoundingBox().inflate(200D))) {
-                player.getInventory().add(new ItemStack(ModItems.coin_ufo.get()));
-            }
+            AABB reach = getBoundingBox().inflate(200D);
+            ExclusiveWork.run(() -> {
+                for (Player player : server.getEntitiesOfClass(Player.class, reach)) {
+                    player.getInventory().add(new ItemStack(ModItems.coin_ufo.get()));
+                }
+            });
         }
 
         super.tickDeath();

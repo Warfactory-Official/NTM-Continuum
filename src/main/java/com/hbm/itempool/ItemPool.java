@@ -50,7 +50,8 @@ public class ItemPool {
     /** The datapack folder. */
     public static final String FOLDER = "item_pool";
 
-    public static final Map<String, ItemPool> POOLS = new HashMap<>();
+    /** Replaced whole by {@link #decode}; never mutated once published. */
+    public static volatile Map<String, ItemPool> POOLS = Map.of();
 
     /** In a holder: the class is loaded at mod construction ({@link #declare}), before stacks can be built. */
     private static final class Backup {
@@ -64,14 +65,13 @@ public class ItemPool {
     private static volatile Map<String, JsonArray> raw = Map.of();
     /** The registries the server decodes item components with; null until a server started. */
     private static HolderLookup.@Nullable Provider decodeWith;
-    private static boolean decoded;
+    private static volatile boolean decoded;
 
     public final String name;
     public List<Entry> pool = List.of();
 
     public ItemPool(String name) {
         this.name = name;
-        POOLS.put(name, this);
     }
 
     /** Declares the datapack folder at mod construction. */
@@ -109,11 +109,14 @@ public class ItemPool {
 
     private static synchronized void decode() {
         if (decoded || decodeWith == null) return;
-        POOLS.clear();
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, decodeWith);
+        Map<String, ItemPool> built = new HashMap<>();
         for (Map.Entry<String, JsonArray> pool : raw.entrySet()) {
-            new ItemPool(pool.getKey()).pool = body(pool.getValue(), ops);
+            ItemPool decodedPool = new ItemPool(pool.getKey());
+            decodedPool.pool = body(pool.getValue(), ops);
+            built.put(pool.getKey(), decodedPool);
         }
+        POOLS = built;
         decoded = true;
     }
 
@@ -181,11 +184,8 @@ public class ItemPool {
      * Grabs the named pool, or the backup pool if it was never registered.
      */
     public static List<Entry> getPool(String name) {
-        ItemPool p;
-        synchronized (ItemPool.class) {
-            decode();
-            p = POOLS.get(name);
-        }
+        if (!decoded) decode();
+        ItemPool p = POOLS.get(name);
         return p == null ? Backup.POOL : p.pool;
     }
 

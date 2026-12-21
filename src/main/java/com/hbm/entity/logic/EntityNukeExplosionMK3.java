@@ -12,6 +12,7 @@ import com.hbm.advancement.AwardRegions;
 import com.hbm.advancement.DetonationTrigger;
 import com.hbm.advancement.HbmCriteria;
 import com.hbm.config.BombConfig;
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.explosion.ExplosionFleija;
 import com.hbm.explosion.ExplosionHurtUtil;
 import com.hbm.explosion.ExplosionNukeGeneric;
@@ -28,10 +29,10 @@ import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Ticking driver for the Schrabidium blast family: owns an ExplosionFleija or ExplosionSolinium and steps it speed
@@ -45,7 +46,7 @@ import java.util.Map.Entry;
 public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
 
     /** Anti-nuke suppression field claims, keyed by dimension + position, expiring 100 ticks after their write. */
-    public static Map<ATEntry, Long> at = new HashMap<>();
+    public static Map<ATEntry, Long> at = new ConcurrentHashMap<>();
     public int age = 0;
     public int destructionRange = 0;
     public ExplosionFleija expl;
@@ -128,38 +129,42 @@ public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
             if (!level().isClientSide() && GeneralConfig.enableExtendedLogging)
                 Constants.LOG.info("[NUKE] Initialized mk3 explosion at {} / {} / {} with strength {}!",
                         getX(), getY(), getZ(), destructionRange);
-
-            initExplosion();
-            SubLevelBlasts.crater(level(), position(), destructionRange);
-            SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
-                    SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
-            this.did = true;
+            // set by the init itself, which may run in a later window; until then every tick re-queues it
+            ExclusiveWork.run(this, () -> {
+                if (this.did) return;
+                this.did = true;
+                initExplosion();
+                SubLevelBlasts.crater(level(), position(), destructionRange);
+                SatelliteDetector.reportEvent(level(), SatelliteDetector.DURATION_HIGH,
+                        SatelliteDetector.BurstIntensity.HIGH, getX(), getZ());
+            });
         }
 
         speed += 1; // increase speed to keep up with expansion
 
-        if (!level().isClientSide()) for (int i = 0; i < this.speed; i++) {
-            // 1.7: no break when spiral finished; extra steps carve
-            if (extType == 0 && expl.update()) {
-                this.clearChunkLoader();
-                this.discard();
-                }
-            if (extType == 1 && sol.update()) {
-                this.clearChunkLoader();
-                this.discard();
-                }
-        }
-
-        // 26.1: server-only; no client copy to gate
         if (!level().isClientSide()) {
-            level().playSound(null, getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER,
-                    10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
+            ExclusiveWork.run(this, () -> {
+                for (int i = 0; i < this.speed; i++) {
+                    // 1.7: no break when spiral finished; extra steps carve
+                    if (extType == 0 && expl.update()) {
+                        this.clearChunkLoader();
+                        this.discard();
+                    }
+                    if (extType == 1 && sol.update()) {
+                        this.clearChunkLoader();
+                        this.discard();
+                    }
+                }
 
-            if (extType != 1) {
-                ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), getX(), getY(), getZ(), this.destructionRange * 2);
-            } else {
-                ExplosionHurtUtil.doRadiation(level(), getX(), getY(), getZ(), 15000, 250000, this.destructionRange);
-            }
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER,
+                        10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
+                // victim gather + obstruction raycasts read foreign regions' entities and chunks
+                if (extType != 1) {
+                    ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), getX(), getY(), getZ(), this.destructionRange * 2);
+                } else {
+                    ExplosionHurtUtil.doRadiation(level(), getX(), getY(), getZ(), 15000, 250000, this.destructionRange);
+                }
+            });
         }
 
         age++;

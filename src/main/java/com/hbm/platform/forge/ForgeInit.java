@@ -8,6 +8,8 @@ import com.hbm.util.TooltipColours;
 import com.hbm.packet.AnvilCraftPayload;
 import com.hbm.packet.ControlEventPayload;
 import com.hbm.handler.radiation.RadiationSystemNT;
+import com.hbm.tileentity.network.RTTYSystem;
+import com.hbm.uninos.NetInbox;
 import dev.golem.core.registry.RegistryObject;
 import java.util.Set;
 import java.util.TreeSet;
@@ -53,17 +55,14 @@ public final class ForgeInit {
         }
 
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
-            if (event.phase == TickEvent.Phase.START) {
-                com.hbm.tileentity.network.RTTYSystem.updateBroadcastQueue(event.getServer());
-            }
-            if (event.phase == TickEvent.Phase.END) {
-                RadiationSystemNT.tickServer(event.getServer());
-            }
+            if (event.phase == TickEvent.Phase.START) RTTYSystem.publishAtTickStart(event.getServer());
         });
+        NetInbox.install();
+        NetInbox.exclusive(RTTYSystem::publishInWindow, RTTYSystem::due, server -> {});
         MinecraftForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
                 RadiationSystemNT.closeWorld(level);
-                com.hbm.tileentity.network.RTTYSystem.clearLevel(level);
+                RTTYSystem.clearLevel(level);
             }
         });
         MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load event) -> {

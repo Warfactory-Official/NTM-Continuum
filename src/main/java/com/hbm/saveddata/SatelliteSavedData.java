@@ -18,7 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -96,7 +95,7 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
     }
 
     /** In launch order, as 1.7's LinkedHashMap; a tracking radar picks from this order. */
-    public final Map<Integer, Satellite> sats = new LinkedHashMap<>();
+    public final Map<Integer, Satellite> sats = new CowOrderedMap<>();
 
     public static SatelliteSavedData get(ServerLevel level) {
         return CompatSavedData.get(level, ID, SatelliteSavedData::new, CODEC);

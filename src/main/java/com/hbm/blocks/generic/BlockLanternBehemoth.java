@@ -8,7 +8,7 @@ import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.items.tool.ItemBlowtorch;
 import com.hbm.tileentity.deco.TileEntityLanternBehemoth;
 import com.hbm.util.InventoryUtil;
-import dev.golem.core.platform.Lifecycle;
+import dev.golem.core.world.Regions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -97,18 +97,14 @@ public class BlockLanternBehemoth extends BlockMultiblockMachine implements IToo
     @Override
     protected void removedAt(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         if (!state.getValue(CELL)) {
-            BlockPos at = pos.immutable();
-            List<Player> near = new ArrayList<>(level.getEntitiesOfClass(Player.class, new AABB(
-                    at.getX() - 50, at.getY() - 50, at.getZ() - 50, at.getX() + 51, at.getY() + 51, at.getZ() + 51)));
             synchronized (PENDING_REMOVALS) {
-                PENDING_REMOVALS.add(new PendingRemoval(level, at, this, near));
+                PENDING_REMOVALS.add(new PendingRemoval(level, pos.immutable(), this));
             }
         }
         super.removedAt(state, level, pos, movedByPiston);
     }
 
-    private record PendingRemoval(ServerLevel level, BlockPos pos, BlockLanternBehemoth block,
-                                  List<Player> near) {}
+    private record PendingRemoval(ServerLevel level, BlockPos pos, BlockLanternBehemoth block) {}
 
     private static final List<PendingRemoval> PENDING_REMOVALS = new ArrayList<>();
     private static boolean hooked;
@@ -117,7 +113,11 @@ public class BlockLanternBehemoth extends BlockMultiblockMachine implements IToo
     public static void initReputationHook() {
         if (hooked) return;
         hooked = true;
-        Lifecycle.onServerTick(server -> settleRemovals());
+        Regions.exclusive(BlockLanternBehemoth::settleRemovals, () -> {
+            synchronized (PENDING_REMOVALS) {
+                return !PENDING_REMOVALS.isEmpty();
+            }
+        }, () -> {});
     }
 
     /** Charges the players near every lantern core removed this tick that did not come back. */
@@ -130,7 +130,9 @@ public class BlockLanternBehemoth extends BlockMultiblockMachine implements IToo
         }
         for (PendingRemoval removal : due) {
             if (removal.level().getBlockState(removal.pos()).is(removal.block())) continue;
-            for (Player player : removal.near()) {
+            BlockPos at = removal.pos();
+            AABB box = new AABB(at.getX() - 50, at.getY() - 50, at.getZ() - 50, at.getX() + 51, at.getY() + 51, at.getZ() + 51);
+            for (Player player : removal.level().getEntitiesOfClass(Player.class, box)) {
                 if (HbmPlayerProps.getReputation(player) > HbmPlayerProps.REPUTATION_MIN) {
                     HbmPlayerProps.setReputation(player, HbmPlayerProps.getReputation(player) - 1);
                 }

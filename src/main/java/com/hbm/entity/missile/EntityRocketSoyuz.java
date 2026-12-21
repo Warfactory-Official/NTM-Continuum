@@ -13,12 +13,14 @@ import com.hbm.lib.ModDamageSources;
 import com.hbm.saveddata.satellites.Satellite;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ChunkUtil;
+import com.hbm.world.chunk.ChunkLoadingManager;
 import com.hbm.util.SavedIds;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.Regions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -110,9 +112,9 @@ public class EntityRocketSoyuz extends EntityRocketBase {
 
         if (mode == 0) {
             ItemStack load = this.payload[0];
-
-            if (!load.isEmpty()) {
-
+            if (load.isEmpty()) return;
+            // SavedData + world-wide player scan: server thread only.
+            Regions.onMain(level, null, () -> {
                 if (load.is(ModItems.flame_pony.get())) {
                     ExplosionLarge.spawnTracers(level, getX(), getY(), getZ(), 25);
                     // 1.7 achSpace, awarded to every player in the world; the trigger keys on the rocket
@@ -123,7 +125,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
                 if (load.getItem() instanceof ISatChip) {
                     Satellite.orbit(level, load, ISatChip.getFreqS(load), getX(), getY(), getZ());
                 }
-            }
+            });
         }
 
         if (mode == 1) {
@@ -133,7 +135,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
             capsule.setPos(targetX + 0.5, 600, targetZ + 0.5);
 
             forcePayloadChunk(level, targetX >> 4, targetZ >> 4);
-            level.addFreshEntity(capsule);
+            ChunkLoadingManager.onMain(() -> level.addFreshEntity(capsule));
         }
     }
 
