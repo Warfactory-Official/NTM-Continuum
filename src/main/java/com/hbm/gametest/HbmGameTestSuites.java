@@ -153,6 +153,7 @@ public final class HbmGameTestSuites {
             list.add(AE2GameTests.TESTS);
             list.add(TelexGameTests.TESTS);
             list.add(AutocalGameTests.TESTS);
+            list.add(ShredderGameTests.TESTS);
             list.add(RadioProviderGameTests.TESTS);
             list.add(RtgGameTests.TESTS);
             list.add(SingularityGameTests.TESTS);
@@ -318,6 +319,7 @@ public final class HbmGameTestSuites {
         TelexGameTests.init();
         FlywheelGameTests.init();
         AutocalGameTests.init();
+        ShredderGameTests.init();
         RadioProviderGameTests.init();
         RtgGameTests.init();
         SingularityGameTests.init();
