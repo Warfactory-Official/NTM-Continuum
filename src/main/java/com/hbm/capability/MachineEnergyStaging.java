@@ -81,7 +81,10 @@ final class MachineEnergyStaging {
 
     long pendingInsertedHe() { return insertedHe; }
 
-    /** Applies or refuses the pending amounts, then clears them; a face retired after staging does not stop them. */
+    /**
+     * Applies the pending amounts, or refuses them all; either way they are gone afterwards. They are the owner's, not
+     * a face's, and the peer's transaction is final here, so a face that retired after staging does not stop them.
+     */
     boolean commit() {
         if (!hasPending()) return false;
         if (relay) {

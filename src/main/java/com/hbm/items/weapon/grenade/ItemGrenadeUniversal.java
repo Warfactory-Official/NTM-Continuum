@@ -112,7 +112,7 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
     public static List<ItemStack> subItems() {
         List<ItemStack> list = new ArrayList<>();
         for (ItemGrenadeShell.EnumGrenadeShell shell : ItemGrenadeShell.EnumGrenadeShell.values()) {
-            for (GrenadeFillingDefinition filling : GrenadeFillings.REGISTRY.values()) {
+            for (GrenadeFillingDefinition filling : GrenadeFillings.values()) {
                 if (!filling.compatible(shell)) continue;
                 for (ItemGrenadeFuze.EnumGrenadeFuze fuze : ItemGrenadeFuze.EnumGrenadeFuze.values()) {
                     list.add(make(shell, filling, fuze));

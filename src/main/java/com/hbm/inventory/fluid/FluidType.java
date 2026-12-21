@@ -46,9 +46,6 @@ import net.minecraft.world.level.material.Fluid;
  */
 public class FluidType {
 
-    /** 1.7 {@code guiTint = 0xffffff}: the GUI fluid sheets are precoloured and draw untinted. */
-    public static final int DEFAULT_TINT = 0xFFFFFF;
-
     /**
      * The 1.7 numeric id (registration order, assigned by {@link Fluids}). Never persisted: saves, item components,
      * recipe/loot data and copied settings use {@link #getRegistryName()}. Read it only through
@@ -67,6 +64,9 @@ public class FluidType {
     private final String fallbackName;
     /** GUI tint: {@link #DEFAULT_TINT} unless a fluid sets its own (1.7's custom fluids). */
     private int guiTint;
+
+    /** 1.7 {@code guiTint = 0xffffff}: the GUI fluid sheets are precoloured, so a fluid without a tint of its own draws them as they are. */
+    public static final int DEFAULT_TINT = 0xFFFFFF;
     /** The lowercase id, which every asset path and translation key for this fluid is built from. */
     private final String key;
     private final Identifier texture;

@@ -1,9 +1,9 @@
 package com.hbm.uninos;
 
 import com.hbm.lib.ForgeDirection;
+import com.hbm.uninos.networkproviders.FluidNetProvider;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
-import com.hbm.uninos.networkproviders.FluidNetProvider;
 import com.hbm.uninos.networkproviders.PowerNetProvider;
 import it.unimi.dsi.fastutil.ints.IntIterator;
 import it.unimi.dsi.fastutil.ints.IntLinkedOpenHashSet;
@@ -154,7 +154,10 @@ public final class PortNodes {
         return false;
     }
 
-    /** The machine whose live fluid port a duct at {@code cell} joins along {@code side}; null {@code type} is any. */
+    /**
+     * The machine owning a live fluid port whose connection aims at {@code cell} along {@code side}, of any fluid kind
+     * ({@code type} null) or of {@code type}: what a duct standing at {@code cell} joins there. Null when none does.
+     */
     public static @Nullable Object fluidPortOwner(Level level, long cell, ForgeDirection side, @Nullable INetworkProvider type) {
         PortNodes space = LEVELS.get(level);
         if (space == null) return null;

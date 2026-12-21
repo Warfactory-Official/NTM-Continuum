@@ -630,6 +630,30 @@ public final class WavefrontObj implements Geometry.Groups {
         return copy;
     }
 
+    //movblock: DO NOT CHANGE - ASK ME FIRST
+    /**
+     * The mesh as 1.7 drew it under {@code GL_FLAT}: every corner of a face carries that face's last authored
+     * vertex normal, the one flat shading picks. Not {@link #withFaceNormals}: the provoking-vertex normal and a
+     * recomputed geometric one differ wherever a face's corners were authored apart. Group order and names are kept.
+     */
+    public WavefrontObj withFlatShading() {
+        var converted = new ArrayList<Group>();
+        for (var group : groups) {
+            var target = new Group(group.name, group.material);
+            for (var face : group.faces) {
+                int normal = face[face.length - 1][2];
+                var refs = new int[face.length][];
+                for (int i = 0; i < face.length; i++) refs[i] = new int[]{face[i][0], face[i][1], normal};
+                target.faces.add(refs);
+            }
+            converted.add(target);
+        }
+        var copy = new WavefrontObj(List.of(positions), List.of(uvs), List.of(normals), converted);
+        copy.source = source;
+        copy.variant = variant + "/flat_shaded";
+        return copy;
+    }
+
     private void drawGroup(int g, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay,
                            int color, boolean doubleSided, float uOffset, float vOffset) {
         float[] corners = groupCorners[g];

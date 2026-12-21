@@ -9,7 +9,11 @@ public interface AudioLoop {
     @Nullable AudioWrapper createAudioLoop();
     float getVolume(float volume);
 
-    /** Recovers a loop the sound engine dropped; a loop whose opening cue must not replay restarts the same wrapper. */
+    /**
+     * Recovers {@code stopped}, a loop the sound engine dropped while the machine still wants it: by default a fresh
+     * loop from {@link #createAudioLoop}. A machine whose loop opens with a cue that must not replay on every
+     * recovery restarts the same wrapper instead.
+     */
     default @Nullable AudioWrapper rebootAudio(AudioWrapper stopped) {
         stopped.stopSound();
         AudioWrapper audio = createAudioLoop();

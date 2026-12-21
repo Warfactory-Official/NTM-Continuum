@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.util.OverheadMarkers;
 import dev.golem.core.gui.Menus;
@@ -9,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +33,6 @@ import java.util.HashMap;
 import java.util.Map;
 import com.hbm.blocks.ModPwrBlocks;
 import com.hbm.items.machine.ItemPWRPrinter;
-import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.machine.TileEntityBlockPWR;
 import com.hbm.tileentity.machine.TileEntityPWRController;
 

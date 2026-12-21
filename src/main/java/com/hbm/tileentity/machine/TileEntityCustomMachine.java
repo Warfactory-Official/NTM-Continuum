@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.api.energymk2.IEnergyProviderMK2;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.api.fluidmk2.IFluidStandardTransceiverMK2;
@@ -33,7 +34,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -50,7 +50,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import com.hbm.tileentity.TilePort.PortDef;
 
@@ -464,6 +463,10 @@ public class TileEntityCustomMachine extends TileEntityMachineBase
         boolean wasOK = structureOK;
         PortDef[] before = ports;
         boolean ok = scanStructure();
+        if (!ok) {
+            moduleSmokePorts.disableIfPresent();
+            destroyAllPorts();
+        }
         if ((wasOK != ok || !samePositions(before, ports)) && level instanceof ServerLevel server) {
             PortDef.invalidate(server, before);
             PortDef.invalidate(server, ports);
@@ -473,7 +476,7 @@ public class TileEntityCustomMachine extends TileEntityMachineBase
 
     private static boolean samePositions(PortDef[] a, PortDef[] b) {
         if (a.length != b.length) return false;
-        for (int i = 0; i < a.length; i++) if (!Arrays.equals(a[i].portPositions, b[i].portPositions)) return false;
+        for (int i = 0; i < a.length; i++) if (!java.util.Arrays.equals(a[i].portPositions, b[i].portPositions)) return false;
         return true;
     }
 

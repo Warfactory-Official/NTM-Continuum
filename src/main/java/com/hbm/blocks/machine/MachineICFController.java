@@ -1,9 +1,10 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.blocks.ModIcfBlocks;
 import com.hbm.interfaces.ILookOverlay;
 import com.hbm.lib.ForgeDirection;
-import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.machine.TileEntityBlockICF;
 import com.hbm.tileentity.machine.TileEntityICFController;
 import com.hbm.util.BobMathUtil;
@@ -14,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

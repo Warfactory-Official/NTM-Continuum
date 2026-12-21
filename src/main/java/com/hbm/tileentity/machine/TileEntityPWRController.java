@@ -18,7 +18,6 @@ import com.hbm.items.machine.IItemFluidId;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.items.machine.ItemPWRFuel.EnumPWRFuel;
 import com.hbm.saveddata.satellites.SatelliteRayScan;
-import com.hbm.sound.AudioLoop;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.AudioWrapper;
 import com.hbm.tileentity.TileEntityMachineBase;
@@ -73,7 +72,7 @@ import dev.golem.core.world.SubLevels;
  */
 public class TileEntityPWRController extends TileEntityMachineBase
         implements MenuProvider, IControlReceiver, IFluidStandardTransceiverMK2, IRORValueProvider, IRORInteractive,
-        IRelocatable, AudioLoop {
+        IRelocatable {
 
     public static final long coreHeatCapacityBase = 10_000_000;
     public static final long hullHeatCapacityBase = 10_000_000;
@@ -375,20 +374,16 @@ public class TileEntityPWRController extends TileEntityMachineBase
         }
     }
 
-    @Override
-    public @Nullable AudioWrapper getAudioLoop() {
-        return audio;
-    }
-
-    @Override
-    public void setAudioLoop(@Nullable AudioWrapper audio) {
-        this.audio = audio;
-    }
-
-    @Override
     public @Nullable AudioWrapper createAudioLoop() {
         return AudioSystem.getLoopedSound(ModPwrContent.REACTOR_LOOP.get(), SoundSource.BLOCKS,
                 worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 1F, 10F, 1.0F, 20);
+    }
+
+    private @Nullable AudioWrapper rebootAudio(AudioWrapper old) {
+        old.stopSound();
+        AudioWrapper fresh = createAudioLoop();
+        if (fresh != null) fresh.startSound();
+        return fresh;
     }
 
     @Override

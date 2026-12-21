@@ -166,7 +166,11 @@ public abstract class WeaponRenderer {
         return 2.75F;
     }
 
-    /** Whether {@code context} draws the local player's own hand in camera space; other owners take the static pose. */
+    /**
+     * Whether {@code context} draws the local player's own hand, the camera-space draw of {@link #submitFirstPerson}
+     * (scope hiding, aim, sway). Any other owner in a first-person context, an item display, takes the static pose
+     * for that context instead.
+     */
     public static boolean isLocalHand(ItemDisplayContext context, @Nullable Entity owner) {
         return (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
                 && owner != null && owner == Minecraft.getInstance().player;

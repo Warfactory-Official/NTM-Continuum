@@ -1,7 +1,7 @@
 package com.hbm.inventory.recipes;
 
-import com.hbm.items.weapon.grenade.GrenadeFillingDefinition;
 import com.hbm.items.weapon.grenade.ItemGrenadeExtra;
+import com.hbm.items.weapon.grenade.GrenadeFillingDefinition;
 import com.hbm.items.weapon.grenade.ItemGrenadeFilling;
 import com.hbm.items.weapon.grenade.ItemGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell;
