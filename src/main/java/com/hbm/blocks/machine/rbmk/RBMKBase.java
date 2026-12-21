@@ -58,8 +58,11 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
     private static final ThreadLocal<Boolean> DIGAMMA = ThreadLocal.withInitial(() -> false);
     /** Cleared while a meltdown runs so the lids burn with the columns. */
     private static final ThreadLocal<Boolean> DROP_LIDS = ThreadLocal.withInitial(() -> true);
-    public static boolean digamma() { return DIGAMMA.get(); }
-    public static void setDigamma(boolean value) { DIGAMMA.set(value); }
+    /** Static forms for every thread at once; HBM's own meltdowns use the thread-local flags. */
+    public static boolean digamma;
+    public static boolean dropLids = true;
+    public static boolean digamma() { return digamma || DIGAMMA.get(); }
+    public static void setDigamma(boolean value) { DIGAMMA.set(value); if (!value) digamma = false; }
     public static void setDropLids(boolean value) { DROP_LIDS.set(value); }
     protected RBMKBase(Properties properties) { super(properties); registerDefaultState(defaultBlockState().setValue(LID, Lid.NONE).setValue(PART, Part.CORE)); }
     private static int above() { return RBMKDials.getColumnHeight(null); }
@@ -99,7 +102,7 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
     }
     @Override protected void removedAt(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         if (state.getValue(PART) != Part.CORE) { BlockMultiblockCore.foldedCellRemoved(level, pos, movedByPiston); return; }
-        if (DROP_LIDS.get() && !movedByPiston && !hasOwnLid() && lidOf(state).present()) Block.popResource(level, pos.above(above()), lidItem(lidOf(state)));
+        if (DROP_LIDS.get() && dropLids && !movedByPiston && !hasOwnLid() && lidOf(state).present()) Block.popResource(level, pos.above(above()), lidItem(lidOf(state)));
         super.removedAt(state, level, pos, movedByPiston);
     }
     public @Nullable BlockPos rigidStructureCore(Level level, BlockPos member) { BlockState state = level.getBlockState(member); return state.getBlock() instanceof RBMKBase ? coreOf(level, member, state) : null; }

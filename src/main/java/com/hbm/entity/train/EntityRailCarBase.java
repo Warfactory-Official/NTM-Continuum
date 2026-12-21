@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -292,6 +293,11 @@ public abstract class EntityRailCarBase extends CompatEntity {
     }
 
     /** 1.7 ModEventHandler worldTick END, after every entity ticked. A car that is not ticking (unloaded chunk) is not moved. */
+    /** Steps every train that ticked since the last step; the tick-end driver calls it. */
+    public static void updateTrains(MinecraftServer server) {
+        LogicalTrainUnit.updateTicked();
+    }
+
     public static void init() {
         Regions.exclusive(LogicalTrainUnit::updateTicked, () -> !LogicalTrainUnit.TICKED.isEmpty(), () -> {});
     }

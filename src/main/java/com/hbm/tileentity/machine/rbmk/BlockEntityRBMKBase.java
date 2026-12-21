@@ -70,6 +70,8 @@ import com.hbm.tileentity.TilePort.PortDef;
 /** Shared RBMK heat, ReaSim boiler, sync, and connected-core meltdown implementation. */
 public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implements IRBMKTicking {
     public static final int maxWater = 16000, maxSteam = 16000;
+    /** The columns of the meltdown in progress, filled for its duration. */
+    public static final Set<BlockEntityRBMKBase> columns = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Direction[] NEIGHBORS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     public static boolean explodeOnBroken = true;
     protected final BlockEntityRBMKBase[] neighborCache = new BlockEntityRBMKBase[4];
@@ -214,6 +216,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
     }
     public void meltdown() {
         Set<BlockEntityRBMKBase> columns = Collections.newSetFromMap(new IdentityHashMap<>()); columns.add(this); floodFill(columns);
+        BlockEntityRBMKBase.columns.clear(); BlockEntityRBMKBase.columns.addAll(columns);
         int minX = worldPosition.getX(), maxX = minX, minZ = worldPosition.getZ(), maxZ = minZ;
         for (BlockEntityRBMKBase column : columns) { minX = Math.min(minX, column.worldPosition.getX()); maxX = Math.max(maxX, column.worldPosition.getX()); minZ = Math.min(minZ, column.worldPosition.getZ()); maxZ = Math.max(maxZ, column.worldPosition.getZ()); }
         final int x0 = minX, x1 = maxX, z0 = minZ, z1 = maxZ;
@@ -239,6 +242,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
             spear.setPos(x, worldPosition.getY() + 100D, z);
             level.addFreshEntity(spear);
         }
+        BlockEntityRBMKBase.columns.clear();
     }
     /** Ruptures the fluid components connected to the columns' actual output contacts. */
     private void overpressure(ServerLevel server, Set<BlockEntityRBMKBase> columns) {

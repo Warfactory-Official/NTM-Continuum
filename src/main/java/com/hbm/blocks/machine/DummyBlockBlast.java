@@ -31,7 +31,9 @@ public class DummyBlockBlast extends CompatBlock implements TickingBlock, IBomb,
 
     private static final ThreadLocal<Boolean> SAFE_BREAK = ThreadLocal.withInitial(() -> false);
 
-    public static boolean safeBreak() { return SAFE_BREAK.get(); }
+    /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
+    public static boolean safeBreak = false;
+    public static boolean safeBreak() { return safeBreak || SAFE_BREAK.get(); }
 
     public static void setSafeBreak(boolean value) { SAFE_BREAK.set(value); }
 

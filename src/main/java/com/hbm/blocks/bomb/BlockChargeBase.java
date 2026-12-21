@@ -62,7 +62,9 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
     /** Raised while the charge removes itself so the removal hook does not detonate it. */
     private static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
 
-    public static boolean safe() { return SAFE.get(); }
+    /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
+    public static boolean safe = false;
+    public static boolean safe() { return safe || SAFE.get(); }
 
     private static final VoxelShape SHAPE_DOWN = Block.box(0, 10, 0, 16, 16, 16);
     private static final VoxelShape SHAPE_UP = Block.box(0, 0, 0, 16, 6, 16);
@@ -139,7 +141,7 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
     @Override
     protected void onBlockRemoved(BlockState state, Level level, BlockPos pos, boolean movedByPiston) {
         // Carried by a sub-level system (Create Aeronautics), not broken: the charge lives on at its new position.
-        if (!SAFE.get() && !SubLevels.isMoving(level)) explode(level, pos, null);
+        if (!safe() && !SubLevels.isMoving(level)) explode(level, pos, null);
     }
 
     @Override

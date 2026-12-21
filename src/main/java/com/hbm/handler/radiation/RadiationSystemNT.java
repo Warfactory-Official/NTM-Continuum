@@ -245,6 +245,10 @@ public final class RadiationSystemNT {
         if ((ticks + 17) % Math.max(1, RadiationConfig.radTickRate) == 0) workEpoch++;
     }
 
+    public static void tickServer(MinecraftServer server) {
+        tick(server);
+    }
+
     private static void tick(MinecraftServer server) {
         if (backend() != null) return;
         if (Regions.hosted()) for (WorldRadiationData data : worldMap.values()) data.drainHosted();

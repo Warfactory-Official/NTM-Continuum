@@ -61,7 +61,9 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     private static final ThreadLocal<Boolean> SAFE_MODE = ThreadLocal.withInitial(() -> false);
 
-    public static boolean safeMode() { return SAFE_MODE.get(); }
+    /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
+    public static boolean safeMode = false;
+    public static boolean safeMode() { return safeMode || SAFE_MODE.get(); }
 
     @FunctionalInterface
     public interface Gate {

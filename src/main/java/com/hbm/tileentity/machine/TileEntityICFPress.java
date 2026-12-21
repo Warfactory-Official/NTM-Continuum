@@ -135,6 +135,15 @@ public class TileEntityICFPress extends TileEntityMachineBase
         this.markChanged();
     }
 
+    /** 1.7 kept these static, shared by every press; they are only read right after {@link #getFuel} sets them. */
+    public static boolean[] usedFluid = new boolean[2];
+
+    public @Nullable EnumICFFuel getFuel(FluidTankNTM tank, ItemStack slot, int index) {
+        EnumICFFuel fluid = fluidFuel(tank);
+        usedFluid[index] = fluid != null;
+        return fluid != null ? fluid : itemFuel(slot);
+    }
+
     private static @Nullable EnumICFFuel fluidFuel(FluidTankNTM tank) {
         return tank.getFill() >= 1000 ? MachineDataMaps.ICF_FUEL_FLUID.get(Fluids.toVanilla(tank.getTankType())) : null;
     }

@@ -116,6 +116,10 @@ public final class CustomMachineRecipes {
         recipes = fresh;
     }
 
+    public static void registerDefaults() {
+        registerDefaults(recipes);
+    }
+
     public static void registerDefaults(Map<String, List<CustomMachineRecipe>> recipes) {
 
         List<CustomMachineRecipe> paperPress = new ArrayList<>();
@@ -137,6 +141,10 @@ public final class CustomMachineRecipes {
 
     public static String getFileName() {
         return "hbmCustomMachines.json";
+    }
+
+    public static void readRecipe(JsonElement recipe) {
+        readRecipe(recipes, recipe);
     }
 
     public static void readRecipe(Map<String, List<CustomMachineRecipe>> recipes, JsonElement recipe) {
@@ -174,6 +182,10 @@ public final class CustomMachineRecipes {
     }
 
     /** 1.7 {@code SerializableRecipe.writeTemplateFile} + {@code writeRecipe}. */
+    public static void writeTemplateFile(Path template) {
+        writeTemplateFile(template, recipes);
+    }
+
     public static void writeTemplateFile(Path template, Map<String, List<CustomMachineRecipe>> recipes) {
         try (Writer out = Files.newBufferedWriter(template, StandardCharsets.UTF_8)) {
             JsonWriter writer = new JsonWriter(out);
