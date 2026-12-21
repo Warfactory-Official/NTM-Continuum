@@ -46,7 +46,7 @@ public class ItemAcetyleneTorch extends CompatItem implements IFillableItem {
         return 0;
     }
 
-    private static GolemComponent<Integer> component(FluidType type) {
+    protected static GolemComponent<Integer> component(FluidType type) {
         return type == Fluids.UNSATURATEDS ? UNSATURATEDS : type == Fluids.OXYGEN ? OXYGEN : null;
     }
 
@@ -112,7 +112,7 @@ public class ItemAcetyleneTorch extends CompatItem implements IFillableItem {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private double frac(ItemStack stack) {
+    protected double frac(ItemStack stack) {
         return Math.min((double) getFill(stack, Fluids.UNSATURATEDS) / getMaxFill(Fluids.UNSATURATEDS),
                 (double) getFill(stack, Fluids.OXYGEN) / getMaxFill(Fluids.OXYGEN));
     }
@@ -131,7 +131,7 @@ public class ItemAcetyleneTorch extends CompatItem implements IFillableItem {
         list.add(gauge(stack, Fluids.OXYGEN).withStyle(ChatFormatting.AQUA));
     }
 
-    private MutableComponent gauge(ItemStack stack, FluidType type) {
+    protected MutableComponent gauge(ItemStack stack, FluidType type) {
         return Component.empty().append(type.getDisplayName()).append(": "
                 + String.format(Locale.US, "%,d", getFill(stack, type)) + " / "
                 + String.format(Locale.US, "%,d", getMaxFill(type)));

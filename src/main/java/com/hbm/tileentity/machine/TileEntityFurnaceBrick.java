@@ -36,9 +36,9 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The ordinary brick furnace, including its three accumulated ash streams. */
 public class TileEntityFurnaceBrick extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
-    private static final int[] TOP = {0};
-    private static final int[] BOTTOM = {2, 3};
-    private static final int[] SIDES = {1};
+    protected static final int[] TOP = {0};
+    protected static final int[] BOTTOM = {2, 3};
+    protected static final int[] SIDES = {1};
     public int burnTime;
     public int maxBurnTime;
     public int progress;

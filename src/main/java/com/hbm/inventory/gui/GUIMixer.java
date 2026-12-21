@@ -29,7 +29,7 @@ import java.util.List;
 public class GUIMixer extends CompatContainerScreen<ContainerMixer>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_mixer.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_mixer.png");
 
     public GUIMixer(ContainerMixer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

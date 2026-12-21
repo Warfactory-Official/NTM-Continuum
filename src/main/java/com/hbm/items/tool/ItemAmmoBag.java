@@ -32,9 +32,9 @@ public class ItemAmmoBag extends CompatItem {
     public static final int SLOTS = 8;
     public static final MenuItemBox.Layout LAYOUT = new MenuItemBox.Layout(2, 4, 53, 18, 8, 82,
             140, 176, 168, 6, 0xFFFFFF, 70, Ids.of(Constants.MOD_ID, "textures/gui/gui_ammo_bag.png"));
-    private static final int EMPTY_SLOT_ROOM = 64;
-    private static final int BAR_WIDTH = 13;
-    private final boolean infinite;
+    protected static final int EMPTY_SLOT_ROOM = 64;
+    protected static final int BAR_WIDTH = 13;
+    protected final boolean infinite;
 
     public ItemAmmoBag(Properties properties) { this(properties, false); }
     public ItemAmmoBag(Properties properties, boolean infinite) {
@@ -43,7 +43,7 @@ public class ItemAmmoBag extends CompatItem {
     }
     public boolean isInfinite() { return infinite; }
 
-    private static Set<Item> bagAmmo;
+    protected static Set<Item> bagAmmo;
 
     /** 1.7: the bag holds only {@code ammo_standard} and {@code ammo_secret}, one item each per type here. */
     public static boolean holds(ItemStack stack) {
@@ -88,7 +88,7 @@ public class ItemAmmoBag extends CompatItem {
         return Mth.hsvToRgb(fill(stack) / 3.0F, 1.0F, 1.0F);
     }
 
-    private static float fill(ItemStack bag) {
+    protected static float fill(ItemStack bag) {
         InventoryAmmoBag contents = contents(bag);
         int room = 0;
         int rounds = 0;

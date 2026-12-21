@@ -23,11 +23,11 @@ import java.util.function.Supplier;
  */
 public class BlockDepthOre extends BlockDepth {
 
-    private final int base;
-    private final int spread;
-    private final int cap;
-    private final boolean fortune;
-    private final Supplier<ItemStack> drop;
+    protected final int base;
+    protected final int spread;
+    protected final int cap;
+    protected final boolean fortune;
+    protected final Supplier<ItemStack> drop;
 
     /**
      * @param base   the guaranteed count

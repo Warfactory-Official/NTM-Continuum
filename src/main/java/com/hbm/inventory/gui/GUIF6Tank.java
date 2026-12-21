@@ -19,8 +19,8 @@ import java.util.Optional;
  */
 public class GUIF6Tank extends CompatContainerScreen<ContainerMachineF6Tank> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/uf6tank.png");
-    private static final Identifier PUF6_TEXTURE = Ids.of("hbm", "textures/gui/puf6tank.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/uf6tank.png");
+    protected static final Identifier PUF6_TEXTURE = Ids.of("hbm", "textures/gui/puf6tank.png");
 
     public GUIF6Tank(ContainerMachineF6Tank menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -58,7 +58,7 @@ public class GUIF6Tank extends CompatContainerScreen<ContainerMachineF6Tank> {
         }
     }
 
-    private TileEntityMachineF6Tank menuTank() {
+    protected TileEntityMachineF6Tank menuTank() {
         return this.menu.getTank();
     }
 }

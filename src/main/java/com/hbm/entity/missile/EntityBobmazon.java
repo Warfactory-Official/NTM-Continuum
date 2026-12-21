@@ -33,7 +33,7 @@ public class EntityBobmazon extends CompatEntity implements StoredItems {
 
     // 1.7 dataWatcher id 16 (int, default 0): impact effects only fire while != 1. Never written anywhere in
     // 1.7 - the gate is kept verbatim rather than second-guessed away.
-    private static final EntityDataAccessor<Integer> STATUS =
+    protected static final EntityDataAccessor<Integer> STATUS =
             SynchedEntityData.defineId(EntityBobmazon.class, EntityDataSerializers.INT);
 
     // 1.7 null until a spawner assigns it; EMPTY is the sentinel here (1.7 NPE'd on saving a payload-less drone).

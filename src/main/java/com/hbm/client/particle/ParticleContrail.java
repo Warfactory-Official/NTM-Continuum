@@ -21,7 +21,7 @@ public class ParticleContrail extends CompatParticle {
     public static final int SUBQUADS = 6;
 
     // 1.7: getEntityId() seeded; static sequence.
-    private static int seedSeq;
+    protected static int seedSeq;
 
     /**
      * Frame-invariant in 1.7 - renderParticle re-seeds from the id every frame, yielding this same stream.
@@ -31,9 +31,9 @@ public class ParticleContrail extends CompatParticle {
     public final double[] gaussY = new double[SUBQUADS];
     public final double[] gaussZ = new double[SUBQUADS];
 
-    private final float scale;
-    private final float red, green, blue;
-    private float fade = 1F;
+    protected final float scale;
+    protected final float red, green, blue;
+    protected float fade = 1F;
 
     public ParticleContrail(ClientLevel level, double x, double y, double z, float r, float g, float b, float scale) {
         super(level, x, y, z, Particles.sprite(CONTRAIL));

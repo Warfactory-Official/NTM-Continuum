@@ -20,9 +20,9 @@ public class RefineryRenderer extends GemBER<TileEntityMachineRefinery, Refinery
         public boolean exploded;
     }
 
-    private final WavefrontObj intact = WavefrontObj.load(Ids.of("hbm", "models/machines/refinery.obj"));
-    private final WavefrontObj torn = WavefrontObj.load(Ids.of("hbm", "models/machines/refinery_exploded.obj"));
-    private final Surface skin = Surface.cutoutNoCull(Ids.of("hbm", "textures/models/machines/refinery.png").toString());
+    protected final WavefrontObj intact = WavefrontObj.load(Ids.of("hbm", "models/machines/refinery.obj"));
+    protected final WavefrontObj torn = WavefrontObj.load(Ids.of("hbm", "models/machines/refinery_exploded.obj"));
+    protected final Surface skin = Surface.cutoutNoCull(Ids.of("hbm", "textures/models/machines/refinery.png").toString());
 
     @Override
     protected void setup(Gem.Model<State> declaration) {

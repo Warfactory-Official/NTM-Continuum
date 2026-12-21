@@ -7,10 +7,10 @@ import java.util.Set;
 /** 1.7 {@code Bookmarks}: an insertion-ordered set that drops its eldest entry past its capacity. */
 public class Bookmarks<T> {
 
-    private static final Object AWAWA = new Object();
+    protected static final Object AWAWA = new Object();
 
-    private int capacity;
-    private final LinkedHashMap<T, Object> map;
+    protected int capacity;
+    protected final LinkedHashMap<T, Object> map;
 
     public Bookmarks() {
         this.map = new LinkedHashMap<>();

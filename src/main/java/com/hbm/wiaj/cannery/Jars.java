@@ -21,8 +21,8 @@ public class Jars {
     public static HashMap<Item, CanneryBase> canneries = new HashMap<>();
 
     /** Presentations addons registered, by item id, applied after HBM's on every (re)build. */
-    private static final Map<String, CanneryBase> ADDED = new LinkedHashMap<>();
-    private static boolean built;
+    protected static final Map<String, CanneryBase> ADDED = new LinkedHashMap<>();
+    protected static boolean built;
 
     /**
      * Gives the item {@code itemId} a presentation (an addon's machine, or a replacement for one of HBM's). Client
@@ -51,7 +51,7 @@ public class Jars {
         ADDED.forEach(Jars::put);
     }
 
-    private static void put(String id, CanneryBase cannery) {
+    protected static void put(String id, CanneryBase cannery) {
         Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(id));
         if (item != null && item != Items.AIR) canneries.put(item, cannery);
     }

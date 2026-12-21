@@ -35,10 +35,10 @@ public class EntityChopperMine extends CompatEntity {
      * growing max from min. Away from the origin a mine therefore only detonates on its 100-tick timer or on
      * touching a non-air block, never by flying into a player.
      */
-    private static final AABB STALE_BOX = new AABB(-0.3D, 0D, -0.3D, 11.7D, 12D, 11.7D);
+    protected static final AABB STALE_BOX = new AABB(-0.3D, 0D, -0.3D, 11.7D, 12D, 11.7D);
 
     public int timer = 0;
-    private AudioWrapper loop;
+    protected AudioWrapper loop;
     // 1.7: plain field - neither synced nor persisted
     public Entity shooter;
 
@@ -144,7 +144,7 @@ public class EntityChopperMine extends CompatEntity {
     }
 
     // 1.7: world.createExplosion(shooter, x, y, z, 5F, false) - isSmoking=false, no block destruction
-    private void detonate() {
+    protected void detonate() {
         level().explode(this.shooter, null, null, getX(), getY(), getZ(), 5F, false,
                 Level.ExplosionInteraction.NONE);
         this.discard();

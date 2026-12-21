@@ -199,14 +199,14 @@ public class ParseMSES1 implements IParse {
         return EnumStatementReturn.UNRECOGNIZED_COMMAND;
     }
 
-    private EnumStatementReturn jump(ParseContext ctx, String key) {
+    protected EnumStatementReturn jump(ParseContext ctx, String key) {
         String jmpKey = substitute(ctx, key, false);
         if (!ctx.jmp.containsKey(jmpKey)) return EnumStatementReturn.NO_DESTINATION;
         ctx.current = ctx.jmp.get(jmpKey);
         return EnumStatementReturn.OK;
     }
 
-    private static EnumStatementReturn calculate(ParseContext ctx, String statement, boolean round) {
+    protected static EnumStatementReturn calculate(ParseContext ctx, String statement, boolean round) {
         try {
             double result = Calculator.evaluateExpression(statement);
             ctx.writeBuffer(round ? "" + (int) Math.round(result) : "" + result);

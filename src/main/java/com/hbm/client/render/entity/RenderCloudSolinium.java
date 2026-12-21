@@ -14,24 +14,24 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
  */
 public class RenderCloudSolinium extends CompatEntityRenderer<EntityCloudSolinium, RenderCloudSolinium.State> {
 
-    private static final int COLOR = 0x27FFDA; // 1.7 RenderCloudSolinium
-    private static final int CORE = CloudRenderTypes.rgb(fr(COLOR), fg(COLOR), fb(COLOR));
-    private static final int SHELL = CloudRenderTypes.argb(0.125F, fr(COLOR), fg(COLOR), fb(COLOR));
+    protected static final int COLOR = 0x27FFDA; // 1.7 RenderCloudSolinium
+    protected static final int CORE = CloudRenderTypes.rgb(fr(COLOR), fg(COLOR), fb(COLOR));
+    protected static final int SHELL = CloudRenderTypes.argb(0.125F, fr(COLOR), fg(COLOR), fb(COLOR));
 
     public RenderCloudSolinium(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0F;
     }
 
-    private static float fr(int color) {
+    protected static float fr(int color) {
         return (color >> 16 & 0xFF) / 255F;
     }
 
-    private static float fg(int color) {
+    protected static float fg(int color) {
         return (color >> 8 & 0xFF) / 255F;
     }
 
-    private static float fb(int color) {
+    protected static float fb(int color) {
         return (color & 0xFF) / 255F;
     }
 

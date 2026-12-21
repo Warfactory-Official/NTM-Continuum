@@ -32,7 +32,7 @@ public class BlockSellafield extends CompatBlock {
         this.level = level;
     }
 
-    private void irradiate(Level world, Entity entity) {
+    protected void irradiate(Level world, Entity entity) {
         if (!world.isClientSide() && entity instanceof LivingEntity living) {
             Effects.addRegistered(living, ModEffects.RADIATION.get(), 30 * 20, level < 5 ? level : level * 2);
         }

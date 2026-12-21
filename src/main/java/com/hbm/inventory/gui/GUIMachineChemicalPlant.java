@@ -31,10 +31,10 @@ import java.util.Optional;
  */
 public class GUIMachineChemicalPlant extends CompatContainerScreen<ContainerMachineChemicalPlant> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_chemplant.png");
-    private static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_chemplant.png");
+    protected static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
     // Tank bars: 16 wide × 34 tall, top at y=18 (so bottom at y=52).
-    private static final int TANK_TOP = 18, TANK_W = 16, TANK_H = 34;
+    protected static final int TANK_TOP = 18, TANK_W = 16, TANK_H = 34;
 
     public GUIMachineChemicalPlant(ContainerMachineChemicalPlant menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 256);
@@ -88,11 +88,11 @@ public class GUIMachineChemicalPlant extends CompatContainerScreen<ContainerMach
     }
 
     /** 1.7 {@code renderTank(guiLeft + barX, guiTop + 52, z, 16, 34)}: the tinted fluid column, bottom-anchored. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX) {
         Production2Gui.drawTank(graphics, tank, this.leftPos + barX, this.topPos + TANK_TOP + TANK_H, TANK_W, TANK_H);
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int u) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int u) {
         GuiDraw.blit(graphics, TEXTURE, this.leftPos + x, this.topPos + 121, (float) u, 0.0F, 3, 6, 256, 256);
     }
 
@@ -126,7 +126,7 @@ public class GUIMachineChemicalPlant extends CompatContainerScreen<ContainerMach
         return this.menu.getChemplant();
     }
 
-    private void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
+    protected void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, this.font, GuiUtil.tankTooltip(tank), Optional.empty(), mouseX, mouseY);
     }
 
@@ -149,7 +149,7 @@ public class GUIMachineChemicalPlant extends CompatContainerScreen<ContainerMach
     }
 
     /** The 1.7 GUI hit test ({@code checkClick}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
+    protected boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
         int mx = mouseX - this.leftPos, my = mouseY - this.topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

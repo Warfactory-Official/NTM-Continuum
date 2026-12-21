@@ -70,7 +70,7 @@ public class MachineFluidTank extends BlockMultiblockMachine implements IFluidCo
      * the four inner-corner proxy cells {@code (±1, 0, ±1)} (= each {@code getConPos} entry's
      * {@code pos − dir}); on any facing only the long-side faces of those cells can meet a duct.
      */
-    private static boolean isPort(BlockPos c, int x, int y, int z, ForgeDirection dir) {
+    protected static boolean isPort(BlockPos c, int x, int y, int z, ForgeDirection dir) {
         int dx = x - c.getX(), dy = y - c.getY(), dz = z - c.getZ();
         if (dy != 0) return false;
         return switch (dir) {

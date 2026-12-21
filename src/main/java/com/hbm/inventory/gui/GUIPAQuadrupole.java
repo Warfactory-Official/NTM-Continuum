@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /** Quadrupole panel: three lamps for power, coolant and coil, the three things a focus pass needs. */
 public class GUIPAQuadrupole extends GUIPABase<ContainerPAQuadrupole> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/particleaccelerator/gui_quadrupole.png");
 
     public GUIPAQuadrupole(ContainerPAQuadrupole menu, Inventory playerInventory, Component title) {

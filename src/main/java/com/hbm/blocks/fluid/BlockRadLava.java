@@ -41,7 +41,7 @@ public class BlockRadLava extends BlockVolcanicLava {
         }
     }
 
-    private static BlockState shaded(Block block, int shade) {
+    protected static BlockState shaded(Block block, int shade) {
         BlockState state = block.defaultBlockState();
         return state.hasProperty(BlockSellafieldSlaked.SHADE)
                 ? state.setValue(BlockSellafieldSlaked.SHADE, shade) : state;

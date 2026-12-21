@@ -31,20 +31,20 @@ import java.util.function.Predicate;
  */
 public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoStorageAccess> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_access.png");
-    private static final int PANEL_X = 34;
-    private static final int SCROLL_BAR_X = 154;
-    private static final int SCROLL_TRAVEL = 106 - 15; // bar height minus the scroll knob's height
-    private static final int DRAG_TRAVEL = 92; // 106 scroll bar size, -7 pixels on top and bottom
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_access.png");
+    protected static final int PANEL_X = 34;
+    protected static final int SCROLL_BAR_X = 154;
+    protected static final int SCROLL_TRAVEL = 106 - 15; // bar height minus the scroll knob's height
+    protected static final int DRAG_TRAVEL = 92; // 106 scroll bar size, -7 pixels on top and bottom
 
     // 1.7 keeps all three across openings
-    private static int sorting = 0;
-    private static boolean startFocussed = false;
-    private static boolean detailedSearch = false;
+    protected static int sorting = 0;
+    protected static boolean startFocussed = false;
+    protected static boolean detailedSearch = false;
 
-    private EditBox search;
-    private int scrollBounds = 1;
-    private boolean draggingScroll;
+    protected EditBox search;
+    protected int scrollBounds = 1;
+    protected boolean draggingScroll;
 
     public GUIPneumoStorageAccess(ContainerPneumoStorageAccess menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176 + PANEL_X, 251);
@@ -74,7 +74,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         menu.setFilter(searchFilter(text));
     }
 
-    private Predicate<ItemStack> searchFilter(String term) {
+    protected Predicate<ItemStack> searchFilter(String term) {
         if (term.isEmpty()) return stack -> true;
         String needle = term.toLowerCase(Locale.US);
 
@@ -88,7 +88,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         };
     }
 
-    private static Comparator<ContainerPneumoStorageAccess.Entry> sorterFor(int index) {
+    protected static Comparator<ContainerPneumoStorageAccess.Entry> sorterFor(int index) {
         return switch (index) {
             case 1 -> ContainerPneumoStorageAccess.SORT_BY_ID;
             case 2 -> ContainerPneumoStorageAccess.SORT_BY_LOCALIZED;
@@ -97,7 +97,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         };
     }
 
-    private static String onOff(boolean on) {
+    protected static String onOff(boolean on) {
         return on ? ChatFormatting.GREEN + "ON" : ChatFormatting.RED + "OFF";
     }
 
@@ -131,7 +131,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
     }
 
     /** The totals ride over the stacks at half scale in each slot's corner; 26.1 draws the label hook before the slots. */
-    private void extractTotals(GuiGraphicsExtractor graphics) {
+    protected void extractTotals(GuiGraphicsExtractor graphics) {
         GuiDraw.pushMatrix(graphics);
         GuiDraw.aboveSlots(graphics);
         GuiDraw.scale(graphics, 0.5F, 0.5F);
@@ -156,12 +156,12 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         drawCustomInfoStat(graphics, mouseX, mouseY, 7, 97, 18, 18, "Include tooltips in search: " + onOff(detailedSearch));
     }
 
-    private int scrollKnobY() {
+    protected int scrollKnobY() {
         double progress = (double) menu.listingStart() / scrollBounds;
         return 17 + (int) (Math.min(1.0D, progress) * SCROLL_TRAVEL);
     }
 
-    private void setScroll(int scroll) {
+    protected void setScroll(int scroll) {
         int clamped = Mth.clamp(scroll, 0, scrollBounds);
         if (clamped != menu.listingStart()) menu.setListingStart(clamped);
     }
@@ -203,7 +203,7 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
     }
 
     /** 1.7 {@code ContainerPneumoStorageAccess.slotClick}'s client arm: predict the cursor, then tell the server. */
-    private void gridClick(SlotPneumo pneumo, boolean rightClick, boolean shift) {
+    protected void gridClick(SlotPneumo pneumo, boolean rightClick, boolean shift) {
         int entry = pneumo.entryId;
 
         // 1.7 sends only a shift-left click; a shift-right click on the grid does nothing
@@ -233,12 +233,12 @@ public class GUIPneumoStorageAccess extends PneumaticScreenBase<ContainerPneumoS
         send(rightClick ? ClickOp.RIGHT_CLICK : ClickOp.LEFT_CLICK, entry);
     }
 
-    private void send(ClickOp op, int entryId) {
+    protected void send(ClickOp op, int entryId) {
         GolemNetwork.sendToServer(PneumoAccessInputPayload.CODEC,
                 new PneumoAccessInputPayload(menu.containerId, op.ordinal(), entryId));
     }
 
-    private void sort(int index) {
+    protected void sort(int index) {
         GuiUtil.playClickSound();
         sorting = index;
         menu.setSorter(sorterFor(index));

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 RenderSoyuz: the launch vehicle standing on its engines, skinned by the variant, with a flare under each nozzle. */
 public class RenderSoyuz extends CompatEntityRenderer<EntityRocketSoyuz, RenderSoyuz.State> {
 
-    private static final double[][] NOZZLES = {{0, 0}, {2.5, 0}, {-2.5, 0}, {0, 2.5}, {0, -2.5}};
+    protected static final double[][] NOZZLES = {{0, 0}, {2.5, 0}, {-2.5, 0}, {0, 2.5}, {0, -2.5}};
 
     public RenderSoyuz(EntityRendererProvider.Context context) {
         super(context);

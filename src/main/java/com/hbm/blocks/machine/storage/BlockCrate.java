@@ -36,7 +36,7 @@ public class BlockCrate extends CarriedBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final CrateType crateType;
+    protected final CrateType crateType;
 
     public BlockCrate(Properties properties, CrateType crateType) {
         super(properties);

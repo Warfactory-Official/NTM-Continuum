@@ -119,7 +119,7 @@ public class ArmorFSBPowered extends ArmorFSB implements IBatteryItem {
         if (netDrain != 0) dischargeBattery(stack, netDrain);
     }
 
-    private static ItemSelfcharger heldSelfcharger(Player player) {
+    protected static ItemSelfcharger heldSelfcharger(Player player) {
         ItemStack main = player.getMainHandItem();
         if (main.getItem() instanceof ItemSelfcharger battery) return battery;
         ItemStack off = player.getOffhandItem();

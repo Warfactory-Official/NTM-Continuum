@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Brick furnace screen, preserving the old 176x166 layout. */
 public class GUIFurnaceBrick extends CompatContainerScreen<ContainerFurnaceBrick> {
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_brick.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_brick.png");
 
     public GUIFurnaceBrick(ContainerFurnaceBrick menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 166);

@@ -46,7 +46,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TileEntityMachineRockMill extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, ModuleMachineBase.Holder {
 
-    private static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7};
+    protected static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7};
     public static final float ACCELERATION = 0.1F;
     public static final float MAX_SPEED = 15F;
 
@@ -63,7 +63,7 @@ public class TileEntityMachineRockMill extends TileEntityMachineBase
     public boolean frame = false;
 
     public final ModuleMachineRockMill rockMillModule;
-    private PortDef[] cachedPorts;
+    protected PortDef[] cachedPorts;
 
     public TileEntityMachineRockMill(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_ROCKMILL.get(), pos, state, 8);

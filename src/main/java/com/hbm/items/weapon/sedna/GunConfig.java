@@ -56,7 +56,7 @@ public class GunConfig {
     public static final String O_RESISTANCEHANDLER = "O_RESISTANCEHANDLER";
 
     /** Mutable client smoke ribbons, isolated by owning hand while retaining config-local history. */
-    private final List<List<ItemGunBaseNT.SmokeNode>> smokeNodesByHand = List.of(
+    protected final List<List<ItemGunBaseNT.SmokeNode>> smokeNodesByHand = List.of(
             new ArrayList<>(), new ArrayList<>());
 
     public List<ItemGunBaseNT.SmokeNode> getSmokeNodes(InteractionHand hand) {

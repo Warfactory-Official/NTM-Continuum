@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /** The 5.56 mm gatling: the Chekhov in a smaller calibre, firing at less than half the rate. */
 public class TileEntityTurretFriendly extends TileEntityTurretChekhov {
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
     public TileEntityTurretFriendly(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_FRIENDLY.get(), pos, state);
@@ -47,7 +47,7 @@ public class TileEntityTurretFriendly extends TileEntityTurretChekhov {
     @Override
     public float getBaseDamage() { return XFactoryTurret.TURRET_FRIENDLY_DAMAGE.get(); }
 
-    private static final CasingEjector EJECTOR = new CasingEjector().setMotion(-0.3, 0.6, 0).setAngleRange(0.02F, 0.05F);
+    protected static final CasingEjector EJECTOR = new CasingEjector().setMotion(-0.3, 0.6, 0).setAngleRange(0.02F, 0.05F);
 
     @Override
     protected CasingEjector getEjector() {

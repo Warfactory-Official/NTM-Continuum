@@ -83,7 +83,7 @@ public class MachineCyclotron extends BlockMultiblockMachine
     @Override public int getOffset() { return 2; }
 
     /** Carries the queried footprint cell into the old proxy-relative sided-inventory contract. */
-    private static final class SidedContainer implements WorldlyContainer {
+    protected static final class SidedContainer implements WorldlyContainer {
         private final TileEntityMachineCyclotron machine;
         private final int[] slots;
 

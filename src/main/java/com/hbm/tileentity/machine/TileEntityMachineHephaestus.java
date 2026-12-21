@@ -45,13 +45,13 @@ public class TileEntityMachineHephaestus extends TileEntityLoadedBase implements
     public float rot;
     public float prevRot;
 
-    private final int[] heat = new int[10];
-    private long fissureScanTime;
+    protected final int[] heat = new int[10];
+    protected long fissureScanTime;
 
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
-    private static @Nullable Block oreVolcano;
-    private static boolean oreVolcanoLooked;
+    protected static @Nullable Block oreVolcano;
+    protected static boolean oreVolcanoLooked;
 
     public TileEntityMachineHephaestus(BlockPos pos, BlockState state) {
         super(ModPowerGenBlockEntities.HEPHAESTUS.get(), pos, state);
@@ -177,7 +177,7 @@ public class TileEntityMachineHephaestus extends TileEntityLoadedBase implements
         return 0;
     }
 
-    private static @Nullable Block oreVolcano() {
+    protected static @Nullable Block oreVolcano() {
         if (!oreVolcanoLooked) {
             oreVolcanoLooked = true;
             oreVolcano = BuiltInRegistries.BLOCK.getOptional(Library.id("ore_volcano")).orElse(null);

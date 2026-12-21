@@ -15,9 +15,9 @@ public class WeaponModCaliber extends WeaponModBase {
     protected static final MagazineSingleReload DUMMY_SINGLE = new MagazineSingleReload(0, 0);
     protected static final MagazineFullReload DUMMY_FULL = new MagazineFullReload(0, 0);
     protected static final MagazineBelt DUMMY_BELT = new MagazineBelt();
-    private final List<BulletConfig> configs = new ArrayList<>();
-    private final int count;
-    private final float baseDamage;
+    protected final List<BulletConfig> configs = new ArrayList<>();
+    protected final int count;
+    protected final float baseDamage;
 
     public WeaponModCaliber(int id, int count, float baseDamage, BulletConfig... configs) {
         super(id, "CALIBER");

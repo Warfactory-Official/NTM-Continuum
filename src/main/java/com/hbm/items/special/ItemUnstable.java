@@ -27,8 +27,8 @@ public class ItemUnstable extends CompatItem {
 
     public static final GolemComponent<Integer> TIMER = GolemComponent.integer("hbm", "unstable_timer");
 
-    private final int radius;
-    private final int timer;
+    protected final int radius;
+    protected final int timer;
 
     public ItemUnstable(Properties properties, int radius, int timer) {
         super(properties);
@@ -60,11 +60,11 @@ public class ItemUnstable extends CompatItem {
         }
     }
 
-    private static void setTimer(ItemStack stack, int time) {
+    protected static void setTimer(ItemStack stack, int time) {
         TIMER.set(stack, time);
     }
 
-    private static int getTimer(ItemStack stack) {
+    protected static int getTimer(ItemStack stack) {
         return TIMER.getOr(stack, 0);
     }
 }

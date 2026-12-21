@@ -49,12 +49,12 @@ public class ItemBombCaller extends CompatItem {
         }
     }
 
-    private static final double RANGE = 500D;
+    protected static final double RANGE = 500D;
 
     /** The {@link BomberPayload} this designator calls. */
     public final String payload;
-    private final String label;
-    private final boolean foil;
+    protected final String label;
+    protected final boolean foil;
 
     public ItemBombCaller(Properties properties, Type type) {
         // 1.7 hasEffect: the atomic and later designators glint
@@ -75,7 +75,7 @@ public class ItemBombCaller extends CompatItem {
         this.message = message;
     }
 
-    private final String message;
+    protected final String message;
 
     @Override
     protected void appendCompatHoverText(ItemStack stack, CompatTooltipContext context, List<Component> tooltip,

@@ -122,7 +122,7 @@ public class MachineAutosaw extends CompatBlock
     }
 
 
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn();
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn();
 
     @Override
     public MachineCaps caps() { return CAPS; }

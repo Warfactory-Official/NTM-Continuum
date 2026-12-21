@@ -20,8 +20,8 @@ public class ContainerMachineCoker extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 2;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineCoker te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineCoker te;
 
     public ContainerMachineCoker(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -40,19 +40,19 @@ public class ContainerMachineCoker extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInv, i, 8 + i * 18, 180));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineCoker.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineCoker resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCoker resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCoker t ? t : null;
     }

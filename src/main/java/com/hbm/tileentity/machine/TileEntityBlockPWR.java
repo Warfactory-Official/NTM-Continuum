@@ -57,14 +57,14 @@ public class TileEntityBlockPWR extends TileEntityLoadedBase
         setChanged();
     }
 
-    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
+    protected static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
     public @Nullable Block block;
     public int coreX;
     public int coreY;
     public int coreZ;
 
-    private @Nullable TileEntityPWRController cachedCore;
+    protected @Nullable TileEntityPWRController cachedCore;
 
     public TileEntityBlockPWR(BlockPos pos, BlockState state) {
         super(ModPwrBlockEntities.PWR_BLOCK.get(), pos, state);
@@ -102,7 +102,7 @@ public class TileEntityBlockPWR extends TileEntityLoadedBase
     }
 
     /** The controller this port answers for: only while it is assembled with this port among its own. */
-    private @Nullable TileEntityPWRController portCore() {
+    protected @Nullable TileEntityPWRController portCore() {
         if (!isPort() || block == null) return null;
         TileEntityPWRController core = getCore();
         return core != null && core.assembled && PortDef.covers(core.ports, worldPosition) ? core : null;

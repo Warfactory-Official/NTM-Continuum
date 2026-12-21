@@ -15,8 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class TomSaveData extends CompatSavedData<TomSaveData> {
 
-    private static final String ID = Constants.MOD_ID + ":impact_data";
-    private static final Codec<TomSaveData> CODEC = makeCodec();
+    protected static final String ID = Constants.MOD_ID + ":impact_data";
+    protected static final Codec<TomSaveData> CODEC = makeCodec();
 
     public float dust;
     public float fire;
@@ -25,13 +25,13 @@ public class TomSaveData extends CompatSavedData<TomSaveData> {
     public TomSaveData() {
     }
 
-    private TomSaveData(float dust, float fire, boolean impact) {
+    protected TomSaveData(float dust, float fire, boolean impact) {
         this.dust = dust;
         this.fire = fire;
         this.impact = impact;
     }
 
-    private static final Map<ResourceKey<Level>, TomSaveData> PUBLISHED = new ConcurrentHashMap<>();
+    protected static final Map<ResourceKey<Level>, TomSaveData> PUBLISHED = new ConcurrentHashMap<>();
 
     public static TomSaveData get(ServerLevel level) {
         TomSaveData data = CompatSavedData.get(level, ID, TomSaveData::new, CODEC);
@@ -79,7 +79,7 @@ public class TomSaveData extends CompatSavedData<TomSaveData> {
         return CODEC;
     }
 
-    private static Codec<TomSaveData> makeCodec() {
+    protected static Codec<TomSaveData> makeCodec() {
         return RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("dust", 0F).forGetter(d -> d.dust),
                 Codec.FLOAT.optionalFieldOf("fire", 0F).forGetter(d -> d.fire),

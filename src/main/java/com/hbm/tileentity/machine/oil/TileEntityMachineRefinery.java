@@ -85,11 +85,11 @@ public class TileEntityMachineRefinery extends TileEntityMachineBase
     public long power = 0;
     public int sulfur = 0;
     public boolean isOn;
-    private AudioWrapper audio;
-    private int audioTime;
+    protected AudioWrapper audio;
+    protected int audioTime;
     public FluidTankNTM[] tanks;
 
-    private static final int[] IO_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    protected static final int[] IO_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 
     public TileEntityMachineRefinery(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_REFINERY.get(), pos, state, 13);
@@ -144,7 +144,7 @@ public class TileEntityMachineRefinery extends TileEntityMachineBase
      * everything in the 4x8x4 box is set alight, gas flames rise from the tower, and 1.7's
      * {@code SOOT_PER_SECOND * 70} soot goes up once a second.
      */
-    private void burn(Level level, BlockPos pos) {
+    protected void burn(Level level, BlockPos pos) {
         boolean hasFuel = false;
         for (int i = 0; i < 5; i++) {
             if (tanks[i].getFill() > 0) {
@@ -203,7 +203,7 @@ public class TileEntityMachineRefinery extends TileEntityMachineBase
         return this.hasExploded;
     }
 
-    private final List<RecipesCommon.AStack> repair = new ArrayList<>();
+    protected final List<RecipesCommon.AStack> repair = new ArrayList<>();
 
     /** 1.7 {@code getRepairMaterials}: eight steel plates and four duct tape. */
     public List<RecipesCommon.AStack> getRepairMaterials() {
@@ -257,7 +257,7 @@ public class TileEntityMachineRefinery extends TileEntityMachineBase
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.refinery(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private void refine() {
+    protected void refine() {
         RefineryRecipes.RefineryRecipe recipe = RefineryRecipes.getRefinery(tanks[0].getTankType());
         if (recipe == null) {
             for (int i = 1; i < 5; i++) tanks[i].setTankType(Fluids.NONE);

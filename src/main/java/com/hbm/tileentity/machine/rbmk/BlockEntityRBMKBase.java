@@ -72,12 +72,12 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
     public static final int maxWater = 16000, maxSteam = 16000;
     /** The columns of the meltdown in progress, filled for its duration. */
     public static final Set<BlockEntityRBMKBase> columns = Collections.newSetFromMap(new IdentityHashMap<>());
-    private static final Direction[] NEIGHBORS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+    protected static final Direction[] NEIGHBORS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     public static boolean explodeOnBroken = true;
     protected final BlockEntityRBMKBase[] neighborCache = new BlockEntityRBMKBase[4];
     public double heat = 20D;
     public int reasimWater, reasimSteam, craneIndicator;
-    private boolean topExtraChecked;
+    protected boolean topExtraChecked;
 
     protected BlockEntityRBMKBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) { super(type, pos, state, slots); }
     @Override public String getDefaultName() { return "container.rbmk"; }
@@ -99,7 +99,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
     }
 
     /** Repair a top segment missed while its chunk was unavailable during column placement. */
-    private void ensureTopExtra() {
+    protected void ensureTopExtra() {
         if (topExtraChecked) return;
 
         BlockPos top = worldPosition.above(RBMKDials.getColumnHeight(level));
@@ -112,7 +112,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         level.setBlock(top, state.setValue(RBMKBase.PART, RBMKBase.Part.TOP), 3);
     }
 
-    private void boilWater() {
+    protected void boilWater() {
         if (heat < 100D) return;
         double consumption = RBMKDials.getBoilerHeatConsumption(level);
         int processed = (int) Math.floor(Math.min((heat - 100D) / consumption,
@@ -120,7 +120,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         if (processed > 0) { reasimWater -= processed; reasimSteam += processed; heat -= processed * consumption; }
     }
 
-    private void moveHeat() {
+    protected void moveHeat() {
         boolean reasim = RBMKDials.getReasimBoilers(level);
         double totalHeat = heat; int totalWater = reasimWater, totalSteam = reasimSteam, members = 1;
         for (int i = 0; i < 4; i++) {
@@ -245,7 +245,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         BlockEntityRBMKBase.columns.clear();
     }
     /** Ruptures the fluid components connected to the columns' actual output contacts. */
-    private void overpressure(ServerLevel server, Set<BlockEntityRBMKBase> columns) {
+    protected void overpressure(ServerLevel server, Set<BlockEntityRBMKBase> columns) {
         var graph = FluidGraph.get(server);
         var seeds = new IdentityHashMap<FluidType, Set<NodeNetwork<DuctData>>>();
         for (var column : columns) {
@@ -304,7 +304,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         }
     }
 
-    private static void collectPressure(ServerLevel server, LevelNodeGraph<DuctData> graph, long cell,
+    protected static void collectPressure(ServerLevel server, LevelNodeGraph<DuctData> graph, long cell,
             FluidType type, LongLinkedOpenHashSet cells, Set<BlockEntity> receivers) {
         var pos = BlockPos.of(cell);
         if (!pressureResident(server, pos)) return;
@@ -319,7 +319,7 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         }
     }
 
-    private static boolean pressureSubscriber(IFluidReceiverMK2 receiver, FluidType type) {
+    protected static boolean pressureSubscriber(IFluidReceiverMK2 receiver, FluidType type) {
         if (receiver instanceof IFluidStandardReceiverMK2 standard) {
             for (var tank : standard.getReceivingTanks()) {
                 if (tank.getTankType() == type && receiver.getReceiverSpeed(type, tank.getPressure()) > 0) return true;
@@ -333,10 +333,10 @@ public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implemen
         return false;
     }
 
-    private static boolean pressureResident(ServerLevel server, BlockPos pos) {
+    protected static boolean pressureResident(ServerLevel server, BlockPos pos) {
         return server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
     }
-    private void floodFill(Set<BlockEntityRBMKBase> columns) {
+    protected void floodFill(Set<BlockEntityRBMKBase> columns) {
         Queue<BlockPos> queue = new ArrayDeque<>(); Set<BlockPos> seen = new HashSet<>(); queue.add(worldPosition); seen.add(worldPosition);
         for (int safety = 50000; !queue.isEmpty() && safety-- > 0;) {
             BlockPos p = queue.remove();

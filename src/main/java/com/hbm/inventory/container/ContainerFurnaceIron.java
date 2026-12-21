@@ -19,10 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Iron furnace menu: input, two fuel slots, output, upgrade, and player inventory. */
 public class ContainerFurnaceIron extends AbstractContainerMenu {
-    private static final int MACHINE_SLOTS = 5;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFurnaceIron furnace;
+    protected static final int MACHINE_SLOTS = 5;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFurnaceIron furnace;
 
     public ContainerFurnaceIron(int id, Inventory inventory, BlockPos pos) {
         this(id, inventory, resolve(inventory, pos), ContainerLevelAccess.create(inventory.player.level(), pos));
@@ -32,7 +32,7 @@ public class ContainerFurnaceIron extends AbstractContainerMenu {
         this(id, inventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerFurnaceIron(int id, Inventory inventory, @Nullable TileEntityFurnaceIron furnace, ContainerLevelAccess access) {
+    protected ContainerFurnaceIron(int id, Inventory inventory, @Nullable TileEntityFurnaceIron furnace, ContainerLevelAccess access) {
         super(ModMenus.FURNACE_IRON.get(), id);
         this.furnace = furnace;
         this.machine = furnace != null ? furnace : new SimpleContainer(MACHINE_SLOTS);
@@ -45,13 +45,13 @@ public class ContainerFurnaceIron extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, inventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityFurnaceIron resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityFurnaceIron resolve(Inventory inventory, BlockPos pos) {
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFurnaceIron furnace ? furnace : null;
     }

@@ -58,7 +58,7 @@ public class MachineArcWelder extends BlockMultiblockMachine
     }
 
     /** A vanilla WorldlyContainer adapter that preserves the old proxy-relative hopper routing. */
-    private static final class SidedContainer implements WorldlyContainer {
+    protected static final class SidedContainer implements WorldlyContainer {
         private final TileEntityMachineArcWelder machine;
         private final int[] slots;
 

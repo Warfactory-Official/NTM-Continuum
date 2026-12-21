@@ -29,21 +29,21 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TileEntityFireworks extends CompatBlockEntity {
 
     /** Ticks between shells, 1.7's {@code delay = 30}. */
-    private static final int SHOT_DELAY = 30;
+    protected static final int SHOT_DELAY = 30;
     /** The longer pause after the last character, 1.7's {@code delay = 100}. */
-    private static final int LOOP_DELAY = 100;
+    protected static final int LOOP_DELAY = 100;
     /** Height the shell leaves from, and the height the muzzle flame is drawn at. */
-    private static final double MUZZLE_Y = 1.5D;
-    private static final double FLAME_Y = 1.125D;
+    protected static final double MUZZLE_Y = 1.5D;
+    protected static final double FLAME_Y = 1.125D;
     /** A third of a block: the lattice step 1.7 walks the launch point through. */
-    private static final double LATTICE_STEP = 0.3125D;
+    protected static final double LATTICE_STEP = 0.3125D;
 
     public int color = 0xff0000;
     public String message = "NUCLEAR TECH";
     public int charges;
 
-    private int index;
-    private int delay;
+    protected int index;
+    protected int delay;
 
     public TileEntityFireworks(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FIREWORKS.get(), pos, state);

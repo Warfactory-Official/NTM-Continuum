@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 public class BlockMud extends FluidBlock {
 
     /** Damage per contact tick, matching upstream's mud poisoning. */
-    private static final float DAMAGE = 8F;
+    protected static final float DAMAGE = 8F;
 
     public BlockMud(Properties properties) {
         super(properties, ModWorldFluids.MUD);
@@ -64,7 +64,7 @@ public class BlockMud extends FluidBlock {
         for (Direction dir : Direction.values()) erode(level, pos.relative(dir), random);
     }
 
-    private void erode(ServerLevel level, BlockPos pos, RandomSource rand) {
+    protected void erode(ServerLevel level, BlockPos pos, RandomSource rand) {
         BlockState b = level.getBlockState(pos);
         if (b.is(this) || b.isAir() || !Protection.mayAlter(level, pos, Protection.Source.NONE, Protection.Cause.FLUID)) return;
         // 1.7 stone, stonebrick (every variant), stone_brick_stairs and stone_slab (every 1.7 slab variant)
@@ -87,7 +87,7 @@ public class BlockMud extends FluidBlock {
     }
 
     /** 1.7 {@code Material.wood}: 1.20 turned it into the bass instrument on a block lava can ignite. */
-    private static boolean isWood(BlockState state) {
+    protected static boolean isWood(BlockState state) {
         return state.instrument() == NoteBlockInstrument.BASS && state.ignitedByLava();
     }
 

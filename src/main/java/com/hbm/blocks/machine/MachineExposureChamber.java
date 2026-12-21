@@ -50,11 +50,11 @@ public class MachineExposureChamber extends BlockMultiblockMachine implements IE
                 ? chamber : null;
     }
 
-    private static final int[] SPINE = {3, 0, 0, 0, -3, 8};
-    private static final int[] SHOULDER_LEFT = {0, 0, 1, -1, -3, 6};
-    private static final int[] SHOULDER_RIGHT = {0, 0, -1, 1, -3, 6};
-    private static final int[] HEAD_LEFT = {3, 0, 1, -1, 0, 1};
-    private static final int[] HEAD_RIGHT = {3, 0, -1, 1, 0, 1};
+    protected static final int[] SPINE = {3, 0, 0, 0, -3, 8};
+    protected static final int[] SHOULDER_LEFT = {0, 0, 1, -1, -3, 6};
+    protected static final int[] SHOULDER_RIGHT = {0, 0, -1, 1, -3, 6};
+    protected static final int[] HEAD_LEFT = {3, 0, 1, -1, 0, 1};
+    protected static final int[] HEAD_RIGHT = {3, 0, -1, 1, 0, 1};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {
@@ -99,7 +99,7 @@ public class MachineExposureChamber extends BlockMultiblockMachine implements IE
         visitor.passiveCell(head.relative(rot), MASK_ALL, domains);
     }
 
-    private static BlockPos head(BlockPos core, Direction facing) {
+    protected static BlockPos head(BlockPos core, Direction facing) {
         return core.relative(facing.getCounterClockWise(), 7);
     }
 

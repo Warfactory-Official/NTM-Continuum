@@ -18,11 +18,11 @@ import org.jspecify.annotations.Nullable;
 
 public class ContainerMachineBattery extends AbstractContainerMenu {
 
-    private static final int MACHINE_SLOTS = 2;
+    protected static final int MACHINE_SLOTS = 2;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineBattery battery;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineBattery battery;
 
     /** Client-side constructor, which receives the {@link BlockPos} sent by the server. */
     public ContainerMachineBattery(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -36,7 +36,7 @@ public class ContainerMachineBattery extends AbstractContainerMenu {
                 ContainerLevelAccess.create(battery.getLevel(), battery.getBlockPos()));
     }
 
-    private ContainerMachineBattery(int containerId, Inventory playerInventory, @Nullable TileEntityMachineBattery battery, ContainerLevelAccess access) {
+    protected ContainerMachineBattery(int containerId, Inventory playerInventory, @Nullable TileEntityMachineBattery battery, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_BATTERY.get(), containerId);
         this.battery = battery;
         this.machine = battery != null ? battery : new SimpleContainer(MACHINE_SLOTS);
@@ -48,7 +48,7 @@ public class ContainerMachineBattery extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityMachineBattery resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineBattery resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineBattery battery ? battery : null;
     }

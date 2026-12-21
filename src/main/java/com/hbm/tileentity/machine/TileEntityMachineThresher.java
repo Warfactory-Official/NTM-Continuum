@@ -73,23 +73,23 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
     public boolean isSuspended;
     public int delay;
 
-    private int turnProgress;
+    protected int turnProgress;
     public float syncAngle;
     public float angle;
     public float prevAngle;
 
     // 0: waiting, 1: extending, 2: retracting
-    private int state = 0;
+    protected int state = 0;
 
     public float spin;
     public float lastSpin;
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public TileEntityMachineThresher(BlockPos pos, BlockState state) {
         super(ModProductionBlockEntities.THRESHER.get(), pos, state);
     }
 
-    private static ForgeDirection facing(BlockState state) {
+    protected static ForgeDirection facing(BlockState state) {
         Direction facing = state.hasProperty(MachineThresher.FACING) ? state.getValue(MachineThresher.FACING) : Direction.NORTH;
         return ForgeDirection.getOrientation(facing);
     }
@@ -252,7 +252,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
     }
 
     /** 1.7: the diesel engine loop within 15 blocks of the player, kept alive while the arm works. */
-    private void tickAudio(Level level, BlockPos pos) {
+    protected void tickAudio(Level level, BlockPos pos) {
         // Typed as LocalPlayer on purpose (as TileEntityMachinePyroOven does): widening it to Player would make the
         // bytecode verifier load the client-only class when this class links on a dedicated server.
         LocalPlayer me = Minecraft.getInstance().player;
@@ -283,7 +283,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
         }
     }
 
-    private static double wrapDegrees(double degrees) {
+    protected static double wrapDegrees(double degrees) {
         double wrapped = degrees % 360D;
         if (wrapped >= 180D) wrapped -= 360D;
         if (wrapped < -180D) wrapped += 360D;
@@ -353,7 +353,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
     }
 
     /** The old {@code IPlantable} test: a dropped seed whose plant can stand on the soil below. */
-    private static @Nullable BlockState plantStateFromDrop(ServerLevel level, BlockPos pos, ItemStack drop) {
+    protected static @Nullable BlockState plantStateFromDrop(ServerLevel level, BlockPos pos, ItemStack drop) {
         if (!(drop.getItem() instanceof BlockItem blockItem)) return null;
         BlockState candidate = blockItem.getBlock().defaultBlockState();
         if (!(candidate.getBlock() instanceof CropBlock || candidate.getBlock() instanceof BonemealableBlock

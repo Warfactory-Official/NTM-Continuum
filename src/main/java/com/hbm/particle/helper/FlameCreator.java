@@ -18,7 +18,7 @@ public class FlameCreator {
     public static final int META_BLACK = 4;
 
     // 1.7 IParticleCreator.sendPacket radius.
-    private static final double RANGE = 50D;
+    protected static final double RANGE = 50D;
 
     public static void composeEffect(Level level, double x, double y, double z, int meta) {
         CompoundTag data = new CompoundTag();

@@ -20,15 +20,15 @@ import net.minecraft.util.Mth;
  */
 public class RenderC130 extends CompatEntityRenderer<EntityC130, RenderC130.State> {
 
-    private static final String[] PROP = {"Prop1", "Prop2", "Prop3", "Prop4"};
+    protected static final String[] PROP = {"Prop1", "Prop2", "Prop3", "Prop4"};
     // 1.7: prop hub pivots in mesh units
-    private static final double[][] PROPS = {
+    protected static final double[][] PROPS = {
             {10, 4.2, -20.5},
             {10, 4.2, -11.16},
             {10, 4.2, 11.16},
             {10, 4.2, 20.5},
     };
-    private final RenderType body = CompatRenderTypes.entityCutoutCull(ResourceManager.c130_0_tex);
+    protected final RenderType body = CompatRenderTypes.entityCutoutCull(ResourceManager.c130_0_tex);
 
     public RenderC130(EntityRendererProvider.Context context) {
         super(context);

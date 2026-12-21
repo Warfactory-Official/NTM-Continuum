@@ -21,8 +21,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerLiquefactor extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
-    private final Container machine;
-    private final @Nullable TileEntityMachineLiquefactor liquefactor;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineLiquefactor liquefactor;
 
     public ContainerLiquefactor(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -42,13 +42,13 @@ public class ContainerLiquefactor extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 180));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerLiquefactor.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineLiquefactor resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineLiquefactor resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineLiquefactor l ? l : null;
     }

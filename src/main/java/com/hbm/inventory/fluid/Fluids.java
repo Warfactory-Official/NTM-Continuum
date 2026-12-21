@@ -51,16 +51,16 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class Fluids {
 
-    private static final HashMap<Integer, FluidType> idMapping = new HashMap<>();
-    private static final HashMap<String, FluidType> nameMapping = new HashMap<>();
-    private static final HashMap<String, FluidType> registryMapping = new HashMap<>();
-    private static final List<FluidType> registerOrder = new ArrayList<>();
+    protected static final HashMap<Integer, FluidType> idMapping = new HashMap<>();
+    protected static final HashMap<String, FluidType> nameMapping = new HashMap<>();
+    protected static final HashMap<String, FluidType> registryMapping = new HashMap<>();
+    protected static final List<FluidType> registerOrder = new ArrayList<>();
     /** 1.7 {@code metaOrder}: HBM's own fluids in 1.7's display order; see {@link #getInNiceOrder()}. */
-    private static final List<FluidType> metaOrder = new ArrayList<>();
-    private static final EntryOrder<FluidType> displayOrder = new EntryOrder<>();
-    private static volatile long catalogRevision;
-    private static volatile boolean declaredResourcesResolved;
-    private static boolean initialized = false;
+    protected static final List<FluidType> metaOrder = new ArrayList<>();
+    protected static final EntryOrder<FluidType> displayOrder = new EntryOrder<>();
+    protected static volatile long catalogRevision;
+    protected static volatile boolean declaredResourcesResolved;
+    protected static boolean initialized = false;
 
     public static FluidType NONE;
     public static FluidType WATER;
@@ -594,7 +594,7 @@ public class Fluids {
     public static final FT_Delicious DELICIOUS = new FT_Delicious();
     public static final FT_Unsiphonable UNSIPHONABLE = new FT_Unsiphonable();
 
-    private static void vanillaName(FluidType fluid, String id) {
+    protected static void vanillaName(FluidType fluid, String id) {
         fluid.useVanillaName(id);
         registryMapping.put(id, fluid);
     }
@@ -668,7 +668,7 @@ public class Fluids {
         return fromNetworkId(id, Fluids::fromVanillaExact);
     }
 
-    private static FluidType fromNetworkId(int id, Function<Fluid, FluidType> resolve) {
+    protected static FluidType fromNetworkId(int id, Function<Fluid, FluidType> resolve) {
         if (id >= FOREIGN_NETWORK_BASE) {
             var vanilla = BuiltInRegistries.FLUID.byId(id - FOREIGN_NETWORK_BASE);
             return vanilla == null ? NONE : resolve.apply(vanilla);
@@ -704,7 +704,7 @@ public class Fluids {
     /** The physical resource, preserving an alias rather than its canonical processing kind. */
     public static final Codec<FluidType> EXACT_CODEC = codec(Fluids::byRegistryNameExact);
 
-    private static Codec<FluidType> codec(Function<String, FluidType> resolve) {
+    protected static Codec<FluidType> codec(Function<String, FluidType> resolve) {
         return Codec.either(Codec.STRING, Codec.INT).xmap(
                 either -> either.map(resolve, Fluids::fromOldNumericSave),
                 fluid -> Either.left(fluid.getRegistryName()));
@@ -735,7 +735,7 @@ public class Fluids {
         return readIn(in, key, Fluids::byRegistryNameExact);
     }
 
-    private static FluidType readIn(DataIn in, String key, Function<String, FluidType> resolve) {
+    protected static FluidType readIn(DataIn in, String key, Function<String, FluidType> resolve) {
         var name = in.getStringOr(key, null);
         return readSaved(name, name == null ? in.getIntOr(key, Integer.MIN_VALUE) : Integer.MIN_VALUE, resolve);
     }
@@ -749,12 +749,12 @@ public class Fluids {
         return readTag(tag, key, Fluids::byRegistryNameExact);
     }
 
-    private static FluidType readTag(CompoundTag tag, String key, Function<String, FluidType> resolve) {
+    protected static FluidType readTag(CompoundTag tag, String key, Function<String, FluidType> resolve) {
         return readSaved(Tags.getStringOr(tag, key, null),
                 Tags.hasInt(tag, key) ? Tags.getIntOr(tag, key, 0) : Integer.MIN_VALUE, resolve);
     }
 
-    private static FluidType readSaved(@Nullable String name, int oldNumeric, Function<String, FluidType> resolve) {
+    protected static FluidType readSaved(@Nullable String name, int oldNumeric, Function<String, FluidType> resolve) {
         if (name != null) return resolve.apply(name);
         return oldNumeric != Integer.MIN_VALUE ? fromOldNumericSave(oldNumeric) : NONE;
     }
@@ -775,16 +775,16 @@ public class Fluids {
         return readList(tag, key, Fluids::byRegistryNameExact);
     }
 
-    private static FluidType[] readList(CompoundTag tag, String key, Function<String, FluidType> resolve) {
+    protected static FluidType[] readList(CompoundTag tag, String key, Function<String, FluidType> resolve) {
         var list = NbtFiles.list(tag, key);
         var fluids = new FluidType[list.size()];
         for (var i = 0; i < fluids.length; i++) fluids[i] = resolve.apply(NbtFiles.stringAt(list, i));
         return fluids;
     }
 
-    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+    protected static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
 
-    private static void warnOnce(String key, String message, Object arg) {
+    protected static void warnOnce(String key, String message, Object arg) {
         if (WARNED.add(key)) Constants.LOG.warn("[HBM fluids] " + message, arg);
     }
 
@@ -865,10 +865,10 @@ public class Fluids {
     // and WATER/LAVA/NONE as vanilla's own water, lava and empty, as ntm-next does. The registry entry is only a
     // name: every HBM system keeps working in FluidType, and saves keep the FluidType registry name (unchanged).
 
-    private static final Map<FluidType, Supplier<Fluid>> VANILLA =
+    protected static final Map<FluidType, Supplier<Fluid>> VANILLA =
             new IdentityHashMap<>();
-    private static volatile Map<Fluid, FluidType> byVanilla;
-    private static boolean vanillaDeclared = false;
+    protected static volatile Map<Fluid, FluidType> byVanilla;
+    protected static boolean vanillaDeclared = false;
 
     /**
      * Declares the token fluids with Core's {@code TokenFluids}. Common bootstrap, after {@link #init()} and before
@@ -909,7 +909,7 @@ public class Fluids {
     }
 
     /** NONE, WATER and LAVA are vanilla's empty, water and lava rather than fluids of their own. */
-    private static boolean isVanillaAlias(FluidType fluid) {
+    protected static boolean isVanillaAlias(FluidType fluid) {
         return fluid == NONE || fluid == WATER || fluid == LAVA;
     }
 
@@ -919,7 +919,7 @@ public class Fluids {
      * not tinted again. Temperature is 1.7's degrees Celsius in kelvin; gases (1.7 {@code FT_Gaseous}/{@code _ART})
      * are lighter than air, viscous fluids ({@code FT_Viscous}) are slow.
      */
-    private static TokenFluids.Spec tokenSpec(FluidType fluid) {
+    protected static TokenFluids.Spec tokenSpec(FluidType fluid) {
         boolean gaseous = fluid.hasTrait(FT_Gaseous.class) || fluid.hasTrait(FT_Gaseous_ART.class);
         boolean viscous = fluid.hasTrait(FT_Viscous.class);
         return new TokenFluids.Spec(fluid.getKey(), fluid.getTranslationKey(), fluid.getFallbackName(),
@@ -987,11 +987,11 @@ public class Fluids {
         return kind != null ? kind : resource;
     }
 
-    private record Alias(Supplier<? extends Fluid> resource, Supplier<FluidType> kind) {}
-    private static final List<Alias> ALIASES = new ArrayList<>();
-    private static volatile Map<Fluid, FluidType> aliasKinds;
-    private static volatile Map<FluidType, Fluid> placedFluids;
-    private static volatile Map<FluidType, FluidType[]> equivalentCache;
+    protected record Alias(Supplier<? extends Fluid> resource, Supplier<FluidType> kind) {}
+    protected static final List<Alias> ALIASES = new ArrayList<>();
+    protected static volatile Map<Fluid, FluidType> aliasKinds;
+    protected static volatile Map<FluidType, Fluid> placedFluids;
+    protected static volatile Map<FluidType, FluidType[]> equivalentCache;
 
     /** Declares a placed fluid's processing kind without evaluating registry handles before registration. */
     public static synchronized void registerAlias(Supplier<? extends Fluid> resource, Supplier<FluidType> kind) {
@@ -1002,12 +1002,12 @@ public class Fluids {
         catalogChanged();
     }
 
-    private static Map<Fluid, FluidType> aliases() {
+    protected static Map<Fluid, FluidType> aliases() {
         var result = aliasKinds;
         return result != null ? result : resolveAliases();
     }
 
-    private static synchronized Map<Fluid, FluidType> resolveAliases() {
+    protected static synchronized Map<Fluid, FluidType> resolveAliases() {
         if (aliasKinds != null) return aliasKinds;
         var result = new IdentityHashMap<Fluid, FluidType>();
         var placed = new IdentityHashMap<FluidType, Fluid>();
@@ -1050,7 +1050,7 @@ public class Fluids {
         return equivalents.get(kindOf(kind));
     }
 
-    private static synchronized Map<FluidType, FluidType[]> rebuildEquivalents() {
+    protected static synchronized Map<FluidType, FluidType[]> rebuildEquivalents() {
         if (equivalentCache != null) return equivalentCache;
         aliases();
         if (sharingDirty) rebuildSharing();
@@ -1071,13 +1071,13 @@ public class Fluids {
         return equivalentCache;
     }
 
-    private static volatile boolean sharingDirty = true;
-    private static volatile FluidType[] sharingTypes = new FluidType[0];
+    protected static volatile boolean sharingDirty = true;
+    protected static volatile FluidType[] sharingTypes = new FluidType[0];
 
     static synchronized void sharingChanged() { sharingDirty = true; equivalentCache = null; }
 
     /** Only the declaring types are cached; holder tags are read live after every tag reload. */
-    private static synchronized void rebuildSharing() {
+    protected static synchronized void rebuildSharing() {
         if (!sharingDirty) return;
         List<FluidType> types = new ArrayList<>();
         for (var type : getInNiceOrder()) {
@@ -1092,7 +1092,7 @@ public class Fluids {
      * its vanilla id and carrying no traits unless a {@code fluid_property} file gives it some. HBM's tanks, ducts and
      * machines move it like any HBM fluid.
      */
-    private static synchronized FluidType foreign(Fluid fluid) {
+    protected static synchronized FluidType foreign(Fluid fluid) {
         FluidType known = FOREIGN.get(fluid);
         if (known != null) return known;
         var id = BuiltInRegistries.FLUID.getKey(fluid);
@@ -1109,5 +1109,5 @@ public class Fluids {
         return type;
     }
 
-    private static final Map<Fluid, FluidType> FOREIGN = new IdentityHashMap<>();
+    protected static final Map<Fluid, FluidType> FOREIGN = new IdentityHashMap<>();
 }

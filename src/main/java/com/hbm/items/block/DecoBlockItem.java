@@ -16,7 +16,7 @@ import java.util.function.Supplier;
  */
 public class DecoBlockItem extends CompatBlockItem {
 
-    private final List<Supplier<Component>> lines;
+    protected final List<Supplier<Component>> lines;
 
     public DecoBlockItem(Block block, Properties properties, List<Supplier<Component>> lines) {
         super(block, properties);

@@ -40,18 +40,18 @@ public class GUIScreenFluid extends CompatScreen {
     protected int ySize = 72;
     protected int guiLeft;
     protected int guiTop;
-    private EditBox search;
+    protected EditBox search;
 
-    private FluidType primary = Fluids.NONE;
-    private FluidType secondary = Fluids.NONE;
-    private FluidType[] searchArray = new FluidType[18];
-    private final Bookmarks<FluidType> bookmarks = new Bookmarks<>(searchArray.length);
+    protected FluidType primary = Fluids.NONE;
+    protected FluidType secondary = Fluids.NONE;
+    protected FluidType[] searchArray = new FluidType[18];
+    protected final Bookmarks<FluidType> bookmarks = new Bookmarks<>(searchArray.length);
 
     public GUIScreenFluid() {
         super(Component.empty());
     }
 
-    private static boolean holding() {
+    protected static boolean holding() {
         Minecraft mc = Minecraft.getInstance();
         return mc.player != null && mc.player.getMainHandItem().getItem() instanceof ItemFluidIDMulti;
     }
@@ -121,16 +121,16 @@ public class GUIScreenFluid extends CompatScreen {
         return false;
     }
 
-    private boolean inSlot(int k, double i, double j) {
+    protected boolean inSlot(int k, double i, double j) {
         int x = guiLeft + 7 + (k % 9) * 18, y = guiTop + 29 + (k / 9 * 18);
         return x <= i && x + 18 > i && y < j && y + 18 >= j;
     }
 
-    private FluidType[] bookmarked() {
+    protected FluidType[] bookmarked() {
         return this.bookmarks.set().toArray(new FluidType[this.searchArray.length]);
     }
 
-    private static void click() {
+    protected static void click() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
@@ -195,7 +195,7 @@ public class GUIScreenFluid extends CompatScreen {
         GolemNetwork.sendToServer(ItemControlPayload.CODEC, new ItemControlPayload(data));
     }
 
-    private void updateSearch() {
+    protected void updateSearch() {
         this.searchArray = new FluidType[this.searchArray.length];
         String searchText = this.search.getValue();
 

@@ -24,8 +24,8 @@ public class RenderTesla extends GemBER<TileEntityTesla, RenderTesla.State> {
         public int start;
     }
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/tesla.obj"));
-    private final Surface surface = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/tesla.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/tesla.obj"));
+    protected final Surface surface = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/tesla.png");
 
     @Override
     protected void setup(Gem.Model<State> declaration) {

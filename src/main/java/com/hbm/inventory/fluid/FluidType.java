@@ -51,30 +51,30 @@ public class FluidType {
      * recipe/loot data and copied settings use {@link #getRegistryName()}. Read it only through
      * {@link Fluids#legacyId}/{@link Fluids#networkId}.
      */
-    private int id;
+    protected int id;
     /** The stable namespaced id this fluid is saved under ({@code hbm:<lowercase name>}). */
-    private String registryName;
+    protected String registryName;
     /** The internal/string name (e.g. {@code "water"}). */
-    private final String stringId;
+    protected final String stringId;
     /** Approximate HEX colour of the fluid, used for pipe/GUI rendering. */
-    private int color;
+    protected int color;
     /** Unlocalized translation key. */
-    private final String unlocalized;
+    protected final String unlocalized;
     /** Title-cased id, used only when a fluid has no {@code hbmfluid.*} entry. */
-    private final String fallbackName;
+    protected final String fallbackName;
     /** GUI tint: {@link #DEFAULT_TINT} unless a fluid sets its own (1.7's custom fluids). */
-    private int guiTint;
+    protected int guiTint;
 
     /** 1.7 {@code guiTint = 0xffffff}: the GUI fluid sheets are precoloured, so a fluid without a tint of its own draws them as they are. */
     public static final int DEFAULT_TINT = 0xFFFFFF;
     /** The lowercase id, which every asset path and translation key for this fluid is built from. */
-    private final String key;
-    private final Identifier texture;
-    private final Identifier icon;
+    protected final String key;
+    protected final Identifier texture;
+    protected final Identifier icon;
     // replaced whole (never mutated in place) so a reload on one thread never tears a read on another
-    private volatile Map<Class<?>, Object> traits = Map.of();
-    private volatile List<TagKey<Fluid>> sharedTags = List.of();
-    private volatile boolean propertiesDefined;
+    protected volatile Map<Class<?>, Object> traits = Map.of();
+    protected volatile List<TagKey<Fluid>> sharedTags = List.of();
+    protected volatile boolean propertiesDefined;
 
     /** Conventional tags whose foreign fluids this type accepts as its own kind. */
     public List<TagKey<Fluid>> getSharedTags() { return metadataType().sharedTags; }
@@ -91,7 +91,7 @@ public class FluidType {
                 List.copyOf(traits.values()), sharedTags);
     }
 
-    private synchronized void defineProperties() {
+    protected synchronized void defineProperties() {
         if (propertiesDefined) return;
         var inherited = metadataType();
         if (inherited != this) {
@@ -115,7 +115,7 @@ public class FluidType {
 
     public static final int ROOM_TEMPERATURE = 20;
     /** How hot this fluid is, in °C. */
-    private int temperature = ROOM_TEMPERATURE;
+    protected int temperature = ROOM_TEMPERATURE;
 
     public int getTemperature() { return metadataType().temperature; }
 
@@ -145,7 +145,7 @@ public class FluidType {
         this.id = Fluids.registerSelf(this);
     }
 
-    private final String namespace;
+    protected final String namespace;
 
     /** The namespace this fluid is registered in ({@code hbm}, or an addon's). */
     public String getNamespace() { return this.namespace; }
@@ -179,7 +179,7 @@ public class FluidType {
      */
     public String getRegistryName() { return this.registryName; }
 
-    private boolean foreign;
+    protected boolean foreign;
 
     /** Whether this is another mod's fluid that HBM met at run time (the open model), not one registered with HBM. */
     public boolean isForeign() { return this.foreign; }
@@ -236,7 +236,7 @@ public class FluidType {
     }
 
     /** {@code HEAVY_OIL} becomes "Heavy Oil". The fallback only; see {@link #getDisplayName()}. */
-    private static String titleCase(String id) {
+    protected static String titleCase(String id) {
         StringBuilder sb = new StringBuilder();
         for (String part : id.toLowerCase(Locale.US).split("_")) {
             if (part.isEmpty()) continue;
@@ -316,7 +316,7 @@ public class FluidType {
         Fluids.catalogChanged();
     }
 
-    private volatile FluidHazard hazard = FluidHazard.NONE;
+    protected volatile FluidHazard hazard = FluidHazard.NONE;
 
     /** 1.7's {@code poison}, {@code flammability}, {@code reactivity} and {@code symbol}: the hazard diamond's values. */
     public FluidHazard getHazard() { return metadataType().hazard; }
@@ -443,25 +443,25 @@ public class FluidType {
     }
 
     /** 1.7's per-trait {@code if(shiftHeld) trait.addInfoHidden(info); trait.addInfoHidden(hidden);}. */
-    private static void hidden(List<Component> info, List<Component> hidden, boolean shiftHeld,
+    protected static void hidden(List<Component> info, List<Component> hidden, boolean shiftHeld,
             Consumer<List<Component>> adder) {
         if (shiftHeld) adder.accept(info);
         adder.accept(hidden);
     }
 
-    private static Component bracketed(String key, ChatFormatting style) {
+    protected static Component bracketed(String key, ChatFormatting style) {
         return Component.literal("[").append(Component.translatable(key)).append("]").withStyle(style);
     }
 
     /** 1.7 {@code "Provides " + RED + getShortNumber(energy) + unit + "per bucket"} in the trait's colour. */
-    private static Component provides(ChatFormatting style, long energy, String unit) {
+    protected static Component provides(ChatFormatting style, long energy, String unit) {
         return Component.translatable("hbmfluid.trait.provides").append(" ").withStyle(style)
                 .append(Component.literal(BobMathUtil.getShortNumber(energy) + unit).withStyle(ChatFormatting.RED))
                 .append(Component.translatable("hbmfluid.trait.perBucket").withStyle(style));
     }
 
     /** 1.7 {@code FuelGrade.getLocalizedName}: {@code hbmfluid.trait.fuel.<grade>}. */
-    private static String fuelGradeKey(FluidCombustion.FuelGrade grade) {
+    protected static String fuelGradeKey(FluidCombustion.FuelGrade grade) {
         return switch (grade) {
             case LOW -> "hbmfluid.trait.fuel.low";
             case MEDIUM -> "hbmfluid.trait.fuel.medium";

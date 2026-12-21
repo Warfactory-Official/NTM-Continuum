@@ -33,11 +33,11 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
     //0: closed, 1: opening/closing, 2:open
     public int state = 0;
     public long sysTime;
-    private int timer = 0;
+    protected int timer = 0;
     public boolean redstoned = false;
     /** Bumped on every open/close start; the client restarts its clock when it changes. */
-    private int toggleSerial = 0;
-    private int lastToggleSerial = 0;
+    protected int toggleSerial = 0;
+    protected int lastToggleSerial = 0;
 
     public TileEntityBlastDoor(BlockPos pos, BlockState state) {
         super(ModDoorBlockEntities.BLAST_DOOR.get(), pos, state);
@@ -128,12 +128,12 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
     }
 
     /** 1.12.2 {@code markSectionsForRebuild}: the door seals only while closed, so its column re-partitions. */
-    private void markRadiation() {
+    protected void markRadiation() {
         if (!(level instanceof ServerLevel server)) return;
         for (int i = 0; i <= 5; i++) RadiationSystemNT.markSectionForRebuild(server, worldPosition.above(i));
     }
 
-    private void playSound(SoundEvent sound, float volume, float pitch) {
+    protected void playSound(SoundEvent sound, float volume, float pitch) {
         if (level == null) return;
         level.playSound(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), sound, SoundSource.BLOCKS, volume, pitch);
     }
@@ -168,7 +168,7 @@ public class TileEntityBlastDoor extends TileEntityLockableBase {
         playSound(ModDoorSounds.REACTOR_STOP.get(), 0.5F, 1.0F);
     }
 
-    private static final BlockPos[] SIDES = { new BlockPos(1, 0, 0), new BlockPos(-1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(0, 0, -1) };
+    protected static final BlockPos[] SIDES = { new BlockPos(1, 0, 0), new BlockPos(-1, 0, 0), new BlockPos(0, 0, 1), new BlockPos(0, 0, -1) };
 
     public void openNeigh() {
         if (level == null) return;

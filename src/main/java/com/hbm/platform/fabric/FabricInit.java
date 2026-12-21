@@ -31,7 +31,7 @@ import net.minecraft.resources.ResourceKey;
  ^/
 public class FabricInit implements ModEntry {
 
-    private final com.hbm.HbmEntry common = new com.hbm.HbmEntry();
+    protected final com.hbm.HbmEntry common = new com.hbm.HbmEntry();
 
     @Override
     public void declare() {

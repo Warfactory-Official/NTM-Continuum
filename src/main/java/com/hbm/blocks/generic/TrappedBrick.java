@@ -119,7 +119,7 @@ public class TrappedBrick extends CompatBlock {
     }
 
     /** 1.7: every other plain, cracked or magmatic brick within a 7-cube turns into {@code into}, a coin flip each. */
-    private static void convert(Level level, BlockPos pos, Block into) {
+    protected static void convert(Level level, BlockPos pos, Block into) {
         for (int a = -3; a <= 3; a++) {
             for (int b = -3; b <= 3; b++) {
                 for (int c = -3; c <= 3; c++) {

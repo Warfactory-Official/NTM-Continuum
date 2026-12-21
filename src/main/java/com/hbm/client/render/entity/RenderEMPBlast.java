@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public class RenderEMPBlast extends CompatEntityRenderer<EntityEMPBlast, RenderEMPBlast.State> {
 
     // 1.7: lighting and face culling both off for the flat ring
-    private static final RenderType TYPE = CompatRenderTypes.entityTranslucentEmissive(ResourceManager.emp_ring_tex);
+    protected static final RenderType TYPE = CompatRenderTypes.entityTranslucentEmissive(ResourceManager.emp_ring_tex);
 
     public RenderEMPBlast(EntityRendererProvider.Context context) {
         super(context);

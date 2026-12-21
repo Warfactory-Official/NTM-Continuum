@@ -452,7 +452,7 @@ public class ItemToolAbility extends CompatToolItem implements IDepthRockTool, H
     // --- cycling ---
 
     /** Players whose cycle key is not bound to Use; the client reports it, and predicts it locally. */
-    private static final Set<UUID> CYCLE_REBOUND = ConcurrentHashMap.newKeySet();
+    protected static final Set<UUID> CYCLE_REBOUND = ConcurrentHashMap.newKeySet();
 
     public static void setCycleRebound(Player player, boolean rebound) {
         if (rebound) CYCLE_REBOUND.add(player.getUUID());

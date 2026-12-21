@@ -145,12 +145,12 @@ public class CanneryWillow extends CanneryBase {
     }
 
     /** {@code plant_flower} with the metadata of {@code type}; the port has one block per type. */
-    private static BlockState flower(BlockNTMFlower.Type type) {
+    protected static BlockState flower(BlockNTMFlower.Type type) {
         return ModTerrainBlocks.plant_flower(type).defaultBlockState();
     }
 
     /** {@code plant_tall} with the metadata of {@code type}, plus 8 for the top half. */
-    private static BlockState tall(BlockTallPlant.Type type, DoubleBlockHalf half) {
+    protected static BlockState tall(BlockTallPlant.Type type, DoubleBlockHalf half) {
         return ModTerrainBlocks.plant_tall(type).defaultBlockState().setValue(BlockTallPlant.HALF, half);
     }
 }

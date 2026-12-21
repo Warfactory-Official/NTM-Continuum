@@ -47,7 +47,7 @@ import com.hbm.tileentity.TilePortShapes;
 public class TileEntityMachinePrecAss extends TileEntityMachineBase implements MenuProvider,
         IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider, ModuleMachineBase.Holder {
 
-    private static final int[] IO_SLOTS = {
+    protected static final int[] IO_SLOTS = {
             4, 5, 6, 7, 8, 9, 10, 11, 12,
             13, 14, 15, 16, 17, 18, 19, 20, 21
     };
@@ -72,11 +72,11 @@ public class TileEntityMachinePrecAss extends TileEntityMachineBase implements M
     public final double[] strikers = new double[4];
     public final double[] prevStrikers = new double[4];
     public final boolean[] strikerDir = new boolean[4];
-    private int strikerIndex;
-    private int strikerDelay;
+    protected int strikerIndex;
+    protected int strikerDelay;
 
-    private static final double[] NULL_POSITION = {45, -30, 45};
-    private static final double[] WORKING_POSITION = {45, -15, -5};
+    protected static final double[] NULL_POSITION = {45, -30, 45};
+    protected static final double[] WORKING_POSITION = {45, -15, -5};
 
     public TileEntityMachinePrecAss(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_PREC_ASS.get(), pos, state, 22);
@@ -183,17 +183,17 @@ public class TileEntityMachinePrecAss extends TileEntityMachineBase implements M
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.assembler(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private boolean canArmsMove() {
+    protected boolean canArmsMove() {
         for (double striker : strikers) if (striker != 0) return false;
         return true;
     }
 
-    private boolean isInWorkingPosition(double[] arms) {
+    protected boolean isInWorkingPosition(double[] arms) {
         for (int i = 0; i < 3; i++) if (arms[i] != WORKING_POSITION[i]) return false;
         return true;
     }
 
-    private void move(double[] targetAngles) {
+    protected void move(double[] targetAngles) {
         for (int i = 0; i < armAngles.length; i++) {
             if (armAngles[i] == targetAngles[i]) continue;
             double delta = Math.abs(armAngles[i] - targetAngles[i]);

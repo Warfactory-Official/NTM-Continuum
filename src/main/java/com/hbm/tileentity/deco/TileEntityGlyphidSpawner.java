@@ -41,9 +41,9 @@ import java.util.function.Supplier;
 public class TileEntityGlyphidSpawner extends TileEntityLoadedBase {
 
     /** 1.7's {@code spawnMap}: each type with its {@code {base, soot scaling, soot threshold}} chances. */
-    private static final List<Entry> SPAWN_MAP = new CopyOnWriteArrayList<>();
+    protected static final List<Entry> SPAWN_MAP = new CopyOnWriteArrayList<>();
 
-    private record Entry(Supplier<? extends EntityType<? extends EntityGlyphid>> type, int[] chance) {}
+    protected record Entry(Supplier<? extends EntityType<? extends EntityGlyphid>> type, int[] chance) {}
 
     /**
      * Adds a glyphid kind to every hive's swarm roll, after 1.7's eight: {@code chance} is {@code {base, soot scaling,
@@ -76,7 +76,7 @@ public class TileEntityGlyphidSpawner extends TileEntityLoadedBase {
         if (level instanceof ServerLevel server && level.getDifficulty() != Difficulty.PEACEFUL) spawner.update(server, state);
     }
 
-    private void update(ServerLevel level, BlockState state) {
+    protected void update(ServerLevel level, BlockState state) {
         if (!(initialSpawn || level.getGameTime() % MobConfig.swarmCooldown == 0)) return;
         if (!EntityGlyphid.spawns(level, worldPosition)) return;
 
@@ -130,7 +130,7 @@ public class TileEntityGlyphidSpawner extends TileEntityLoadedBase {
     }
 
     /** 1.7 {@code EntityGlyphid.getCanSpawnHere}: not peaceful, no entity or block in the way, no liquid. */
-    private static boolean canSpawnHere(ServerLevel level, EntityGlyphid glyphid) {
+    protected static boolean canSpawnHere(ServerLevel level, EntityGlyphid glyphid) {
         return level.getDifficulty() != Difficulty.PEACEFUL && level.isUnobstructed(glyphid)
                 && level.noCollision(glyphid) && !level.containsAnyLiquid(glyphid.getBoundingBox());
     }

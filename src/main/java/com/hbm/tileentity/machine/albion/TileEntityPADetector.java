@@ -52,7 +52,7 @@ public class TileEntityPADetector extends TileEntityCooledBase
 
     public static final long usage = 100_000;
 
-    private static final int[] IO_SLOTS = {1, 2, 3, 4};
+    protected static final int[] IO_SLOTS = {1, 2, 3, 4};
 
     public TileEntityPADetector(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PA_DETECTOR.get(), pos, state, 5);
@@ -76,7 +76,7 @@ public class TileEntityPADetector extends TileEntityCooledBase
         te.networkPackNT();
     }
 
-    private ForgeDirection getBeamDir() {
+    protected ForgeDirection getBeamDir() {
         return MachineCore.facing(getBlockState())
                 .getRotation(ForgeDirection.DOWN);
     }
@@ -175,7 +175,7 @@ public class TileEntityPADetector extends TileEntityCooledBase
     }
 
     // The output slots refuse handler inserts, so a stack is grown in place.
-    private void addOutput(int slot, ItemStack output) {
+    protected void addOutput(int slot, ItemStack output) {
         ItemStack inSlot = inventory.getStackInSlot(slot);
         if (inSlot.isEmpty()) {
             inventory.setStackInSlot(slot, output.copy());

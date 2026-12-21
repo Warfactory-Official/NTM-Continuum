@@ -17,9 +17,9 @@ import java.util.Optional;
 /** The 1.7 {@code GUIBarrel} (176x166), shared by both giant storage machines (1.7 BAT9000/Orbus extend TileEntityBarrel). */
 public class GUIMachineGiantTank extends CompatContainerScreen<ContainerMachineGiantTank> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_barrel.png");
-    private static final int TANK_X = 71, TANK_TOP = 17, TANK_WIDTH = 34, TANK_HEIGHT = 52;
-    private static final int MODE_X = 151, MODE_Y = 34, MODE_SIZE = 18;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_barrel.png");
+    protected static final int TANK_X = 71, TANK_TOP = 17, TANK_WIDTH = 34, TANK_HEIGHT = 52;
+    protected static final int MODE_X = 151, MODE_Y = 34, MODE_SIZE = 18;
 
     public GUIMachineGiantTank(ContainerMachineGiantTank menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -70,7 +70,7 @@ public class GUIMachineGiantTank extends CompatContainerScreen<ContainerMachineG
     }
 
     /** The 1.7 GUI hit test ({@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, double mouseX, double mouseY) {
+    protected boolean in17(int x, int y, int w, int h, double mouseX, double mouseY) {
         double mx = mouseX - leftPos, my = mouseY - topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

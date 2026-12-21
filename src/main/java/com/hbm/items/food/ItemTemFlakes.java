@@ -13,7 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemTemFlakes extends ItemModFood {
 
-    private final int tier;
+    protected final int tier;
 
     public ItemTemFlakes(Properties properties, int tier) {
         super(properties);

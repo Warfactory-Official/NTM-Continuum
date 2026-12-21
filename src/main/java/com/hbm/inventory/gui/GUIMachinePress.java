@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class GUIMachinePress extends CompatContainerScreen<ContainerMachinePress> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_press.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_press.png");
 
     public GUIMachinePress(ContainerMachinePress menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 214);

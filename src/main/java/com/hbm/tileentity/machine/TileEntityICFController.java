@@ -79,7 +79,7 @@ public class TileEntityICFController extends TileEntityLoadedBase implements IEn
         super(ModIcfBlockEntities.ICF_CONTROLLER.get(), pos, state);
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         BlockState state = getBlockState();
         return state.hasProperty(MachineICFController.FACING)
                 ? ForgeDirection.getOrientation(state.getValue(MachineICFController.FACING)) : ForgeDirection.NORTH;

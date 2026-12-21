@@ -66,18 +66,18 @@ public class TileEntityChungus extends TileEntityLoadedBase
     public final FluidTankNTM[] tanks;
     public long powerBuffer;
     /** 1.7 TileEntityTurbineBase serialises tanks[0] BEFORE the cooling step, so the client sees the pre-consumption steam. */
-    private int syncedInputFill;
-    private @Nullable FluidType syncedInputResource;
-    private @Nullable FluidType syncedInputPin;
+    protected int syncedInputFill;
+    protected @Nullable FluidType syncedInputResource;
+    protected @Nullable FluidType syncedInputPin;
     public boolean operational = false;
     /** 1.7: counts down from 25 after the last operational tick; the client keeps spinning while it is positive. */
-    private int turnTimer;
+    protected int turnTimer;
     public float rotor;
     public float lastRotor;
     public float fanAcceleration = 0F;
 
-    private @org.jspecify.annotations.Nullable AudioWrapper audio;
-    private final float audioDesync;
+    protected @org.jspecify.annotations.Nullable AudioWrapper audio;
+    protected final float audioDesync;
 
     public TileEntityChungus(BlockPos pos, BlockState state) {
         super(ModPowerGenBlockEntities.CHUNGUS.get(), pos, state);

@@ -65,7 +65,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class BlockPedestal extends CompatBlock implements TickingBlock {
 
-    private static final VoxelShape SHAPE = Shapes.or(
+    protected static final VoxelShape SHAPE = Shapes.or(
             Block.box(0, 0, 0, 16, 4, 16), Block.box(0, 12, 0, 16, 16, 16), Block.box(2, 4, 2, 14, 12, 14));
 
     public BlockPedestal(Properties properties) {
@@ -178,7 +178,7 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
         }
     }
 
-    private static @Nullable TileEntityPedestal at(Level level, int x, int y, int z) {
+    protected static @Nullable TileEntityPedestal at(Level level, int x, int y, int z) {
         return level.getBlockEntity(new BlockPos(x, y, z)) instanceof TileEntityPedestal p ? p : null;
     }
 
@@ -192,7 +192,7 @@ public class BlockPedestal extends CompatBlock implements TickingBlock {
     /** 1.7 {@code TileEntityPedestal}: the stack, synced whole to the client like 1.7's description packet. */
     public static class TileEntityPedestal extends TileEntityLoadedBase implements ItemHolder {
 
-        private ItemStack item = ItemStack.EMPTY;
+        protected ItemStack item = ItemStack.EMPTY;
         /** 1.7 metadata 1: the shaft's pedestal, which breaks and lets the mass loose once emptied. */
         public boolean trapped;
 

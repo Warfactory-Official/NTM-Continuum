@@ -14,7 +14,7 @@ import com.hbm.tileentity.bomb.TileEntityNukePrototype;
 /** The Prototype menu: a 166-tall screen, cells at the ends and five rod pairs; player inventory at y = 84. */
 public class ContainerNukePrototype extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {8, 35}, {26, 35},
             {44, 26}, {44, 44}, {62, 26}, {62, 44}, {80, 26}, {80, 44}, {98, 26}, {98, 44}, {116, 26}, {116, 44},
             {134, 35}, {152, 35}
@@ -28,7 +28,7 @@ public class ContainerNukePrototype extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukePrototype(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
+    protected ContainerNukePrototype(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
         super(ModBombs2Menus.NUKE_PROTOTYPE.get(), containerId, playerInventory, bomb, pos,
                 ModBombs2Blocks.nuke_prototype.get(), 14, POSITIONS, 84);
     }

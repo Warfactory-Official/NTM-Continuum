@@ -49,10 +49,10 @@ public class BlockDecoContainer extends CompatBlock implements TickingBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<CabinetType> TYPE = EnumProperty.create("type", CabinetType.class);
 
-    private static final VoxelShape NORTH = Block.box(3, 0, 4, 13, 16, 16);
-    private static final VoxelShape SOUTH = Block.box(3, 0, 0, 13, 16, 12);
-    private static final VoxelShape WEST = Block.box(4, 0, 3, 16, 16, 13);
-    private static final VoxelShape EAST = Block.box(0, 0, 3, 12, 16, 13);
+    protected static final VoxelShape NORTH = Block.box(3, 0, 4, 13, 16, 16);
+    protected static final VoxelShape SOUTH = Block.box(3, 0, 0, 13, 16, 12);
+    protected static final VoxelShape WEST = Block.box(4, 0, 3, 16, 16, 13);
+    protected static final VoxelShape EAST = Block.box(0, 0, 3, 12, 16, 13);
 
     public BlockDecoContainer(Properties properties) {
         super(properties);
@@ -108,7 +108,7 @@ public class BlockDecoContainer extends CompatBlock implements TickingBlock {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private ItemStack stackFor(BlockState state) {
+    protected ItemStack stackFor(BlockState state) {
         int type = state.getValue(TYPE).ordinal();
         return asItem() instanceof ItemBlockDecoVariant item ? item.of(type) : new ItemStack(this);
     }

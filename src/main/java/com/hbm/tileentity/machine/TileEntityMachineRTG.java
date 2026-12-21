@@ -41,7 +41,7 @@ public class TileEntityMachineRTG extends TileEntityInventoryBase
         return MachineConfig.rtgDecay() ? HEAT_MAX : 200;
     }
     public static final long MAX_POWER = 100_000L;
-    private static final int[] FUEL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+    protected static final int[] FUEL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
 
     public int heat;
     public long power;

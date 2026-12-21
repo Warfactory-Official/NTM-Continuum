@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
  */
 public class RenderChopperMine extends CompatEntityRenderer<EntityChopperMine, CompatEntityRenderState> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.chopper_bomb_tex);
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.chopper_bomb_tex);
 
     public RenderChopperMine(EntityRendererProvider.Context context) {
         super(context);

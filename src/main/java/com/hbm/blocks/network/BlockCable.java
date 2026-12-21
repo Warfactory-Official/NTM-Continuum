@@ -66,8 +66,8 @@ public class BlockCable extends CompatBlock implements TickingBlock, SimpleWater
             Direction.DOWN, DOWN, Direction.UP, UP, Direction.NORTH, NORTH,
             Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.EAST, EAST);
 
-    private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
-    private static final Map<Direction, VoxelShape> ARM = Map.of(
+    protected static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
+    protected static final Map<Direction, VoxelShape> ARM = Map.of(
             Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11),
             Direction.UP, Block.box(5, 11, 5, 11, 16, 11),
             Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5),
@@ -104,7 +104,7 @@ public class BlockCable extends CompatBlock implements TickingBlock, SimpleWater
      * machine footprints connect without a BlockEntity at every cell) OR a tile-level
      * {@link IEnergyConnectorMK2}. {@code dir.getOpposite()} is the neighbour's side facing the cable.
      */
-    private static boolean canConnectTo(LevelReader level, BlockPos pos, Direction dir) {
+    protected static boolean canConnectTo(LevelReader level, BlockPos pos, Direction dir) {
         BlockPos neighbour = pos.relative(dir);
         ForgeDirection neighbourSide = ForgeDirection.getOrientation(dir.getOpposite());
 

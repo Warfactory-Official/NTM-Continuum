@@ -31,18 +31,18 @@ import org.jspecify.annotations.Nullable;
 /** Custom primed explosive carrying the HBM block kind, fuse, and owner. */
 public class EntityPrimedExplosive extends CompatEntity implements Owners.Carrier {
 
-    private static final EntityDataAccessor<Integer> FUSE =
+    protected static final EntityDataAccessor<Integer> FUSE =
             SynchedEntityData.defineId(EntityPrimedExplosive.class,
                     EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> KIND =
+    protected static final EntityDataAccessor<Integer> KIND =
             SynchedEntityData.defineId(EntityPrimedExplosive.class,
                     EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> ARMED =
+    protected static final EntityDataAccessor<Boolean> ARMED =
             SynchedEntityData.defineId(EntityPrimedExplosive.class,
                     EntityDataSerializers.BOOLEAN);
 
-    private int fuse = 80;
-    private @Nullable UUID ownerId;
+    protected int fuse = 80;
+    protected @Nullable UUID ownerId;
 
     @Override
     public @Nullable UUID protectionOwner() {
@@ -118,7 +118,7 @@ public class EntityPrimedExplosive extends CompatEntity implements Owners.Carrie
         }
     }
 
-    private void detonate() {
+    protected void detonate() {
         BlockState state = getExplosiveState();
         if (state.getBlock() instanceof BlockTNTBase explosive) {
             explosive.detonate(level(), getX(), getY(), getZ(), this);

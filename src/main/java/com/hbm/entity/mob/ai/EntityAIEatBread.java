@@ -15,9 +15,9 @@ import java.util.List;
 
 public class EntityAIEatBread extends Goal {
 
-    private final EntityPigeon pigeon;
-    private final double speed;
-    private @Nullable ItemEntity item;
+    protected final EntityPigeon pigeon;
+    protected final double speed;
+    protected @Nullable ItemEntity item;
 
     public EntityAIEatBread(EntityPigeon pigeon, double speed) {
         this.pigeon = pigeon;

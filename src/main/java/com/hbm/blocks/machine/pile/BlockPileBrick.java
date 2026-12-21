@@ -141,13 +141,13 @@ public class BlockPileBrick extends CompatBlock implements IToolable {
         return true;
     }
 
-    private static BlockPos cell(int x, int y, int z, ForgeDirection dir, ForgeDirection dirLeft,
+    protected static BlockPos cell(int x, int y, int z, ForgeDirection dir, ForgeDirection dirLeft,
                                  int h, int v, int d) {
         return new BlockPos(x - dirLeft.offsetX * v + dir.offsetX * d, y + h,
                 z - dirLeft.offsetZ * v + dir.offsetZ * d);
     }
 
-    private boolean isBrick(Level level, int x, int y, int z) {
+    protected boolean isBrick(Level level, int x, int y, int z) {
         return level.getBlockState(new BlockPos(x, y, z)).is(this);
     }
 }

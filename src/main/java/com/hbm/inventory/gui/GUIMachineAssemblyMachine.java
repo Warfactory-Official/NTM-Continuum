@@ -29,7 +29,7 @@ import java.util.Optional;
  */
 public class GUIMachineAssemblyMachine extends CompatContainerScreen<ContainerMachineAssemblyMachine> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_assembler.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_assembler.png");
 
     public GUIMachineAssemblyMachine(ContainerMachineAssemblyMachine menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 256);
@@ -111,7 +111,7 @@ public class GUIMachineAssemblyMachine extends CompatContainerScreen<ContainerMa
     }
 
     /** 1.7 {@code renderTank(x, y + 16, z, 52, 16, 1)}: a horizontal tank filling left to right, tinted. */
-    private void drawHorizontalTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
+    protected void drawHorizontalTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
         int max = tank.getMaxFill();
         int w = max <= 0 ? 0 : tank.getFill() * 52 / max;
         if (w <= 0) return;
@@ -126,7 +126,7 @@ public class GUIMachineAssemblyMachine extends CompatContainerScreen<ContainerMa
     }
 
     /** The selector button hot-zone (GUI-relative), matching the 1.12.2 layout. */
-    private static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
+    protected static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
 
     @Override
     protected boolean mouseClicked(MouseInput event, boolean doubleClick) {
@@ -140,7 +140,7 @@ public class GUIMachineAssemblyMachine extends CompatContainerScreen<ContainerMa
     }
 
     /** Draws a 3×6 status LED at GUI-relative x / topPos+121 from texture column {@code u} (192 = orange, 195 = green). */
-    private void led(GuiGraphicsExtractor graphics, int x, int u) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int u) {
         GuiDraw.blit(graphics, TEXTURE, this.leftPos + x, this.topPos + 121, (float) u, 0.0F, 3, 6, 256, 256);
     }
 

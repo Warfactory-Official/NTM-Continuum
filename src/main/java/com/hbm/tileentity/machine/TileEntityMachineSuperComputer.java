@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TileEntityMachineSuperComputer extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, ModuleMachineBase.Holder {
 
-    private static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7};
+    protected static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7};
 
     public final FluidTankNTM inputTank = new FluidTankNTM(Fluids.NONE, 4_000);
     public final FluidTankNTM outputTank = new FluidTankNTM(Fluids.NONE, 4_000);
@@ -49,7 +49,7 @@ public class TileEntityMachineSuperComputer extends TileEntityMachineBase
     public boolean didProcess = false;
 
     public final ModuleMachineSuperComputer computerModule;
-    private PortDef[] cachedPorts;
+    protected PortDef[] cachedPorts;
 
     public TileEntityMachineSuperComputer(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_SUPERCOMPUTER.get(), pos, state, 8);

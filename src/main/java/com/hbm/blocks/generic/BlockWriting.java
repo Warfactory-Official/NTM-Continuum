@@ -16,7 +16,7 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class BlockWriting extends CompatBlock {
 
-    private static final String[] LINES = {
+    protected static final String[] LINES = {
             "You should not have come here.",
             "This is not a place of honor. No great deed is commemorated here.",
             "Nothing of value is here.",

@@ -71,11 +71,11 @@ public class OreLayer3DFeature extends Feature<OreLayer3DFeature.Config> {
         super(codec);
     }
 
-    private static LegacyPerlinNoise noiseX(long seed, Layer layer) {
+    protected static LegacyPerlinNoise noiseX(long seed, Layer layer) {
         return NoiseCache.get(seed + 101L + layer.seedOffset(), 4);
     }
 
-    private static LegacyPerlinNoise noiseY(long seed, Layer layer) {
+    protected static LegacyPerlinNoise noiseY(long seed, Layer layer) {
         return NoiseCache.get(seed + 102L + layer.seedOffset(), 4);
     }
 
@@ -106,7 +106,7 @@ public class OreLayer3DFeature extends Feature<OreLayer3DFeature.Config> {
         return nX * nY * nZ;
     }
 
-    private static void generate(WorldGenLevel level, RandomSource rand, int cx, int cz, Config c, Layer layer) {
+    protected static void generate(WorldGenLevel level, RandomSource rand, int cx, int cz, Config c, Layer layer) {
         LegacyPerlinNoise noiseX = noiseX(level.getSeed(), layer);
         LegacyPerlinNoise noiseY = noiseY(level.getSeed(), layer);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

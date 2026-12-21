@@ -87,7 +87,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     public static final int consumption = 10_000;
 
     /** Hoppers may extract the 21 output slots from any side (old getAccessibleSlotsFromSide). */
-    private static final int[] OUTPUT_SLOTS;
+    protected static final int[] OUTPUT_SLOTS;
     static {
         OUTPUT_SLOTS = new int[21];
         for (int i = 0; i < 21; i++) OUTPUT_SLOTS[i] = 9 + i;
@@ -104,7 +104,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     public int lastTargetZ;
     public boolean beam;
     public double breakProgress;
-    private double clientBreakProgress = 0;
+    protected double clientBreakProgress = 0;
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
@@ -218,7 +218,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** Row-major layer scan (old scan()): lock onto the first breakable block, else descend a layer. */
-    private void scan(int range) {
+    protected void scan(int range) {
 
         for (int x = -range; x <= range; x++) {
             for (int z = -range; z <= range; z++) {
@@ -242,7 +242,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** Old canBreak: no air/bedrock, no unbreakables (hardness <0) or ultra-hard (>3.5M), no liquids. */
-    private boolean canBreak(BlockState state, BlockPos p) {
+    protected boolean canBreak(BlockState state, BlockPos p) {
         if (state.isAir()) return false;
         if (state.is(Blocks.BEDROCK)) return false;
         if (!Protection.mayAlter(level, p, Owners.source(this), Protection.Cause.TERRAFORM)) return false;
@@ -252,7 +252,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** Old getBreakSpeed: progress per cycle = speed / (hardness * 15); instant for zero-hardness blocks. */
-    private double getBreakSpeed(int speed) {
+    protected double getBreakSpeed(int speed) {
         BlockPos p = new BlockPos(targetX, targetY, targetZ);
         float hardness = level.getBlockState(p).getDestroySpeed(level, p) * 15 / speed;
         if (hardness == 0) return 1;
@@ -266,7 +266,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
      * the raw drop stands. Otherwise the block drops its loot with the FORTUNE level applied via a
      * synthetic enchanted tool.
      */
-    private void breakBlock(int fortune) {
+    protected void breakBlock(int fortune) {
         BlockPos targetPos = new BlockPos(targetX, targetY, targetZ);
         BlockState state = level.getBlockState(targetPos);
         boolean normal = true;
@@ -327,7 +327,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
         breakProgress = 0;
     }
 
-    private void spawnDrop(ItemStack stack) {
+    protected void spawnDrop(ItemStack stack) {
         level.addFreshEntity(new ItemEntity(level, targetX + 0.5, targetY + 0.5, targetZ + 0.5, stack));
     }
 
@@ -345,7 +345,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     public static final Hook<Pickup> PICKUP = Hook.notifying();
 
     /** Vacuums drops around the target into the buffer (old suckDrops), and sets nearby mobs on fire. */
-    private void suckDrops() {
+    protected void suckDrops() {
 
         int rangeHor = 3;
         int rangeVer = 1;
@@ -398,7 +398,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** 1.7 buildDam: every liquid neighbour of the target becomes a barricade, which drops nothing. */
-    private void buildDam() {
+    protected void buildDam() {
         BlockPos target = new BlockPos(targetX, targetY, targetZ);
         for (Direction dir : Direction.values()) {
             BlockPos wallPos = target.relative(dir);
@@ -409,7 +409,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** Pushes buffered output into an adjacent inventory at the side arms (old tryFillContainer). */
-    private void tryFillContainer(int x, int y, int z) {
+    protected void tryFillContainer(int x, int y, int z) {
 
         if (!(level.getBlockEntity(new BlockPos(x, y, z)) instanceof Container container)) return;
         if (container == this) return;
@@ -428,7 +428,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
     }
 
     /** Simple vanilla-Container insert (merge then empty slots, honoring canPlaceItem); returns the remainder. */
-    private static ItemStack tryAddToContainer(Container container, ItemStack stack) {
+    protected static ItemStack tryAddToContainer(Container container, ItemStack stack) {
         ItemStack rest = stack.copy();
         for (int i = 0; i < container.getContainerSize() && !rest.isEmpty(); i++) {
             ItemStack existing = container.getItem(i);
@@ -449,7 +449,7 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
         return rest;
     }
 
-    private boolean hasUpgrade(Item item) {
+    protected boolean hasUpgrade(Item item) {
         for (int i = 1; i < 9; i++) {
             if (inventory.getStackInSlot(i).getItem() == item) return true;
         }

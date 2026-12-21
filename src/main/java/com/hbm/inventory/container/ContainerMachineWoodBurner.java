@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineWoodBurner extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 6;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineWoodBurner burner;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineWoodBurner burner;
 
     public ContainerMachineWoodBurner(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos));
@@ -45,19 +45,19 @@ public class ContainerMachineWoodBurner extends AbstractContainerMenu {
         if (burner != null && !playerInventory.player.level().isClientSide()) burner.playersUsing++;
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineWoodBurner resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineWoodBurner resolve(Inventory inventory, BlockPos pos) {
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineWoodBurner burner ? burner : null;
     }

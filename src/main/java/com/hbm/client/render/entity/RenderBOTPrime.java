@@ -27,10 +27,10 @@ import net.minecraft.world.BossEvent;
  */
 public class RenderBOTPrime<T extends EntityWormBaseNT> extends CompatEntityRenderer<T, RenderBOTPrime.State> {
 
-    private final WavefrontObj mesh;
-    private final RenderType type;
+    protected final WavefrontObj mesh;
+    protected final RenderType type;
 
-    private RenderBOTPrime(EntityRendererProvider.Context context, WavefrontObj mesh, Identifier texture) {
+    protected RenderBOTPrime(EntityRendererProvider.Context context, WavefrontObj mesh, Identifier texture) {
         super(context);
         this.mesh = mesh;
         this.type = CompatRenderTypes.entityCutoutNoCull(texture);

@@ -15,8 +15,8 @@ import com.hbm.tileentity.ModConveyorBlockEntities;
 public class TileEntityCraneSplitter extends TileEntityLoadedBase {
 
     /* false: left belt is preferred, true: right belt is preferred */
-    private boolean position;
-    private byte remaining; // count until position swaps
+    protected boolean position;
+    protected byte remaining; // count until position swaps
 
     public byte leftRatio = 1;
     public byte rightRatio = 1;

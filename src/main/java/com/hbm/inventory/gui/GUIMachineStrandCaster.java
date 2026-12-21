@@ -19,7 +19,7 @@ import java.util.List;
 /** The old 176x214 Strand Caster screen, including the melt, water, and spent-steam columns. */
 public class GUIMachineStrandCaster extends CompatContainerScreen<ContainerMachineStrandCaster> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_strand_caster.png");
 
     public GUIMachineStrandCaster(ContainerMachineStrandCaster menu, Inventory inventory, Component title) {
@@ -42,7 +42,7 @@ public class GUIMachineStrandCaster extends CompatContainerScreen<ContainerMachi
         drawTank(graphics, caster.steam, 82, 89);
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank,
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank,
                           int x, int bottom) {
         int height = tank.getMaxFill() <= 0 ? 0 : tank.getFill() * 24 / tank.getMaxFill();
         if (height <= 0) return;

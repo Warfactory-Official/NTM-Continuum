@@ -23,9 +23,9 @@ public class ContainerPADetector extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityPADetector detector;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityPADetector detector;
 
     public ContainerPADetector(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -37,7 +37,7 @@ public class ContainerPADetector extends AbstractContainerMenu {
                 ContainerLevelAccess.create(detector.getLevel(), detector.getBlockPos()));
     }
 
-    private ContainerPADetector(int containerId, Inventory playerInventory, @Nullable TileEntityPADetector detector,
+    protected ContainerPADetector(int containerId, Inventory playerInventory, @Nullable TileEntityPADetector detector,
                                 ContainerLevelAccess access) {
         super(ModMenus.PA_DETECTOR.get(), containerId);
         this.detector = detector;
@@ -52,7 +52,7 @@ public class ContainerPADetector extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -61,13 +61,13 @@ public class ContainerPADetector extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int machineSlot, int x, int y) {
+    protected Slot takeOnly(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityPADetector resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityPADetector resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityPADetector detector ? detector : null;
     }

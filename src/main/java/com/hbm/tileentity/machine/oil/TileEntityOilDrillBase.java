@@ -65,8 +65,8 @@ import com.hbm.tileentity.TilePort.PortDef;
 public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IUpgradeInfoProvider, WorldlyContainer {
 
-    private static final TagKey<Item> ORE_URANIUM = TagKey.create(Registries.ITEM, Ids.of("c", "ores/uranium"));
-    private static final TagKey<Item> ORE_ASBESTOS = TagKey.create(Registries.ITEM, Ids.of("c", "ores/asbestos"));
+    protected static final TagKey<Item> ORE_URANIUM = TagKey.create(Registries.ITEM, Ids.of("c", "ores/uranium"));
+    protected static final TagKey<Item> ORE_ASBESTOS = TagKey.create(Registries.ITEM, Ids.of("c", "ores/asbestos"));
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
     public long power;
@@ -75,7 +75,7 @@ public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
     public int speedLevel;
     public int energyLevel;
     public int overLevel;
-    private final HashSet<BlockPos> trace = new HashSet<>();
+    protected final HashSet<BlockPos> trace = new HashSet<>();
 
     public TileEntityOilDrillBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, 8);
@@ -185,7 +185,7 @@ public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
      * shared, so a cell first met deep is not searched again from a shorter path. Any live deposit ends the walk, even
      * one this drill cannot pump (1.7's derrick idles on bedrock oil).
      */
-    private boolean suckRec(BlockPos pos, int layer) {
+    protected boolean suckRec(BlockPos pos, int layer) {
         if (!trace.add(pos)) return false;
         if (layer > 64) return false;
         if (!level.isLoaded(pos)) return false; // port: never load a chunk from a block entity tick
@@ -204,7 +204,7 @@ public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
     }
 
     /** Old {@code BobMathUtil.getShuffledDirs}: the 6 directions in random order. */
-    private List<ForgeDirection> getShuffledDirs() {
+    protected List<ForgeDirection> getShuffledDirs() {
         List<ForgeDirection> dirs = new ArrayList<>(List.of(ForgeDirection.VALID_DIRECTIONS));
         Collections.shuffle(dirs);
         return dirs;
@@ -215,7 +215,7 @@ public abstract class TileEntityOilDrillBase extends TileEntityMachineBase
         return false;
     }
 
-    private boolean reaches(DepositDataMaps.Deposit deposit) {
+    protected boolean reaches(DepositDataMaps.Deposit deposit) {
         return canFrack() || !deposit.frackingOnly();
     }
 

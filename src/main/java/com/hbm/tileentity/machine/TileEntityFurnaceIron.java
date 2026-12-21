@@ -167,7 +167,7 @@ public class TileEntityFurnaceIron extends TileEntityMachineBase implements Menu
                 || output.getCount() < result.getMaxStackSize();
     }
 
-    private void smeltItem(Level level) {
+    protected void smeltItem(Level level) {
         if (!canSmelt(level)) return;
         ItemStack result = Recipes.smeltingResult(level, inventory.getStackInSlot(0)).orElse(ItemStack.EMPTY);
         ItemStack output = inventory.getStackInSlot(3);

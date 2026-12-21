@@ -36,13 +36,13 @@ public class TilePort {
 
     public boolean needsRebuild = false;
     protected boolean isEnabled = true;
-    private boolean passthrough = true;
+    protected boolean passthrough = true;
     /** Usually a block entity, can be a delegate object too. */
     protected Object owner;
     /** The level the owner was last marked ported in for the current type. */
-    private @Nullable Level markedIn;
-    private @Nullable FluidType[] fluidTypes;
-    private @Nullable TilePort[] fluidAliases;
+    protected @Nullable Level markedIn;
+    protected @Nullable FluidType[] fluidTypes;
+    protected @Nullable TilePort[] fluidAliases;
 
     public TilePort setupOwner(Object owner) {
         this.owner = owner;
@@ -145,7 +145,7 @@ public class TilePort {
         disableIfPresent(world, LevelNodeGraph.blockWentWithIt(owner));
     }
 
-    private void disableIfPresent(Level world, boolean ductsFollow) {
+    protected void disableIfPresent(Level world, boolean ductsFollow) {
         if (this.node != null) {
             PortNodes.destroyNode(world, node);
             this.node = null;
@@ -158,7 +158,7 @@ public class TilePort {
     }
 
     /** The cells a port occupies and the cells whose faces open onto its connections. */
-    private static void invalidateFaces(ServerLevel level, BlockPos[] positions, DirPos[] connections) {
+    protected static void invalidateFaces(ServerLevel level, BlockPos[] positions, DirPos[] connections) {
         for (BlockPos pos : positions) Capabilities.invalidate(level, pos);
         for (DirPos con : connections) {
             ForgeDirection dir = con.getDir();

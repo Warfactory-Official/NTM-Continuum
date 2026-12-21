@@ -156,7 +156,7 @@ public class TileEntityMachineFrackingTower extends TileEntityOilDrillBase {
         }
     }
 
-    private static int scale(int amount, int bedrock, int bedrockDefault) {
+    protected static int scale(int amount, int bedrock, int bedrockDefault) {
         return (int) Math.round((double) amount * bedrock / bedrockDefault);
     }
 

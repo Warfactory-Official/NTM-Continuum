@@ -43,7 +43,7 @@ public abstract class Function {
         return f.withDiv(div).withOff(off);
     }));
 
-    private String typeName() {
+    protected String typeName() {
         if (this instanceof FunctionLinear) return "linear";
         if (this instanceof FunctionSqrt) return "sqrt";
         if (this instanceof FunctionQuadratic) return "quadratic";
@@ -52,7 +52,7 @@ public abstract class Function {
         throw new IllegalStateException("Unnamed function " + getClass());
     }
 
-    private double levelValue() {
+    protected double levelValue() {
         if (this instanceof FunctionSingleArg s) return s.level;
         if (this instanceof FunctionDoubleArg d) return d.level;
         return 0D;

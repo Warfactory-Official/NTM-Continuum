@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerStorageDrum extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 24;
-    private final Container drum;
-    private final @Nullable TileEntityStorageDrum tile;
+    protected final Container drum;
+    protected final @Nullable TileEntityStorageDrum tile;
 
     public ContainerStorageDrum(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -28,7 +28,7 @@ public class ContainerStorageDrum extends AbstractContainerMenu {
         this(containerId, playerInventory, drum, true);
     }
 
-    private ContainerStorageDrum(int containerId, Inventory playerInventory, @Nullable TileEntityStorageDrum drum,
+    protected ContainerStorageDrum(int containerId, Inventory playerInventory, @Nullable TileEntityStorageDrum drum,
                                  boolean direct) {
         super(ModMenus.MACHINE_STORAGE_DRUM.get(), containerId);
         this.tile = drum;
@@ -62,7 +62,7 @@ public class ContainerStorageDrum extends AbstractContainerMenu {
         }
     }
 
-    private static @Nullable TileEntityStorageDrum resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityStorageDrum resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityStorageDrum drum ? drum : null;
     }

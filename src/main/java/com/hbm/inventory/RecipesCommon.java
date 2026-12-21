@@ -60,7 +60,7 @@ public class RecipesCommon {
         }
 
         /** Milliseconds each cycling-display variant is shown (≈ the original's {@code cycle*50}). */
-        private static final long CYCLE_MS = 1000L;
+        protected static final long CYCLE_MS = 1000L;
     }
 
     /**
@@ -69,7 +69,7 @@ public class RecipesCommon {
      */
     public static class ComparableStack extends AStack {
         public final Item item;
-        private final ItemStack matchStack;
+        protected final ItemStack matchStack;
 
         public ComparableStack(Item item) {
             this(item, 1);
@@ -115,7 +115,7 @@ public class RecipesCommon {
 
         /** Cached tag membership for display, resolved lazily once the tag is non-empty (tags load with
          * the world; ghost slots reuse the resolved members rather than allocating stacks every frame). */
-        private List<ItemStack> displayCache;
+        protected List<ItemStack> displayCache;
 
         protected TagIngredient(TagKey<Item> tag, int stacksize) {
             this.tag = tag;

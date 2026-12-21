@@ -17,10 +17,10 @@ import java.util.Locale;
  */
 public class ItemAMSCore extends ItemCustomLore {
 
-    private final int powerBase;
-    private final float heatBase;
-    private final float fuelBase;
-    private final boolean glintsOnPolaroid;
+    protected final int powerBase;
+    protected final float heatBase;
+    protected final float fuelBase;
+    protected final boolean glintsOnPolaroid;
 
     public ItemAMSCore(int powerBase, float heatBase, float fuelBase, Properties properties) {
         this(powerBase, heatBase, fuelBase, false, properties);
@@ -47,7 +47,7 @@ public class ItemAMSCore extends ItemCustomLore {
         tooltip.add(percent(" Fuel: ", fuelBase));
     }
 
-    private static Component percent(String label, float base) {
+    protected static Component percent(String label, float base) {
         int tenths = Math.round(base * 1000);
         String value = String.format(Locale.US, "%+.1f%%", tenths * 0.1D - 100D);
         return Component.literal(label).withStyle(ChatFormatting.AQUA)

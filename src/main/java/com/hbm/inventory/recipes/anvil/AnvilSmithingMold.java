@@ -21,9 +21,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class AnvilSmithingMold extends AnvilSmithingRecipe {
 
-    private final @Nullable MaterialShapes shape;
-    private final int count;
-    private final Item @Nullable [] matchesItems;
+    protected final @Nullable MaterialShapes shape;
+    protected final int count;
+    protected final Item @Nullable [] matchesItems;
 
     /** Shape-matched mold (e.g. any {@code count}x ingot + blank → the ingot mold). */
     public AnvilSmithingMold(ItemStack mold, AStack demo, MaterialShapes shape, int count) {
@@ -59,7 +59,7 @@ public class AnvilSmithingMold extends AnvilSmithingRecipe {
     }
 
     /** Whether an item is that shape of ANY material (autogen field or a {@code c:<plural>/*} tag). */
-    private static boolean itemHasShape(ItemStack stack, MaterialShapes shape) {
+    protected static boolean itemHasShape(ItemStack stack, MaterialShapes shape) {
         if (stack.getItem() instanceof ItemAutogen autogen) return autogen.shape == shape;
         return stack.getItem().builtInRegistryHolder().tags().anyMatch(tag -> {
             Identifier id = tag.location();

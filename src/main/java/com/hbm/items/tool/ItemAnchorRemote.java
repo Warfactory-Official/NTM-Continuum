@@ -108,7 +108,7 @@ public class ItemAnchorRemote extends CompatItem implements IBatteryItem {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private static void orb(Level level, Player player) {
+    protected static void orb(Level level, Player player) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                 SoundSource.PLAYERS, 0.25F, 0.75F);
     }

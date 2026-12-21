@@ -24,8 +24,8 @@ public class ContainerLaunchpadSoyuz extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 27;
 
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityLaunchpadSoyuz launcher;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityLaunchpadSoyuz launcher;
 
     public ContainerLaunchpadSoyuz(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
@@ -37,7 +37,7 @@ public class ContainerLaunchpadSoyuz extends AbstractContainerMenu {
         this(containerId, playerInventory, launcher, ContainerLevelAccess.create(launcher.getLevel(), launcher.getBlockPos()));
     }
 
-    private ContainerLaunchpadSoyuz(int containerId, Inventory playerInventory, @Nullable TileEntityLaunchpadSoyuz launcher,
+    protected ContainerLaunchpadSoyuz(int containerId, Inventory playerInventory, @Nullable TileEntityLaunchpadSoyuz launcher,
                                     ContainerLevelAccess access) {
         super(ModMenus.LAUNCHPAD_SOYUZ.get(), containerId);
         this.launcher = launcher;

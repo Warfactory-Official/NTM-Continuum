@@ -24,12 +24,12 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 16;
-    private static final int PLAYER_INV_START = MACHINE_SLOTS;
-    private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
+    protected static final int PLAYER_INV_START = MACHINE_SLOTS;
+    protected static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFusionPlasmaForge forge;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFusionPlasmaForge forge;
 
     public ContainerMachinePlasmaForge(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -41,7 +41,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
                 ContainerLevelAccess.create(forge.getLevel(), forge.getBlockPos()));
     }
 
-    private ContainerMachinePlasmaForge(int containerId, Inventory playerInventory,
+    protected ContainerMachinePlasmaForge(int containerId, Inventory playerInventory,
                                         @Nullable TileEntityFusionPlasmaForge forge, ContainerLevelAccess access) {
         super(ModMenus.FUSION_PLASMA_FORGE.get(), containerId);
         this.forge = forge;
@@ -60,7 +60,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 162);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return canPlaceInMachine(getContainerSlot(), stack);
@@ -68,7 +68,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
         };
     }
 
-    private Slot nonRetarded(int index, int x, int y) {
+    protected Slot nonRetarded(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return canPlaceInMachine(getContainerSlot(), stack);
@@ -80,7 +80,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
         };
     }
 
-    private boolean canPlaceInMachine(int index, ItemStack stack) {
+    protected boolean canPlaceInMachine(int index, ItemStack stack) {
         if (index == TileEntityFusionPlasmaForge.SLOT_BATTERY) return Library.isBattery(stack);
         if (index == TileEntityFusionPlasmaForge.SLOT_BLUEPRINT) {
             return !stack.isEmpty() && stack.getItem() instanceof ItemBlueprints;
@@ -88,7 +88,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
         return machine.canPlaceItem(index, stack);
     }
 
-    private static @Nullable TileEntityFusionPlasmaForge resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityFusionPlasmaForge resolve(Inventory inventory, BlockPos pos) {
         BlockEntity blockEntity = inventory.player.level().getBlockEntity(pos);
         return blockEntity instanceof TileEntityFusionPlasmaForge forge ? forge : null;
     }
@@ -135,7 +135,7 @@ public class ContainerMachinePlasmaForge extends AbstractContainerMenu {
     }
 
     /** Modern equivalent of the legacy SlotCraftingOutput. */
-    private static final class PlasmaForgeOutputSlot extends Slot {
+    protected static final class PlasmaForgeOutputSlot extends Slot {
         private final Player player;
         private int craftBuffer;
 

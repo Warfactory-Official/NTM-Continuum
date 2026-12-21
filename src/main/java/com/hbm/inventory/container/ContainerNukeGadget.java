@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /** The Gadget menu, matching the schematic's wiring/core and four lens positions. */
 public class ContainerNukeGadget extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {26, 35}, {8, 17}, {44, 17}, {8, 53}, {44, 53}, {98, 35}
     };
 
@@ -23,7 +23,7 @@ public class ContainerNukeGadget extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeGadget(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
+    protected ContainerNukeGadget(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
                                 BlockPos pos) {
         super(ModMenus.NUKE_GADGET.get(), containerId, playerInventory, bomb, pos,
                 ModBombBlocks.nuke_gadget.get(), 6, POSITIONS, 84);

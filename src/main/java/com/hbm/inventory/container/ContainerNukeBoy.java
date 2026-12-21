@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /** Little Boy menu with its five ordered assembly slots. */
 public class ContainerNukeBoy extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {26, 36}, {44, 36}, {62, 36}, {80, 36}, {98, 36}
     };
 
@@ -23,7 +23,7 @@ public class ContainerNukeBoy extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeBoy(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
+    protected ContainerNukeBoy(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
                              BlockPos pos) {
         super(ModMenus.NUKE_BOY.get(), containerId, playerInventory, bomb, pos,
                 ModBombBlocks.nuke_boy.get(), 5, POSITIONS, 140);

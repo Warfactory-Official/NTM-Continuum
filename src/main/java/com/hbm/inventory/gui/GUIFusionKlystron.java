@@ -28,12 +28,12 @@ import java.util.Optional;
  */
 public class GUIFusionKlystron extends CompatContainerScreen<ContainerFusionKlystron> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/reactors/gui_fusion_klystron.png");
 
-    private EditBox field;
+    protected EditBox field;
     /** Guards the responder against the normalisation below re-entering it. */
-    private boolean suppressResponder;
+    protected boolean suppressResponder;
 
     public GUIFusionKlystron(ContainerFusionKlystron menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 194, 200);
@@ -92,7 +92,7 @@ public class GUIFusionKlystron extends CompatContainerScreen<ContainerFusionKlys
         GuiUtil.drawSmoothGauge(graphics, x + 124, y + 80, powerGauge, 5, 2, 1, 0xA00000);
     }
 
-    private void light(GuiGraphicsExtractor graphics, int x, int y, double gauge, boolean emitting) {
+    protected void light(GuiGraphicsExtractor graphics, int x, int y, double gauge, boolean emitting) {
         if (gauge >= 0.5 && emitting) GuiDraw.blit(graphics, TEXTURE, x, y, 210F, 8F, 8, 8, 256, 256);
         else if (gauge > 0) GuiDraw.blit(graphics, TEXTURE, x, y, 210F, 0F, 8, 8, 256, 256);
     }
@@ -147,7 +147,7 @@ public class GUIFusionKlystron extends CompatContainerScreen<ContainerFusionKlys
      * Sends the typed target. Upstream commits on every keystroke rather than on Enter, so the beam
      * responds as you type; the normalisation (strip a leading zero, empty becomes "0") is upstream's too.
      */
-    private void commit(String text) {
+    protected void commit(String text) {
         if (suppressResponder) return;
         TileEntityFusionKlystron klystron = this.menu.getKlystron();
         if (klystron == null) return;
@@ -183,7 +183,7 @@ public class GUIFusionKlystron extends CompatContainerScreen<ContainerFusionKlys
         GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(klystron.getBlockPos(), data));
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, this.font, text, Optional.empty(), mouseX, mouseY);
     }
 }

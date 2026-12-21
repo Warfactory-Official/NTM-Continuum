@@ -118,7 +118,7 @@ public class ItemAmmoArty extends ItemEnumMulti implements ModelState {
         }
     }
 
-    private static void line(List<Component> tooltip, String desc, int index, ChatFormatting color) {
+    protected static void line(List<Component> tooltip, String desc, int index, ChatFormatting color) {
         tooltip.add(Component.translatable(desc + index).withStyle(color));
     }
 
@@ -301,7 +301,7 @@ public class ItemAmmoArty extends ItemEnumMulti implements ModelState {
         public void onUpdate(EntityArtilleryShell shell) {}
     }
 
-    private static final Supplier<BlockState> SLAG_CRACKED =
+    protected static final Supplier<BlockState> SLAG_CRACKED =
             () -> ModBlocks.block_slag.get().defaultBlockState().setValue(BlockSlag.CRACKED, true);
 
     public static ArtilleryShellType byIndex(int index) {
@@ -309,7 +309,7 @@ public class ItemAmmoArty extends ItemEnumMulti implements ModelState {
         return index >= 0 && index < values.length ? values[index] : values[0];
     }
 
-    private static void playBoom(EntityArtilleryShell shell) {
+    protected static void playBoom(EntityArtilleryShell shell) {
         shell.level().playSound(null, shell.getX(), shell.getY(), shell.getZ(),
                 ModSounds.EXPLOSION_MEDIUM.get(), SoundSource.BLOCKS, 20.0F,
                 0.9F + shell.level().getRandom().nextFloat() * 0.2F);
@@ -319,18 +319,18 @@ public class ItemAmmoArty extends ItemEnumMulti implements ModelState {
      * 1.7's {@code mop.blockX/Y/Z}: the struck block. On an entity hit 1.7 reads the unset block fields,
      * i.e. the world origin; the port uses the hit point instead of dumping the load at (0, 0, 0).
      */
-    private static BlockPos polluteAt(HitResult hit) {
+    protected static BlockPos polluteAt(HitResult hit) {
         return hit instanceof BlockHitResult block ? block.getBlockPos() : BlockPos.containing(hit.getLocation());
     }
 
     /** Upstream backs the blast off one motion step so a shell never detonates inside what it hit. */
-    private static Vec3 behindImpact(EntityArtilleryShell shell, HitResult hit) {
+    protected static Vec3 behindImpact(EntityArtilleryShell shell, HitResult hit) {
         Vec3 motion = shell.getDeltaMovement();
         return hit.getLocation().subtract(motion.lengthSqr() < 1.0E-8D ? Vec3.ZERO : motion.normalize());
     }
 
     /** A scattered pattern of clouds, the first on the impact point and the rest drifted off it. */
-    private static void gasCloud(EntityArtilleryShell shell, Vec3 impact, FluidType fluid, int count,
+    protected static void gasCloud(EntityArtilleryShell shell, Vec3 impact, FluidType fluid, int count,
             double spread, float width, float height) {
         for (int i = 0; i < count; i++) {
             EntityMist mist = Owners.inherit(new EntityMist(shell.level()), shell);

@@ -23,7 +23,7 @@ import dev.golem.core.data.DataOut;
  */
 public class EntityOrangeFX extends CompatEntity implements Owners.Carrier {
 
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     @Override
     public @Nullable UUID protectionOwner() {
@@ -35,8 +35,8 @@ public class EntityOrangeFX extends CompatEntity implements Owners.Carrier {
         this.owner = owner;
     }
 
-    private int particleAge;
-    private int maxAge;
+    protected int particleAge;
+    protected int maxAge;
 
     public EntityOrangeFX(EntityType<? extends EntityOrangeFX> type, Level level) {
         super(type, level);

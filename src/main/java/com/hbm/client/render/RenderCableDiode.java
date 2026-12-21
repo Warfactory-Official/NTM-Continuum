@@ -25,10 +25,10 @@ import java.util.Set;
  */
 public class RenderCableDiode extends GemBER<TileEntityDiode, CableRenderState> {
 
-    private static final String[] ARMS = {"posX", "negX", "posY", "negY", "posZ", "negZ"};
+    protected static final String[] ARMS = {"posX", "negX", "posY", "negY", "posZ", "negZ"};
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of("hbm", "models/blocks/cable_neo.obj"));
-    private final Surface surface = Surface.cutout("hbm:textures/models/blocks/cable_neo.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of("hbm", "models/blocks/cable_neo.obj"));
+    protected final Surface surface = Surface.cutout("hbm:textures/models/blocks/cable_neo.png");
 
     @Override
     protected void setup(Gem.Model<CableRenderState> declaration) {
@@ -61,7 +61,7 @@ public class RenderCableDiode extends GemBER<TileEntityDiode, CableRenderState> 
     }
 
     /** {@code Library.canConnect}: the neighbour's block or block entity takes a cable on the face towards us. */
-    private static boolean connects(Level level, BlockPos pos, Direction dir) {
+    protected static boolean connects(Level level, BlockPos pos, Direction dir) {
         BlockPos neighbour = pos.relative(dir);
         ForgeDirection side = ForgeDirection.getOrientation(dir.getOpposite());
         if (level.getBlockState(neighbour).getBlock() instanceof IEnergyConnectorBlock block

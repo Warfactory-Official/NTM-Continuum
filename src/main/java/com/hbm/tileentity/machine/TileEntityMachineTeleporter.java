@@ -42,9 +42,9 @@ import org.jspecify.annotations.Nullable;
 public class TileEntityMachineTeleporter extends TileEntityLoadedBase
         implements IEnergyReceiverMK2, IFluidStandardReceiverMK2, IRelocatable {
 
-    private record CrossingFuel(Supplier<FluidType> fluid, int capacity, int cost) {}
-    private static volatile @Nullable CrossingFuel crossingFuel;
-    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
+    protected record CrossingFuel(Supplier<FluidType> fluid, int capacity, int cost) {}
+    protected static volatile @Nullable CrossingFuel crossingFuel;
+    protected static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
     /** Register during mod construction, before any world or block entity exists. */
     public static synchronized void configureCrossingFuel(Supplier<FluidType> fluid, int capacity, int cost) {
@@ -67,9 +67,9 @@ public class TileEntityMachineTeleporter extends TileEntityLoadedBase
     public @Nullable GlobalPos target;
     public static final int maxPower = 1_500_000;
     public static final int consumption = 1_000_000;
-    private final @Nullable FluidTankNTM crossingTank;
-    private final FluidTankNTM[] receivingTanks;
-    private final int crossingCost;
+    protected final @Nullable FluidTankNTM crossingTank;
+    protected final FluidTankNTM[] receivingTanks;
+    protected final int crossingCost;
 
     public TileEntityMachineTeleporter(BlockPos pos, BlockState state) {
         super(ModRadarUtilityBlockEntities.TELEPORTER.get(), pos, state);
@@ -132,7 +132,7 @@ public class TileEntityMachineTeleporter extends TileEntityLoadedBase
         }
     }
 
-    private static AABB padBox(BlockPos pos) {
+    protected static AABB padBox(BlockPos pos) {
         return new AABB(pos.getX() + 0.25, pos.getY(), pos.getZ() + 0.25, pos.getX() + 0.75, pos.getY() + 2, pos.getZ() + 0.75);
     }
 
@@ -155,7 +155,7 @@ public class TileEntityMachineTeleporter extends TileEntityLoadedBase
      * Source order: refuse missing target/power, require and debit crossing fuel, then attempt the move and spend HE.
      * The 1.7 cost remains charged if the destination is absent or the entity refuses the dimensional move.
      */
-    private void send(ServerLevel level, Entity entity) {
+    protected void send(ServerLevel level, Entity entity) {
         var exit = target;
         if (exit == null || power < consumption) return;
         var crossing = !entity.level().dimension().equals(exit.dimension());
@@ -218,7 +218,7 @@ public class TileEntityMachineTeleporter extends TileEntityLoadedBase
     }
 
     // Saves before the GlobalPos key kept the link as x1/y1/z1/dim, y1 = -1 for unlinked.
-    private static @Nullable GlobalPos legacyTarget(DataIn input) {
+    protected static @Nullable GlobalPos legacyTarget(DataIn input) {
         int y = input.getIntOr("y1", -1);
         if (y == -1) return null;
         var dim = ResourceKey.create(Registries.DIMENSION, Ids.parse(input.getStringOr("dim", "minecraft:overworld")));

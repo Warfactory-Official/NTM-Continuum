@@ -44,10 +44,10 @@ import org.jspecify.annotations.Nullable;
 public class BlockRefueler extends CompatBlock implements TickingBlock, IFluidConnectorBlockMK2, ICapabilityBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape NORTH = box(0, 0, 12, 16, 16, 16);
-    private static final VoxelShape SOUTH = box(0, 0, 0, 16, 16, 4);
-    private static final VoxelShape WEST = box(12, 0, 0, 16, 16, 16);
-    private static final VoxelShape EAST = box(0, 0, 0, 4, 16, 16);
+    protected static final VoxelShape NORTH = box(0, 0, 12, 16, 16, 16);
+    protected static final VoxelShape SOUTH = box(0, 0, 0, 16, 16, 4);
+    protected static final VoxelShape WEST = box(12, 0, 0, 16, 16, 16);
+    protected static final VoxelShape EAST = box(0, 0, 0, 4, 16, 16);
 
     public BlockRefueler(Properties properties) {
         super(properties);
@@ -116,7 +116,7 @@ public class BlockRefueler extends CompatBlock implements TickingBlock, IFluidCo
                 && IEnergyConnectorBlock.isPort(portOf(te), new BlockPos(x, y, z), dir);
     }
 
-    private static DirPos[] portOf(TileEntityRefueler te) {
+    protected static DirPos[] portOf(TileEntityRefueler te) {
         // pipe connects on the side opposite the facing (matches the TE's subscribe port)
         Direction facing = te.getBlockState().hasProperty(FACING) ? te.getBlockState().getValue(FACING) : Direction.NORTH;
         ForgeDirection dir = ForgeDirection.getOrientation(facing.get3DDataValue()).getOpposite();
@@ -125,7 +125,7 @@ public class BlockRefueler extends CompatBlock implements TickingBlock, IFluidCo
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
             .fluidFaces(BlockEntity.class, (be, side) -> side == be.getBlockState().getValue(FACING).getOpposite());
 
     @Override

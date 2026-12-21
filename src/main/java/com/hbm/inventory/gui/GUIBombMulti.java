@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUIBombMulti extends CompatContainerScreen<ContainerBombMulti> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/bomb_generic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/bomb_generic.png");
 
     public GUIBombMulti(ContainerBombMulti menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

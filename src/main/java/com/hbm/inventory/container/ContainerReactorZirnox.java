@@ -27,13 +27,13 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
     public static final int ROD_SLOTS = 24;
     /** Inventory size of the reactor; 1.7 keeps 28 slots, of which 26 and 27 are no longer used. */
     public static final int MACHINE_SLOTS = 28;
-    private static final int MENU_MACHINE_SLOTS = 26;
-    private static final int PLAYER_INV_START = MENU_MACHINE_SLOTS;
-    private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
+    protected static final int MENU_MACHINE_SLOTS = 26;
+    protected static final int PLAYER_INV_START = MENU_MACHINE_SLOTS;
+    protected static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityReactorZirnox reactor;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityReactorZirnox reactor;
 
     /** Client-side constructor; {@code pos} is supplied by the loader's menu-open payload. */
     public ContainerReactorZirnox(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -46,7 +46,7 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         this(containerId, playerInventory, reactor, ContainerLevelAccess.create(reactor.getLevel(), reactor.getBlockPos()));
     }
 
-    private ContainerReactorZirnox(int containerId, Inventory playerInventory, @Nullable TileEntityReactorZirnox reactor,
+    protected ContainerReactorZirnox(int containerId, Inventory playerInventory, @Nullable TileEntityReactorZirnox reactor,
                                    ContainerLevelAccess access) {
         super(ModMenus.REACTOR_ZIRNOX.get(), containerId);
         this.reactor = reactor;
@@ -78,7 +78,7 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         }
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerReactorZirnox.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -86,13 +86,13 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityReactorZirnox resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityReactorZirnox resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityReactorZirnox reactor ? reactor : null;
     }
@@ -139,7 +139,7 @@ public class ContainerReactorZirnox extends AbstractContainerMenu {
         return result;
     }
 
-    private static boolean provides(ItemStack stack, FluidType fluid) {
+    protected static boolean provides(ItemStack stack, FluidType fluid) {
         return FluidContainerRegistry.INSTANCE.contentOf(stack, fluid) > 0
                 || stack.getItem() instanceof IFillableItem fillable && fillable.providesFluid(fluid, stack)
                 || stack.getItem() instanceof ItemFluidBucket && ItemFluidBucket.getFluid(stack) == fluid;

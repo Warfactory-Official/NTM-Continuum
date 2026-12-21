@@ -38,10 +38,10 @@ public abstract class WeaponRenderer {
     protected static float interp;
 
     /** Phases sampled over one turn when framing an icon that spins; see {@link #staticExtents}. */
-    private static final int SPIN_SAMPLES = 16;
+    protected static final int SPIN_SAMPLES = 16;
 
-    private final WeaponPose pose = new WeaponPose();
-    private Gem.@Nullable Model<WeaponPose> model;
+    protected final WeaponPose pose = new WeaponPose();
+    protected Gem.@Nullable Model<WeaponPose> model;
 
     protected abstract void setup(Gem.Model<WeaponPose> declaration);
 
@@ -208,14 +208,14 @@ public abstract class WeaponRenderer {
                 InteractionHand.MAIN_HAND, index);
     }
 
-    private void replay(ItemStack stack, boolean animated, PoseStack poseStack, SubmitSink collector,
+    protected void replay(ItemStack stack, boolean animated, PoseStack poseStack, SubmitSink collector,
             int light, int overlay, ItemDisplayContext context,
             net.minecraft.world.entity.@Nullable LivingEntity owner, InteractionHand hand) {
         replay(stack, animated, poseStack, collector, light, overlay, context, owner, hand, -1);
     }
 
     /** {@code tableIndex} below zero is every draw but the weapon table's. */
-    private void replay(ItemStack stack, boolean animated, PoseStack poseStack, SubmitSink collector,
+    protected void replay(ItemStack stack, boolean animated, PoseStack poseStack, SubmitSink collector,
             int light, int overlay, ItemDisplayContext context,
             net.minecraft.world.entity.@Nullable LivingEntity owner, InteractionHand hand, int tableIndex) {
         if (stack.getItem() instanceof ItemGunBaseNT gun && !gun.isUsable(stack)) return;
@@ -250,7 +250,7 @@ public abstract class WeaponRenderer {
     }
 
     /** The context-to-chain dispatch, without the side effect, so framing can run it too. */
-    private void applyStatic(PoseStack pose, ItemStack stack, ItemDisplayContext context, float spinDegrees) {
+    protected void applyStatic(PoseStack pose, ItemStack stack, ItemDisplayContext context, float spinDegrees) {
         switch (context) {
             case GUI -> setupInv(pose, stack, spinDegrees);
             case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, HEAD -> setupThirdPerson(pose, stack);
@@ -275,7 +275,7 @@ public abstract class WeaponRenderer {
         return 0F;
     }
 
-    private float guiSpinAngle() {
+    protected float guiSpinAngle() {
         float speed = guiSpinSpeed();
         return speed == 0F ? 0F : (float) (System.currentTimeMillis() * (double) speed % 360D);
     }
@@ -311,10 +311,10 @@ public abstract class WeaponRenderer {
     }
 
     /** Recorded because {@code renderStatic} is not handed it and Dani's rest pose depends on it. */
-    private ItemDisplayContext staticContext = ItemDisplayContext.NONE;
+    protected ItemDisplayContext staticContext = ItemDisplayContext.NONE;
 
     /** Separate from the drawing pose: framing runs from {@code update}, which a draw may be mid-way through. */
-    private final WeaponPose framePose = new WeaponPose();
+    protected final WeaponPose framePose = new WeaponPose();
 
     /**
      * The box the icon is framed on in one context: what the model draws at rest, carried through the

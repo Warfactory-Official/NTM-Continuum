@@ -24,15 +24,15 @@ public class ExplosionSolinium {
     public int radius2;
     public Level worldObj;
     public @Nullable UUID detonator;
-    private Protection.Source source;
-    private Protection.Gate gate;
+    protected Protection.Source source;
+    protected Protection.Gate gate;
     public float explosionCoefficient = 1.0F;
     public float explosionCoefficient2 = 1.0F;
-    private int n = 1;
-    private int nlimit;
-    private int shell;
-    private int leg;
-    private int element;
+    protected int n = 1;
+    protected int nlimit;
+    protected int shell;
+    protected int leg;
+    protected int element;
 
     public ExplosionSolinium(int x, int y, int z, Level world, int rad, float coefficient, float coefficient2) {
         this.posX = x;
@@ -58,7 +58,7 @@ public class ExplosionSolinium {
         return this.n > this.nlimit;
     }
 
-    private Protection.Gate gate() {
+    protected Protection.Gate gate() {
         if (gate == null) {
             source = Protection.Source.ofPlayer(detonator);
             gate = Protection.gate(worldObj, source, Protection.Cause.FLUID);
@@ -66,7 +66,7 @@ public class ExplosionSolinium {
         return gate;
     }
 
-    private void breakColumn(int x, int z) {
+    protected void breakColumn(int x, int z) {
         int dist = this.radius2 - (x * x + z * z);
         if (dist > 0) {
             dist = (int) Math.sqrt(dist);

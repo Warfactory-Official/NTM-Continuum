@@ -43,7 +43,7 @@ public class SatelliteHorizons extends Satellite {
         this(false);
     }
 
-    private SatelliteHorizons(boolean used) {
+    protected SatelliteHorizons(boolean used) {
         this.used = used;
     }
 
@@ -102,7 +102,7 @@ public class SatelliteHorizons extends Satellite {
         Regions.onMain(level, new BlockPos(x, 0, z), () -> fireHorizons(level, x, z));
     }
 
-    private void fireHorizons(ServerLevel level, int x, int z) {
+    protected void fireHorizons(ServerLevel level, int x, int z) {
         if (used) return;
 
         used = true;

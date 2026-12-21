@@ -23,7 +23,7 @@ public class TileEntityMachineCompressor extends TileEntityMachineCompressorBase
     public float piston;
     public float prevPiston;
     public boolean pistonDir;
-    private float randSpeed = 0.1F;
+    protected float randSpeed = 0.1F;
 
     public TileEntityMachineCompressor(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_COMPRESSOR.get(), pos, state);

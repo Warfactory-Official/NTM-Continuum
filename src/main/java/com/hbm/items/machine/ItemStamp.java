@@ -14,7 +14,7 @@ import net.minecraft.world.item.Item;
  */
 public class ItemStamp extends Item {
 
-    private final StampType type;
+    protected final StampType type;
 
     public ItemStamp(Properties properties, StampType type) {
         super(properties);

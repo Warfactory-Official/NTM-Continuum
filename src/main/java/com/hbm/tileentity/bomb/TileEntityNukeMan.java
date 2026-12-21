@@ -58,7 +58,7 @@ public class TileEntityNukeMan extends TileEntityMachineBase implements MenuProv
     public boolean exp3() { return isLens(3); }
     public boolean exp4() { return isLens(4); }
 
-    private boolean isLens(int slot) {
+    protected boolean isLens(int slot) {
         ItemStack stack = inventory.getStackInSlot(slot);
         return !stack.isEmpty() && stack.getItem() == ModBombItems.early_explosive_lenses.get();
     }

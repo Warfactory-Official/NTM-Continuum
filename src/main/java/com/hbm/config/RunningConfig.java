@@ -79,9 +79,9 @@ public class RunningConfig {
      * the port already reads, so {@code /ntmserver set} reaches the code that uses it; both behave the same.
      */
     public static class ConfigWrapper<T> {
-        private T value;
-        private final Supplier<T> getter;
-        private final Consumer<T> setter;
+        protected T value;
+        protected final Supplier<T> getter;
+        protected final Consumer<T> setter;
 
         public ConfigWrapper(T value) {
             this.value = value;
@@ -89,7 +89,7 @@ public class RunningConfig {
             this.setter = null;
         }
 
-        private ConfigWrapper(Supplier<T> getter, Consumer<T> setter) {
+        protected ConfigWrapper(Supplier<T> getter, Consumer<T> setter) {
             this.getter = getter;
             this.setter = setter;
         }

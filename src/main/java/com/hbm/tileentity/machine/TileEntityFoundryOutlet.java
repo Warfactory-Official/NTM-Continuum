@@ -50,7 +50,7 @@ public class TileEntityFoundryOutlet extends TileEntityFoundryBase {
 
     /** How long the stream lingers after the last flow (ticks); the feeding channel only flows every 5,
      * so a short window would flicker. The old {@code ParticleFoundry} lived 20 ticks. */
-    private static final int STREAM_LIFETIME = 15;
+    protected static final int STREAM_LIFETIME = 15;
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityFoundryOutlet te) {
         // The pour visual is set from flow() (event-driven); expire it once nothing has flowed recently.

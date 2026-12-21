@@ -22,13 +22,13 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModPads extends ItemArmorMod {
 
-    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
+    protected static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
             EquipmentSlot.HEAD};
 
-    private static final Map<Player, Float> LAST_MOVE = new WeakHashMap<>();
+    protected static final Map<Player, Float> LAST_MOVE = new WeakHashMap<>();
 
-    private final float damageMod;
-    private final boolean charging;
+    protected final float damageMod;
+    protected final boolean charging;
 
     public ItemModPads(float damageMod, boolean charging, Item.Properties properties) {
         super(ArmorModHandler.boots_only, false, false, false, true, properties);

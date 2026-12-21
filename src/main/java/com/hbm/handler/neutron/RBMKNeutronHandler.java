@@ -40,7 +40,7 @@ public final class RBMKNeutronHandler {
     public static class RBMKNeutronStream extends NeutronStream {
         public RBMKNeutronStream(NeutronNode origin, Vec3 vector) { super(origin, vector); }
         public RBMKNeutronStream(NeutronNode origin, Vec3 vector, double flux, double ratio) { super(origin, vector, flux, ratio, NeutronType.RBMK); }
-        private static boolean neutronOpaque(BlockState state) { return state.canOcclude(); }
+        protected static boolean neutronOpaque(BlockState state) { return state.canOcclude(); }
         public NeutronNode[] getNodes(StreamWorld streamWorld, boolean addNode) {
             NeutronNode[] positions = new RBMKNeutronNode[fluxRange]; BlockPos originPos = origin.tile.getBlockPos(); Level world = origin.tile.getLevel();
             for (int i = 1; i <= fluxRange; i++) { int x = (int)Math.floor(.5D + vector.x * i), z = (int)Math.floor(.5D + vector.z * i); BlockPos pos = new BlockPos(originPos.getX()+x, originPos.getY(), originPos.getZ()+z); NeutronNode node = streamWorld.getNode(pos); if (node instanceof RBMKNeutronNode) positions[i-1] = node; else if (origin.tile.getBlockState().getBlock() instanceof RBMKBase && blockPosToTE(world,pos) instanceof BlockEntityRBMKBase cell) { node = makeNode(streamWorld,cell); positions[i-1] = node; if(addNode) streamWorld.addNode(node); } }

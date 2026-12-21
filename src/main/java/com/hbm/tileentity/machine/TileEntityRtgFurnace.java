@@ -32,9 +32,9 @@ public class TileEntityRtgFurnace extends TileEntityMachineBase implements MenuP
     public int dualCookTime;
     public static final int processingSpeed = 1000;
 
-    private static final int[] slots_top = new int[] {0};
-    private static final int[] slots_bottom = new int[] {4};
-    private static final int[] slots_side = new int[] {1, 2, 3};
+    protected static final int[] slots_top = new int[] {0};
+    protected static final int[] slots_bottom = new int[] {4};
+    protected static final int[] slots_side = new int[] {1, 2, 3};
 
     public TileEntityRtgFurnace(BlockPos pos, BlockState state) {
         super(ModProduction2BlockEntities.RTG_FURNACE.get(), pos, state, 5);
@@ -74,7 +74,7 @@ public class TileEntityRtgFurnace extends TileEntityMachineBase implements MenuP
         }
     }
 
-    private void processItem() {
+    protected void processItem() {
         if (canProcess()) {
             ItemStack input = inventory.getStackInSlot(0);
             ItemStack itemStack = Recipes.smeltingResult(level, input).orElse(ItemStack.EMPTY);

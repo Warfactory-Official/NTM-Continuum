@@ -34,7 +34,7 @@ public class TileEntityFoundrySlagtap extends TileEntityFoundryOutlet {
         return 15;
     }
 
-    private @Nullable BlockHitResult trace(Level world, BlockPos p) {
+    protected @Nullable BlockHitResult trace(Level world, BlockPos p) {
         Vec3 start = new Vec3(p.getX() + 0.5, p.getY() - 0.125, p.getZ() + 0.5);
         Vec3 end = new Vec3(p.getX() + 0.5, p.getY() + 0.125 - getDropRange(), p.getZ() + 0.5);
         BlockHitResult mop = Compat.clip(world, start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY);

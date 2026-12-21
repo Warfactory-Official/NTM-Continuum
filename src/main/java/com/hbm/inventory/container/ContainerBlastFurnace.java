@@ -20,9 +20,9 @@ import org.jspecify.annotations.Nullable;
 public class ContainerBlastFurnace extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineBlastFurnace furnace;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineBlastFurnace furnace;
 
     public ContainerBlastFurnace(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -32,7 +32,7 @@ public class ContainerBlastFurnace extends AbstractContainerMenu {
         this(id, playerInventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerBlastFurnace(int id, Inventory playerInventory,
+    protected ContainerBlastFurnace(int id, Inventory playerInventory,
                                   @Nullable TileEntityMachineBlastFurnace furnace, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_BLAST_FURNACE.get(), id);
         this.furnace = furnace;
@@ -47,19 +47,19 @@ public class ContainerBlastFurnace extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 140);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineBlastFurnace resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineBlastFurnace resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMachineBlastFurnace furnace ? furnace : null;
     }

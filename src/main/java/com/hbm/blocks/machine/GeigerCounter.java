@@ -47,11 +47,11 @@ public class GeigerCounter extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final VoxelShape NORTH = Block.box(1.5D, 0D, 0D, 16D, 9D, 14D);
-    private static final VoxelShape SOUTH = Block.box(0D, 0D, 2D, 14.5D, 9D, 16D);
-    private static final VoxelShape WEST = Block.box(0D, 0D, 0D, 14D, 9D, 14.5D);
-    private static final VoxelShape EAST = Block.box(2D, 0D, 1.5D, 16D, 9D, 16D);
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
+    protected static final VoxelShape NORTH = Block.box(1.5D, 0D, 0D, 16D, 9D, 14D);
+    protected static final VoxelShape SOUTH = Block.box(0D, 0D, 2D, 14.5D, 9D, 16D);
+    protected static final VoxelShape WEST = Block.box(0D, 0D, 0D, 14D, 9D, 14.5D);
+    protected static final VoxelShape EAST = Block.box(2D, 0D, 1.5D, 16D, 9D, 16D);
+    protected static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
         SHAPES.put(Direction.NORTH, NORTH);

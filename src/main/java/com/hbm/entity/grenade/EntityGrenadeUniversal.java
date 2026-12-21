@@ -32,11 +32,11 @@ public class EntityGrenadeUniversal extends EntityThrowableInterp {
 
     public static final int TRAIL_TRIPLET = 1;
 
-    private static final EntityDataAccessor<ItemStack> GRENADE =
+    protected static final EntityDataAccessor<ItemStack> GRENADE =
             SynchedEntityData.defineId(EntityGrenadeUniversal.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<Integer> BOUNCES =
+    protected static final EntityDataAccessor<Integer> BOUNCES =
             SynchedEntityData.defineId(EntityGrenadeUniversal.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> TRAIL =
+    protected static final EntityDataAccessor<Integer> TRAIL =
             SynchedEntityData.defineId(EntityGrenadeUniversal.class, EntityDataSerializers.INT);
 
     public double prevSpin;
@@ -74,7 +74,7 @@ public class EntityGrenadeUniversal extends EntityThrowableInterp {
         return entityData.get(GRENADE);
     }
 
-    private void setGrenadeItem(ItemStack stack) {
+    protected void setGrenadeItem(ItemStack stack) {
         ItemStack copy = stack.copy();
         copy.setCount(1);
         entityData.set(GRENADE, copy);

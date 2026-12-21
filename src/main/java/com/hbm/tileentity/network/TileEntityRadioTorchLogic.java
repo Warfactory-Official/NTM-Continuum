@@ -60,7 +60,7 @@ public class TileEntityRadioTorchLogic extends TileEntityLoadedBase
         networkPackNT();
     }
 
-    private void applyState(int nextState) {
+    protected void applyState(int nextState) {
         if (nextState == lastState) return;
         lastState = nextState;
         BlockState state = level.getBlockState(worldPosition);
@@ -110,7 +110,7 @@ public class TileEntityRadioTorchLogic extends TileEntityLoadedBase
         }
         dataChanged(); setChanged();
     }
-    private static String limit(String value, int max) { return value.length() <= max ? value : value.substring(0, max); }
+    protected static String limit(String value, int max) { return value.length() <= max ? value : value.substring(0, max); }
     @Override public boolean hasPermission(Player player) { return player.distanceToSqr(worldPosition.getCenter()) < 16D; }
     @Override public void serialize(RegistryFriendlyByteBuf buffer) {
         super.serialize(buffer); buffer.writeBoolean(polling); buffer.writeUtf(channel); buffer.writeBoolean(descending);

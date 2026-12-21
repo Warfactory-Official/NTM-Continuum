@@ -48,19 +48,19 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class EntityThrowableNT extends CompatEntity implements Owners.Carrier {
 
-    private static final EntityDataAccessor<Byte> STUCK_IN =
+    protected static final EntityDataAccessor<Byte> STUCK_IN =
             SynchedEntityData.defineId(EntityThrowableNT.class, EntityDataSerializers.BYTE);
 
     public int throwableShake;
     public int ticksInGround;
     public int ticksInAir;
     public @Nullable LivingEntity thrower;
-    private @Nullable UUID ownerId;
+    protected @Nullable UUID ownerId;
 
     protected boolean inGround;
-    private BlockPos stuckBlockPos = BlockPos.ZERO;
+    protected BlockPos stuckBlockPos = BlockPos.ZERO;
     /** The block, not its state: a stair rotating or a redstone level changing must not unstick this. */
-    private @Nullable Block stuckBlock;
+    protected @Nullable Block stuckBlock;
 
     protected EntityThrowableNT(EntityType<? extends EntityThrowableNT> type, Level level) {
         super(type, level);
@@ -253,7 +253,7 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
     }
 
     /** Upstream eases the drawn angles toward the motion by a fifth each tick rather than snapping. */
-    private void alignRotationWithMotion() {
+    protected void alignRotationWithMotion() {
         Vec3 velocity = getDeltaMovement();
         double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
         float yaw = (float) (Math.atan2(velocity.x, velocity.z) * 180D / Math.PI);
@@ -268,7 +268,7 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
         setYRot(this.yRotO + (yaw - this.yRotO) * 0.2F);
     }
 
-    private List<EntityHitResult> entitiesAlong(Vec3 from, Vec3 to) {
+    protected List<EntityHitResult> entitiesAlong(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         for (Entity entity : level().getEntities(this, getBoundingBox().expandTowards(to.subtract(from))
                 .inflate(1.0D))) {
@@ -282,7 +282,7 @@ public abstract class EntityThrowableNT extends CompatEntity implements Owners.C
         return hits;
     }
 
-    private @Nullable EntityHitResult nearestEntityAlong(Vec3 from, Vec3 to) {
+    protected @Nullable EntityHitResult nearestEntityAlong(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = entitiesAlong(from, to);
         return hits.isEmpty() ? null : hits.get(0);
     }

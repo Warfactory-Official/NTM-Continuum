@@ -121,7 +121,7 @@ public class GUIScreenBobmazon extends CompatScreen {
     }
 
     /** 1.7 {@code Offer.drawRequirement}. */
-    private void drawRequirement(GuiGraphicsExtractor graphics, Offer offer, int x, int y) {
+    protected void drawRequirement(GuiGraphicsExtractor graphics, Offer offer, int x, int y) {
         GuiDraw.blit(graphics, TEXTURE, x + 19, y - 4, 176 + 41, 62, 39, 8, 256, 256);
         if (offer.rating > 0) GuiDraw.blit(graphics, TEXTURE, x + 19, y - 4, 176 + 41, 54, offer.rating, 8, 256, 256);
 

@@ -24,16 +24,16 @@ import java.util.EnumSet;
  */
 public class EntityAIMaskmanCasualApproach extends Goal {
 
-    private final PathfinderMob attacker;
-    private final double speedTowardsTarget;
-    private final boolean longMemory;
-    private final @Nullable Class<? extends LivingEntity> classTarget;
-    private @Nullable Path entityPathEntity;
-    private int pathTimer;
-    private double lastX;
-    private double lastY;
-    private double lastZ;
-    private int failedPathFindingPenalty;
+    protected final PathfinderMob attacker;
+    protected final double speedTowardsTarget;
+    protected final boolean longMemory;
+    protected final @Nullable Class<? extends LivingEntity> classTarget;
+    protected @Nullable Path entityPathEntity;
+    protected int pathTimer;
+    protected double lastX;
+    protected double lastY;
+    protected double lastZ;
+    protected int failedPathFindingPenalty;
 
     public EntityAIMaskmanCasualApproach(PathfinderMob owner, Class<? extends LivingEntity> target, double speed,
                                          boolean longMemory) {
@@ -44,7 +44,7 @@ public class EntityAIMaskmanCasualApproach extends Goal {
         this(owner, speed, longMemory, null);
     }
 
-    private EntityAIMaskmanCasualApproach(PathfinderMob owner, double speed, boolean longMemory,
+    protected EntityAIMaskmanCasualApproach(PathfinderMob owner, double speed, boolean longMemory,
                                           @Nullable Class<? extends LivingEntity> target) {
         this.attacker = owner;
         this.speedTowardsTarget = speed;
@@ -140,7 +140,7 @@ public class EntityAIMaskmanCasualApproach extends Goal {
         }
     }
 
-    private Vec3 getApproachPos(LivingEntity target) {
+    protected Vec3 getApproachPos(LivingEntity target) {
         Vec3 vec = new Vec3(this.attacker.getX() - target.getX(), this.attacker.getY() - target.getY(),
                 this.attacker.getZ() - target.getZ());
 

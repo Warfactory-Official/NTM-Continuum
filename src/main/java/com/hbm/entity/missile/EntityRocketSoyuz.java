@@ -43,16 +43,16 @@ import java.util.List;
  */
 public class EntityRocketSoyuz extends EntityRocketBase {
 
-    private static final EntityDataAccessor<Integer> SKIN =
+    protected static final EntityDataAccessor<Integer> SKIN =
             SynchedEntityData.defineId(EntityRocketSoyuz.class, EntityDataSerializers.INT);
-    private static final long NONE = Long.MIN_VALUE;
+    protected static final long NONE = Long.MIN_VALUE;
 
     public int mode;
     public int targetX;
     public int targetZ;
     boolean memed = false;
     // 1.7 loaded the landing chunk once before the drop; the forced chunk is released on removal
-    private long forcedChunk = NONE;
+    protected long forcedChunk = NONE;
 
     public EntityRocketSoyuz(EntityType<? extends EntityRocketSoyuz> type, Level level) {
         super(type, level, 18);
@@ -100,7 +100,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
     }
 
     // 1.7 effectNT "exhaust"/"soyuz": one rocket flame per nozzle per tick, washed downward
-    private void spawnExhaust(double x, double y, double z) {
+    protected void spawnExhaust(double x, double y, double z) {
         double width = random.nextDouble() * 0.25 - 0.5;
         ClientEffects.spawnRocketFlame(level(), x + random.nextGaussian() * width, y,
                 z + random.nextGaussian() * width, 1.0F, 0.0D, -0.75D + random.nextDouble() * 0.5D, 0.0D,
@@ -139,7 +139,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
         }
     }
 
-    private void forcePayloadChunk(ServerLevel server, int cx, int cz) {
+    protected void forcePayloadChunk(ServerLevel server, int cx, int cz) {
         long key = ChunkPos.pack(cx, cz);
         if (key == forcedChunk) return;
         releaseForcedChunk();
@@ -147,7 +147,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
         forcedChunk = key;
     }
 
-    private void releaseForcedChunk() {
+    protected void releaseForcedChunk() {
         if (forcedChunk != NONE && level() instanceof ServerLevel server) {
             ChunkUtil.releaseForced(server, forcedChunk);
         }

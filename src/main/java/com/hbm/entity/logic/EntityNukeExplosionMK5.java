@@ -82,17 +82,17 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
         return null;
     });
 
-    private int strength;
-    private int radius;
-    private boolean fallout = true;
-    private int falloutAdd = 0;
+    protected int strength;
+    protected int radius;
+    protected boolean fallout = true;
+    protected int falloutAdd = 0;
     /** The layer this blast's fallout rain lays in place of {@code hbm:fallout}; saved with the blast. */
-    private @Nullable Block falloutLayer;
+    protected @Nullable Block falloutLayer;
 
-    private IExplosionRay explosion;
-    private boolean initialized = false;
+    protected IExplosionRay explosion;
+    protected boolean initialized = false;
     /** {@link com.hbm.api.environment.Environment#NUCLEAR_BLAST} told (not saved: 1.7's ticksExisted was not either). */
-    private boolean announced = false;
+    protected boolean announced = false;
 
     public @Nullable UUID detonator;
 
@@ -107,7 +107,7 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
     }
 
     /** Radius 0: upstream's explosion base claims only the chunk it sits in. */
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
 
     public EntityNukeExplosionMK5(EntityType<?> type, Level level) {
         super(type, level);
@@ -226,7 +226,7 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
         });
     }
 
-    private void spawnFallout() {
+    protected void spawnFallout() {
         if (!fallout) return;
         // 1.7 EntityNukeExplosionMK5:90: (int)(length * 2.5 + falloutAdd) * falloutRange / 100.
         EntityFalloutRain rain = new EntityFalloutRain(ModEntities.FALLOUT_RAIN.get(), level());
@@ -242,7 +242,7 @@ public class EntityNukeExplosionMK5 extends CompatEntity implements Owners.Carri
      * accumulates the explosion resistance of every block on the way; the dose falls off with the
      * summed resistance and the squared distance, then applies as RAD_BYPASS (no hazmat reduction).
      */
-    private void radiate(List<Entity> entities, float rads) {
+    protected void radiate(List<Entity> entities, float rads) {
         for (Entity entity : entities) {
             if (!(entity instanceof LivingEntity living)) continue;
 

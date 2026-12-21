@@ -35,7 +35,7 @@ public class ItemRBMKTool extends CompatItem {
         for (Component line : GuiUtil.keyArray("item.rbmk_tool.desc")) tooltip.add(line.copy().withStyle(ChatFormatting.YELLOW));
     }
 
-    private static void message(Player player, String key) {
+    protected static void message(Player player, String key) {
         if (player != null) player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.YELLOW));
     }
 

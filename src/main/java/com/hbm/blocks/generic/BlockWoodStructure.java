@@ -36,9 +36,9 @@ public class BlockWoodStructure extends CompatBlock {
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
 
-    private static final VoxelShape ROOF = Block.box(0, 0, 0, 16, 3, 16);
-    private static final VoxelShape SCAFFOLD = Block.box(1, 0, 1, 15, 16, 15);
-    private static final VoxelShape CEILING = Block.box(0, 14, 0, 16, 16, 16);
+    protected static final VoxelShape ROOF = Block.box(0, 0, 0, 16, 3, 16);
+    protected static final VoxelShape SCAFFOLD = Block.box(1, 0, 1, 15, 16, 15);
+    protected static final VoxelShape CEILING = Block.box(0, 14, 0, 16, 16, 16);
 
     public final EnumWoodStructure type;
 
@@ -55,7 +55,7 @@ public class BlockWoodStructure extends CompatBlock {
     }
 
     /** The joins this kind draws; the roof only looks along X, the ceiling at nothing. */
-    private BlockState connect(BlockState state, BlockGetter level, BlockPos pos) {
+    protected BlockState connect(BlockState state, BlockGetter level, BlockPos pos) {
         return switch (type) {
             case ROOF -> state.setValue(WEST, same(level, pos.west())).setValue(EAST, same(level, pos.east()));
             case SCAFFOLD -> state.setValue(UP, same(level, pos.above())).setValue(NORTH, same(level, pos.north()))
@@ -65,7 +65,7 @@ public class BlockWoodStructure extends CompatBlock {
         };
     }
 
-    private boolean same(BlockGetter level, BlockPos pos) {
+    protected boolean same(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() == this;
     }
 

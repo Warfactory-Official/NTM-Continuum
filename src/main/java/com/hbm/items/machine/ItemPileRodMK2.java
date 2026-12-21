@@ -162,7 +162,7 @@ public class ItemPileRodMK2 extends ItemEnumMulti {
     }
 
     /** Upstream's {@code BobMathUtil.squirt}: a square root that stays finite and smooth through zero. */
-    private static double squirt(double x) {
+    protected static double squirt(double x) {
         return Math.sqrt(x + 1D / ((x + 2D) * (x + 2D))) - 1D / (x + 2D);
     }
 }

@@ -19,10 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Brick furnace menu: input, fuel, output, ash, and the player inventory. */
 public class ContainerFurnaceBrick extends AbstractContainerMenu {
-    private static final int MACHINE_SLOTS = 4;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFurnaceBrick furnace;
+    protected static final int MACHINE_SLOTS = 4;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFurnaceBrick furnace;
 
     public ContainerFurnaceBrick(int id, Inventory inventory, BlockPos pos) {
         this(id, inventory, resolve(inventory, pos), ContainerLevelAccess.create(inventory.player.level(), pos));
@@ -32,7 +32,7 @@ public class ContainerFurnaceBrick extends AbstractContainerMenu {
         this(id, inventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerFurnaceBrick(int id, Inventory inventory, @Nullable TileEntityFurnaceBrick furnace, ContainerLevelAccess access) {
+    protected ContainerFurnaceBrick(int id, Inventory inventory, @Nullable TileEntityFurnaceBrick furnace, ContainerLevelAccess access) {
         super(ModMenus.FURNACE_BRICK.get(), id);
         this.furnace = furnace;
         this.machine = furnace != null ? furnace : new SimpleContainer(MACHINE_SLOTS);
@@ -44,19 +44,19 @@ public class ContainerFurnaceBrick extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, inventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityFurnaceBrick resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityFurnaceBrick resolve(Inventory inventory, BlockPos pos) {
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFurnaceBrick furnace ? furnace : null;
     }

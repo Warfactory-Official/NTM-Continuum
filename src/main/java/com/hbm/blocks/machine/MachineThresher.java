@@ -157,7 +157,7 @@ public class MachineThresher extends CompatBlock
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
             .faces(BlockEntity.class, (be, side) -> side == Direction.DOWN || side.getAxis().isHorizontal() && side.getAxis() != be.getBlockState().getValue(FACING).getAxis())
             .fluidFaces(BlockEntity.class, (be, side) -> side == Direction.DOWN || side.getAxis().isHorizontal() && side.getAxis() != be.getBlockState().getValue(FACING).getAxis());
 

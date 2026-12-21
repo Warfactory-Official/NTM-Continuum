@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 public class ItemChemicalDye extends CompatItem {
 
     public final EnumChemDye dye;
-    private final String languagePrefix;
+    protected final String languagePrefix;
 
     public ItemChemicalDye(Item.Properties properties, EnumChemDye dye) {
         this(properties, dye, "chemical_dye");

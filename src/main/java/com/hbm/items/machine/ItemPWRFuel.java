@@ -98,7 +98,7 @@ public class ItemPWRFuel extends CompatItem {
                 key(ModPwrItems.hot(rod.fuel)), key(ModPwrItems.depleted(rod.fuel)));
     }
 
-    private static String key(Item item) {
+    protected static String key(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 

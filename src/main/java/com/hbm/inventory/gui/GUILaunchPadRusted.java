@@ -38,9 +38,9 @@ import java.util.Random;
  */
 public class GUILaunchPadRusted extends CompatContainerScreen<ContainerLaunchPadRusted> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gui_launch_pad_rusted.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gui_launch_pad_rusted.png");
 
-    private EntityMissileTier4.@Nullable EntityMissileDoomsdayRusted preview;
+    protected EntityMissileTier4.@Nullable EntityMissileDoomsdayRusted preview;
 
     public GUILaunchPadRusted(ContainerLaunchPadRusted menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 236);
@@ -94,11 +94,11 @@ public class GUILaunchPadRusted extends CompatContainerScreen<ContainerLaunchPad
     }
 
     /** 1.7 {@code new Random(xCoord * 131_071 + zCoord)}, int arithmetic and all. */
-    private record BlockPosSeed(int x, int z) {
+    protected record BlockPosSeed(int x, int z) {
         long value() { return x * 131_071 + z; }
     }
 
-    private void drawMissile(GuiGraphicsExtractor graphics) {
+    protected void drawMissile(GuiGraphicsExtractor graphics) {
         if (this.minecraft == null || this.minecraft.level == null) return;
         if (preview == null) {
             preview = new EntityMissileTier4.EntityMissileDoomsdayRusted(this.minecraft.level, 0F, 0F, 0F, 1, 0);

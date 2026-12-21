@@ -36,7 +36,7 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
     public int[] slotFlux = new int[12];
     public int totalFlux = 0;
 
-    private static final int[] slot_io = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    protected static final int[] slot_io = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 
     /** A server tick in which the reactor radiates (rods in, core hot, a side open), with its dose. */
     @FunctionalInterface
@@ -69,7 +69,7 @@ public class TileEntityReactorResearch extends TileEntityMachineBase implements 
         te.networkPackNT();
     }
 
-    private boolean isWater(BlockPos pos) {
+    protected boolean isWater(BlockPos pos) {
         return WorldFluids.isWater(level.getFluidState(pos));
     }
 

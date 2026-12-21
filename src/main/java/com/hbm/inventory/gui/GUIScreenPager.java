@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIScreenPager extends CompatScreen {
 
-    private final Identifier texture;
+    protected final Identifier texture;
     public final String startingChannel;
     protected int xSize = 184;
     protected int ySize = 42;

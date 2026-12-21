@@ -54,7 +54,7 @@ public class ItemModLens extends ItemArmorMod implements ISatChip {
     }
 
     /** 1.7 {@code modUpdate}'s table: block id, 1-in-N chance, label (null: unlabelled), colour. */
-    private static final Object[][] TARGETS = {
+    protected static final Object[][] TARGETS = {
             {"hbm:ore_alexandrite", 1, "Alexandrite", 0x00ffff},
             {"hbm:ore_oil", 300, "Oil", 0xa0a0a0},
             {"hbm:ore_bedrock_oil", 300, "Bedrock Oil", 0xa0a0a0},

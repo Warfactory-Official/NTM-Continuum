@@ -7,7 +7,7 @@ import org.joml.Matrix4f;
 
 public class RenderTurretSentry<T extends TileEntityTurretSentry> extends RenderTurretBase<T> {
 
-    private final Identifier texture;
+    protected final Identifier texture;
 
     public RenderTurretSentry() {
         this(TurretResources.SENTRY);

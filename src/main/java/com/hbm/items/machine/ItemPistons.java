@@ -36,12 +36,12 @@ public class ItemPistons extends CompatItem {
     }
 
     /** Old {@code FuelGrade.getGrade()} lang keys, in {@link FuelGrade} order. */
-    private static final String[] GRADE_KEYS = {
+    protected static final String[] GRADE_KEYS = {
             "trait.combustable.low", "trait.combustable.medium", "trait.combustable.high",
             "trait.combustable.avi", "trait.combustable.gas"
     };
 
-    private final Variant variant;
+    protected final Variant variant;
 
     public ItemPistons(Properties props, Variant variant) {
         super(props);

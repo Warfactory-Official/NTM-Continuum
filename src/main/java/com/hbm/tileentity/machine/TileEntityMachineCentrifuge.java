@@ -64,7 +64,7 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase
         }
     };
 
-    private static final int[] IO_SLOTS = {0, 2, 3, 4, 5};
+    protected static final int[] IO_SLOTS = {0, 2, 3, 4, 5};
 
     public long power;
     public int progress;
@@ -141,7 +141,7 @@ public class TileEntityMachineCentrifuge extends TileEntityMachineBase
         return true;
     }
 
-    private void processItem() {
+    protected void processItem() {
         ItemStack[] output = CentrifugeRecipes.getOutput(inventory.getStackInSlot(0), level.getRandom());
         if (output == null) return;
 

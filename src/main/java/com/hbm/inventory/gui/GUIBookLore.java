@@ -27,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIBookLore extends CompatScreen {
 
-    private static final Identifier texture = Ids.of("hbm", "textures/gui/book/book_lore.png");
+    protected static final Identifier texture = Ids.of("hbm", "textures/gui/book/book_lore.png");
 
     protected int guiLeft;
     protected int guiTop;
@@ -82,7 +82,7 @@ public class GUIBookLore extends CompatScreen {
     }
 
     /** 1.7 {@code I18n.format}: {@code String.format} over the translation, or "Format error: ..." if it throws. */
-    private static String format(String key, Object... args) {
+    protected static String format(String key, Object... args) {
         String raw = Language.getInstance().getOrDefault(key);
         try {
             return String.format(raw, args);
@@ -171,7 +171,7 @@ public class GUIBookLore extends CompatScreen {
         return true;
     }
 
-    private static void press() {
+    protected static void press() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 

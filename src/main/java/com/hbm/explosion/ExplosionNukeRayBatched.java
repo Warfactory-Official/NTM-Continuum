@@ -69,15 +69,15 @@ import java.util.concurrent.atomic.AtomicReferenceArray;
  */
 public class ExplosionNukeRayBatched implements IExplosionRay {
 
-    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    protected static final BlockState AIR = Blocks.AIR.defaultBlockState();
     /** Notify clients, skip neighbour shape updates, suppress drops, fast bulk clearing. */
-    private static final int CLEAR_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    protected static final int CLEAR_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     /** Directions per pool task in the ray phase. */
-    private static final int RAY_BATCH = 4096;
+    protected static final int RAY_BATCH = 4096;
     /** Maximum chunks being generated concurrently per common-pool worker. */
-    private static final int LOAD_WINDOW_PER_WORKER = 48;
-    private static final int MAX_LOAD_WINDOW = 512;
+    protected static final int LOAD_WINDOW_PER_WORKER = 48;
+    protected static final int MAX_LOAD_WINDOW = 512;
 
     /**
      * Destroyed blocks, as one bitset per chunk keyed by packed chunk position.
@@ -85,39 +85,39 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * <p>Long-keyed, not {@code ChunkPos}-keyed: {@link #setBit} runs once per destroyed block, millions
      * of times for a Fat Man, and a {@code ChunkPos} key allocates on every one of them.
      */
-    private final Long2ObjectOpenHashMap<BitSet> perChunk = new Long2ObjectOpenHashMap<>();
-    private long[] orderedChunks = new long[0];
-    private int orderedIndex = 0;
-    private volatile boolean isContained = true;
-    private final int posX;
-    private final int posY;
-    private final int posZ;
-    private final Level world;
+    protected final Long2ObjectOpenHashMap<BitSet> perChunk = new Long2ObjectOpenHashMap<>();
+    protected long[] orderedChunks = new long[0];
+    protected int orderedIndex = 0;
+    protected volatile boolean isContained = true;
+    protected final int posX;
+    protected final int posY;
+    protected final int posZ;
+    protected final Level world;
 
-    private final int strength;
-    private final int radius;
+    protected final int strength;
+    protected final int radius;
 
     /** Inclusive column bounds for this level, used for both the y range test and the bit packing. */
-    private final int minY;
-    private final int maxY;
+    protected final int minY;
+    protected final int maxY;
     /** Reads and writes through {@code Level} on the server thread instead of chunk sections. */
-    private final boolean viaLevel;
+    protected final boolean viaLevel;
 
     /** The spiral recurrence's state: next point's angles and its 1-based number. */
-    private double gspX = Math.PI;
-    private double gspY = 0.0;
-    private int gspNum = 1;
+    protected double gspX = Math.PI;
+    protected double gspY = 0.0;
+    protected int gspNum = 1;
 
-    private final int gspNumMax;
+    protected final int gspNumMax;
 
-    private volatile boolean isAusf3Complete = false;
-    private volatile boolean cancelled = false;
-    private UUID detonator;
-    private Protection.Gate gate = Protection.Gate.OPEN;
+    protected volatile boolean isAusf3Complete = false;
+    protected volatile boolean cancelled = false;
+    protected UUID detonator;
+    protected Protection.Gate gate = Protection.Gate.OPEN;
 
     // Prefetch state (server thread only)
-    private final AtomicReferenceArray<LevelChunk> chunkCache;
-    private final int chunkMinX, chunkMinZ, chunkSpan;
+    protected final AtomicReferenceArray<LevelChunk> chunkCache;
+    protected final int chunkMinX, chunkMinZ, chunkSpan;
 
     /**
      * Rays stopped at an unloaded chunk, grouped by that chunk as
@@ -127,52 +127,52 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * stopped instead of re-walking its prefix. Every successful resume either terminates the finite ray
      * or advances it through at least one newly cached chunk.
      */
-    private final Long2ObjectOpenHashMap<DoubleArrayList> waitingRays =
+    protected final Long2ObjectOpenHashMap<DoubleArrayList> waitingRays =
             new Long2ObjectOpenHashMap<>();
     /** Resumed-ray batches whose required chunk is resident, awaiting a bounded worker slot. */
-    private final ArrayDeque<double[]> readyResumeBatches = new ArrayDeque<>();
+    protected final ArrayDeque<double[]> readyResumeBatches = new ArrayDeque<>();
     /** Resumed-ray workers currently running. Server thread owns the list. */
-    private final List<CompletableFuture<BatchResult>> resumeJobs = new ArrayList<>();
+    protected final List<CompletableFuture<BatchResult>> resumeJobs = new ArrayList<>();
 
     /** Doubles per parked ray: direction (3), accumulated strength, stopped step, and pass number. */
-    private static final int PARK_STRIDE = 6;
+    protected static final int PARK_STRIDE = 6;
     /** Chunk keys with waiters that have not been claimed yet. */
-    private final LongOpenHashSet missedChunks =
+    protected final LongOpenHashSet missedChunks =
             new LongOpenHashSet();
     /** Requested chunks that have not reached FULL/resident state yet. */
-    private final LongOpenHashSet awaitingChunks =
+    protected final LongOpenHashSet awaitingChunks =
             new LongOpenHashSet();
     /** Loading-only claims retained until their chunks are no longer needed by this blast. */
-    private final LongOpenHashSet heldChunks =
+    protected final LongOpenHashSet heldChunks =
             new LongOpenHashSet();
-    private int maxRayPasses = 1;
-    private int residentChunksSeeded = 0;
-    private int chunksLoadedOnDemand = 0;
-    private int peakAwaitingChunks = 0;
-    private int peakHeldChunks = 0;
-    private int chunkWaitTicks = 0;
-    private long chunkWaitStartedAt = 0;
-    private long chunkWaitWallMs = 0;
+    protected int maxRayPasses = 1;
+    protected int residentChunksSeeded = 0;
+    protected int chunksLoadedOnDemand = 0;
+    protected int peakAwaitingChunks = 0;
+    protected int peakHeldChunks = 0;
+    protected int chunkWaitTicks = 0;
+    protected long chunkWaitStartedAt = 0;
+    protected long chunkWaitWallMs = 0;
 
-    private CompletableFuture<Void> rayJob;
-    private boolean initialRayComplete;
-    private final AtomicLong resumedRayCpuNanos = new AtomicLong();
-    private volatile boolean failed;
-    private int rayPipelineTicks;
+    protected CompletableFuture<Void> rayJob;
+    protected boolean initialRayComplete;
+    protected final AtomicLong resumedRayCpuNanos = new AtomicLong();
+    protected volatile boolean failed;
+    protected int rayPipelineTicks;
     /** Immutable attenuation tables, copy-on-write published to all ray workers. */
-    private volatile AttenuationTable[] attenuationTables = new AttenuationTable[0];
+    protected volatile AttenuationTable[] attenuationTables = new AttenuationTable[0];
     /** Test seam: force resident chunks through the waiter path without unloading the world. */
-    private boolean deferAlternateResidentChunksForTest;
+    protected boolean deferAlternateResidentChunksForTest;
 
     // Instrumentation: where the wall-clock actually goes
-    private final long createdAt = System.currentTimeMillis();
-    private long prefetchMs;
-    private long rayWallMs;
-    private long rayPhaseWallMs;
-    private long rayStartedAt;
-    private long destructionMs;
-    private int blocksDestroyed;
-    private int destructionTicks;
+    protected final long createdAt = System.currentTimeMillis();
+    protected long prefetchMs;
+    protected long rayWallMs;
+    protected long rayPhaseWallMs;
+    protected long rayStartedAt;
+    protected long destructionMs;
+    protected int blocksDestroyed;
+    protected int destructionTicks;
 
     public ExplosionNukeRayBatched(Level world, int x, int y, int z, int strength, int radius) {
         if (radius <= 0) throw new IllegalArgumentException("Nuclear crater radius must be positive");
@@ -272,7 +272,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * rays need but nobody has loaded are discovered during the march and fetched by
      * {@link #resolveMissesTick}.
      */
-    private void seedResidentChunks() {
+    protected void seedResidentChunks() {
         if (!(world instanceof ServerLevel server)) return;
         int total = chunkSpan * chunkSpan;
         for (int i = 0; i < total; i++) {
@@ -299,10 +299,10 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * {@code world.getChunk} would stall one tick for tens of seconds on a large blast.
      */
     /** Ticks with claimed chunks pending and none arriving before the server thread runs chunk work itself. */
-    private static final int STALL_TICKS = 40;
-    private int awaitingStallTicks;
+    protected static final int STALL_TICKS = 40;
+    protected int awaitingStallTicks;
 
-    private boolean resolveMissesTick(int processTimeMs) {
+    protected boolean resolveMissesTick(int processTimeMs) {
         if (!(world instanceof ServerLevel server)) return true;
 
         long deadline = System.nanoTime() + processTimeMs * 1_000_000L;
@@ -378,7 +378,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** Starts the one generalized-spiral pass. Parked rays resume independently afterward. */
-    private void startInitialRayJob() {
+    protected void startInitialRayJob() {
         rayJob = CompletableFuture.runAsync(() -> {
             long t0 = System.currentTimeMillis();
             computeInitialRays();
@@ -386,7 +386,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }, ForkJoinPool.commonPool());
     }
 
-    private void queueWaitingRays(long chunkKey) {
+    protected void queueWaitingRays(long chunkKey) {
         DoubleArrayList waiting = waitingRays.remove(chunkKey);
         if (waiting == null || waiting.isEmpty()) return;
         double[] rays = waiting.toDoubleArray();
@@ -398,7 +398,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }
     }
 
-    private void submitReadyResumeJobs() {
+    protected void submitReadyResumeJobs() {
         int maxJobs = Math.max(1, ForkJoinPool.commonPool().getParallelism() * 2 + 1);
         while (resumeJobs.size() < maxJobs && !readyResumeBatches.isEmpty()) {
             double[] batch = readyResumeBatches.removeFirst();
@@ -413,7 +413,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }
     }
 
-    private boolean harvestResumeJobs() {
+    protected boolean harvestResumeJobs() {
         for (int i = resumeJobs.size() - 1; i >= 0; i--) {
             CompletableFuture<BatchResult> job = resumeJobs.get(i);
             if (!job.isDone()) continue;
@@ -435,7 +435,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * merging their worker-local hit maps into {@link #perChunk}. Sets {@link #isAusf3Complete} last:
      * the volatile write publishes the maps to the server thread.
      */
-    private void computeInitialRays() {
+    protected void computeInitialRays() {
         ForkJoinPool pool = ForkJoinPool.commonPool();
         int maxPending = pool.getParallelism() * 2 + 1;
         ArrayDeque<ForkJoinTask<BatchResult>> pending = new ArrayDeque<>();
@@ -471,7 +471,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** Fills {@code dirs} with the spiral's next {@code count} directions as (x, y, z) triples. */
-    private void nextDirections(double[] dirs, int count) {
+    protected void nextDirections(double[] dirs, int count) {
         for (int i = 0; i < count; i++) {
             // 1.7 getSpherical2cartesian: dx = sin X cos Y, dy = cos X, dz = sin X sin Y (the spiral's
             // pole is vertical; 1.12.2 put it on Z)
@@ -498,7 +498,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** The level path's ray phase: as many rays as fit in the tick budget, on the server thread. */
-    private void levelRayTick(int processTimeMs) {
+    protected void levelRayTick(int processTimeMs) {
         long start = System.currentTimeMillis();
         if (rayStartedAt == 0) rayStartedAt = start;
         Long2ObjectOpenHashMap<BitSet> hits = new Long2ObjectOpenHashMap<>();
@@ -518,13 +518,13 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** One batch's findings: blocks to destroy and rays grouped by the chunk they need next. */
-    private record BatchResult(Long2ObjectOpenHashMap<BitSet> hits,
+    protected record BatchResult(Long2ObjectOpenHashMap<BitSet> hits,
                                Long2ObjectOpenHashMap<DoubleArrayList> waiters,
                                int maxPass) {}
 
-    private record AttenuationTable(int resistanceBits, double[] values) {}
+    protected record AttenuationTable(int resistanceBits, double[] values) {}
 
-    private synchronized void mergeResult(BatchResult result) {
+    protected synchronized void mergeResult(BatchResult result) {
         if (cancelled) return;
         for (Long2ObjectMap.Entry<BitSet> e : result.hits().long2ObjectEntrySet()) {
             perChunk.merge(e.getLongKey(), e.getValue(), (a, b) -> { a.or(b); return a; });
@@ -540,7 +540,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         if (result.maxPass() > maxRayPasses) maxRayPasses = result.maxPass();
     }
 
-    private synchronized void finishRayPhase() {
+    protected synchronized void finishRayPhase() {
         if (isAusf3Complete) return;
         long t0 = System.currentTimeMillis();
         if (!viaLevel && world instanceof ServerLevel server) {
@@ -567,12 +567,12 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }
     }
 
-    private void fail() {
+    protected void fail() {
         markFailed();
         cancel();
     }
 
-    private synchronized boolean markFailed() {
+    protected synchronized boolean markFailed() {
         if (failed) return false;
         failed = true;
         return true;
@@ -607,35 +607,35 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         return true;
     }
 
-    private int chunkCacheIndex(long key) {
+    protected int chunkCacheIndex(long key) {
         int localX = ChunkPos.getX(key) - chunkMinX;
         int localZ = ChunkPos.getZ(key) - chunkMinZ;
         if (localX < 0 || localX >= chunkSpan || localZ < 0 || localZ >= chunkSpan) return -1;
         return localZ * chunkSpan + localX;
     }
 
-    private LevelChunk cachedChunk(long key) {
+    protected LevelChunk cachedChunk(long key) {
         int index = chunkCacheIndex(key);
         return index < 0 ? null : chunkCache.get(index);
     }
 
-    private void cacheChunk(long key, LevelChunk chunk) {
+    protected void cacheChunk(long key, LevelChunk chunk) {
         int index = chunkCacheIndex(key);
         if (index >= 0) chunkCache.set(index, chunk);
     }
 
-    private void claimChunk(ServerLevel server, long key) {
+    protected void claimChunk(ServerLevel server, long key) {
         if (!heldChunks.add(key)) return;
         Chunks.claimForLoading(server, ChunkPos.getX(key), ChunkPos.getZ(key));
         if (heldChunks.size() > peakHeldChunks) peakHeldChunks = heldChunks.size();
     }
 
-    private void releaseChunk(long key) {
+    protected void releaseChunk(long key) {
         if (!(world instanceof ServerLevel server) || !heldChunks.remove(key)) return;
         Chunks.releaseForLoading(server, ChunkPos.getX(key), ChunkPos.getZ(key));
     }
 
-    private void releaseAllChunks() {
+    protected void releaseAllChunks() {
         if (world instanceof ServerLevel server) {
             for (long key : heldChunks) {
                 Chunks.releaseForLoading(server, ChunkPos.getX(key), ChunkPos.getZ(key));
@@ -650,7 +650,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** Nearest-chunk-first, so the crater opens from the middle outwards like the original. */
-    private void orderChunks() {
+    protected void orderChunks() {
         int chunkX = posX >> 4;
         int chunkZ = posZ >> 4;
         long[] keys = perChunk.keySet().toLongArray();
@@ -667,7 +667,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** Marches one batch of ray directions against the read-only chunk cache. Pool-thread only. */
-    private BatchResult marchBatch(double[] dirs, int count) {
+    protected BatchResult marchBatch(double[] dirs, int count) {
         Long2ObjectOpenHashMap<BitSet> hits = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<DoubleArrayList> waiters = new Long2ObjectOpenHashMap<>();
         MutableBlockPos pos = new MutableBlockPos();
@@ -682,7 +682,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** Re-marches rays that parked, each resuming from its own stored strength and step. */
-    private BatchResult marchResumed(double[] rays, int count) {
+    protected BatchResult marchResumed(double[] rays, int count) {
         Long2ObjectOpenHashMap<BitSet> hits = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<DoubleArrayList> waiters = new Long2ObjectOpenHashMap<>();
         MutableBlockPos pos = new MutableBlockPos();
@@ -698,7 +698,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** One ray, from step {@code startR} with {@code startStrength} left. Pool-thread only. */
-    private void marchOne(double vx, double vy, double vz, float startStrength, int startR, int rayPass,
+    protected void marchOne(double vx, double vy, double vz, float startStrength, int startR, int rayPass,
                            Long2ObjectOpenHashMap<BitSet> hits,
                            Long2ObjectOpenHashMap<DoubleArrayList> waiters,
                            int[] maxPass,
@@ -809,7 +809,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }
     }
 
-    private void setBit(Long2ObjectOpenHashMap<BitSet> map, int x, int y, int z) {
+    protected void setBit(Long2ObjectOpenHashMap<BitSet> map, int x, int y, int z) {
         long key = ChunkPos.pack(x >> 4, z >> 4);
         BitSet hitPositions = map.get(key);
         if (hitPositions == null) {
@@ -829,7 +829,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
     }
 
     /** As above, for callers that already read the block's resistance and should not read it twice. */
-    private static float nukeResistance(BlockState blockState, float resistance) {
+    protected static float nukeResistance(BlockState blockState, float resistance) {
         Block b = blockState.getBlock();
         if (b == Blocks.SANDSTONE || b == Blocks.CHISELED_SANDSTONE || b == Blocks.CUT_SANDSTONE) {
             return Blocks.STONE.getExplosionResistance();
@@ -838,7 +838,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         return resistance;
     }
 
-    private AttenuationTable attenuationTable(int bits) {
+    protected AttenuationTable attenuationTable(int bits) {
         AttenuationTable[] tables = attenuationTables;
         for (AttenuationTable table : tables) {
             if (table.resistanceBits() == bits) return table;
@@ -851,7 +851,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * 1.20.1 nodes, 25 on 26.1), and a ray dies on a threshold, so ulps moved the r=64 benchmark's
      * destroyed count by 7% between nodes. fdlibm is bit-identical everywhere.
      */
-    private synchronized AttenuationTable installAttenuationTable(int resistanceBits) {
+    protected synchronized AttenuationTable installAttenuationTable(int resistanceBits) {
         for (AttenuationTable table : attenuationTables) {
             if (table.resistanceBits() == resistanceBits) return table;
         }
@@ -870,7 +870,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * for an MK5, so the exponent runs 0.5 .. 4). Kept as doubles so {@code float -= double} rounds once,
      * as 1.7 did.
      */
-    private static double[] buildAttenuationTable(float resistance, int strength, int radius) {
+    protected static double[] buildAttenuationTable(float resistance, int strength, int radius) {
         double[] values = new double[radius];
         int length = (int) Math.ceil(strength);
         for (int i = 0; i < radius; i++) {
@@ -879,7 +879,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         return values;
     }
 
-    private static double attenuationFactor(int i, int length) {
+    protected static double attenuationFactor(int i, int length) {
         double fac = 100 - ((double) i) / ((double) length) * 100;
         fac *= 0.07D;
         return fac;
@@ -968,13 +968,13 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         }
     }
 
-    private boolean logged = false;
+    protected boolean logged = false;
 
     /**
      * One line per blast, with the phase split. This is the only way to tell a slow crater apart from a
      * slow ray phase after the fact, and the numbers are what any performance change has to move.
      */
-    private void logSummary() {
+    protected void logSummary() {
         if (logged || !GeneralConfig.logDiagnostics()) return;
         logged = true;
         long total = System.currentTimeMillis() - createdAt;
@@ -989,10 +989,10 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
                 blocksDestroyed, destructionMs > 0 ? blocksDestroyed / destructionMs : blocksDestroyed);
     }
 
-    private BitSet hitArray;
-    private long destChunk;
-    private boolean needsNewHitArray = true;
-    private int index = 0;
+    protected BitSet hitArray;
+    protected long destChunk;
+    protected boolean needsNewHitArray = true;
+    protected int index = 0;
 
     /**
      * The section carve for the chunk currently being cleared, or null between chunks.
@@ -1001,13 +1001,13 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * per-block loop below is then used instead, so this field is the only thing distinguishing the
      * two paths at runtime.
      */
-    private ChunkCarver carver;
+    protected ChunkCarver carver;
 
     /**
      * Strips claim-denied blocks from the chunk's bitset the first time the chunk is reached; true when nothing is left
      * and the chunk was retired.
      */
-    private boolean retireIfProtected(long chunk) {
+    protected boolean retireIfProtected(long chunk) {
         if (gate.isOpen()) return false;
         int cx = ChunkPos.getX(chunk);
         int cz = ChunkPos.getZ(chunk);
@@ -1031,7 +1031,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
         return true;
     }
 
-    private boolean processChunkBlocks(long start, int time) {
+    protected boolean processChunkBlocks(long start, int time) {
         if (this.perChunk.isEmpty() || orderedIndex >= orderedChunks.length) return false;
 
         if (BombConfig.craterSectionCarve && !viaLevel && world instanceof ServerLevel server) {
@@ -1092,7 +1092,7 @@ public class ExplosionNukeRayBatched implements IExplosionRay {
      * is still time-sliced, so a single chunk may span several ticks; {@code finish()}
      * runs on the tick that exhausts its bitset.
      */
-    private boolean carveChunk(ServerLevel server, long start, int time) {
+    protected boolean carveChunk(ServerLevel server, long start, int time) {
         if (carver == null) {
             destChunk = orderedChunks[orderedIndex];
             int cx = ChunkPos.getX(destChunk);

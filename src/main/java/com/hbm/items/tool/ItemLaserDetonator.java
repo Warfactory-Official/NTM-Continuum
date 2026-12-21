@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ItemLaserDetonator extends CompatItem {
 
-    private static final double RANGE = 500D;
+    protected static final double RANGE = 500D;
 
     public ItemLaserDetonator(Properties properties) {
         super(properties.stacksTo(1));

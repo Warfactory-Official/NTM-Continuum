@@ -24,11 +24,11 @@ import org.jspecify.annotations.Nullable;
 public abstract class EntityUFOBase extends CompatMob implements Enemy {
 
     // 1.7 dataWatcher ids 17/18/19
-    private static final EntityDataAccessor<Integer> WAYPOINT_X =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_X =
             SynchedEntityData.defineId(EntityUFOBase.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> WAYPOINT_Y =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_Y =
             SynchedEntityData.defineId(EntityUFOBase.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> WAYPOINT_Z =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_Z =
             SynchedEntityData.defineId(EntityUFOBase.class, EntityDataSerializers.INT);
 
     protected int scanCooldown;

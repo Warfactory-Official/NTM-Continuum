@@ -31,7 +31,7 @@ public abstract class TileEntityCraneBase extends TileEntityMachineBase implemen
         MenuProvider {
 
     /** 1.7 {@code infoForDisplay} order: the settings tool's index 0 is the filter, 1 the orientation. */
-    private static final int PASTE_ORIENTATION = 1;
+    protected static final int PASTE_ORIENTATION = 1;
 
     protected TileEntityCraneBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount) {
         super(type, pos, state, slotCount);

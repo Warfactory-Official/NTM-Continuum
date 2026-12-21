@@ -176,7 +176,7 @@ public class EntityFBI extends CompatMonster implements RangedAttackMob {
     }
 
     /** First spot, scanning 10 blocks down (or up), that is passable over solid ground; MIN_VALUE if none. */
-    private static int snapToGround(ServerLevel level, int x, int y, int z, boolean down) {
+    protected static int snapToGround(ServerLevel level, int x, int y, int z, boolean down) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int start = down ? y : y + 10;
         int end = down ? y - 10 : y;
@@ -209,7 +209,7 @@ public class EntityFBI extends CompatMonster implements RangedAttackMob {
         for (ItemEntity item : items) Effects.ignite(item, 10);
     }
 
-    private void breakNearbyMachine() {
+    protected void breakNearbyMachine() {
         Vec3 reach = new Vec3(MobConfig.raidAttackReach, 0, 0).yRot((float) (Math.PI * 2) * random.nextFloat());
         Vec3 from = new Vec3(getX(), getY() + 0.5 + random.nextFloat(), getZ());
         Vec3 to = from.add(reach);

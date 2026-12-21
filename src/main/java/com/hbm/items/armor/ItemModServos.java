@@ -20,7 +20,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModServos extends ItemArmorMod {
 
-    private final boolean desh;
+    protected final boolean desh;
 
     public ItemModServos(boolean desh, Item.Properties properties) {
         super(ArmorModHandler.servos, false, true, true, false, properties);
@@ -67,7 +67,7 @@ public class ItemModServos extends ItemArmorMod {
             modifiers.add(new Modifier(Modifier.MOVEMENT_SPEED, desh ? 0.5D : 0.25D, Attributes.Op.MULTIPLY_TOTAL));
     }
 
-    private static ArmorSlot slotOf(ItemStack armor) {
+    protected static ArmorSlot slotOf(ItemStack armor) {
         return Armors.slotOf(armor);
 
     }

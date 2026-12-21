@@ -75,20 +75,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class EntityBullet extends CompatEntity implements Protection.Owned {
 
     // 1.7 dataWatcher ids 16/17/18 - crit / tau / chopper flag bytes
-    private static final EntityDataAccessor<Byte> CRITICAL =
+    protected static final EntityDataAccessor<Byte> CRITICAL =
             SynchedEntityData.defineId(EntityBullet.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> TAU =
+    protected static final EntityDataAccessor<Byte> TAU =
             SynchedEntityData.defineId(EntityBullet.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> CHOPPER =
+    protected static final EntityDataAccessor<Byte> CHOPPER =
             SynchedEntityData.defineId(EntityBullet.class, EntityDataSerializers.BYTE);
 
-    private int tileX = -1;
-    private int tileY = -1;
-    private int tileZ = -1;
+    protected int tileX = -1;
+    protected int tileY = -1;
+    protected int tileZ = -1;
     public double gravity = 0.0D;
-    private BlockState stuckBlock; // 1.7 field_145790_g (the inTile Block)
-    private int inData;
-    private boolean inGround;
+    protected BlockState stuckBlock; // 1.7 field_145790_g (the inTile Block)
+    protected int inData;
+    protected boolean inGround;
     /** 1 if the player can pick up the arrow */
     public int canBePickedUp;
     /** Seems to be some sort of timer for animating an arrow. */
@@ -101,13 +101,13 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
         return Owners.of(shootingEntity);
     }
 
-    private int ticksInGround;
-    private int ticksInAir;
+    protected int ticksInGround;
+    protected int ticksInAir;
     public double damage;
     /** The amount of knockback an arrow applies when it hits a mob. */
-    private int knockbackStrength;
-    private boolean instakill = false;
-    private boolean rad = false;
+    protected int knockbackStrength;
+    protected boolean instakill = false;
+    protected boolean rad = false;
     public boolean antidote = false;
     public boolean pip = false;
     public boolean fire = false;
@@ -255,7 +255,7 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
         this.setHeading(motionX, motionY, motionZ, velocity, inaccuracy, 0.042499999832361937D);
     }
 
-    private void setHeading(double motionX, double motionY, double motionZ, float velocity, float inaccuracy,
+    protected void setHeading(double motionX, double motionY, double motionZ, float velocity, float inaccuracy,
             double spread) {
         float f2 = (float) Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
         motionX /= f2;
@@ -586,19 +586,19 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
             this.discard();
     }
 
-    private DamageSource causeBulletDamage(Entity shooter) {
+    protected DamageSource causeBulletDamage(Entity shooter) {
         return this.projectileSource(ModDamageSources.REVOLVER_BULLET, shooter);
     }
 
-    private DamageSource causeTauDamage(Entity shooter) {
+    protected DamageSource causeTauDamage(Entity shooter) {
         return this.projectileSource(ModDamageSources.TAU, shooter);
     }
 
-    private DamageSource causeDisplacementDamage(Entity shooter) {
+    protected DamageSource causeDisplacementDamage(Entity shooter) {
         return this.projectileSource(ModDamageSources.EMPLACER, shooter);
     }
 
-    private DamageSource projectileSource(ResourceKey<DamageType> type, Entity shooter) {
+    protected DamageSource projectileSource(ResourceKey<DamageType> type, Entity shooter) {
         Holder<DamageType> holder = level().registryAccess()
                                        .lookupOrThrow(Registries.DAMAGE_TYPE)
                                        .getOrThrow(type);
@@ -679,7 +679,7 @@ public class EntityBullet extends CompatEntity implements Protection.Owned {
         return (this.entityData.get(CHOPPER) & 1) != 0;
     }
 
-    private void setFlag(EntityDataAccessor<Byte> flag, boolean value) { // 1.7 dataWatcher bit twiddling
+    protected void setFlag(EntityDataAccessor<Byte> flag, boolean value) { // 1.7 dataWatcher bit twiddling
         byte b0 = this.entityData.get(flag);
 
         if (value) {

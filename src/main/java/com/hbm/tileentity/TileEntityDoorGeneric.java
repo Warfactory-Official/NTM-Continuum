@@ -42,18 +42,18 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
     // 0: closed, 1: open, 2: closing, 3: opening
     public byte state = STATE_CLOSED;
     /** Whether the radiation walls last saw this door closed; the core seals only then. */
-    private boolean sealedSeen = true;
+    protected boolean sealedSeen = true;
     protected @Nullable DoorDecl doorType;
     public int openTicks = 0;
     public long animStartTime = 0;
     public int redstonePower;
     public boolean shouldUseBB = false;
-    private byte skinIndex = 0;
+    protected byte skinIndex = 0;
 
     public final Set<BlockPos> activatedBlocks = new HashSet<>(4);
 
-    private @Nullable AudioWrapper audio;
-    private @Nullable AudioWrapper audio2;
+    protected @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio2;
 
     /** The bus animation the current transition plays, started at {@link #animStartTime}; client only. */
     public @Nullable BusAnimation currentAnimation;
@@ -71,7 +71,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
      */
     public static final Hook<Moved> MOVED = Hook.notifying();
 
-    private void moved() {
+    protected void moved() {
         if (MOVED.isEmpty() || !(level instanceof ServerLevel server)) return;
         for (Moved listener : MOVED) listener.moved(server, worldPosition, this);
     }
@@ -185,7 +185,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
      * {@code k}-th along its width, turned into the door's frame. The original adds a half turn for
      * the X-facing doors on top of the block rotation, and that is kept as written.
      */
-    private static BlockPos rangePos(int[] range, int j, int k, ForgeDirection dir, BlockPos core) {
+    protected static BlockPos rangePos(int[] range, int j, int k, ForgeDirection dir, BlockPos core) {
         int ax = 0, ay = 0, az = 0;
         switch (range[5]) {
             case 0 -> { ay = k; az = (int) Math.signum(range[3]) * j; }
@@ -228,7 +228,7 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
         shouldUseBB = buf.readBoolean();
     }
 
-    private void stopAudio() {
+    protected void stopAudio() {
         if (audio != null) {
             audio.stopSound();
             audio = null;
@@ -361,12 +361,12 @@ public class TileEntityDoorGeneric extends TileEntityLockableBase {
         }
     }
 
-    private @Nullable AudioWrapper loop(RegistryObject<SoundEvent> sound) {
+    protected @Nullable AudioWrapper loop(RegistryObject<SoundEvent> sound) {
         return AudioSystem.getLoopedSound(sound.get(), getDoorType().getSoundSource(),
                 worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), getVolume(), 10F, 1F);
     }
 
-    private void playLocal(RegistryObject<SoundEvent> sound) {
+    protected void playLocal(RegistryObject<SoundEvent> sound) {
         if (level == null) return;
         level.playLocalSound(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), sound.get(),
                 getDoorType().getSoundSource(), getVolume(), 1F, false);

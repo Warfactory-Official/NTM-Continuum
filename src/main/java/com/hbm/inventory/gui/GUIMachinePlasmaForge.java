@@ -28,10 +28,10 @@ import java.util.Optional;
 /** Plasma forge control panel, including recipe selection, energy, plasma ignition and fluid status. */
 public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachinePlasmaForge> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_fusion_plasmaforge.png");
-    private static final int RECIPE_X = PlasmaForgeGuiLayout.RECIPE_X;
-    private static final int RECIPE_Y = PlasmaForgeGuiLayout.RECIPE_Y;
-    private static final int RECIPE_SIZE = PlasmaForgeGuiLayout.RECIPE_SIZE;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_fusion_plasmaforge.png");
+    protected static final int RECIPE_X = PlasmaForgeGuiLayout.RECIPE_X;
+    protected static final int RECIPE_Y = PlasmaForgeGuiLayout.RECIPE_Y;
+    protected static final int RECIPE_SIZE = PlasmaForgeGuiLayout.RECIPE_SIZE;
 
     public GUIMachinePlasmaForge(ContainerMachinePlasmaForge menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 244);
@@ -78,26 +78,26 @@ public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachin
         }
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int y, int u) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int y, int u) {
         GuiDraw.blit(graphics, TEXTURE, x, y, u, 0F, 3, 6, 256, 256);
     }
 
-    private void drawGauge(GuiGraphicsExtractor graphics, int x, int y, PlasmaForgeRecipe recipe) {
+    protected void drawGauge(GuiGraphicsExtractor graphics, int x, int y, PlasmaForgeRecipe recipe) {
         double progress = recipe == null || recipe.ignitionTemp <= 0 ? 0D
                 : Math.min((double) forgeEnergy() / recipe.ignitionTemp, 1.5D) / 1.5D;
         drawNeedle(graphics, x, y, progress, 0xFFA00000);
     }
 
-    private void drawGauge(GuiGraphicsExtractor graphics, int x, int y, int value, int max) {
+    protected void drawGauge(GuiGraphicsExtractor graphics, int x, int y, int value, int max) {
         drawNeedle(graphics, x, y, max <= 0 ? 0D : (double) value / max, 0xFFA00000);
     }
 
-    private long forgeEnergy() {
+    protected long forgeEnergy() {
         TileEntityFusionPlasmaForge forge = menu.getForge();
         return forge == null ? 0L : forge.plasmaEnergySync;
     }
 
-    private static void drawNeedle(GuiGraphicsExtractor graphics, int x, int y, double progress, int color) {
+    protected static void drawNeedle(GuiGraphicsExtractor graphics, int x, int y, double progress, int color) {
         progress = Math.max(0D, Math.min(1D, progress));
         GuiDraw.pushMatrix(graphics);
         GuiDraw.translate(graphics, x, y);
@@ -108,7 +108,7 @@ public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachin
         GuiDraw.popMatrix(graphics);
     }
 
-    private static void fillNeedle(GuiGraphicsExtractor graphics, double multiplier, int color) {
+    protected static void fillNeedle(GuiGraphicsExtractor graphics, double multiplier, int color) {
         double tip = 5D * multiplier * 8D;
         double back = 2D * multiplier * 8D;
         double side = multiplier * 8D;
@@ -119,7 +119,7 @@ public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachin
         }
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
         int max = tank.getMaxFill();
         int height = max <= 0 ? 0 : tank.getFill() * 52 / max;
         if (height <= 0) return;
@@ -175,7 +175,7 @@ public class GUIMachinePlasmaForge extends CompatContainerScreen<ContainerMachin
         }
     }
 
-    private void drawBoosterTooltip(GuiGraphicsExtractor graphics, TileEntityFusionPlasmaForge forge,
+    protected void drawBoosterTooltip(GuiGraphicsExtractor graphics, TileEntityFusionPlasmaForge forge,
                                     int mouseX, int mouseY) {
         List<ItemStack> boosters = forge.getBoosterDisplayStacks();
         if (boosters.isEmpty()) return;

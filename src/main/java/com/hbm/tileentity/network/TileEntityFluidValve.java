@@ -76,7 +76,7 @@ public class TileEntityFluidValve extends CompatBlockEntity implements IFluidPip
     }
 
     /** The cell exists exactly while the valve would conduct, and carries exactly what it conducts. */
-    private void syncCell() {
+    protected void syncCell() {
         if (!(level instanceof ServerLevel server)) return;
         LevelNodeGraph<DuctData> graph = FluidGraph.get(server);
         long key = getBlockPos().asLong();

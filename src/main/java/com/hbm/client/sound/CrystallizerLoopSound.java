@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundSource;
  */
 public class CrystallizerLoopSound extends AudioDynamic {
 
-    private final TileEntityMachineCrystallizer te;
+    protected final TileEntityMachineCrystallizer te;
 
     public CrystallizerLoopSound(TileEntityMachineCrystallizer te) {
         super(ModSounds.CHEMICAL_PLANT.get(), SoundSource.BLOCKS);

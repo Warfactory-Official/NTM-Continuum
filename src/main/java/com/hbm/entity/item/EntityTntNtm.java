@@ -24,10 +24,10 @@ public class EntityTntNtm extends CompatPrimedTnt {
      */
     public static boolean spin = false;
 
-    private final boolean doesSpin;
-    private static final EntityDataAccessor<Float> MOMENTUM_PITCH =
+    protected final boolean doesSpin;
+    protected static final EntityDataAccessor<Float> MOMENTUM_PITCH =
             SynchedEntityData.defineId(EntityTntNtm.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> MOMENTUM_YAW =
+    protected static final EntityDataAccessor<Float> MOMENTUM_YAW =
             SynchedEntityData.defineId(EntityTntNtm.class, EntityDataSerializers.FLOAT);
 
     public EntityTntNtm(EntityType<? extends EntityTntNtm> type, Level level) {

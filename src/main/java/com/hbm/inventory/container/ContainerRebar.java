@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ContainerRebar extends CompatContainerMenu {
 
-    private final InventoryRebar rebar;
+    protected final InventoryRebar rebar;
 
     public ContainerRebar(MenuType<?> type, int containerId, Inventory invPlayer, InventoryRebar rebar) {
         super(type, containerId);

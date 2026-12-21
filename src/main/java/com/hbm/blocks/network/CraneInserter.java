@@ -81,7 +81,7 @@ public class CraneInserter extends BlockCraneBase implements IEnterableBlock {
     }
 
     /** 1.7: the crane's own 21 slots take what the neighbour refused, and a destroyer eats the rest. */
-    private static void buffer(Level level, BlockPos pos, Direction output, ItemStack toAdd) {
+    protected static void buffer(Level level, BlockPos pos, Direction output, ItemStack toAdd) {
         if (toAdd.isEmpty()) return;
         if (!(level.getBlockEntity(pos) instanceof TileEntityCraneInserter inserter)) return;
 

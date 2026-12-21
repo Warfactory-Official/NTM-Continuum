@@ -27,8 +27,8 @@ public class ShredderRecipeHandler extends HbmRecipeCategory<ShredderRecipeHandl
     /** One shredder recipe row (input item to output stack). */
     public record ShredderPair(ItemStack input, ItemStack output) {}
 
-    private final Drawable powerBar;
-    private final Drawable progressBar;
+    protected final Drawable powerBar;
+    protected final Drawable progressBar;
 
     public ShredderRecipeHandler(ViewerType<ShredderPair> type, Component title, ItemStack icon) {
         super(type, title, icon, "gui_nei_shredder.png");
@@ -49,7 +49,7 @@ public class ShredderRecipeHandler extends HbmRecipeCategory<ShredderRecipeHandl
         return out;
     }
 
-    private static List<ItemStack> blades() {
+    protected static List<ItemStack> blades() {
         return List.of(
                 new ItemStack(ModMachineItems.blades_steel.get()),
                 new ItemStack(ModMachineItems.blades_titanium.get()),

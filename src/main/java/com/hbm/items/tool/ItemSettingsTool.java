@@ -53,7 +53,7 @@ public class ItemSettingsTool extends CompatItem {
         return shown.getItem() == held.getItem();
     }
 
-    private static CompoundTag tag(ItemStack stack) {
+    protected static CompoundTag tag(ItemStack stack) {
         return ModUtilityToolItems.SETTINGS.getOr(stack, null);
     }
 
@@ -163,13 +163,13 @@ public class ItemSettingsTool extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static MutableComponent prefix() {
+    protected static MutableComponent prefix() {
         return Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("item.hbm.settings_tool").withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA));
     }
 
-    private static @Nullable ICopiable getCopyInfoSource(Level world, BlockPos pos) {
+    protected static @Nullable ICopiable getCopyInfoSource(Level world, BlockPos pos) {
         BlockEntity te = world.getBlockEntity(pos);
         if (te instanceof ICopiable copiable) return copiable;
         Block block = world.getBlockState(pos).getBlock();

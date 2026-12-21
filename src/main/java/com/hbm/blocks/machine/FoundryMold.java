@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 /** The small caster block (1.12.2 {@code foundry_mold}), half-height, takes size-0 molds. */
 public class FoundryMold extends FoundryCastingBase {
 
-    private static final VoxelShape SHAPE = Shapes.box(0, 0, 0, 1, 0.5D, 1);
+    protected static final VoxelShape SHAPE = Shapes.box(0, 0, 0, 1, 0.5D, 1);
 
     public FoundryMold(Properties properties) {
         super(properties);

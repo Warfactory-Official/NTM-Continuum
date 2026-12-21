@@ -22,11 +22,11 @@ import net.minecraft.world.phys.AABB;
 /** Persistent accident aftermath: an initially burning, highly radioactive reactor wreck. */
 public class TileEntityZirnoxDestroyed extends CompatBlockEntity {
 
-    private static final double RADIATION_RANGE = 100.0D;
-    private static final float BURNING_RADIATION = 500_000.0F;
-    private static final float COOL_RADIATION = 75_000.0F;
+    protected static final double RADIATION_RANGE = 100.0D;
+    protected static final float BURNING_RADIATION = 500_000.0F;
+    protected static final float COOL_RADIATION = 75_000.0F;
 
-    private boolean onFire = true;
+    protected boolean onFire = true;
 
     public TileEntityZirnoxDestroyed(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ZIRNOX_DESTROYED.get(), pos, state);

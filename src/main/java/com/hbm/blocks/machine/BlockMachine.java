@@ -31,7 +31,7 @@ public class BlockMachine extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final BlockEntities.Factory<?> factory;
+    protected final BlockEntities.Factory<?> factory;
 
     public BlockMachine(Properties properties, BlockEntities.Factory<?> factory) {
         super(properties);

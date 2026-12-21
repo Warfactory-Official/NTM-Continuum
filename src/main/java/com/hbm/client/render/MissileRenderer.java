@@ -25,9 +25,9 @@ import net.minecraft.world.entity.Entity;
  */
 public class MissileRenderer<T extends Entity & IMissilePitch> extends GemEntityRenderer<T, MissileRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final float scale;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final float scale;
 
     public MissileRenderer(EntityRendererProvider.Context context, String model, String texture, float scale) {
         super(context);

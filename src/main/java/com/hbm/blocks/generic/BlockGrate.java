@@ -37,7 +37,7 @@ public class BlockGrate extends CompatBlock implements SimpleWaterloggedBlock {
         return height == 9 ? -0.125D : height * 0.125D;
     }
 
-    private VoxelShape shape(BlockState state) {
+    protected VoxelShape shape(BlockState state) {
         int height = state.getValue(HEIGHT);
         int fromY = height == 9 ? -2 : height * 2;
         return Block.box(0, fromY, 0, 16, fromY + 2, 16);
@@ -60,7 +60,7 @@ public class BlockGrate extends CompatBlock implements SimpleWaterloggedBlock {
         return Waterlogging.place(heightForPlacement(context), context);
     }
 
-    private BlockState heightForPlacement(BlockPlaceContext context) {
+    protected BlockState heightForPlacement(BlockPlaceContext context) {
         Direction face = context.getClickedFace();
         if (face == Direction.DOWN) return defaultBlockState().setValue(HEIGHT, 7);
         if (face == Direction.UP) return defaultBlockState().setValue(HEIGHT, 0);
@@ -112,7 +112,7 @@ public class BlockGrate extends CompatBlock implements SimpleWaterloggedBlock {
         }
     }
 
-    private static boolean hasClearanceBelow(LevelReader level, BlockPos pos) {
+    protected static boolean hasClearanceBelow(LevelReader level, BlockPos pos) {
         BlockPos supportPos = pos.below();
         BlockState support = level.getBlockState(supportPos);
         if (support.isAir()) return false;
@@ -120,7 +120,7 @@ public class BlockGrate extends CompatBlock implements SimpleWaterloggedBlock {
         return collision.isEmpty() || collision.max(Direction.Axis.Y) < 0.95D;
     }
 
-    private static boolean hasClearanceAbove(LevelReader level, BlockPos pos) {
+    protected static boolean hasClearanceAbove(LevelReader level, BlockPos pos) {
         BlockPos supportPos = pos.above();
         BlockState support = level.getBlockState(supportPos);
         if (support.isAir()) return false;

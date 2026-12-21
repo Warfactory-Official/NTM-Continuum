@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 /** Physical debris ejected by a ZIRNOX reactor meltdown. */
 public class EntityZirnoxDebris extends CompatEntity {
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityZirnoxDebris.class, EntityDataSerializers.INT);
     public float rot;
     public float lastRot;

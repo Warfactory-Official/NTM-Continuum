@@ -75,7 +75,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase
     public static final int COOLANT_CAPACITY = 4_000;
     public static final long BASE_MAX_POWER = 1_000_000L;
 
-    private static final int[] IO_SLOTS = {
+    protected static final int[] IO_SLOTS = {
             5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17,
             19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31
     };
@@ -101,7 +101,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase
 
     public TilePort coolantInPort;
     public TilePort coolantOutPort;
-    private DirPos[] ioPos;
+    protected DirPos[] ioPos;
 
     public TileEntityMachineChemicalFactory(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_CHEMICAL_FACTORY.get(), pos, state, MACHINE_SLOTS);
@@ -141,7 +141,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase
         return false;
     }
 
-    private static int laneForInput(int slot) {
+    protected static int laneForInput(int slot) {
         for (int lane = 0; lane < LANES; lane++) if (slot >= inputStart(lane) && slot < inputStart(lane) + 3) return lane;
         return -1;
     }
@@ -353,7 +353,7 @@ public class TileEntityMachineChemicalFactory extends TileEntityMachineBase
         super.setRemoved();
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 

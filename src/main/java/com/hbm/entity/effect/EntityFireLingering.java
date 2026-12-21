@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityFireLingering extends CompatEntity implements Owners.Carrier {
 
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     @Override
     public @Nullable UUID protectionOwner() {
@@ -59,11 +59,11 @@ public class EntityFireLingering extends CompatEntity implements Owners.Carrier 
     /** 1.7 TYPE_BLACK: the 358.00 BL's black flame (HbmLivingProps blackFire). */
     public static final int TYPE_BLACK = 4;
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityFireLingering.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> WIDTH =
+    protected static final EntityDataAccessor<Float> WIDTH =
             SynchedEntityData.defineId(EntityFireLingering.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> HEIGHT =
+    protected static final EntityDataAccessor<Float> HEIGHT =
             SynchedEntityData.defineId(EntityFireLingering.class, EntityDataSerializers.FLOAT);
 
     public int maxAge = 150;
@@ -118,7 +118,7 @@ public class EntityFireLingering extends CompatEntity implements Owners.Carrier 
         else raiseFlames(width, height);
     }
 
-    private void burn(float width, float height) {
+    protected void burn(float width, float height) {
         List<Entity> affected = this.level().getEntities(this,
                 new AABB(getX() - width / 2, getY(), getZ() - width / 2,
                         getX() + width / 2, getY() + height, getZ() + width / 2));
@@ -141,7 +141,7 @@ public class EntityFireLingering extends CompatEntity implements Owners.Carrier 
     }
 
     /** Each flame is dropped onto whatever the column hits, so fire on a slope sits on the ground. */
-    private void raiseFlames(float width, float height) {
+    protected void raiseFlames(float width, float height) {
         for (int i = 0; i < (width >= 5 ? 2 : 1); i++) {
             double x = getX() - width / 2 + this.random.nextDouble() * width;
             double z = getZ() - width / 2 + this.random.nextDouble() * width;

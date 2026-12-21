@@ -156,7 +156,7 @@ public class BlockPileDevice extends CompatBlock implements TickingBlock,
     }
 
     /** The loader takes a rod straight from the hand, or fires a stroke when it is empty-handed. */
-    private InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, ItemStack held) {
+    protected InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, ItemStack held) {
         if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (deviceOf(state) != BLOCK_META_LOADER) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
@@ -234,7 +234,7 @@ public class BlockPileDevice extends CompatBlock implements TickingBlock,
     }
 
     /** Only the blower state has a fluid owner; the loader and control states expose no fluid contact. */
-    private static final MachineCaps VENT_CAPS = MachineCaps.blockKeyed().fluidIn()
+    protected static final MachineCaps VENT_CAPS = MachineCaps.blockKeyed().fluidIn()
             .fluidTypes(BlockEntity.class, (owner, resource, side) -> owner instanceof TileEntityPileVent vent
                     && side == vent.getOrientation().toDirection()
                     && (resource == null || resource == Fluids.AIR));

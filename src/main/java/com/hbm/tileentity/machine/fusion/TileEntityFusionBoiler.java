@@ -42,7 +42,7 @@ public class TileEntityFusionBoiler extends TileEntityLoadedBase
 
     /** Plasma received this tick; zeroed every tick and mirrored for the client. */
     public long plasmaEnergy;
-    private long plasmaEnergySync;
+    protected long plasmaEnergySync;
 
     /** Last tick's plasma, which 1.7's OpenComputers callbacks reported. */
     public long plasmaEnergySync() { return plasmaEnergySync; }
@@ -150,7 +150,7 @@ public class TileEntityFusionBoiler extends TileEntityLoadedBase
     @Override protected boolean syncFullTagOnChunkLoad() { return true; }
 
     /** Where this machine claims its end of the torus beam, 4 blocks out the back at +2. */
-    private static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
+    protected static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
         return new BlockPos(pos.getX() + dir.offsetX * 4, pos.getY() + 2,
                 pos.getZ() + dir.offsetZ * 4);
     }

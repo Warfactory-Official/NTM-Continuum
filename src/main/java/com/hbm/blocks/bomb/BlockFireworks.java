@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 public class BlockFireworks extends CompatBlock implements TickingBlock {
 
     /** Charges a single piece of gunpowder is worth; sulfur is worth one. */
-    private static final int GUNPOWDER_CHARGES = 3;
+    protected static final int GUNPOWDER_CHARGES = 3;
 
     public BlockFireworks(Properties properties) {
         super(properties);

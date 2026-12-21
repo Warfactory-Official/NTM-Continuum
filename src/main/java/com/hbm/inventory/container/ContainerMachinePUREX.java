@@ -30,9 +30,9 @@ public class ContainerMachinePUREX extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 13;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachinePUREX purex;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachinePUREX purex;
 
     /** Client-side: resolve the BlockEntity by position. */
     public ContainerMachinePUREX(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -45,7 +45,7 @@ public class ContainerMachinePUREX extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerMachinePUREX(int containerId, Inventory playerInventory, @Nullable TileEntityMachinePUREX machine,
+    protected ContainerMachinePUREX(int containerId, Inventory playerInventory, @Nullable TileEntityMachinePUREX machine,
                                   ContainerLevelAccess access) {
         super(ModMenus.MACHINE_PUREX.get(), containerId);
         this.purex = machine;
@@ -65,19 +65,19 @@ public class ContainerMachinePUREX extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 174);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachinePUREX.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachinePUREX resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachinePUREX resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachinePUREX machine ? machine : null;
     }

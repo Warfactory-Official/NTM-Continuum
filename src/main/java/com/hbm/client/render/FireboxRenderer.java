@@ -14,10 +14,10 @@ import net.minecraft.world.phys.Vec3;
 /** A firebox: the shell, its door, and the interior swapped for the lit one while it burns. */
 public class FireboxRenderer<T extends TileEntityFireboxBase> extends GemBER<T, FireboxRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final String emptyPart;
-    private final boolean translateDoor;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final String emptyPart;
+    protected final boolean translateDoor;
 
     public FireboxRenderer() {
         this("models/machines/firebox.obj", "textures/models/machines/firebox.png", "InnerEmpty", false);

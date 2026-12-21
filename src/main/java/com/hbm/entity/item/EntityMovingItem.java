@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 public class EntityMovingItem extends EntityMovingConveyorObject implements IConveyorItem, StoredItems {
 
     // 1.7 dataWatcher id 10
-    private static final EntityDataAccessor<ItemStack> STACK =
+    protected static final EntityDataAccessor<ItemStack> STACK =
             SynchedEntityData.defineId(EntityMovingItem.class, EntityDataSerializers.ITEM_STACK);
 
     public EntityMovingItem(EntityType<? extends EntityMovingItem> type, Level level) {

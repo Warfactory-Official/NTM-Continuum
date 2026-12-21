@@ -16,7 +16,7 @@ import java.util.List;
  */
 public class ModSword extends CompatSwordItem {
 
-    private final String[] lore;
+    protected final String[] lore;
 
     public ModSword(Properties properties, ToolTier tier, String... lore) {
         super(properties, tier, 4.0F + tier.attackDamageBonus(), Tools.SWORD_SPEED, 0.0D);

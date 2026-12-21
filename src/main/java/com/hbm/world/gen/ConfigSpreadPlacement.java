@@ -49,7 +49,7 @@ public class ConfigSpreadPlacement extends RandomSpreadStructurePlacement {
     /** The registered type, set by {@link NTMWorldGenerator} (registration happens after this class loads). */
     public static Supplier<StructurePlacementType<ConfigSpreadPlacement>> TYPE;
 
-    private final String key;
+    protected final String key;
 
     public ConfigSpreadPlacement(Vec3i locateOffset, StructurePlacement.FrequencyReductionMethod method,
                                  float frequency, int salt, Optional<StructurePlacement.ExclusionZone> exclusionZone, String key) {
@@ -84,21 +84,21 @@ public class ConfigSpreadPlacement extends RandomSpreadStructurePlacement {
         };
     }
 
-    private int chance() {
+    protected int chance() {
         return key.startsWith("dungeon:") ? dungeonChance(key.substring(8)) : 1;
     }
 
-    private boolean grid() {
+    protected boolean grid() {
         return key.startsWith("grid:");
     }
 
     /** The grid in blocks; 1.7's test finds one chunk per cell only from a chunk's width up. */
-    private int gridSize() {
+    protected int gridSize() {
         return Math.max(16, dungeonChance(key.substring(5)));
     }
 
     /** 1.7 {@code Math.abs(i) % grid < 16}: the one chunk of a cell passing it, mirrored about 0 as {@code abs} does. */
-    private int gridChunk(int chunk) {
+    protected int gridChunk(int chunk) {
         int grid = gridSize();
         int line = (Math.abs(chunk) * 16 / grid * grid + 15) / 16;
         return chunk < 0 ? -line : line;
@@ -147,7 +147,7 @@ public class ConfigSpreadPlacement extends RandomSpreadStructurePlacement {
         return keeps(seed, sourceX, sourceZ);
     }
 
-    private boolean keeps(long seed, int sourceX, int sourceZ) {
+    protected boolean keeps(long seed, int sourceX, int sourceZ) {
         float keep = keepChance();
         return !(keep < 1.0F) || StructurePlacement.FrequencyReductionMethod.DEFAULT.shouldGenerate(seed, salt(), sourceX, sourceZ, keep);
     }

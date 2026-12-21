@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class BlockWasteEarth extends CompatBlock {
 
-    private final boolean mycelium;
+    protected final boolean mycelium;
 
     public BlockWasteEarth(Properties props, boolean mycelium) {
         super(props);
@@ -47,7 +47,7 @@ public class BlockWasteEarth extends CompatBlock {
         irradiate(level, entity);
     }
 
-    private void irradiate(Level level, Entity entity) {
+    protected void irradiate(Level level, Entity entity) {
         if (mycelium && !level.isClientSide() && entity instanceof LivingEntity living) {
             Effects.addRegistered(living, ModEffects.RADIATION.get(), 30 * 20, 3);
         }
@@ -86,7 +86,7 @@ public class BlockWasteEarth extends CompatBlock {
     }
 
     /** 1.7: {@code dirt} (every meta: plain, coarse, podzol), {@code grass}, {@code mycelium}, {@code waste_earth}. */
-    private static boolean spreadsOnto(BlockState state) {
+    protected static boolean spreadsOnto(BlockState state) {
         return state.is(Blocks.DIRT) || state.is(Blocks.COARSE_DIRT)
                 || state.is(Blocks.PODZOL) || state.is(Blocks.GRASS_BLOCK)
                 || state.is(Blocks.MYCELIUM) || state.is(ModFalloutBlocks.waste_earth.get());

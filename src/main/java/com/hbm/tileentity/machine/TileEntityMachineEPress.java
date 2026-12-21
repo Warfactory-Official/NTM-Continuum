@@ -54,7 +54,7 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements Me
     public static final int SLOT_OUTPUT = 3;
 
 
-    private static final int[] IO_SLOTS = {SLOT_STAMP, SLOT_INPUT, SLOT_OUTPUT}; // stamp / input (insert) + output (extract)
+    protected static final int[] IO_SLOTS = {SLOT_STAMP, SLOT_INPUT, SLOT_OUTPUT}; // stamp / input (insert) + output (extract)
 
     public long power = 0;
     public static final long maxPower = 50000;
@@ -64,8 +64,8 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements Me
     public int lastProgress;
     public static final int maxProgress = 200;
     public static final int STAMP_SPEED = 45;
-    private boolean isRetracting = false;
-    private int delay;
+    protected boolean isRetracting = false;
+    protected int delay;
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
@@ -135,7 +135,7 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements Me
         te.networkPackNT();
     }
 
-    private boolean canProcess() {
+    protected boolean canProcess() {
         ItemStack stamp = inventory.getStackInSlot(SLOT_STAMP);
         ItemStack input = inventory.getStackInSlot(SLOT_INPUT);
         if (stamp.isEmpty() || input.isEmpty()) return false;
@@ -149,7 +149,7 @@ public class TileEntityMachineEPress extends TileEntityMachineBase implements Me
         return outSlot.getCount() + output.getCount() <= outSlot.getMaxStackSize();
     }
 
-    private void craftItem() {
+    protected void craftItem() {
         ItemStack input = inventory.getStackInSlot(SLOT_INPUT);
         ItemStack stamp = inventory.getStackInSlot(SLOT_STAMP);
         ItemStack output = PressRecipes.getOutput(input, stamp);

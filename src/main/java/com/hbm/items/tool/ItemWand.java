@@ -44,16 +44,16 @@ public class ItemWand extends CompatItem {
         super(properties);
     }
 
-    private static CompoundTag data(ItemStack stack) {
+    protected static CompoundTag data(ItemStack stack) {
         return ModDataComponents.PERSISTENT_DATA.get(stack).map(CompoundTag::copy).orElse(new CompoundTag());
     }
 
-    private static String blockName(BlockState state) {
+    protected static String blockName(BlockState state) {
         return state.getBlock().getDescriptionId();
     }
 
     /** The saved block, by state name (1.7 kept a block id + meta; a numeric state id is never saved, History 19ej-ids). */
-    private static BlockState savedBlock(CompoundTag tag) {
+    protected static BlockState savedBlock(CompoundTag tag) {
         return SavedIds.getState(tag, "block", Blocks.AIR.defaultBlockState());
     }
 

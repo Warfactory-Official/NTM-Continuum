@@ -44,7 +44,7 @@ public class BlockBiomeStone extends CompatBlock {
         builder.add(COVERED);
     }
 
-    private boolean coveredAt(LevelReader level, BlockPos pos) {
+    protected boolean coveredAt(LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.above()).is(this);
     }
 

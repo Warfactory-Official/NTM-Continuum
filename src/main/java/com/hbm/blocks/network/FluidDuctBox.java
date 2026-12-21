@@ -74,7 +74,7 @@ public class FluidDuctBox extends BlockFluidDuct {
         return shape;
     }
 
-    private static VoxelShape box(float x0, float y0, float z0, float x1, float y1, float z1) {
+    protected static VoxelShape box(float x0, float y0, float z0, float x1, float y1, float z1) {
         return Shapes.box(x0, y0, z0, x1, y1, z1);
     }
 

@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 public class EntityGlyphidBrawler extends EntityGlyphid {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityGlyphidBrawler>> TYPE =
             REG.entity("entity_glyphid_brawler", key -> Entities.build(

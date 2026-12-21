@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntitySoyuzCapsule extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
-    private static final int[] ACCESS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 };
+    protected static final int[] ACCESS = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 };
 
     public TileEntitySoyuzCapsule(BlockPos pos, BlockState state) {
         super(ModRadarUtilityBlockEntities.SOYUZ_CAPSULE.get(), pos, state, 19);

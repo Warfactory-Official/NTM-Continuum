@@ -62,11 +62,11 @@ public class MapGenCrater extends MapGenFeature<MapGenCrater.Config> {
         return 8;
     }
 
-    private static double depthFunc(double x, double rad, double depth) {
+    protected static double depthFunc(double x, double rad, double depth) {
         return -Math.pow(x, 2) / Math.pow(rad, 2) * depth + depth;
     }
 
-    private static boolean inBiomes(Holder<Biome> biome, List<ResourceKey<Biome>> biomes) {
+    protected static boolean inBiomes(Holder<Biome> biome, List<ResourceKey<Biome>> biomes) {
         if (biomes.isEmpty()) return true;
         for (ResourceKey<Biome> key : biomes) if (biome.is(key)) return true;
         return false;

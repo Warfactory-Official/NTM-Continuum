@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUISafe}: 176x168, dark labels. */
 public class GUISafe extends CompatContainerScreen<ContainerSafe> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_safe.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_safe.png");
 
     public GUISafe(ContainerSafe menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 168);

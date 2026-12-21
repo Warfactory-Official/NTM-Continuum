@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class GUISatDock extends CompatContainerScreen<ContainerSatDock> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_sat_dock.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_sat_dock.png");
 
     public GUISatDock(ContainerSatDock menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);

@@ -71,7 +71,7 @@ public class BlockCustomMachine extends CompatBlock implements TickingBlock {
         return activate(level, pos, player);
     }
 
-    private InteractionResult activate(Level level, BlockPos pos, Player player) {
+    protected InteractionResult activate(Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) {
             return player.isShiftKeyDown() ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.SUCCESS;
         } else if (!player.isShiftKeyDown()) {
@@ -92,7 +92,7 @@ public class BlockCustomMachine extends CompatBlock implements TickingBlock {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private static boolean isStructureWand(ItemStack held) {
+    protected static boolean isStructureWand(ItemStack held) {
         return held.is(ModWandItems.wand_s.get());
     }
 
@@ -140,7 +140,7 @@ public class BlockCustomMachine extends CompatBlock implements TickingBlock {
         return pick(level, pos);
     }
 
-    private ItemStack pick(BlockGetter level, BlockPos pos) {
+    protected ItemStack pick(BlockGetter level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TileEntityCustomMachine tile && tile.machineType != null && !tile.machineType.isEmpty()) {
             return stackFor(be);

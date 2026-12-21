@@ -50,7 +50,7 @@ public class MachineCondenser extends CompatBlock implements TickingBlock, ILook
                         "REQUIRES ATMOSPHERE").getString() + " ! ! !");
     }
 
-    private static String tankLine(FluidTankNTM tank) {
+    protected static String tankLine(FluidTankNTM tank) {
         return tank.getTankType().getDisplayNameString() + ": " + tank.getFill() + "/" + tank.getMaxFill() + "mB";
     }
 

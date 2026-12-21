@@ -97,7 +97,7 @@ public class BlockPile extends CompatBlock implements TickingBlock, IToolable, I
     }
 
     @Nullable
-    private static TileEntityPileCore findCore(Level level, BlockPos pos) {
+    protected static TileEntityPileCore findCore(Level level, BlockPos pos) {
         TileEntityPileCore core = coreAt(level, pos);
         if (core != null) return core;
 
@@ -109,7 +109,7 @@ public class BlockPile extends CompatBlock implements TickingBlock, IToolable, I
     }
 
     @Nullable
-    private static TileEntityPileCore coreAt(Level level, BlockPos pos) {
+    protected static TileEntityPileCore coreAt(Level level, BlockPos pos) {
         BlockEntity tile = level.getBlockEntity(pos);
         if (tile instanceof TileEntityPileCore core) return core;
         if (tile instanceof TileEntityPileBaseMK2 pile) return pile.getCore();

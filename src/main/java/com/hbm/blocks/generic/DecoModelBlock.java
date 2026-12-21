@@ -50,8 +50,8 @@ public class DecoModelBlock extends CompatBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final VoxelShape TOASTER_NS = Shapes.box(0.25, 0, 0.375, 0.75, 0.325, 0.625);
-    private static final VoxelShape TOASTER_EW = Shapes.box(0.375, 0, 0.25, 0.625, 0.325, 0.75);
+    protected static final VoxelShape TOASTER_NS = Shapes.box(0.25, 0, 0.375, 0.75, 0.325, 0.625);
+    protected static final VoxelShape TOASTER_EW = Shapes.box(0.375, 0, 0.25, 0.625, 0.325, 0.75);
 
     public final Kind kind;
 
@@ -157,8 +157,8 @@ public class DecoModelBlock extends CompatBlock {
         }
 
         /** {@code pole.obj}'s three 2x2 posts, centred on the block, before {@code DecoModelRenderer}'s yaw. */
-        private static final double[][] POSTS = {{0, -5}, {5, 5}, {-5, 5}};
-        private static final Map<Direction, VoxelShape> COLLISION = new EnumMap<>(Direction.class);
+        protected static final double[][] POSTS = {{0, -5}, {5, 5}, {-5, 5}};
+        protected static final Map<Direction, VoxelShape> COLLISION = new EnumMap<>(Direction.class);
 
         static {
             for (Direction look : Direction.Plane.HORIZONTAL) {

@@ -22,10 +22,10 @@ import net.minecraft.util.Mth;
  */
 public class ParticleRocketFlame extends CompatParticle {
 
-    private static final int QUADS = 10;
+    protected static final int QUADS = 10;
 
-    private final int seed;
-    private RocketFlameColor color = RocketFlameColor.FLAME;
+    protected final int seed;
+    protected RocketFlameColor color = RocketFlameColor.FLAME;
 
     public ParticleRocketFlame(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z, Particles.sprite(ParticleRotating.PARTICLE_BASE));

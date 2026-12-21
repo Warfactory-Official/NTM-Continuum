@@ -18,7 +18,7 @@ import java.util.Optional;
  * texture). Progress bar (61,46) src(176,0), heat bar (61,55) src(176,5); tank bars at x=35/125 (bottom y=70). */
 public class GUIMachineCoker extends CompatContainerScreen<ContainerMachineCoker> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_coker.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_coker.png");
 
     public GUIMachineCoker(ContainerMachineCoker menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);
@@ -67,7 +67,7 @@ public class GUIMachineCoker extends CompatContainerScreen<ContainerMachineCoker
     }
 
     /** The 1.7 GUI hit test ({@code drawCustomInfoStat}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
+    protected boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
         int mx = mouseX - this.leftPos, my = mouseY - this.topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

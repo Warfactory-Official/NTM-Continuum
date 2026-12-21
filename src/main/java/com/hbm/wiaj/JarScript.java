@@ -28,7 +28,7 @@ public class JarScript {
     public long lastTick = 0;
     public int ticksElapsed = 0;
 
-    private boolean isPaused = false;
+    protected boolean isPaused = false;
 
     public JarScript(WorldInAJar world) {
         this.world = world;
@@ -105,7 +105,7 @@ public class JarScript {
         }
     }
 
-    private long pauseDelta;
+    protected long pauseDelta;
 
     public void pause() {
         this.isPaused = true;
@@ -121,7 +121,7 @@ public class JarScript {
         return this.isPaused;
     }
 
-    private void ffw() {
+    protected void ffw() {
 
         this.reset();
 

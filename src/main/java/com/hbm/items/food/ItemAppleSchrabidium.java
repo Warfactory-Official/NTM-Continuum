@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ItemAppleSchrabidium extends ItemModFood {
 
-    private final int tier;
+    protected final int tier;
 
     public ItemAppleSchrabidium(Properties properties, int tier) {
         super(properties);

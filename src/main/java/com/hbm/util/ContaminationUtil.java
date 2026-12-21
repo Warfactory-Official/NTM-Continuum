@@ -64,7 +64,7 @@ public class ContaminationUtil {
         boolean contaminate(LivingEntity entity, ContaminationType type, double amount);
     }
 
-    private static NeutronSystem neutronSystem;
+    protected static NeutronSystem neutronSystem;
 
     public static void registerNeutronSystem(NeutronSystem system) {
         if (neutronSystem != null) throw new IllegalStateException("A neutron system is already installed");
@@ -191,11 +191,11 @@ public class ContaminationUtil {
                 .append(Component.literal(String.format(getTextColorLung(playerTotal / 100D) + " %6.2f", playerTotal) + " %"))));
     }
 
-    private static MutableComponent line(ChatFormatting color, MutableComponent body) {
+    protected static MutableComponent line(ChatFormatting color, MutableComponent body) {
         return body.withStyle(color);
     }
 
-    private static void send(Player player, Component component) {
+    protected static void send(Player player, Component component) {
         player.sendSystemMessage(component);
     }
 
@@ -307,7 +307,7 @@ public class ContaminationUtil {
         }
     }
 
-    private static Component neutronSuffix(double radiation) {
+    protected static Component neutronSuffix(double radiation) {
         if (radiation < 1_000_000D) return Component.empty();
         return Component.translatable(radiation < 1_000_000_000D ? "desc.mil" : "desc.bil");
     }
@@ -502,7 +502,7 @@ public class ContaminationUtil {
         }
     }
 
-    private static boolean isExplosionExempt(Entity e) {
+    protected static boolean isExplosionExempt(Entity e) {
         if (e instanceof Ocelot || e instanceof Cat || e instanceof EntityNukeExplosionMK5) {
             return true;
         }

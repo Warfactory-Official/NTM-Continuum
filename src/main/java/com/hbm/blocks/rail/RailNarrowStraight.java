@@ -8,7 +8,7 @@ import net.minecraft.world.level.Level;
 
 public class RailNarrowStraight extends BlockRailNTM {
 
-    private static final int[] DIMENSIONS = {0, 0, 2, 2, 0, 0};
+    protected static final int[] DIMENSIONS = {0, 0, 2, 2, 0, 0};
 
     public RailNarrowStraight(Properties props) {
         super(props);

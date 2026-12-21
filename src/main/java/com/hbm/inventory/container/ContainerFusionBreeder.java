@@ -22,12 +22,12 @@ import org.jspecify.annotations.Nullable;
 public class ContainerFusionBreeder extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = TileEntityFusionBreeder.SLOTS;
-    private static final int PLAYER_INV_START = MACHINE_SLOTS;
-    private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
+    protected static final int PLAYER_INV_START = MACHINE_SLOTS;
+    protected static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFusionBreeder breeder;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFusionBreeder breeder;
 
     public ContainerFusionBreeder(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -39,7 +39,7 @@ public class ContainerFusionBreeder extends AbstractContainerMenu {
                 ContainerLevelAccess.create(breeder.getLevel(), breeder.getBlockPos()));
     }
 
-    private ContainerFusionBreeder(int containerId, Inventory playerInventory, @Nullable TileEntityFusionBreeder breeder,
+    protected ContainerFusionBreeder(int containerId, Inventory playerInventory, @Nullable TileEntityFusionBreeder breeder,
                                    ContainerLevelAccess access) {
         super(ModMenus.FUSION_BREEDER.get(), containerId);
         this.breeder = breeder;
@@ -52,19 +52,19 @@ public class ContainerFusionBreeder extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 118);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityFusionBreeder resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityFusionBreeder resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFusionBreeder breeder ? breeder : null;
     }

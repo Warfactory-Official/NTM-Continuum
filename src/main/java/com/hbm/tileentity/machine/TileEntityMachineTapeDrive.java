@@ -35,7 +35,7 @@ public class TileEntityMachineTapeDrive extends TileEntityMachineBase implements
     public static final byte SLOT_ANY = 1;
     public static final byte SLOT_EMPTY_TAPE = 2;
     public static final byte SLOT_FILLED_TAPE = 3;
-    private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    protected static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
 
     public final byte[] tapes = new byte[12];
 
@@ -65,7 +65,7 @@ public class TileEntityMachineTapeDrive extends TileEntityMachineBase implements
         te.networkPackNT();
     }
 
-    private void readSatellite(ServerLevel level, BlockPos pos, BlockState state) {
+    protected void readSatellite(ServerLevel level, BlockPos pos, BlockState state) {
         BlockPos behind = pos.relative(state.getValue(MachineTapeDrive.FACING).getOpposite());
         BlockEntity connected = MultiblockSurface.coreEntity(level, behind);
         // 1.7 reaches the ground station through its proxies, which are only its bottom layer

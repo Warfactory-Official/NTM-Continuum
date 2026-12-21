@@ -27,7 +27,7 @@ import net.minecraft.world.phys.HitResult;
 abstract class WeaponModBayonet extends WeaponModBase {
     WeaponModBayonet(int id) { super(id, "BAYONET"); }
 
-    private void stab(Player player, LivingEntity entity) {
+    protected void stab(Player player, LivingEntity entity) {
         HitResult hit = EntityDamageUtil.getMouseOver(player, 3D, 0.3D);
         if (hit instanceof EntityHitResult entityHit) {
             Entity victim = entityHit.getEntity();

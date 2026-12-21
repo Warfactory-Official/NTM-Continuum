@@ -48,7 +48,7 @@ public class TileEntityMachineExposureChamber extends TileEntityMachineBase impl
     public static final int CONSUMPTION_BASE = 10_000;
     public static final int MAX_PARTICLES = 8;
 
-    private static final int[] IO_SLOTS = {0, 2, 3, 4};
+    protected static final int[] IO_SLOTS = {0, 2, 3, 4};
 
     public long power;
     public int progress;

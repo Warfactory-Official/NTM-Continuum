@@ -102,10 +102,10 @@ public class TileEntityCrucible extends TileEntityMachineBase implements MenuPro
     public float wastePourLen;
     public int recipePourColor = -1;
     public float recipePourLen;
-    private int wastePourTimer;
-    private int recipePourTimer;
+    protected int wastePourTimer;
+    protected int recipePourTimer;
     /** How long a pour stream lingers after the last successful pour (ticks); the old particle used 20. */
-    private static final int STREAM_LIFETIME = 15;
+    protected static final int STREAM_LIFETIME = 15;
 
     public TileEntityCrucible(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_CRUCIBLE.get(), pos, state, 10);

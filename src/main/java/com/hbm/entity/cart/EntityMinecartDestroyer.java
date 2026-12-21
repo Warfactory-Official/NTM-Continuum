@@ -30,7 +30,7 @@ import java.util.List;
 public class EntityMinecartDestroyer extends EntityMinecartContainerBase {
 
     public static final int FILTER_SLOTS = 18;
-    private static final int EXACT_SLOTS = 9;
+    protected static final int EXACT_SLOTS = 9;
 
     public EntityMinecartDestroyer(EntityType<? extends EntityMinecartDestroyer> type, Level level) {
         super(type, level);
@@ -98,7 +98,7 @@ public class EntityMinecartDestroyer extends EntityMinecartContainerBase {
         }
     }
 
-    private boolean matchesFilter(ItemStack stack) {
+    protected boolean matchesFilter(ItemStack stack) {
         for (int i = 0; i < EXACT_SLOTS; i++) {
             ItemStack filter = getItem(i);
             // 1.7 compared item + damage; components are 26.1's spelling of that variant axis

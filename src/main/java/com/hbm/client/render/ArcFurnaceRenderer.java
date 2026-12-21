@@ -36,16 +36,16 @@ public class ArcFurnaceRenderer extends GemBER<TileEntityMachineArcFurnaceLarge,
         public float cableSwing;
     }
 
-    private static final int FULLBRIGHT = 0xF000F0;
+    protected static final int FULLBRIGHT = 0xF000F0;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/arc_furnace.obj"));
-    private final Surface body = Surface.cutout(
+    protected final Surface body = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/arc_furnace.png");
     /** 1.7 {@code fullbright(true)}: lighting and culling off, lightmap 240. */
-    private final Surface hot = Surface.flat(
+    protected final Surface hot = Surface.flat(
             Constants.MOD_ID + ":textures/models/machines/arc_furnace.png");
-    private final RenderType streamType = CompatRenderTypes.entitySolid(
+    protected final RenderType streamType = CompatRenderTypes.entitySolid(
             Ids.of(Constants.MOD_ID, "textures/models/machines/lava_gray.png"));
 
     /**
@@ -134,7 +134,7 @@ public class ArcFurnaceRenderer extends GemBER<TileEntityMachineArcFurnaceLarge,
         poseStack.popPose();
     }
 
-    private static float yaw(ForgeDirection direction) {
+    protected static float yaw(ForgeDirection direction) {
         return switch (direction) {
             case WEST -> 90F;
             case SOUTH -> 180F;

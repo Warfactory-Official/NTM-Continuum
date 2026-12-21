@@ -23,8 +23,8 @@ public class RBMKCraneConsole extends BlockMultiblockMachine implements IToolabl
     /** The console has no inventory or tanks, and its desk removes block entities found at its cells. */
     @Override public boolean proxiesCells() { return false; }
 
-    private static final int[] DIMENSIONS = {1, 0, 0, 0, 1, 1};
-    private static final int[] DESK = {0, 0, 0, 1, 1, 1};
+    protected static final int[] DIMENSIONS = {1, 0, 0, 0, 1, 1};
+    protected static final int[] DESK = {0, 0, 0, 1, 1, 1};
 
     public RBMKCraneConsole(Properties props) {
         super(props);
@@ -51,7 +51,7 @@ public class RBMKCraneConsole extends BlockMultiblockMachine implements IToolabl
         visitBox(core, DESK, facing, visitor);
     }
 
-    private static void visitBox(BlockPos core, int[] dimensions, Direction facing, CellVisitor visitor) {
+    protected static void visitBox(BlockPos core, int[] dimensions, Direction facing, CellVisitor visitor) {
         for (int y = -dimensions[1]; y <= dimensions[0]; y++) {
             for (int z = -dimensions[2]; z <= dimensions[3]; z++) {
                 for (int x = -dimensions[4]; x <= dimensions[5]; x++) {
@@ -64,7 +64,7 @@ public class RBMKCraneConsole extends BlockMultiblockMachine implements IToolabl
         }
     }
 
-    private static boolean checkDeskSpace(Level level, BlockPos core, Direction facing, BlockPos clicked) {
+    protected static boolean checkDeskSpace(Level level, BlockPos core, Direction facing, BlockPos clicked) {
         int minX = core.getX(), maxX = core.getX(), minY = core.getY(), maxY = core.getY();
         int minZ = core.getZ(), maxZ = core.getZ();
         for (int y = -DESK[1]; y <= DESK[0]; y++) {

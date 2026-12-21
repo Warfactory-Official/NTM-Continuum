@@ -43,18 +43,18 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
     // Equip-edge only; the draw counter lives on HbmPlayerProps.
     // TODO: 1.7 ItemGrenadeUniversal:104-107 keys the edge off the stack's own equipped flag
     // (ItemGunBaseNT.getIsEquipped); 26.1 inventoryTick is server-only, so this stands in a static heartbeat.
-    private static final Map<UUID, ItemStack> EQUIPPED = new HashMap<>();
-    private static final Map<UUID, Long> LAST_HELD_TICK = new HashMap<>();
+    protected static final Map<UUID, ItemStack> EQUIPPED = new HashMap<>();
+    protected static final Map<UUID, Long> LAST_HELD_TICK = new HashMap<>();
 
     public ItemGrenadeUniversal(Properties properties) {
         super(properties);
     }
 
-    private static int deployment(Player player) {
+    protected static int deployment(Player player) {
         return HbmPlayerProps.getData(player).grenadeDeployment;
     }
 
-    private static void onEquip(ServerPlayer player, ItemStack stack) {
+    protected static void onEquip(ServerPlayer player, ItemStack stack) {
         HbmPlayerProps.getData(player).grenadeDeployment = 0;
         EQUIPPED.put(player.getUUID(), stack.copy());
         // 1.7 HbmAnimationPacket(EQUIP): the draw and pin-pull animation, table in ToolAnimations.grenade
@@ -62,7 +62,7 @@ public class ItemGrenadeUniversal extends CompatItem implements IAnimatedItem {
             grenade.playAnimation(player, ToolAnimation.EQUIP, stack);
     }
 
-    private static void clearStaleEquipState(long tick) {
+    protected static void clearStaleEquipState(long tick) {
         LAST_HELD_TICK.entrySet().removeIf(entry -> tick - entry.getValue() > 1200L);
         EQUIPPED.keySet().removeIf(id -> !LAST_HELD_TICK.containsKey(id));
     }

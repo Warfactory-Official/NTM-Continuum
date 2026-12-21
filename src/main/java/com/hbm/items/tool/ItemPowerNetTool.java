@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  */
 public class ItemPowerNetTool extends CompatItem {
 
-    private static final int radius = 20;
+    protected static final int radius = 20;
 
     public ItemPowerNetTool(Properties properties) {
         super(properties);
@@ -84,7 +84,7 @@ public class ItemPowerNetTool extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static void say(Player player, String text, ChatFormatting color) {
+    protected static void say(Player player, String text, ChatFormatting color) {
         player.sendSystemMessage(Component.literal(text).withStyle(color));
     }
 

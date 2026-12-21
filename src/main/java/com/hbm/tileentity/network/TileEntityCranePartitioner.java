@@ -29,8 +29,8 @@ public class TileEntityCranePartitioner extends TileEntityMachineBase implements
      * {@code declare}); the inventory is saved by slot, so a world keeps what fits.
      */
     public static int inputCount = SLOT_COUNT, outputCount = SLOT_COUNT;
-    private final int inputs = inputCount;
-    private final int[] access = ConveyorInventories.range(inputCount + outputCount);
+    protected final int inputs = inputCount;
+    protected final int[] access = ConveyorInventories.range(inputCount + outputCount);
 
     public static final Comparator<ItemStack> STACK_SIZE = Comparator.comparingInt(ItemStack::getCount);
 

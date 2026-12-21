@@ -42,9 +42,9 @@ public class CoreComponent extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    private final BiFunction<BlockPos, BlockState, BlockEntity> factory;
-    private final Supplier<BlockEntityType<?>> type;
-    private final BlockEntityTicker<BlockEntity> ticker;
+    protected final BiFunction<BlockPos, BlockState, BlockEntity> factory;
+    protected final Supplier<BlockEntityType<?>> type;
+    protected final BlockEntityTicker<BlockEntity> ticker;
 
     public <T extends BlockEntity> CoreComponent(BiFunction<BlockPos, BlockState, T> factory,
                                                  Supplier<BlockEntityType<?>> type,

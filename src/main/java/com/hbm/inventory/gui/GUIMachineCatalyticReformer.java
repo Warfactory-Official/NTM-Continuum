@@ -21,8 +21,8 @@ import java.util.List;
  * (bottom y=70); white title at y=5; hovering the empty catalyst slot shows the converter as a stack hint. */
 public class GUIMachineCatalyticReformer extends CompatContainerScreen<ContainerMachineCatalyticReformer> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_catalytic_reformer.png");
-    private static final int[] TANK_X = {35, 107, 125, 143};
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_catalytic_reformer.png");
+    protected static final int[] TANK_X = {35, 107, 125, 143};
 
     public GUIMachineCatalyticReformer(ContainerMachineCatalyticReformer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 238);

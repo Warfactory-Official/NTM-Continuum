@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
  */
 public class ItemModGasmask extends ItemArmorMod implements IGasMask {
 
-    private final boolean mono;
+    protected final boolean mono;
 
     public ItemModGasmask(boolean mono, Item.Properties properties) {
         super(ArmorModHandler.helmet_only, true, false, false, false, properties);

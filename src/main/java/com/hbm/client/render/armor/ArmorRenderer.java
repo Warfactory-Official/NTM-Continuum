@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class ArmorRenderer {
 
-    private static final float UNIT = 1F / 16F;
+    protected static final float UNIT = 1F / 16F;
 
     /** Veto on drawing a worn part: {@code part} is a bone name, or a worn-model name for non-suit layers. */
     public interface PartFilter {
@@ -128,8 +128,8 @@ public abstract class ArmorRenderer {
         }
     }
 
-    private final ArmorPose pose = new ArmorPose();
-    private Gem.@Nullable Model<ArmorPose> model;
+    protected final ArmorPose pose = new ArmorPose();
+    protected Gem.@Nullable Model<ArmorPose> model;
 
     protected abstract void setup(Gem.Model<ArmorPose> declaration);
 
@@ -195,7 +195,7 @@ public abstract class ArmorRenderer {
         return half(declaration, whole, surface, slot, pivot, bent);
     }
 
-    private static Gem.Part<ArmorPose> half(Gem.Model<ArmorPose> declaration, Geometry geometry, Surface surface,
+    protected static Gem.Part<ArmorPose> half(Gem.Model<ArmorPose> declaration, Geometry geometry, Surface surface,
             ArmorSlot slot, Pivot pivot, boolean bent) {
         boolean sleeve = slot == ArmorSlot.CHESTPLATE && (pivot == Pivot.RIGHT_ARM || pivot == Pivot.LEFT_ARM);
         return declaration.part(geometry, surface)

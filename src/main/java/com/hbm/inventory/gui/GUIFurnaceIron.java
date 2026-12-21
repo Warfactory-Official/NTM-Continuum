@@ -16,7 +16,7 @@ import java.util.Optional;
 
 /** Iron furnace screen, preserving the old progress and burn bars. */
 public class GUIFurnaceIron extends CompatContainerScreen<ContainerFurnaceIron> {
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_iron.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_iron.png");
 
     public GUIFurnaceIron(ContainerFurnaceIron menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 166);
@@ -74,7 +74,7 @@ public class GUIFurnaceIron extends CompatContainerScreen<ContainerFurnaceIron> 
     }
 
     /** The 1.7 GUI hit test ({@code drawCustomInfoStat}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
+    protected boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
         int mx = mouseX - leftPos, my = mouseY - topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

@@ -45,7 +45,7 @@ public class TileEntityRadioTorchReceiver extends TileEntityRadioTorchBase {
         }
     }
 
-    private void applyState(int nextState) {
+    protected void applyState(int nextState) {
         if (lastState == nextState) return;
         lastState = nextState;
         setLit(nextState > 0);

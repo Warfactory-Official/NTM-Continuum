@@ -88,7 +88,7 @@ public class TileEntityCoreInjector extends TileEntityMachineBase
         networkPackNT();
     }
 
-    private void fill(TileEntityCore core, int t) {
+    protected void fill(TileEntityCore core, int t) {
         if (core.tanks[t].getTankType() != tanks[t].getTankType()) {
             if (core.tanks[t].getFill() != 0) return;
             core.tanks[t].setTankType(tanks[t].getTankType());

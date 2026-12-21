@@ -46,7 +46,7 @@ import java.util.Map.Entry;
 //krass
 public class GuiWorldInAJar extends CompatScreen {
 
-    private static final Identifier guiUtil = Ids.of("hbm", "textures/gui/gui_utility.png");
+    protected static final Identifier guiUtil = Ids.of("hbm", "textures/gui/gui_utility.png");
 
     JarScript jarScript;
     ItemStack icon;
@@ -102,7 +102,7 @@ public class GuiWorldInAJar extends CompatScreen {
     }
 
     /** Upstream printed the stack trace to chat and closed the screen. */
-    private void fail(Exception ex) {
+    protected void fail(Exception ex) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             for(StackTraceElement line : ex.getStackTrace()) {
@@ -156,11 +156,11 @@ public class GuiWorldInAJar extends CompatScreen {
         return false;
     }
 
-    private static void click() {
+    protected static void click() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    private void drawGuiContainerForegroundLayer(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void drawGuiContainerForegroundLayer(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 
         for(Entry<Integer, ISpecialActor> actor : this.jarScript.actors.entrySet()) {
             actor.getValue().drawForegroundComponent(graphics, this.width, this.height, this.jarScript.ticksElapsed, this.jarScript.interp);
@@ -215,7 +215,7 @@ public class GuiWorldInAJar extends CompatScreen {
         }
     }
 
-    private void drawTexturedModalRect(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+    protected void drawTexturedModalRect(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
         GuiDraw.blit(graphics, guiUtil, x, y, u, v, w, h, 256, 256);
     }
 
@@ -223,7 +223,7 @@ public class GuiWorldInAJar extends CompatScreen {
      * The jar and its actors. Both passes run inside one scene so they share one depth buffer, as the 1.7
      * block pass and actor pass shared the screen's.
      */
-    private void drawGuiContainerBackgroundLayer(GuiGraphicsExtractor graphics) {
+    protected void drawGuiContainerBackgroundLayer(GuiGraphicsExtractor graphics) {
         final JarScript script = this.jarScript;
         final WorldInAJar world = script.world;
         final int ticks = script.ticksElapsed;
@@ -267,7 +267,7 @@ public class GuiWorldInAJar extends CompatScreen {
         });
     }
 
-    private static void setupRotation(PoseStack pose, WorldInAJar world, double zoom, double pitch, double yaw,
+    protected static void setupRotation(PoseStack pose, WorldInAJar world, double zoom, double pitch, double yaw,
                                       double offsetX, double offsetY, double offsetZ) {
 
         float scale = -10;

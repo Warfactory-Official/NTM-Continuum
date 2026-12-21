@@ -296,12 +296,12 @@ public class TileEntityMachineTrackingRadar extends TileEntityMachineBase
     }
 
     /** 1.7 {@code BlockPos.fromArray}: three ints or null. */
-    private static @Nullable BlockPos fromArray(int[] coords) {
+    protected static @Nullable BlockPos fromArray(int[] coords) {
         if (coords == null || coords.length != 3) return null;
         return new BlockPos(coords[0], coords[1], coords[2]);
     }
 
-    private static int[] toArray(BlockPos pos) {
+    protected static int[] toArray(BlockPos pos) {
         return new int[] {pos.getX(), pos.getY(), pos.getZ()};
     }
 

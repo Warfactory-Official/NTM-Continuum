@@ -17,14 +17,14 @@ import dev.golem.core.data.DataOut;
 
 public abstract class EntityExplosionChunkloading extends CompatEntity implements Owners.Carrier {
 
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
-    private final LongOpenHashSet forcedChunks = new LongOpenHashSet();
-    private boolean released = false;
+    protected final LongOpenHashSet forcedChunks = new LongOpenHashSet();
+    protected boolean released = false;
     /**
      * Whether this entity currently holds its anchors. Reset on load so a reloaded entity re-anchors once.
      */
-    private boolean anchored;
+    protected boolean anchored;
 
     protected EntityExplosionChunkloading(EntityType<? extends EntityExplosionChunkloading> type, Level level) {
         super(type, level);

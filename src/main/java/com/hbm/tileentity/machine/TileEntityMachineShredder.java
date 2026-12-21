@@ -54,7 +54,7 @@ public class TileEntityMachineShredder extends TileEntityMachineBase implements 
     public static final int SLOT_BATTERY = 29;
 
     /** Every slot is exposed to automation, as in the old {@code slots_io} (0..29). */
-    private static final int[] IO_SLOTS = new int[30];
+    protected static final int[] IO_SLOTS = new int[30];
 
     static {
         for (int i = 0; i < 30; i++) IO_SLOTS[i] = i;
@@ -62,7 +62,7 @@ public class TileEntityMachineShredder extends TileEntityMachineBase implements 
 
     public long power;
     public int progress;
-    private int soundCycle = 0;
+    protected int soundCycle = 0;
 
     /**
      * Blade wear states, refreshed server-side each tick and synced. The BlockEntity's inventory is not
@@ -119,7 +119,7 @@ public class TileEntityMachineShredder extends TileEntityMachineBase implements 
     }
 
     /** One damage per blade per completed cycle; blades with no durability (desh) never wear. */
-    private void wearBlades() {
+    protected void wearBlades() {
         for (int i = SLOT_BLADE_LEFT; i <= SLOT_BLADE_RIGHT; i++) {
             ItemStack blade = inventory.getStackInSlot(i);
             if (blade.isDamageableItem()) blade.setDamageValue(blade.getDamageValue() + 1);
@@ -127,7 +127,7 @@ public class TileEntityMachineShredder extends TileEntityMachineBase implements 
     }
 
     /** Shreds one item out of every occupied input slot; the whole result goes into one output slot. */
-    private void processItem() {
+    protected void processItem() {
         for (int inpSlot = SLOT_INPUT_START; inpSlot < SLOT_OUTPUT_START; inpSlot++) {
             ItemStack input = inventory.getStackInSlot(inpSlot);
             if (input.isEmpty() || !hasSpace(input)) continue;
@@ -207,7 +207,7 @@ public class TileEntityMachineShredder extends TileEntityMachineBase implements 
     }
 
     /** 0 = missing, 1 = good, 2 = worn past halfway, 3 = spent. Durability-less blades are always 1. */
-    private int gearState(int slot) {
+    protected int gearState(int slot) {
         ItemStack blade = inventory.getStackInSlot(slot);
         if (blade.isEmpty() || !(blade.getItem() instanceof ItemBlades)) return 0;
         if (blade.getMaxDamage() == 0) return 1;   // desh: unbreakable

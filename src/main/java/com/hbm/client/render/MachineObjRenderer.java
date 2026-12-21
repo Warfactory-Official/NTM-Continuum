@@ -30,7 +30,7 @@ import java.util.Set;
  */
 public class MachineObjRenderer<T extends BlockEntity> extends GemBER<T, MachineRenderState> {
 
-    private static final Map<Identifier, ModelDef> MODEL_OVERRIDES = new HashMap<>();
+    protected static final Map<Identifier, ModelDef> MODEL_OVERRIDES = new HashMap<>();
 
     /** Register during client initialization, before the lazy renderer factories load their models. */
     public static void overrideModel(Identifier inherited, ModelDef replacement) {
@@ -52,18 +52,18 @@ public class MachineObjRenderer<T extends BlockEntity> extends GemBER<T, Machine
         }
     }
 
-    private record Body(WavefrontObj model, Identifier texture, float yOffset, Set<String> exclude, boolean noCull) {}
+    protected record Body(WavefrontObj model, Identifier texture, float yOffset, Set<String> exclude, boolean noCull) {}
 
-    private final List<Body> bodies;
-    private final float baseYaw;
-    private final float scale;
-    private final float offsetX;
-    private final float offsetZ;
-    private final Set<String> frameParts;
-    private final int frameHeight;
+    protected final List<Body> bodies;
+    protected final float baseYaw;
+    protected final float scale;
+    protected final float offsetX;
+    protected final float offsetZ;
+    protected final Set<String> frameParts;
+    protected final int frameHeight;
     /** When true the facing rotation is skipped (old all-zero yaw maps, e.g. the oilburner). */
-    private boolean ignoreFacing = false;
-    private boolean doubleSided = false;
+    protected boolean ignoreFacing = false;
+    protected boolean doubleSided = false;
 
     public MachineObjRenderer(float baseYaw, float scale, ModelDef... defs) {
         this(baseYaw, scale, 0F, 0F, Set.of(), 0, defs);
@@ -127,7 +127,7 @@ public class MachineObjRenderer<T extends BlockEntity> extends GemBER<T, Machine
     }
 
     /** Centre on the cell, turn to face, step off the centre, then scale. */
-    private Gem.Part<MachineRenderState> place(Gem.Part<MachineRenderState> part, Body body) {
+    protected Gem.Part<MachineRenderState> place(Gem.Part<MachineRenderState> part, Body body) {
         part.translate(0.5F, body.yOffset(), 0.5F);
         if (ignoreFacing) {
             part.rotate(Gem.Axes.Y, baseYaw);
@@ -144,20 +144,20 @@ public class MachineObjRenderer<T extends BlockEntity> extends GemBER<T, Machine
      * texels (e.g. the chemical plant's glass) are discarded instead of drawn as opaque black. A double-sided
      * body carries its reversed faces in the mesh, so it wants the culling type, not the no-cull one.
      */
-    private Surface surfaceOf(Body body) {
+    protected Surface surfaceOf(Body body) {
         if (doubleSided) return Surface.cutoutCull(body.texture().toString());
         return body.noCull() ? Surface.cutoutNoCull(body.texture().toString())
                 : Surface.cutout(body.texture().toString());
     }
 
-    private Set<String> hiddenIn(Body body) {
+    protected Set<String> hiddenIn(Body body) {
         if (frameParts.isEmpty()) return body.exclude();
         Set<String> hidden = new LinkedHashSet<>(body.exclude());
         hidden.addAll(frameParts);
         return hidden;
     }
 
-    private Set<String> frameIn(Body body) {
+    protected Set<String> frameIn(Body body) {
         Set<String> frame = new LinkedHashSet<>(frameParts);
         frame.retainAll(body.model().partNames());
         frame.removeAll(body.exclude());

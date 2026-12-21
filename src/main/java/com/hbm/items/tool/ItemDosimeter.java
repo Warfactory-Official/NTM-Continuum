@@ -73,7 +73,7 @@ public class ItemDosimeter extends CompatItem {
     }
 
     /** 1.7 {@code world.playSoundAtEntity(entity, sound, 1.0F, 1.0F)}: at the entity, heard by everyone near it. */
-    private static void play(Level level, Entity entity, SoundEvent sound) {
+    protected static void play(Level level, Entity entity, SoundEvent sound) {
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
@@ -82,7 +82,7 @@ public class ItemDosimeter extends CompatItem {
         return hbm$use(level, player, hand);
     }
 
-    private InteractionResult hbm$use(Level level, Player player, InteractionHand hand) {
+    protected InteractionResult hbm$use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
             play(level, player, ModSounds.TECH_BOOP.get());
             ContaminationUtil.printDosimeterData(player);

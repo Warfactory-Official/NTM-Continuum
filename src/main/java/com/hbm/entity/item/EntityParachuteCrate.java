@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class EntityParachuteCrate extends CompatEntity implements StoredItems {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
     public List<ItemStack> items = new ArrayList<>();
 
     @Override

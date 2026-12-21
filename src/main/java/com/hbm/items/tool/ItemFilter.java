@@ -39,7 +39,7 @@ public class ItemFilter extends CompatItem {
         return installOn(level, player, hand, helmet, filter);
     }
 
-    private static InteractionResult installOn(Level level, Player player, InteractionHand hand, ItemStack helmet,
+    protected static InteractionResult installOn(Level level, Player player, InteractionHand hand, ItemStack helmet,
                                                ItemStack filter) {
         if (!(helmet.getItem() instanceof IGasMask mask) || !mask.isFilterApplicable(helmet, filter)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;

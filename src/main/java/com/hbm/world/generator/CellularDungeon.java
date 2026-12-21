@@ -115,7 +115,7 @@ public class CellularDungeon {
     }
 
     //if x and z are occupied, it will just use the next nearby random space
-    private boolean addRoom(int x, int z, RandomSource rand, ForgeDirection door, CellularDungeonRoom room) {
+    protected boolean addRoom(int x, int z, RandomSource rand, ForgeDirection door, CellularDungeonRoom room) {
 
         rec++;
         if(rec > tries)

@@ -14,7 +14,7 @@ import com.hbm.tileentity.bomb.TileEntityNukeFleija;
 /** F.L.E.I.J.A. menu: igniters left/right, propellant column, 2x3 core grid; player inventory at y = 140. */
 public class ContainerNukeFleija extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {8, 36}, {152, 36},
             {44, 18}, {44, 36}, {44, 54},
             {80, 18}, {98, 18}, {80, 36}, {98, 36}, {80, 54}, {98, 54}
@@ -28,7 +28,7 @@ public class ContainerNukeFleija extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeFleija(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
+    protected ContainerNukeFleija(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
         super(ModBombs2Menus.NUKE_FLEIJA.get(), containerId, playerInventory, bomb, pos,
                 ModBombs2Blocks.nuke_fleija.get(), 11, POSITIONS, 140);
     }

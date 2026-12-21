@@ -13,8 +13,8 @@ import net.minecraft.resources.Identifier;
  */
 public class BackTeslaRenderer extends ArmorRenderer {
 
-    private static final Identifier OBJ = Ids.of("hbm", "models/armor/mod_tesla.obj");
-    private static final Surface SKIN = Surface.cutout("hbm:textures/models/armor/mod_tesla.png");
+    protected static final Identifier OBJ = Ids.of("hbm", "models/armor/mod_tesla.obj");
+    protected static final Surface SKIN = Surface.cutout("hbm:textures/models/armor/mod_tesla.png");
 
     @Override
     protected void setup(Gem.Model<ArmorPose> declaration) {

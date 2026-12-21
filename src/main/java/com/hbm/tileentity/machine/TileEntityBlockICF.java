@@ -54,7 +54,7 @@ public class TileEntityBlockICF extends TileEntityLoadedBase implements IEnergyR
     public int coreY;
     public int coreZ;
 
-    private @Nullable TileEntityICFController cachedCore;
+    protected @Nullable TileEntityICFController cachedCore;
 
     public TileEntityBlockICF(BlockPos pos, BlockState state) {
         super(ModIcfBlockEntities.ICF_BLOCK.get(), pos, state);
@@ -146,7 +146,7 @@ public class TileEntityBlockICF extends TileEntityLoadedBase implements IEnergyR
     // Energy: only an assembled port cell answers, and it answers with the controller's buffer
 
     /** The controller this port answers for: only while it is assembled with this port among its own. */
-    private @Nullable TileEntityICFController portCore() {
+    protected @Nullable TileEntityICFController portCore() {
         if (!isPort() || block == null) return null;
         TileEntityICFController core = getCore();
         return core != null && core.assembled && PortDef.covers(core.ports, worldPosition) ? core : null;

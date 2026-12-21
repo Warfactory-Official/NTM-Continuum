@@ -13,7 +13,7 @@ import net.minecraft.util.RandomSource;
 public class Dud {
 
 	/** 1.7 {@code BlockCrashedBomb.EnumDudType.values().length}. */
-	private static final int DUD_TYPES = 4;
+	protected static final int DUD_TYPES = 4;
 
 	protected LegacyBlock[] GetValidSpawnBlocks() {
 		return new LegacyBlock[] {

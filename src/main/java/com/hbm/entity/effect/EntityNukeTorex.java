@@ -49,11 +49,11 @@ import java.util.concurrent.TimeUnit;
  */
 public class EntityNukeTorex extends CompatEntity {
 
-    private static final long CLIENT_CACHE_MILLIS = 10 * 60 * 1000L;
-    private static final long CLIENT_REPLAY_BUDGET_NANOS = 5_000_000L;
-    private static final Map<UUID, CachedAnimation> CLIENT_ANIMATIONS = new ConcurrentHashMap<>();
+    protected static final long CLIENT_CACHE_MILLIS = 10 * 60 * 1000L;
+    protected static final long CLIENT_REPLAY_BUDGET_NANOS = 5_000_000L;
+    protected static final Map<UUID, CachedAnimation> CLIENT_ANIMATIONS = new ConcurrentHashMap<>();
 
-    private record CachedAnimation(long cachedAt, double coreHeight, double convectionHeight,
+    protected record CachedAnimation(long cachedAt, double coreHeight, double convectionHeight,
                                    double torusWidth, double rollerSize, double heat, double lastSpawnY,
                                    int animationAge, int maxAge, float humidity,
                                    boolean didPlaySound, boolean didShake,
@@ -62,7 +62,7 @@ public class EntityNukeTorex extends CompatEntity {
                                    long timelineFingerprint,
                                    ArrayList<CloudletState> cloudlets) {}
 
-    private record CloudletState(double posX, double posY, double posZ,
+    protected record CloudletState(double posX, double posY, double posZ,
                                  double prevPosX, double prevPosY, double prevPosZ,
                                  double motionX, double motionY, double motionZ,
                                  int age, int life, float angle, boolean dead, float rangeMod,
@@ -102,17 +102,17 @@ public class EntityNukeTorex extends CompatEntity {
 
     public boolean didPlaySound = false;
     public boolean didShake = false;
-    private boolean clientAgeAligned;
-    private boolean clientScaleInitialized;
-    private boolean clientAnimationCached;
-    private boolean clientAnimationReady = true;
-    private boolean clientHistoricalTimeline;
-    private int clientReplayTargetAge = -1;
-    private VisualRandom visualRandom;
-    private long nextCloudletOrdinal;
-    private long clientTimelineFingerprint = Long.MIN_VALUE;
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
-    private boolean benchmarkFixture;
+    protected boolean clientAgeAligned;
+    protected boolean clientScaleInitialized;
+    protected boolean clientAnimationCached;
+    protected boolean clientAnimationReady = true;
+    protected boolean clientHistoricalTimeline;
+    protected int clientReplayTargetAge = -1;
+    protected VisualRandom visualRandom;
+    protected long nextCloudletOrdinal;
+    protected long clientTimelineFingerprint = Long.MIN_VALUE;
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
+    protected boolean benchmarkFixture;
 
     public EntityNukeTorex(EntityType<?> type, Level level) {
         super(type, level);
@@ -199,7 +199,7 @@ public class EntityNukeTorex extends CompatEntity {
      * ({@code s = cs = 1.5}; 1.7 commented out {@code this.getScale()} there); the synced scale only sets
      * the lifetime and maps cloudlets out at render time.
      */
-    private void simulateClientTick(boolean playEffects) {
+    protected void simulateClientTick(boolean playEffects) {
         double s = 1.5; // 1.7: "1.5; //this.getScale();"
         double cs = 1.5;
         this.maxAge = getMaxAge();
@@ -292,7 +292,7 @@ public class EntityNukeTorex extends CompatEntity {
      * condensation. Never on plain HBM: {@link #VACUUM} comes from
      * {@link com.hbm.api.environment.Environment#isVacuum} at detonation.
      */
-    private void simulateVacuumTick(boolean playEffects, double s, double cs) {
+    protected void simulateVacuumTick(boolean playEffects, double s, double cs) {
         if (this.tickCount < 40) {
             double range = (this.tickCount + visualRandom.nextDouble()) * 0.6;
             int toSpawn = this.tickCount * 5;
@@ -336,7 +336,7 @@ public class EntityNukeTorex extends CompatEntity {
      * (plus up to {@code rollerRandom}) outside the torus, tilted pi/45 per row, {@code yOffset} above the
      * core head with each row {@code rowStep} higher.
      */
-    private void spawnCondensation(double rollerBase, double rollerRandom, double yOffset, double rowStep, double cs) {
+    protected void spawnCondensation(double rollerBase, double rollerRandom, double yOffset, double rowStep, double cs) {
         for (int i = 0; i < 20; i++) {
             for (int j = 0; j < 4; j++) {
                 float angle = (float) (Math.PI * 2 * visualRandom.nextDouble());
@@ -352,7 +352,7 @@ public class EntityNukeTorex extends CompatEntity {
         }
     }
 
-    private int replaySpawnTarget() {
+    protected int replaySpawnTarget() {
         int terrainChangeAge = this.entityData.get(TERRAIN_CHANGE_AGE);
         int initial = this.entityData.get(INITIAL_SPAWN_TARGET);
         int target = terrainChangeAge < 0 || this.tickCount < terrainChangeAge
@@ -390,7 +390,7 @@ public class EntityNukeTorex extends CompatEntity {
     }
 
     /** First-time tracking has no local snapshot, so prepare a silent bounded replay. */
-    private void beginClientReplay(int age) {
+    protected void beginClientReplay(int age) {
         this.coreHeight = 3D;
         this.convectionHeight = 3D;
         this.torusWidth = 3D;
@@ -413,13 +413,13 @@ public class EntityNukeTorex extends CompatEntity {
         this.clientAnimationReady = false;
     }
 
-    private void beginClientCatchup(int age) {
+    protected void beginClientCatchup(int age) {
         this.clientReplayTargetAge = age;
         this.clientAnimationReady = false;
         this.clientHistoricalTimeline = true;
     }
 
-    private boolean advanceClientReplay() {
+    protected boolean advanceClientReplay() {
         if (clientReplayTargetAge < 0) return true;
         clientReplayTargetAge = Math.max(clientReplayTargetAge, authoritativeAnimationAge());
         long deadline = System.nanoTime() + CLIENT_REPLAY_BUDGET_NANOS;
@@ -446,14 +446,14 @@ public class EntityNukeTorex extends CompatEntity {
         return clientAnimationReady;
     }
 
-    private void cacheClientAnimationIfNeeded() {
+    protected void cacheClientAnimationIfNeeded() {
         if (clientAnimationCached || !level().isClientSide()
                 || !clientAnimationReady || this.tickCount > this.maxAge || this.cloudlets.isEmpty()) return;
         clientAnimationCached = true;
         cacheClientAnimation();
     }
 
-    private void cacheClientAnimation() {
+    protected void cacheClientAnimation() {
         long now = System.currentTimeMillis();
         CLIENT_ANIMATIONS.entrySet().removeIf(entry -> now - entry.getValue().cachedAt() > CLIENT_CACHE_MILLIS);
         ArrayList<CloudletState> states = new ArrayList<>(cloudlets.size());
@@ -480,7 +480,7 @@ public class EntityNukeTorex extends CompatEntity {
                         (key, value) -> value.cachedAt() == token ? null : value));
     }
 
-    private boolean restoreClientAnimation() {
+    protected boolean restoreClientAnimation() {
         UUID id = getUUID();
         CachedAnimation cached = CLIENT_ANIMATIONS.get(id);
         if (cached == null) return false;
@@ -533,7 +533,7 @@ public class EntityNukeTorex extends CompatEntity {
         return this.entityData.get(TERRAIN_CHANGE_AGE);
     }
 
-    private void detectTerrainChange() {
+    protected void detectTerrainChange() {
         if (this.entityData.get(TERRAIN_CHANGE_AGE) >= 0) return;
         int initial = this.entityData.get(INITIAL_SPAWN_TARGET);
         if (initial == Integer.MIN_VALUE) return;
@@ -545,12 +545,12 @@ public class EntityNukeTorex extends CompatEntity {
         }
     }
 
-    private void ensureVisualRandom() {
+    protected void ensureVisualRandom() {
         if (visualRandom != null) return;
         resetVisualRandom();
     }
 
-    private void resetVisualRandom() {
+    protected void resetVisualRandom() {
         long seed = Integer.toUnsignedLong(this.entityData.get(RANDOM_SEED_LOW))
                 | ((long) this.entityData.get(RANDOM_SEED_HIGH) << 32);
         visualRandom = new VisualRandom(seed);
@@ -561,7 +561,7 @@ public class EntityNukeTorex extends CompatEntity {
         return authoritativeAnimationAge();
     }
 
-    private int authoritativeAnimationAge() {
+    protected int authoritativeAnimationAge() {
         long start = Integer.toUnsignedLong(this.entityData.get(START_TIME_LOW))
                 | ((long) this.entityData.get(START_TIME_HIGH) << 32);
         long elapsed = Math.max(0L, level().getGameTime() - start);
@@ -569,7 +569,7 @@ public class EntityNukeTorex extends CompatEntity {
         return (int) Math.min(age, (int) (45 * 20 * getScale()));
     }
 
-    private long timelineFingerprint() {
+    protected long timelineFingerprint() {
         long hash = 0xcbf29ce484222325L;
         hash = (hash ^ Float.floatToRawIntBits(this.entityData.get(SCALE))) * 0x100000001b3L;
         hash = (hash ^ this.entityData.get(TYPE)) * 0x100000001b3L;
@@ -710,8 +710,8 @@ public class EntityNukeTorex extends CompatEntity {
         public TorexType type;
         public float startingScale = 1F;
         public float growingScale = 5F;
-        private long creationOrdinal;
-        private double motionMult = 1F;
+        protected long creationOrdinal;
+        protected double motionMult = 1F;
 
         public Cloudlet(double posX, double posY, double posZ, float angle, int age, int maxAge) {
             this(posX, posY, posZ, angle, age, maxAge, TorexType.STANDARD);
@@ -737,7 +737,7 @@ public class EntityNukeTorex extends CompatEntity {
             this.prevColorB = this.colorB;
         }
 
-        private Cloudlet(CloudletState state) {
+        protected Cloudlet(CloudletState state) {
             this.posX = state.posX();
             this.posY = state.posY();
             this.posZ = state.posZ();
@@ -770,7 +770,7 @@ public class EntityNukeTorex extends CompatEntity {
             return creationOrdinal;
         }
 
-        private void update() {
+        protected void update() {
             age++;
 
             if (age > cloudletLife) {
@@ -830,7 +830,7 @@ public class EntityNukeTorex extends CompatEntity {
         }
 
         /** 1.7 getRingMotion: steer toward the torus' half-height ring; beyond twice the torus width, rest. */
-        private double[] getRingMotion(double simPosX, double simPosZ) {
+        protected double[] getRingMotion(double simPosX, double simPosZ) {
 
             if (simPosX > EntityNukeTorex.this.getX() + torusWidth * 2) return new double[3];
 
@@ -846,7 +846,7 @@ public class EntityNukeTorex extends CompatEntity {
         }
 
         /** 1.7 getConvectionMotion, simulated on the X/Y plane and rotated back by the cloudlet's angle. */
-        private double[] getConvectionMotion(double simPosX, double simPosZ) {
+        protected double[] getConvectionMotion(double simPosX, double simPosZ) {
 
             double torusX = EntityNukeTorex.this.getX() + torusWidth;
             double torusY = EntityNukeTorex.this.getY() + coreHeight;
@@ -863,7 +863,7 @@ public class EntityNukeTorex extends CompatEntity {
          * roller's perimeter it is steering for. {@code rot} is {@code -delta / dist}, divided rather than
          * normalized, exactly as 1.7.
          */
-        private double[] torusTarget(double torusX, double torusY, double torusZ, double simPosX, double simPosZ,
+        protected double[] torusTarget(double torusX, double torusY, double torusZ, double simPosX, double simPosZ,
                                      double roller) {
             double deltaX = torusX - simPosX;
             double deltaY = torusY - this.posY;
@@ -883,7 +883,7 @@ public class EntityNukeTorex extends CompatEntity {
         }
 
         /** 1.7 getLiftMotion: straight at the convection point, fading out past the torus. */
-        private double[] getLiftMotion(double simPosX) {
+        protected double[] getLiftMotion(double simPosX) {
             double scale = Mth.clamp(1D - (simPosX - (EntityNukeTorex.this.getX() + torusWidth)), 0, 1);
 
             double[] motion = normalize(EntityNukeTorex.this.getX() - this.posX,
@@ -893,7 +893,7 @@ public class EntityNukeTorex extends CompatEntity {
         }
 
         /** 1.7 updateColor: the heat-scaled distance to the core head, as orange or balefire green. */
-        private void updateColor() {
+        protected void updateColor() {
             this.prevColorR = this.colorR;
             this.prevColorG = this.colorG;
             this.prevColorB = this.colorB;
@@ -955,7 +955,7 @@ public class EntityNukeTorex extends CompatEntity {
             return mapOut(prevPosZ + (posZ - prevPosZ) * interp, EntityNukeTorex.this.getZ());
         }
 
-        private double mapOut(double base, double origin) {
+        protected double mapOut(double base, double origin) {
             if (this.type == TorexType.SHOCK) return base; // 1.7: rescaling would move the ground ring
             return (base - origin) * (float) EntityNukeTorex.this.getScale() + origin;
         }
@@ -996,26 +996,26 @@ public class EntityNukeTorex extends CompatEntity {
     }
 
     /** 1.7 Vec3.rotateAroundY (MathHelper float trig). */
-    private static double[] rotateAroundY(double x, double y, double z, float angle) {
+    protected static double[] rotateAroundY(double x, double y, double z, float angle) {
         float cos = Mth.cos(angle);
         float sin = Mth.sin(angle);
         return new double[] {x * cos + z * sin, y, z * cos - x * sin};
     }
 
     /** 1.7 Vec3.rotateAroundZ (MathHelper float trig). */
-    private static double[] rotateAroundZ(double x, double y, double z, float angle) {
+    protected static double[] rotateAroundZ(double x, double y, double z, float angle) {
         float cos = Mth.cos(angle);
         float sin = Mth.sin(angle);
         return new double[] {x * cos + y * sin, y * cos - x * sin, z};
     }
 
     /** 1.7 Vec3.lengthVector: MathHelper.sqrt_double, a FLOAT square root. */
-    private static double length(double x, double y, double z) {
+    protected static double length(double x, double y, double z) {
         return (double) (float) Math.sqrt(x * x + y * y + z * z);
     }
 
     /** 1.7 Vec3.normalize: the zero vector below a length of 1e-4, float square root. */
-    private static double[] normalize(double x, double y, double z) {
+    protected static double[] normalize(double x, double y, double z) {
         double length = length(x, y, z);
         return length < 1.0E-4D ? new double[3] : new double[] {x / length, y / length, z / length};
     }
@@ -1099,12 +1099,12 @@ public class EntityNukeTorex extends CompatEntity {
         return benchmarkFixture;
     }
 
-    private void setVisualSeed(long seed) {
+    protected void setVisualSeed(long seed) {
         this.entityData.set(RANDOM_SEED_LOW, (int) seed);
         this.entityData.set(RANDOM_SEED_HIGH, (int) (seed >>> 32));
     }
 
-    private void captureEnvironment(Level level, double x, double y, double z) {
+    protected void captureEnvironment(Level level, double x, double y, double z) {
         int target = Math.max(level.getHeight(Heightmap.Types.MOTION_BLOCKING,
                 (int) Math.floor(x), (int) Math.floor(z)) - 3, level.getMinY() + 1);
         this.entityData.set(INITIAL_SPAWN_TARGET, target);
@@ -1118,7 +1118,7 @@ public class EntityNukeTorex extends CompatEntity {
         this.entityData.set(START_TIME_HIGH, (int) (start >>> 32));
     }
 
-    private static final class VisualRandom {
+    protected static final class VisualRandom {
         private static final long MULTIPLIER = 0x5DEECE66DL;
         private static final long ADDEND = 0xBL;
         private static final long MASK = (1L << 48) - 1;

@@ -26,7 +26,7 @@ import com.hbm.sound.ModSounds;
  */
 public class GUIReactorZirnox extends CompatContainerScreen<ContainerReactorZirnox> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/reactors/gui_zirnox.png");
 
     public GUIReactorZirnox(ContainerReactorZirnox menu, Inventory playerInventory, Component title) {
@@ -122,22 +122,22 @@ public class GUIReactorZirnox extends CompatContainerScreen<ContainerReactorZirn
         return false;
     }
 
-    private void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int width, int height) {
+    protected void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int width, int height) {
         GuiDraw.blit(graphics, TEXTURE, this.leftPos + x, this.topPos + y, (float) u, (float) v, width, height, 256, 256);
     }
 
-    private static double fraction(FluidTankNTM tank) {
+    protected static double fraction(FluidTankNTM tank) {
         return tank.getMaxFill() <= 0 ? 0 : (double) tank.getFill() / tank.getMaxFill();
     }
 
     /** 1.7 {@code I18nUtil.resolveKeyArray}: one translation split on {@code $}. */
-    private static List<Component> lines(String key) {
+    protected static List<Component> lines(String key) {
         List<Component> lines = new ArrayList<>();
         for (String line : I18n.get(key).split("\\$")) lines.add(Component.literal(line));
         return lines;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, this.font, text, Optional.empty(), mouseX, mouseY);
     }
 }

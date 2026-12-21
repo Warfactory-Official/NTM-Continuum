@@ -26,9 +26,9 @@ import com.hbm.packet.DroneLinePayload;
 public abstract class TileEntityRequestNetwork extends TileEntityMachineBase implements MenuProvider {
 
     /** 1.7: new nodes adopted per scan. */
-    private static final int DISCOVERY_BUDGET = 5;
-    private static final int LOCAL_CHUNK_RANGE = 2;
-    private static final int SCAN_PERIOD = 20;
+    protected static final int DISCOVERY_BUDGET = 5;
+    protected static final int LOCAL_CHUNK_RANGE = 2;
+    protected static final int SCAN_PERIOD = 20;
 
     /** Positions this node has met; a subset of them answers the line-of-sight test. */
     protected final Set<BlockPos> known = new HashSet<>();

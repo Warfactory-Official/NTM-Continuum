@@ -21,7 +21,7 @@ public class AnvilSmithingCyanideRecipe extends AnvilSmithingRecipe {
                 new ComparableStack(ModMedicineItems.plan_c.get()));
     }
 
-    private static ItemStack laced(ItemStack stack, boolean redPill) {
+    protected static ItemStack laced(ItemStack stack, boolean redPill) {
         if (redPill) ModDataComponents.NTM_RED_PILL.set(stack, true);
         else ModDataComponents.NTM_CYANIDE.set(stack, true);
         return stack;

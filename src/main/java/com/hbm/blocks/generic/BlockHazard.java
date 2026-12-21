@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A radioactive / otherwise hazardous block, 1.7's {@code BlockHazard}. It does (any subset):
@@ -33,10 +34,10 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class BlockHazard extends CompatBlock {
 
-    private float radIn = 0.0F;
-    private float radMax = 0.0F;
-    private float rad3d = 0.0F;
-    private final DisplayEffect display;
+    protected float radIn = 0.0F;
+    protected float radMax = 0.0F;
+    protected float rad3d = 0.0F;
+    protected final DisplayEffect display;
 
     public BlockHazard(Properties props) {
         this(props, DisplayEffect.NONE);
@@ -63,7 +64,7 @@ public class BlockHazard extends CompatBlock {
      * a datapack reload changes it (1.7 copied the block item's RADIATION hazard into the block once, at start-up);
      * else what {@link #addRadiation}/{@link #addRad3d} set in code.
      */
-    private HazardDataMaps.@org.jspecify.annotations.Nullable Emission emission() {
+    protected HazardDataMaps.@Nullable Emission emission() {
         return HazardDataMaps.RADIATION_EMISSION.get(this);
     }
 
@@ -71,12 +72,12 @@ public class BlockHazard extends CompatBlock {
     public float getRadMax() { var e = emission(); return e != null ? e.radiation() : radMax; }
     public float getRad3d() { var e = emission(); return e != null ? e.area() : rad3d; }
 
-    private boolean emitsRadiation() {
+    protected boolean emitsRadiation() {
         return getRadIn() > 0 || getRad3d() > 0;
     }
 
     /** 1.7 {@code tickRate}: 20 ticks while the block emits. */
-    private int tickDelay(RandomSource random) {
+    protected int tickDelay(RandomSource random) {
         return 20;
     }
 
@@ -135,7 +136,7 @@ public class BlockHazard extends CompatBlock {
     }
 
     /** Emits a particle on each air‑adjacent face (a slim port of the old {@code sPart}). */
-    private void spawnFaces(Level level, BlockPos pos, RandomSource random, ParticleOptions particle) {
+    protected void spawnFaces(Level level, BlockPos pos, RandomSource random, ParticleOptions particle) {
         for (Direction dir : Direction.values()) {
             if (dir == Direction.DOWN && display == DisplayEffect.FLAMES) continue;
             BlockPos np = pos.relative(dir);

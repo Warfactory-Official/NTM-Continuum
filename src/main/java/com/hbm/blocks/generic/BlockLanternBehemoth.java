@@ -57,7 +57,7 @@ public class BlockLanternBehemoth extends BlockMultiblockMachine implements IToo
         return 0;
     }
 
-    private @Nullable TileEntityLanternBehemoth lanternAt(Level level, BlockPos pos) {
+    protected @Nullable TileEntityLanternBehemoth lanternAt(Level level, BlockPos pos) {
         BlockPos core = coreOf(level, pos, level.getBlockState(pos));
         return core != null && level.getBlockEntity(core) instanceof TileEntityLanternBehemoth lantern ? lantern : null;
     }
@@ -104,10 +104,10 @@ public class BlockLanternBehemoth extends BlockMultiblockMachine implements IToo
         super.removedAt(state, level, pos, movedByPiston);
     }
 
-    private record PendingRemoval(ServerLevel level, BlockPos pos, BlockLanternBehemoth block) {}
+    protected record PendingRemoval(ServerLevel level, BlockPos pos, BlockLanternBehemoth block) {}
 
-    private static final List<PendingRemoval> PENDING_REMOVALS = new ArrayList<>();
-    private static boolean hooked;
+    protected static final List<PendingRemoval> PENDING_REMOVALS = new ArrayList<>();
+    protected static boolean hooked;
 
     /** Registers the end-of-tick reputation settlement of removed lanterns (from {@code HbmPlayerProps.init}). */
     public static void initReputationHook() {

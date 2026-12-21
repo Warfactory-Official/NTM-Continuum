@@ -40,7 +40,7 @@ public class RenderDeathBlast extends RenderLaserColumn<EntityDeathBlast> {
         poseStack.popPose();
     }
 
-    private static void submitSphere(PoseStack poseStack, SubmitSink sink, int color, boolean additive) {
+    protected static void submitSphere(PoseStack poseStack, SubmitSink sink, int color, boolean additive) {
         sink.submitCustomGeometry(poseStack, additive ? CloudRenderTypes.ADDITIVE : CloudRenderTypes.TRANSLUCENT,
                 (pose, buffer) -> NtmEntityModels.SPHERE.renderAll(pose, buffer, CloudRenderTypes.FULL_BRIGHT,
                         OverlayTexture.NO_OVERLAY, color));

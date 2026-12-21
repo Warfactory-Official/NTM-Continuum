@@ -112,7 +112,7 @@ public abstract class BlockTrinket extends CompatBlock implements TickingBlock {
         return clone(level, pos);
     }
 
-    private ItemStack clone(BlockGetter level, BlockPos pos) {
+    protected ItemStack clone(BlockGetter level, BlockPos pos) {
         return stackFor(level.getBlockEntity(pos) instanceof TileEntityTrinket trinket ? trinket.typeOrdinal() : 0);
     }
 

@@ -52,13 +52,13 @@ import net.minecraft.world.phys.Vec3;
 public class EntityMissileCustom extends EntityMissileBaseNT {
 
     // 1.7 datawatcher slots 9/10/11/12
-    private static final EntityDataAccessor<ItemStack> WARHEAD =
+    protected static final EntityDataAccessor<ItemStack> WARHEAD =
             SynchedEntityData.defineId(EntityMissileCustom.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<ItemStack> FUSELAGE =
+    protected static final EntityDataAccessor<ItemStack> FUSELAGE =
             SynchedEntityData.defineId(EntityMissileCustom.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<ItemStack> FINS =
+    protected static final EntityDataAccessor<ItemStack> FINS =
             SynchedEntityData.defineId(EntityMissileCustom.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<ItemStack> THRUSTER =
+    protected static final EntityDataAccessor<ItemStack> THRUSTER =
             SynchedEntityData.defineId(EntityMissileCustom.class, EntityDataSerializers.ITEM_STACK);
 
     public float fuel;
@@ -89,7 +89,7 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
      * 1.7 spawn ctor (World, x, y, z, targetX, targetZ, MissileStruct template); position/motion/vector math is
      * identical to every other missile and lives on the base launch(). Part stacks land on the synched slots.
      */
-    private void installParts(ItemStack warhead, ItemStack fuselage, ItemStack fins, ItemStack thruster) {
+    protected void installParts(ItemStack warhead, ItemStack fuselage, ItemStack fins, ItemStack thruster) {
         setParts(warhead, fuselage, fins, thruster);
 
         ItemCustomMissilePart fuselagePart = getPart(FUSELAGE);
@@ -107,7 +107,7 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
         entityData.set(THRUSTER, thruster == null ? ItemStack.EMPTY : thruster);
     }
 
-    private ItemCustomMissilePart getPart(EntityDataAccessor<ItemStack> slot) {
+    protected ItemCustomMissilePart getPart(EntityDataAccessor<ItemStack> slot) {
         return ItemCustomMissilePart.part(entityData.get(slot));
     }
 
@@ -181,11 +181,11 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
      * 1.7's Torex factories spawned the cloud themselves; the port's only build it. 1.7's custom missile
      * did not consult enableNukeClouds. Each child claims its chunk before this missile's ticket goes.
      */
-    private void spawnCloud(EntityNukeTorex torex) {
+    protected void spawnCloud(EntityNukeTorex torex) {
         if (level().addFreshEntity(torex)) torex.startChunkLoading();
     }
 
-    private void spawnBlast(EntityNukeExplosionMK5 blast) {
+    protected void spawnBlast(EntityNukeExplosionMK5 blast) {
         if (level().addFreshEntity(Owners.inherit(blast, this))) blast.startChunkLoading();
     }
 

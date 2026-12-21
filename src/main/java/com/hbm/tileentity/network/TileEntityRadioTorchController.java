@@ -36,8 +36,8 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
     public String prev;
     public boolean polling = true;
     /** Whether the channel carried a signal last tick; a new burst runs its first command even if unchanged. */
-    private boolean receiving;
-    private boolean firstTick = true;
+    protected boolean receiving;
+    protected boolean firstTick = true;
 
     public TileEntityRadioTorchController(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIO_TORCH_CONTROLLER.get(), pos, state);
@@ -88,7 +88,7 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
         networkPackNT();
     }
 
-    private void selfDestruct() {
+    protected void selfDestruct() {
         if (level == null) return;
         level.destroyBlock(worldPosition, false);
         new ExplosionVNT(level, worldPosition, 5F)
@@ -171,12 +171,12 @@ public class TileEntityRadioTorchController extends TileEntityLoadedBase impleme
         return RadioTargets.info(level, worldPosition.relative(attachedDirection()));
     }
 
-    private static String limited(String value, int max) {
+    protected static String limited(String value, int max) {
         return value.length() <= max ? value : value.substring(0, max);
     }
 
     /** Faithful replacement for old ExplosionEffectWeapon's server-side payload sender. */
-    private final class RadioControllerExplosionSfx implements IExplosionSFX {
+    protected final class RadioControllerExplosionSfx implements IExplosionSFX {
         @Override
         public void doEffect(ExplosionVNT explosion, Level world,
                              double x, double y, double z, float size) {

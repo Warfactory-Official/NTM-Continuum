@@ -41,7 +41,7 @@ public abstract class BlockGasBase extends CompatBlock {
      */
     public static int ashGlassesParticleChance = 1;
 
-    private float red = 1.0F, green = 1.0F, blue = 1.0F;
+    protected float red = 1.0F, green = 1.0F, blue = 1.0F;
 
     protected BlockGasBase(Properties properties) {
         super(properties);

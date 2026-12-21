@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class SlotCraftingOutput extends Slot {
 
-    private final Player player;
-    private int craftBuffer;
+    protected final Player player;
+    protected int craftBuffer;
 
     public SlotCraftingOutput(Player player, Container inventory, int index, int x, int y) {
         super(inventory, index, x, y);

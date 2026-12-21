@@ -59,7 +59,7 @@ public class BlockBalefire extends CompatFireBlock {
     }
 
     /** The old {@code tickRate(world) + rand.nextInt(10)}; vanilla's own delay helper is private. */
-    private static int fireTickDelay(RandomSource random) {
+    protected static int fireTickDelay(RandomSource random) {
         return 30 + random.nextInt(10);
     }
 
@@ -93,7 +93,7 @@ public class BlockBalefire extends CompatFireBlock {
     }
 
     /** The 7×7×6 area sweep: {@code h = 3} instead of vanilla's 1. */
-    private void spread(ServerLevel level, BlockPos pos, RandomSource random, int age) {
+    protected void spread(ServerLevel level, BlockPos pos, RandomSource random, int age) {
         final int h = 3;
         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
 
@@ -133,7 +133,7 @@ public class BlockBalefire extends CompatFireBlock {
         }
     }
 
-    private void tryCatchFire(ServerLevel level, BlockPos pos, int chance, RandomSource random, int age) {
+    protected void tryCatchFire(ServerLevel level, BlockPos pos, int chance, RandomSource random, int age) {
         BlockState target = level.getBlockState(pos);
         int flammability = flammability(target);
         if (flammability <= 0) return;
@@ -150,7 +150,7 @@ public class BlockBalefire extends CompatFireBlock {
         }
     }
 
-    private static boolean hasFlammableNeighbour(Level level, BlockPos pos) {
+    protected static boolean hasFlammableNeighbour(Level level, BlockPos pos) {
         for (Direction f : Direction.values()) {
             if (flammability(level.getBlockState(pos.relative(f))) > 0) return true;
         }
@@ -163,11 +163,11 @@ public class BlockBalefire extends CompatFireBlock {
      * are private, hence the {@link com.hbm.mixin.FireBlockAccessor} invokers that the fallout sweep
      * also uses. Reading the real table keeps balefire's spread identical to the original.
      */
-    private static int flammability(BlockState state) {
+    protected static int flammability(BlockState state) {
         return ((FireBlockAccessor) Blocks.FIRE).hbm$getBurnOdds(state);
     }
 
-    private static int fireSpreadSpeed(BlockState state) {
+    protected static int fireSpreadSpeed(BlockState state) {
         return ((FireBlockAccessor) Blocks.FIRE).hbm$getIgniteOdds(state);
     }
 

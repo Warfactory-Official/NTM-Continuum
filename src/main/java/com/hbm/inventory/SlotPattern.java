@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 /** 1.7 {@code SlotPattern}: a ghost slot that shows what it was given and never takes or gives items itself. */
 public class SlotPattern extends Slot {
 
-    private boolean allowStackSize = false;
+    protected boolean allowStackSize = false;
 
     public SlotPattern(Container container, int index, int x, int y) {
         super(container, index, x, y);

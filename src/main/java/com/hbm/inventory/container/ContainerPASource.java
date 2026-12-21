@@ -22,9 +22,9 @@ public class ContainerPASource extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityPASource source;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityPASource source;
 
     public ContainerPASource(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -36,7 +36,7 @@ public class ContainerPASource extends AbstractContainerMenu {
                 ContainerLevelAccess.create(source.getLevel(), source.getBlockPos()));
     }
 
-    private ContainerPASource(int containerId, Inventory playerInventory, @Nullable TileEntityPASource source,
+    protected ContainerPASource(int containerId, Inventory playerInventory, @Nullable TileEntityPASource source,
                               ContainerLevelAccess access) {
         super(ModMenus.PA_SOURCE.get(), containerId);
         this.source = source;
@@ -51,7 +51,7 @@ public class ContainerPASource extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -60,13 +60,13 @@ public class ContainerPASource extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int machineSlot, int x, int y) {
+    protected Slot takeOnly(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityPASource resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityPASource resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityPASource source ? source : null;
     }

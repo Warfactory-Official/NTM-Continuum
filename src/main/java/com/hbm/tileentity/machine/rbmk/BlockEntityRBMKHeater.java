@@ -66,7 +66,7 @@ public class BlockEntityRBMKHeater extends BlockEntityRBMKBase implements IFluid
         if ((heat <= 50 || feed.getFill() <= 0) && feed.setType(inventory, 0, 0)) markChanged();
     }
 
-    private boolean feedHeatable() {
+    protected boolean feedHeatable() {
         FT_Heatable trait = feed.getTankType().getTrait(FT_Heatable.class);
         return trait != null && trait.getEfficiency(FT_Heatable.HeatingType.HEATEXCHANGER) > 0D;
     }

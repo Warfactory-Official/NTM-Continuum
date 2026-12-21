@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUIMachineLargeTurbine extends CompatContainerScreen<ContainerMachineLargeTurbine> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_turbine_large.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_turbine_large.png");
 
     public GUIMachineLargeTurbine(ContainerMachineLargeTurbine menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 168);

@@ -30,9 +30,9 @@ public class ContainerCrystallizer extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineCrystallizer crystallizer;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineCrystallizer crystallizer;
 
     public ContainerCrystallizer(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -42,7 +42,7 @@ public class ContainerCrystallizer extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCrystallizer(int containerId, Inventory playerInventory, @Nullable TileEntityMachineCrystallizer machine, ContainerLevelAccess access) {
+    protected ContainerCrystallizer(int containerId, Inventory playerInventory, @Nullable TileEntityMachineCrystallizer machine, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_CRYSTALLIZER.get(), containerId);
         this.crystallizer = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -60,19 +60,19 @@ public class ContainerCrystallizer extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerCrystallizer.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineCrystallizer resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCrystallizer resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCrystallizer machine ? machine : null;
     }

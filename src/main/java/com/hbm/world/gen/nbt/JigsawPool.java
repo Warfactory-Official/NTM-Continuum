@@ -16,7 +16,7 @@ public class JigsawPool {
 
     public String fallback;
 
-    private boolean isClone;
+    protected boolean isClone;
 
     public void add(JigsawPiece piece, int weight) {
         if (weight <= 0) throw new IllegalStateException("JigsawPool spawn weight must be positive!");

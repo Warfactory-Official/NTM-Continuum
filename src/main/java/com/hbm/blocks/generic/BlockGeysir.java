@@ -99,7 +99,7 @@ public class BlockGeysir extends CompatBlock implements TickingBlock {
             if (active) te.perform(world, geysir.kind);
         }
 
-        private int getDelay(ServerLevel world, Kind kind, boolean active) {
+        protected int getDelay(ServerLevel world, Kind kind, boolean active) {
             RandomSource rand = world.getRandom();
             return switch (kind) {
                 case CHLORINE -> !active ? 20 : 400 + rand.nextInt(100);
@@ -107,11 +107,11 @@ public class BlockGeysir extends CompatBlock implements TickingBlock {
             };
         }
 
-        private void perform(ServerLevel world, Kind kind) {
+        protected void perform(ServerLevel world, Kind kind) {
             if (kind == Kind.CHLORINE) chlorine(world); else fire(world);
         }
 
-        private void chlorine(ServerLevel world) {
+        protected void chlorine(ServerLevel world) {
             RandomSource rand = world.getRandom();
             for (int i = 0; i < 3; i++) {
                 EntityOrangeFX fx = new EntityOrangeFX(world, worldPosition.getX() + 0.5, worldPosition.getY() + 1.5,
@@ -121,7 +121,7 @@ public class BlockGeysir extends CompatBlock implements TickingBlock {
             }
         }
 
-        private void fire(ServerLevel world) {
+        protected void fire(ServerLevel world) {
             int range = 32;
             double cx = worldPosition.getX() + 0.5, cy = worldPosition.getY() + 0.5, cz = worldPosition.getZ() + 0.5;
             if (world.getEntitiesOfClass(Player.class, new AABB(cx, cy, cz, cx, cy, cz).inflate(range, range, range)).isEmpty()) return;

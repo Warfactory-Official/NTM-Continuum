@@ -18,11 +18,11 @@ import org.jspecify.annotations.Nullable;
 
 public class ContainerNukeMan extends AbstractContainerMenu {
 
-    private static final int MACHINE_SLOTS = 6;
+    protected static final int MACHINE_SLOTS = 6;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityNukeMan nuke;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityNukeMan nuke;
 
     /** Client-side constructor, receives the {@link BlockPos} sent by the server. */
     public ContainerNukeMan(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -36,7 +36,7 @@ public class ContainerNukeMan extends AbstractContainerMenu {
                 ContainerLevelAccess.create(nuke.getLevel(), nuke.getBlockPos()));
     }
 
-    private ContainerNukeMan(int containerId, Inventory playerInventory, @Nullable TileEntityNukeMan nuke, ContainerLevelAccess access) {
+    protected ContainerNukeMan(int containerId, Inventory playerInventory, @Nullable TileEntityNukeMan nuke, ContainerLevelAccess access) {
         super(ModMenus.NUKE_MAN.get(), containerId);
         this.nuke = nuke;
         this.machine = nuke != null ? nuke : new SimpleContainer(MACHINE_SLOTS);
@@ -56,7 +56,7 @@ public class ContainerNukeMan extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityNukeMan resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityNukeMan resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityNukeMan nuke ? nuke : null;
     }
@@ -104,7 +104,7 @@ public class ContainerNukeMan extends AbstractContainerMenu {
     }
 
     /** A slot that only accepts the part its index is meant to hold (via {@link Container#canPlaceItem}). */
-    private static final class ValidatedSlot extends Slot {
+    protected static final class ValidatedSlot extends Slot {
         ValidatedSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }

@@ -14,8 +14,8 @@ import net.minecraft.world.item.TooltipFlag;
 /** 1.7 {@code ItemModHealth}: heart pieces, containers, boosters, the Heart of Darkness and the Black Diamond. */
 public class ItemModHealth extends ItemArmorMod {
 
-    private final float health;
-    private final boolean nostalgia;
+    protected final float health;
+    protected final boolean nostalgia;
 
     public ItemModHealth(float health, boolean nostalgia, Item.Properties properties) {
         super(ArmorModHandler.extra, false, true, false, false, properties);
@@ -23,12 +23,12 @@ public class ItemModHealth extends ItemArmorMod {
         this.nostalgia = nostalgia;
     }
 
-    private static ChatFormatting colour() {
+    protected static ChatFormatting colour() {
         return System.currentTimeMillis() % 1000 < 500 ? ChatFormatting.RED : ChatFormatting.LIGHT_PURPLE;
     }
 
     /** Upstream's {@code Math.round(health * 10) * 0.1}, double arithmetic and all. */
-    private String amount() {
+    protected String amount() {
         return String.valueOf(Math.round(health * 10) * 0.1);
     }
 

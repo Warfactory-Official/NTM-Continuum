@@ -28,15 +28,15 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIScreenGuide extends CompatScreen {
 
-    private static final Identifier texture = Ids.of("hbm", "textures/gui/book/book.png");
-    private static final Identifier texture_cover = Ids.of("hbm", "textures/gui/book/book_cover.png");
+    protected static final Identifier texture = Ids.of("hbm", "textures/gui/book/book.png");
+    protected static final Identifier texture_cover = Ids.of("hbm", "textures/gui/book/book_cover.png");
 
     protected int xSize;
     protected int ySize;
     protected int guiLeft;
     protected int guiTop;
 
-    private final BookType type;
+    protected final BookType type;
 
     int page;
     int maxPage;
@@ -77,7 +77,7 @@ public class GUIScreenGuide extends CompatScreen {
         }
     }
 
-    private static String resolve(String key) {
+    protected static String resolve(String key) {
         return Component.translatable(key).getString();
     }
 
@@ -175,7 +175,7 @@ public class GUIScreenGuide extends CompatScreen {
         }
     }
 
-    private static float getOverrideScale(float def, String tag) {
+    protected static float getOverrideScale(float def, String tag) {
         String scale = resolve(tag);
         try {
             return 1F / Float.parseFloat(scale);
@@ -207,7 +207,7 @@ public class GUIScreenGuide extends CompatScreen {
         return true;
     }
 
-    private static void press() {
+    protected static void press() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 

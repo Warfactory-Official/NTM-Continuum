@@ -32,10 +32,10 @@ public class DemonLampRenderer extends GemBER<DemonLamp.TileEntityDemonLamp, Dem
         public Direction facing = Direction.UP;
     }
 
-    private WavefrontObj model;
+    protected WavefrontObj model;
 
     /** The old metadata switch: translate to the centre, orient by face, drop half a block. */
-    private static Matrix4f orient(Direction facing) {
+    protected static Matrix4f orient(Direction facing) {
         Matrix4f m = new Matrix4f().translate(0.5F, 0.5F, 0.5F);
         switch (facing) {
             case DOWN -> m.rotateX((float) Math.PI);
@@ -82,11 +82,11 @@ public class DemonLampRenderer extends GemBER<DemonLamp.TileEntityDemonLamp, Dem
         poseStack.popPose();
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z, int color) {
+    protected static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z, int color) {
         Vertexes.color(buffer, pose, (float) x, (float) y, (float) z, color);
     }
 
-    private static int argb(float a, float r, float g, float b) {
+    protected static int argb(float a, float r, float g, float b) {
         return ((int) (a * 255F) << 24) | ((int) (r * 255F) << 16) | ((int) (g * 255F) << 8) | (int) (b * 255F);
     }
 

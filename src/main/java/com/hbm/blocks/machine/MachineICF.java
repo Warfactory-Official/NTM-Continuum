@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class MachineICF extends BlockMultiblockMachine implements IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
-    private static final int[] BULGE_FRONT = {1, 1, -1, 2, 8, 8};
-    private static final int[] BULGE_BACK = {1, 1, 2, -1, 8, 8};
+    protected static final int[] BULGE_FRONT = {1, 1, -1, 2, 8, 8};
+    protected static final int[] BULGE_BACK = {1, 1, 2, -1, 8, 8};
 
     public MachineICF(Properties properties) {
         super(properties);

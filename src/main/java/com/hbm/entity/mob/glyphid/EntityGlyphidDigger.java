@@ -32,7 +32,7 @@ import java.util.List;
 
 public class EntityGlyphidDigger extends EntityGlyphid {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityGlyphidDigger>> TYPE =
             REG.entity("entity_glyphid_digger", key -> Entities.build(
@@ -190,7 +190,7 @@ public class EntityGlyphidDigger extends EntityGlyphid {
         }
     }
 
-    private float concreteResistance() {
+    protected float concreteResistance() {
         return BuiltInRegistries.BLOCK.getOptional(Library.id("concrete"))
                                        .map(Block::getExplosionResistance)
                                        .orElse(140.0F);

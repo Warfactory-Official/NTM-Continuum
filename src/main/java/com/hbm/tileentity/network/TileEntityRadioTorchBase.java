@@ -94,7 +94,7 @@ public abstract class TileEntityRadioTorchBase extends TileEntityLoadedBase
         setChanged();
     }
 
-    private static String limited(String value, int maxLength) {
+    protected static String limited(String value, int maxLength) {
         return value.length() <= maxLength ? value : value.substring(0, maxLength);
     }
 

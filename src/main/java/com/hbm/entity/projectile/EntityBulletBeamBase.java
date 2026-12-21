@@ -43,10 +43,10 @@ import org.jspecify.annotations.Nullable;
 /** The MK4 hitscan projectile. Its impact callback is separate from ordinary bullets. */
 public class EntityBulletBeamBase extends CompatEntity implements Protection.Owned {
 
-    private static final double MIN_BEAM_LENGTH = 1.0E-6D;
-    private static final double DEFAULT_BEAM_RANGE = 250D;
+    protected static final double MIN_BEAM_LENGTH = 1.0E-6D;
+    protected static final double DEFAULT_BEAM_RANGE = 250D;
 
-    private static final EntityDataAccessor<Integer> BULLET_CONFIG =
+    protected static final EntityDataAccessor<Integer> BULLET_CONFIG =
             SynchedEntityData.defineId(EntityBulletBeamBase.class, EntityDataSerializers.INT);
 
     public @Nullable LivingEntity thrower;
@@ -61,10 +61,10 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
     public double beamEndY;
     public double beamEndZ;
     /** Set only after the server has measured the authoritative endpoint. */
-    private boolean renderStateReady;
+    protected boolean renderStateReady;
 
     /** API for the beam factory owner; it mirrors BulletConfig.onImpactBeam without changing that class. */
-    private @Nullable BiConsumer<EntityBulletBeamBase, HitResult> impactCallback;
+    protected @Nullable BiConsumer<EntityBulletBeamBase, HitResult> impactCallback;
 
     public EntityBulletBeamBase(EntityType<? extends EntityBulletBeamBase> type, Level level) {
         super(type, level);
@@ -234,7 +234,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         setBeamEndpoint(from, to);
     }
 
-    private void setBeamEndpoint(Vec3 from, Vec3 to) {
+    protected void setBeamEndpoint(Vec3 from, Vec3 to) {
         if (from.distanceToSqr(to) <= MIN_BEAM_LENGTH) {
             Vec3 direction = new Vec3(headingX, headingY, headingZ);
             if (direction.lengthSqr() <= MIN_BEAM_LENGTH) direction = directionFromRotations(getYRot(), getXRot());
@@ -261,14 +261,14 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
             GolemNetwork.sendToPlayer(player, ProjectileStatePayload.CODEC, ProjectileStatePayload.beam(this));
     }
 
-    private static Vec3 directionFromRotations(float yaw, float pitch) {
+    protected static Vec3 directionFromRotations(float yaw, float pitch) {
         double yawRadians = yaw * Math.PI / 180D;
         double pitchRadians = pitch * Math.PI / 180D;
         return new Vec3(-Math.sin(yawRadians) * Math.cos(pitchRadians),
                 -Math.sin(pitchRadians), Math.cos(yawRadians) * Math.cos(pitchRadians));
     }
 
-    private CoinHit findCoin(Vec3 from, Vec3 to) {
+    protected CoinHit findCoin(Vec3 from, Vec3 to) {
         EntityCoin closest = null;
         Vec3 closestLocation = null;
         double distance = Double.MAX_VALUE;
@@ -286,7 +286,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         return closest == null ? null : new CoinHit(closest, closestLocation);
     }
 
-    private void ricochetAtCoin(CoinHit hit) {
+    protected void ricochetAtCoin(CoinHit hit) {
         EntityCoin coin = hit.coin();
         coin.discard();
         double range = 50D;
@@ -340,9 +340,9 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         }
     }
 
-    private record CoinHit(EntityCoin coin, Vec3 location) {}
+    protected record CoinHit(EntityCoin coin, Vec3 location) {}
 
-    private List<EntityHitResult> entityHits(Vec3 from, Vec3 to) {
+    protected List<EntityHitResult> entityHits(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         AABB search = new AABB(from, to).inflate(1D);
         for (Entity entity : level().getEntities(this, search, candidate -> ProjectileHits.shootable(candidate)
@@ -354,7 +354,7 @@ public class EntityBulletBeamBase extends CompatEntity implements Protection.Own
         return hits;
     }
 
-    private void impactCallback(HitResult hit) {
+    protected void impactCallback(HitResult hit) {
         if (!level().isClientSide() && config != null) EntityBulletBaseMK4.corruptedImpact(level(), config, hit);
         if (!level().isClientSide() && impactCallback != null) impactCallback.accept(this, hit);
     }

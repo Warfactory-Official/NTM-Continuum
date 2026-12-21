@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Block;
 /** A block item carrying the block's 1.7 {@code addInformation} lines (literal, coloured, as upstream wrote them). */
 public class ExplosivesBlockItem extends CompatBlockItem {
 
-    private final Supplier<List<Component>> lines;
+    protected final Supplier<List<Component>> lines;
 
     public ExplosivesBlockItem(Block block, Properties properties, Supplier<List<Component>> lines) {
         super(block, properties);

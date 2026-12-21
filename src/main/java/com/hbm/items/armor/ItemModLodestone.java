@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ItemModLodestone extends ItemArmorMod {
 
-    private final int range;
+    protected final int range;
 
     public ItemModLodestone(int range, Item.Properties properties) {
         super(ArmorModHandler.extra, true, true, true, true, properties);

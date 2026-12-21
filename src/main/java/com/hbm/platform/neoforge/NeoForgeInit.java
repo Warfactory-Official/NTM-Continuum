@@ -83,7 +83,7 @@ public class NeoForgeInit {
         });
     }
 
-    private void onBuildTabContents(BuildCreativeModeTabContentsEvent event) {
+    protected void onBuildTabContents(BuildCreativeModeTabContentsEvent event) {
         ModTabs.accept(event.getTabKey(), event::accept);
     }
 }

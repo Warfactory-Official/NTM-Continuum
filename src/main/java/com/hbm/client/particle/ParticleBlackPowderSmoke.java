@@ -13,10 +13,10 @@ import dev.golem.core.render.ParticleLayer;
  */
 public class ParticleBlackPowderSmoke extends ParticleFXRotating {
 
-    private static int seedSequence;
-    private final int id;
-    private final float baseScale;
-    private float rotationPitch;
+    protected static int seedSequence;
+    protected final int id;
+    protected final float baseScale;
+    protected float rotationPitch;
 
     public ParticleBlackPowderSmoke(ClientLevel level, double x, double y, double z, float scale) {
         super(level, x, y, z);

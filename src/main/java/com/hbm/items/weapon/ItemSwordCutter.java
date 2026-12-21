@@ -60,13 +60,13 @@ public class ItemSwordCutter extends ItemSwordAbility implements IEquipReceiver,
      * from the server thread too, which only works in single player; this is the same window measured where the server
      * started it.
      */
-    private static final Map<UUID, Long> BUS_UNTIL = new ConcurrentHashMap<>();
+    protected static final Map<UUID, Long> BUS_UNTIL = new ConcurrentHashMap<>();
 
     /**
      * When each player's last cut was accepted. 1.12 took every {@code PacketMobSlicer}; a cut takes a right click, a
      * drag and a swing, so no honest client sends two within {@value #MIN_CUT_MILLIS} ms.
      */
-    private static final Map<UUID, Long> LAST_CUT = new ConcurrentHashMap<>();
+    protected static final Map<UUID, Long> LAST_CUT = new ConcurrentHashMap<>();
     static final long MIN_CUT_MILLIS = 250L;
 
     public ItemSwordCutter(Properties properties, float damage, double movement, ToolTier material) {
@@ -87,7 +87,7 @@ public class ItemSwordCutter extends ItemSwordAbility implements IEquipReceiver,
      * Drops the per-player cutter state of everyone who is offline, so a logout clears it (by the next server
      * tick) and a relog starts fresh, as a new 1.12 client did.
      */
-    private static void forgetAbsentPlayers(MinecraftServer server) {
+    protected static void forgetAbsentPlayers(MinecraftServer server) {
         if (BUS_UNTIL.isEmpty() && LAST_CUT.isEmpty() && !ItemCrucible.hasPlayerState()) return;
         Predicate<UUID> absent = id -> server.getPlayerList().getPlayer(id) == null;
         BUS_UNTIL.keySet().removeIf(absent);

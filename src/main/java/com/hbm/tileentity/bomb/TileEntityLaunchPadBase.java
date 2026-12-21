@@ -116,7 +116,7 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
         return null;
     });
 
-    private static boolean launchablesRegistered;
+    protected static boolean launchablesRegistered;
 
     /**
      * Makes {@code item} launchable as the missile {@code factory} builds (1.7 {@code missiles.put}). An addon calls
@@ -545,7 +545,7 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
         setChanged();
     }
 
-    private final LongOpenHashSet activatedBlocks =
+    protected final LongOpenHashSet activatedBlocks =
             new LongOpenHashSet(4);
 
     // --- GUI gauges ---

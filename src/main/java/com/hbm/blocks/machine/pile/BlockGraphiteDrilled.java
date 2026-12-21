@@ -45,7 +45,7 @@ public class BlockGraphiteDrilled extends BlockGraphiteDrilledBase {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private InteractionResult place(Level level, BlockPos pos, Player player, ItemStack held, BlockState placed) {
+    protected InteractionResult place(Level level, BlockPos pos, Player player, ItemStack held, BlockState placed) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         held.shrink(1);
         level.setBlock(pos, placed, 3);

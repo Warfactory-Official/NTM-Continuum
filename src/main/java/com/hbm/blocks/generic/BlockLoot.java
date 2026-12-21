@@ -35,7 +35,7 @@ import java.util.List;
  */
 public class BlockLoot extends CompatBlock implements EntityBlock {
 
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
+    protected static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
 
     public BlockLoot(Properties properties) {
         super(properties);

@@ -34,7 +34,7 @@ public class BlockCrate extends CompatBlock {
 
     public enum Kind { SUPPLY, WEAPON, LEAD, METAL, RED }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public BlockCrate(Properties properties, Kind kind) {
         super(properties);
@@ -73,7 +73,7 @@ public class BlockCrate extends CompatBlock {
         return InteractionResult.SUCCESS;
     }
 
-    private String pool() {
+    protected String pool() {
         return switch (kind) {
             case SUPPLY -> ItemPools.POOL_CRATE_SUPPLY;
             case WEAPON -> ItemPools.POOL_CRATE_WEAPON;

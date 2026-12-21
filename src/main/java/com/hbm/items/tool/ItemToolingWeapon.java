@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Block;
  */
 public class ItemToolingWeapon extends CompatWeaponItem implements StackRemainder {
 
-    private final IToolable.ToolType type;
+    protected final IToolable.ToolType type;
 
     public ItemToolingWeapon(Properties properties, IToolable.ToolType type, float damage) {
         super(properties, damage, Tools.SWORD_SPEED);

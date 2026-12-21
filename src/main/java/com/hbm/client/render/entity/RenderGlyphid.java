@@ -22,7 +22,7 @@ import net.minecraft.util.Mth;
  */
 public class RenderGlyphid<T extends EntityGlyphid> extends CompatEntityRenderer<T, RenderGlyphid.State> {
 
-    private static final RenderType INFESTED_TYPE =
+    protected static final RenderType INFESTED_TYPE =
             CompatRenderTypes.entityTranslucent(ResourceManager.glyphid_infestation_tex);
 
     public RenderGlyphid(EntityRendererProvider.Context context) {
@@ -186,7 +186,7 @@ public class RenderGlyphid<T extends EntityGlyphid> extends CompatEntityRenderer
         }
     }
 
-    private static void part(PoseStack pose, SubmitSink sink, int light, int overlay, RenderType type, int color,
+    protected static void part(PoseStack pose, SubmitSink sink, int light, int overlay, RenderType type, int color,
                              String name) {
         sink.submitCustomGeometry(pose, type, (p, buf) ->
                 NtmEntityModels.GLYPHID.renderPart(name, p, buf, light, overlay, color));

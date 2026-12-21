@@ -351,10 +351,10 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
      * (no loading, no generation). The read is asynchronous and started once per chunk, ahead of the visit by
      * {@link #prefetchSlot} or at the visit when that was missed.
      */
-    private final Map<Long, CompletableFuture<int[]>> savedChunks = new HashMap<>();
-    private final AtomicInteger readsInFlight = new AtomicInteger();
+    protected final Map<Long, CompletableFuture<int[]>> savedChunks = new HashMap<>();
+    protected final AtomicInteger readsInFlight = new AtomicInteger();
     /** Chunks a region thread asked main to generate this sweep. */
-    private final Set<Long> queuedLoads = new HashSet<>();
+    protected final Set<Long> queuedLoads = new HashSet<>();
     /** The answer for a chunk that was never saved, or is no finished chunk: no height map, 1.7's absent chunk. */
     protected static final int[] NEVER_SAVED = new int[0];
     protected static final int PREFETCH_TICKS = 8;
@@ -365,7 +365,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         return readsInFlight.get();
     }
 
-    private void startRead(ServerLevel server, int cx, int cz, long key) {
+    protected void startRead(ServerLevel server, int cx, int cz, long key) {
         if (savedChunks.size() > 16384) savedChunks.clear(); // a full 1000-block range is 15,625 chunks
         readsInFlight.incrementAndGet();
         savedChunks.put(key, Chunks.readSavedHeights(server, cx, cz, Heightmap.Types.MOTION_BLOCKING)
@@ -374,7 +374,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
     }
 
     /** The saved heights of an unloaded chunk; {@link #NEVER_SAVED} for none; null while the read is still in flight. */
-    private int @org.jspecify.annotations.Nullable [] savedHeights(ServerLevel server, int cx, int cz) {
+    protected int @Nullable [] savedHeights(ServerLevel server, int cx, int cz) {
         long key = Chunks.key(cx, cz);
         CompletableFuture<int[]> read = savedChunks.get(key);
         if (read == null) {
@@ -387,7 +387,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
     }
 
     /** 1.7 {@code getHeightValue}: the first light-blocking block from the top, water and leaves included. */
-    private static int height(Level level, int x, int z) {
+    protected static int height(Level level, int x, int z) {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
     }
 
@@ -516,7 +516,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         }
     }
 
-    private void scanInto(ServerLevel level, List<RadarEntry> found) {
+    protected void scanInto(ServerLevel level, List<RadarEntry> found) {
         if (origin.getY() < radarAltitude) return;
         if (this.power < consumption) {
             this.power = 0;
@@ -722,7 +722,7 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         return nearestEntry;
     }
 
-    private void bleep(Player player) {
+    protected void bleep(Player player) {
         if (level != null) level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                 SoundSource.PLAYERS, 1.0F, 1.0F);
     }
@@ -754,9 +754,9 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
     public static volatile List<Entity> matchingEntities = new CopyOnWriteArrayList<>();
 
     /** Server ticks a read keeps the hosted scan running. */
-    private static final int DEMAND_TICKS = 40;
-    private static volatile @Nullable MinecraftServer scanned;
-    private static volatile long readAt = -DEMAND_TICKS - 1;
+    protected static final int DEMAND_TICKS = 40;
+    protected static volatile @Nullable MinecraftServer scanned;
+    protected static volatile long readAt = -DEMAND_TICKS - 1;
 
     /** The list every reader takes: hosted, the scan runs only while somebody reads, so a reader MUST NOT cache the field. */
     public static List<Entity> matching() {
@@ -787,8 +787,8 @@ public class TileEntityMachineRadarNT extends TileEntityMachineBase implements I
         scanned = null;
         readAt = -DEMAND_TICKS - 1;
     }
-    private static boolean classesRegistered;
-    private static boolean convertersRegistered;
+    protected static boolean classesRegistered;
+    protected static boolean convertersRegistered;
 
     /**
      * Collects every loaded entity whose class is registered in {@link #classes}. From this short list the

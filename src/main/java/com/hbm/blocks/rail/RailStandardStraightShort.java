@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 
 public class RailStandardStraightShort extends BlockRailNTM {
 
-    private static final int[] DIMENSIONS = {0, 0, 0, 0, 1, 0};
+    protected static final int[] DIMENSIONS = {0, 0, 0, 0, 1, 0};
 
     public RailStandardStraightShort(Properties props) {
         super(props);

@@ -90,20 +90,20 @@ import com.hbm.tileentity.TilePort.PortDef;
 public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         implements IEnergyReceiverMK2, IControlReceiver, MenuProvider, IRORInteractive, WorldlyContainer {
 
-    private static final Identifier TURRET_GUI_BASE = turretGui("base");
+    protected static final Identifier TURRET_GUI_BASE = turretGui("base");
 
     public static final int SLOT_CHIP = 0;
     public static final int SLOT_AMMO_FIRST = 1;
     public static final int SLOT_AMMO_LAST = 9;
     public static final int SLOT_BATTERY = 10;
     public static final int SLOT_COUNT = 11;
-    private static final int MAX_CONTROL_NAME_LENGTH = 25;
-    private static final int MAX_WHITELIST_ENTRIES = 64;
-    private static final int MAX_MOB_FILTER_ENTRIES = 1024;
-    private static final Set<String> MISC_MOB_FILTER_IDS = Set.of(
+    protected static final int MAX_CONTROL_NAME_LENGTH = 25;
+    protected static final int MAX_WHITELIST_ENTRIES = 64;
+    protected static final int MAX_MOB_FILTER_ENTRIES = 1024;
+    protected static final Set<String> MISC_MOB_FILTER_IDS = Set.of(
             "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:villager", "minecraft:wandering_trader");
 
-    private static final int[] AMMO_SLOTS = {1, 2, 3, 4, 5, 6, 7, 8, 9};
+    protected static final int[] AMMO_SLOTS = {1, 2, 3, 4, 5, 6, 7, 8, 9};
 
     public double rotationYaw;
     public double rotationPitch;
@@ -129,7 +129,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
     public final List<String> mobFilter = new ArrayList<>();
     protected @Nullable List<ItemStack> ammoStacks;
 
-    private static final Codec<List<String>> MOB_FILTER_CODEC = Codec.STRING.listOf();
+    protected static final Codec<List<String>> MOB_FILTER_CODEC = Codec.STRING.listOf();
 
     protected TileEntityTurretBaseNT(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, SLOT_COUNT);
@@ -696,7 +696,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         }
     }
 
-    private static boolean isValidMobFilter(String id) {
+    protected static boolean isValidMobFilter(String id) {
         if (id.isEmpty() || id.length() > 128) return false;
         try {
             EntityType<?> type = Entities.byId(id);
@@ -884,7 +884,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         };
     }
 
-    private int computeConnectorMask(ServerLevel world) {
+    protected int computeConnectorMask(ServerLevel world) {
         if (!hasConnectorPlugs()) return 0;
 
         DirPos[] ports = getConPos();
@@ -1005,7 +1005,7 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
         playLidSound(ModSounds.CLOSE_C.get());
     }
 
-    private void playLidSound(SoundEvent sound) {
+    protected void playLidSound(SoundEvent sound) {
         if (level == null || level.isClientSide()) return;
         level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
     }

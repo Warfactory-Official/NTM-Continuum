@@ -25,13 +25,13 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUILaunchpadSoyuz extends CompatContainerScreen<ContainerLaunchpadSoyuz> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_launchpad_soyuz.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_launchpad_soyuz.png");
 
     public GUILaunchpadSoyuz(ContainerLaunchpadSoyuz menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 194, 244);
     }
 
-    private void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+    protected void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
         GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, (float) u, (float) v, w, h, 256, 256);
     }
 

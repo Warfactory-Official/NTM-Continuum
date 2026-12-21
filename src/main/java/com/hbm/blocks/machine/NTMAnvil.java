@@ -54,8 +54,8 @@ public class NTMAnvil extends CompatBlock {
     public final int tier;
 
     // The old thin anvil AABB (0.75 tall, 0.5 wide across the facing axis).
-    private static final VoxelShape SHAPE_X = Block.box(4, 0, 0, 12, 12, 16);
-    private static final VoxelShape SHAPE_Z = Block.box(0, 0, 4, 16, 12, 12);
+    protected static final VoxelShape SHAPE_X = Block.box(4, 0, 0, 12, 12, 16);
+    protected static final VoxelShape SHAPE_Z = Block.box(0, 0, 4, 16, 12, 12);
 
     public NTMAnvil(Properties properties, int tier) {
         super(properties);

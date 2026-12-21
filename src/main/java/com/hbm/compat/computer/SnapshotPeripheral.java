@@ -24,10 +24,10 @@ import java.lang.invoke.VarHandle;
  */
 public abstract class SnapshotPeripheral<BE extends BlockEntity> implements ComputerComponent {
 
-    private static final VarHandle SEQ;
-    private static final VarHandle LONGS = MethodHandles.arrayElementVarHandle(long[].class);
-    private static final VarHandle REFS = MethodHandles.arrayElementVarHandle(Object[].class);
-    private static final int SPINS = 64;
+    protected static final VarHandle SEQ;
+    protected static final VarHandle LONGS = MethodHandles.arrayElementVarHandle(long[].class);
+    protected static final VarHandle REFS = MethodHandles.arrayElementVarHandle(Object[].class);
+    protected static final int SPINS = 64;
 
     static {
         try {
@@ -37,12 +37,12 @@ public abstract class SnapshotPeripheral<BE extends BlockEntity> implements Comp
         }
     }
 
-    private final BE machine;
-    private final String type;
-    private final long[] longs;
-    private final Object[] refs;
+    protected final BE machine;
+    protected final String type;
+    protected final long[] longs;
+    protected final Object[] refs;
     @SuppressWarnings("unused") // reached through SEQ
-    private int seq;
+    protected int seq;
 
     /**
      * @param type  the 1.7 OpenComputers component name ({@code getComponentName}), which CC shows as the

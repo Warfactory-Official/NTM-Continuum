@@ -69,7 +69,7 @@ public class ItemCrucible extends ItemSwordCutter implements HeldItemState {
      * {@code ItemCrucible.doSpecialClick}, sent every client tick from {@code updateClient} (AuxButton 1000). 1.12.2 kept
      * one static flag for the whole server, which only made sense in single player; the port keeps it per player.
      */
-    private static final Map<UUID, Boolean> SPECIAL_CLICK = new ConcurrentHashMap<>();
+    protected static final Map<UUID, Boolean> SPECIAL_CLICK = new ConcurrentHashMap<>();
 
     /**
      * Players whose last hit was free ({@code doSpecialClick}) and whose cut has not arrived yet. The flag is client
@@ -78,7 +78,7 @@ public class ItemCrucible extends ItemSwordCutter implements HeldItemState {
      * that sends {@code PacketMobSlicer}), so it is always followed by its cut: one free hit per cut is exactly what an
      * honest client can use, and a further hit before the cut arrives spends a charge as usual.
      */
-    private static final Set<UUID> FREE_HIT_OPEN = ConcurrentHashMap.newKeySet();
+    protected static final Set<UUID> FREE_HIT_OPEN = ConcurrentHashMap.newKeySet();
 
     /** 1.12.2 {@code getAttributeModifiers(slot, stack)} named no attack speed: the player's base speed (no modifier). */
     public ItemCrucible(Properties properties, float damage, double movement, ToolTier material) {
@@ -135,7 +135,7 @@ public class ItemCrucible extends ItemSwordCutter implements HeldItemState {
     }
 
     /** Takes the one free hit a cut allows; false if one is already waiting for its cut. */
-    private static boolean takeFreeHit(LivingEntity attacker) {
+    protected static boolean takeFreeHit(LivingEntity attacker) {
         return FREE_HIT_OPEN.add(attacker.getUUID());
     }
 

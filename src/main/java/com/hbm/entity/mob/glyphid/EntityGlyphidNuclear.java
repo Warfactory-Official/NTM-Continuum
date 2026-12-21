@@ -35,7 +35,7 @@ import java.util.List;
 public class EntityGlyphidNuclear extends EntityGlyphid {
 
     public int deathTicks;
-    private boolean sentRetreatSignal;
+    protected boolean sentRetreatSignal;
 
     public EntityGlyphidNuclear(EntityType<? extends EntityGlyphidNuclear> type, Level level) {
         super(type, level);

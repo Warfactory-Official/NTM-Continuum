@@ -46,7 +46,7 @@ import com.hbm.tileentity.bomb.TileEntityBombMulti;
 public class BombMulti extends CompatBlock implements TickingBlock, IBomb {
 
     public static final IntegerProperty FACING = IntegerProperty.create("facing", 2, 5);
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+    protected static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
     public final float explosionBaseValue = 8.0F;
 

@@ -32,7 +32,7 @@ public class RedBarrel extends BlockBarrelDeco {
 
     public enum Kind { RED, PINK, LOX, TAINT }
 
-    private final Kind effect;
+    protected final Kind effect;
 
     public RedBarrel(Properties properties, String texture, int kindId, Kind effect) {
         super(properties, texture, kindId, effect == Kind.RED || effect == Kind.PINK);

@@ -31,7 +31,7 @@ import com.hbm.tileentity.IConfigurableMachine;
 public class TileEntityAshpit extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
     public static final int SLOT_COUNT = 5;
-    private static final int[] ALL_SLOTS = {0, 1, 2, 3, 4};
+    protected static final int[] ALL_SLOTS = {0, 1, 2, 3, 4};
 
     public int playersUsing;
     public float doorAngle;

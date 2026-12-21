@@ -107,7 +107,7 @@ public class BlockVendingMachine extends BlockMultiblockMachine {
         return InteractionResult.SUCCESS;
     }
 
-    private ItemStack stackFor(BlockState state) {
+    protected ItemStack stackFor(BlockState state) {
         int variant = state.getValue(SNACKS) ? 1 : 0;
         return asItem() instanceof ItemBlockDecoVariant item ? item.of(variant) : new ItemStack(this);
     }

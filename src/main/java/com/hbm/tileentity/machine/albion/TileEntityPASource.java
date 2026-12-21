@@ -61,7 +61,7 @@ public class TileEntityPASource extends TileEntityCooledBase
     public static final long usage = 100_000;
 
     /** The slots a hopper may touch: both particle inputs and both outputs. */
-    private static final int[] IO_SLOTS = {1, 2, 3, 4};
+    protected static final int[] IO_SLOTS = {1, 2, 3, 4};
 
     public @Nullable Particle particle;
     public PAState state = PAState.IDLE;
@@ -211,7 +211,7 @@ public class TileEntityPASource extends TileEntityCooledBase
     }
 
     /** The direction the beam leaves in: the machine's facing rotated a quarter turn, as in 1.12.2. */
-    private ForgeDirection getBeamDir() {
+    protected ForgeDirection getBeamDir() {
         return MachineCore.facing(getBlockState())
                 .getRotation(ForgeDirection.DOWN);
     }
@@ -346,7 +346,7 @@ public class TileEntityPASource extends TileEntityCooledBase
 
     public static class Particle {
 
-        private final TileEntityPASource source;
+        protected final TileEntityPASource source;
         public BlockPos pos;
         public ForgeDirection dir;
         public int momentum;

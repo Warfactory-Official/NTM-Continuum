@@ -87,11 +87,11 @@ public class HazardSystem {
     public static final List<IHazardTransformer> trafos = new CopyOnWriteArrayList<>();
 
     /** Per-item memo of the registered (component-agnostic) HazardData chronology. */
-    private static volatile Map<Item, List<HazardData>> chronologyCache = new ConcurrentHashMap<>();
+    protected static volatile Map<Item, List<HazardData>> chronologyCache = new ConcurrentHashMap<>();
 
-    private static final HazardEntry[] NO_ENTRIES = new HazardEntry[0];
+    protected static final HazardEntry[] NO_ENTRIES = new HazardEntry[0];
 
-    private static final EquipmentSlot[] EQUIPMENT_SLOTS = EquipmentSlot.values();
+    protected static final EquipmentSlot[] EQUIPMENT_SLOTS = EquipmentSlot.values();
 
     /**
      * Carried hazards, resolved when a slot changes instead of on every hazard tick.
@@ -273,13 +273,13 @@ public class HazardSystem {
     }
 
     /** The resolve half of {@link #CARRIED}: the stack's entries, or null when it carries none. */
-    private static HazardEntry @Nullable [] carriedHazards(ItemStack stack) {
+    protected static HazardEntry @Nullable [] carriedHazards(ItemStack stack) {
         List<HazardEntry> hazards = getHazardsFromStack(stack);
         return hazards.isEmpty() ? null : hazards.toArray(NO_ENTRIES);
     }
 
     /** The apply half of {@link #CARRIED}, on the server thread at {@code hazardRate}. */
-    private static void applyCarried(Player player, ItemStack stack, HazardEntry[] hazards) {
+    protected static void applyCarried(Player player, ItemStack stack, HazardEntry[] hazards) {
         for (var transformer : trafos) {
             if (transformer.readsLiveStorage(stack)) {
                 applyHazards(stack, player);
@@ -348,13 +348,13 @@ public class HazardSystem {
      * the fold's inputs have changed, and the answers already memoised per slot were folded from the
      * old ones.
      */
-    private static String key(Item item) {
+    protected static String key(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 
-    private static final Map<String, TagKey<Item>> TAGS = new ConcurrentHashMap<>();
+    protected static final Map<String, TagKey<Item>> TAGS = new ConcurrentHashMap<>();
 
-    private static TagKey<Item> tag(String id) {
+    protected static TagKey<Item> tag(String id) {
         return TAGS.computeIfAbsent(id, key -> TagKey.create(Registries.ITEM, Ids.parse(key)));
     }
 

@@ -25,7 +25,7 @@ import java.util.function.Function;
  */
 public class GUIScreenWikiRender extends CompatScreen {
 
-    private static final int MAGENTA = 0xFFFF00FF;
+    protected static final int MAGENTA = 0xFFFF00FF;
 
     protected final ItemStack[] preview;
     protected int index = 0;
@@ -33,7 +33,7 @@ public class GUIScreenWikiRender extends CompatScreen {
     protected final String saveLocation;
     protected final String prefix;
     protected Function<ItemStack, String> getStackName = stack -> stack.getHoverName().getString();
-    private int drawnIndex = -1;
+    protected int drawnIndex = -1;
 
     public GUIScreenWikiRender(ItemStack[] stacks, String prefix, String directory, int scale) {
         super(Component.empty());

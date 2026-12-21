@@ -26,8 +26,8 @@ public class FloodlightRenderer extends GemBER<TileEntityFloodlight, FloodlightR
         public boolean isOn;
     }
 
-    private WavefrontObj model;
-    private Surface surface;
+    protected WavefrontObj model;
+    protected Surface surface;
 
     @Override
     protected void setup(Gem.Model<State> declaration) {

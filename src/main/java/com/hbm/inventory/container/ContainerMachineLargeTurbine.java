@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineLargeTurbine extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 7;
-    private final Container machine;
-    private final @Nullable TileEntityMachineLargeTurbine turbine;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineLargeTurbine turbine;
 
     public ContainerMachineLargeTurbine(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -43,7 +43,7 @@ public class ContainerMachineLargeTurbine extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return machine.canPlaceItem(getContainerSlot(), stack);
@@ -51,13 +51,13 @@ public class ContainerMachineLargeTurbine extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineLargeTurbine resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineLargeTurbine resolve(Inventory inventory, BlockPos pos) {
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineLargeTurbine turbine ? turbine : null;
     }

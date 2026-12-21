@@ -20,14 +20,14 @@ import net.minecraft.resources.Identifier;
  */
 public class T51ArmorRenderer extends ArmorRenderer {
 
-    private static final Identifier OBJ = Ids.of("hbm", "models/armor/t51.obj");
+    protected static final Identifier OBJ = Ids.of("hbm", "models/armor/t51.obj");
 
-    private static final Surface HELMET = skin("t51_helmet");
-    private static final Surface CHEST = skin("t51_chest");
-    private static final Surface ARM = skin("t51_arm");
-    private static final Surface LEG = skin("t51_leg");
+    protected static final Surface HELMET = skin("t51_helmet");
+    protected static final Surface CHEST = skin("t51_chest");
+    protected static final Surface ARM = skin("t51_arm");
+    protected static final Surface LEG = skin("t51_leg");
 
-    private static Surface skin(String name) {
+    protected static Surface skin(String name) {
         return Surface.cutout("hbm:textures/models/armor/" + name + ".png");
     }
 

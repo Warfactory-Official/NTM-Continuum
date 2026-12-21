@@ -31,10 +31,10 @@ import java.util.Optional;
  */
 public class GUIMachinePUREX extends CompatContainerScreen<ContainerMachinePUREX> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_purex.png");
-    private static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
-    private static final int TANK_W = 16, TANK_H = 52;
-    private static final int IN_TANK_TOP = 18, OUT_TANK_TOP = 36, OUT_TANK_X = 116;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_purex.png");
+    protected static final int BTN_X = 7, BTN_Y = 125, BTN_W = 18, BTN_H = 18;
+    protected static final int TANK_W = 16, TANK_H = 52;
+    protected static final int IN_TANK_TOP = 18, OUT_TANK_TOP = 36, OUT_TANK_X = 116;
 
     public GUIMachinePUREX(ContainerMachinePUREX menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 256);
@@ -89,11 +89,11 @@ public class GUIMachinePUREX extends CompatContainerScreen<ContainerMachinePUREX
     }
 
     /** 1.7 {@code renderTank(guiLeft + x, guiTop + top + 52, ...)}: the 1.7 call passes the bottom edge. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop) {
         GuiUtil.tank(graphics, tank, this.leftPos + barX, this.topPos + barTop + TANK_H, TANK_W, TANK_H);
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int u) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int u) {
         GuiDraw.blit(graphics, TEXTURE, this.leftPos + x, this.topPos + 121, (float) u, 0.0F, 3, 6, 256, 256);
     }
 
@@ -124,7 +124,7 @@ public class GUIMachinePUREX extends CompatContainerScreen<ContainerMachinePUREX
         }
     }
 
-    private void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
+    protected void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
         GuiUtil.tooltip(graphics, this.font, GuiUtil.tankTooltip(tank), mouseX, mouseY);
     }
 

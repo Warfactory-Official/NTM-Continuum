@@ -159,7 +159,7 @@ public class CanneryCentrifuge extends CanneryBase {
      */
     public static class ActorGasCent implements ITileActorRenderer {
 
-        private static final float BASE_YAW = 270F;
+        protected static final float BASE_YAW = 270F;
 
         @Override
         public void renderActor(WorldInAJar world, PoseStack pose, SubmitSink sink, CameraInfo camera, int ticks, float interp, CompoundTag data) {

@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code MachineRockMill}: 5×5×3 with two ports on each side. */
 public class MachineRockMill extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
-    private static final int[][] PORTS = {{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2}};
+    protected static final int[][] PORTS = {{2, 1}, {2, -1}, {-2, 1}, {-2, -1}, {1, 2}, {-1, 2}, {1, -2}, {-1, -2}};
 
     public MachineRockMill(Properties properties) { super(properties); }
 

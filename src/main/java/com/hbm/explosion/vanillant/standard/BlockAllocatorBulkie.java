@@ -8,8 +8,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public class BlockAllocatorBulkie implements IBlockAllocator {
-    private final double maximum;
-    private final int resolution;
+    protected final double maximum;
+    protected final int resolution;
 
     public BlockAllocatorBulkie(double maximum) { this(maximum, 16); }
     public BlockAllocatorBulkie(double maximum, int resolution) {

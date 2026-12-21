@@ -25,9 +25,9 @@ public class ItemSwordAbility extends CompatSwordItem {
 
     protected final float damage;
     protected final double movement;
-    private final AvailableAbilities abilities = new AvailableAbilities();
+    protected final AvailableAbilities abilities = new AvailableAbilities();
     /** 1.7 compared {@code this == ModItems.mese_gavel} in {@code hitEntity}; the gavel sets this instead. */
-    private boolean gavelWhack;
+    protected boolean gavelWhack;
 
     public ItemSwordAbility(Properties properties, float damage, double movement, ToolTier material) {
         this(properties, damage, Tools.SWORD_SPEED, movement, material);

@@ -22,8 +22,8 @@ import net.minecraft.world.phys.AABB;
 /** Fuel-bearing wreckage: radiation and fire persist while boron burns the fuel down. */
 public class RBMKDebrisRadiating extends RBMKDebrisBurning {
     public static final IntegerProperty BURN = IntegerProperty.create("burn", 0, 15);
-    private static final double RANGE = 100D, BURN_RANGE = 5D;
-    private static final float RADS = 1_000_000F, BURN_DAMAGE = 100F;
+    protected static final double RANGE = 100D, BURN_RANGE = 5D;
+    protected static final float RADS = 1_000_000F, BURN_DAMAGE = 100F;
 
     public RBMKDebrisRadiating(BlockBehaviour.Properties props) { super(props); registerDefaultState(stateDefinition.any().setValue(BURN, 0)); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(BURN); }
@@ -50,7 +50,7 @@ public class RBMKDebrisRadiating extends RBMKDebrisBurning {
     @Override protected int quenchChance(BlockState neighbour) { return neighbour.is(ModHazardBlocks.block_boron.get()) ? 25 : 1000; }
     @Override protected void quench(ServerLevel level, BlockPos pos) { level.setBlockAndUpdate(pos, ModRBMKBlocks.rbmk_debris_burning.get().defaultBlockState()); }
 
-    private static void radiate(ServerLevel level, BlockPos pos) {
+    protected static void radiate(ServerLevel level, BlockPos pos) {
         double x = pos.getX() + .5D, y = pos.getY() + .5D, z = pos.getZ() + .5D;
         ContaminationUtil.radiate(level, x, y, z, RANGE, RADS);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(x, y, z, x, y, z).inflate(BURN_RANGE))) {

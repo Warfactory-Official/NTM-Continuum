@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public class RenderSawblade extends CompatEntityRenderer<EntitySawblade, RenderSawblade.State> {
 
     /** 1.7: {@code millis % (360 * 5) / 3}, so the angle runs to 600 and snaps back. */
-    private static final long SPIN_PERIOD = 360L * 5L;
+    protected static final long SPIN_PERIOD = 360L * 5L;
 
     public RenderSawblade(EntityRendererProvider.Context context) {
         super(context);

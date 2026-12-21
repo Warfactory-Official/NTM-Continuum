@@ -19,7 +19,7 @@ import net.minecraft.world.item.TooltipFlag;
 /** A single active, component-backed ZIRNOX fuel variant. */
 public class ItemZirnoxRod extends CompatItem {
 
-    private final ZirnoxFuel fuel;
+    protected final ZirnoxFuel fuel;
 
     public ItemZirnoxRod(Properties properties, ZirnoxFuel fuel) {
         super(properties);
@@ -51,7 +51,7 @@ public class ItemZirnoxRod extends CompatItem {
                 fuel.depletedRadiation, into, waste);
     }
 
-    private static String key(Item item) {
+    protected static String key(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
     }
 

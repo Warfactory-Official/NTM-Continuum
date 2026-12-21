@@ -14,11 +14,11 @@ import net.minecraft.world.phys.Vec3;
 /** PUREX plant: the base, the upper frame it only shows when built, the fan and the travelling pump. */
 public class PUREXRenderer extends GemBER<TileEntityMachinePUREX, PurexRenderState> {
 
-    private static final float BASE_YAW = 90F;
+    protected static final float BASE_YAW = 90F;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/purex.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/purex.png");
 
     @Override
@@ -38,7 +38,7 @@ public class PUREXRenderer extends GemBER<TileEntityMachinePUREX, PurexRenderSta
     }
 
     /** Soft-peak sine (1.12.2 {@code BobMathUtil.sps}), the pump's travel curve. */
-    private static double sps(double x) {
+    protected static double sps(double x) {
         return Math.sin(Math.PI / 2D * Math.cos(x));
     }
 

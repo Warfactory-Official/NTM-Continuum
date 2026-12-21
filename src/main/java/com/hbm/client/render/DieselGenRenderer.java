@@ -16,9 +16,9 @@ import net.minecraft.world.phys.Vec3;
 /** Diesel generator: a static frame and the engine block jittering on it while it runs. */
 public class DieselGenRenderer extends GemBER<TileEntityMachineDiesel, DieselGenRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/dieselgen.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/dieselgen.png");
 
     @Override

@@ -42,7 +42,7 @@ public class TileEntityDroneWaypoint extends TileEntityLoadedBase implements IDr
         super(ModDroneBlockEntities.DRONE_WAYPOINT.get(), pos, state);
     }
 
-    private Direction facing() {
+    protected Direction facing() {
         BlockState state = getBlockState();
         return state.hasProperty(DroneWaypointBase.FACING) ? state.getValue(DroneWaypointBase.FACING) : Direction.UP;
     }

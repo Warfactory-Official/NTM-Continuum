@@ -60,18 +60,18 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     /** Raised while the charge removes itself so the removal hook does not detonate it. */
-    private static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
+    protected static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
 
     /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
     public static boolean safe = false;
     public static boolean safe() { return safe || SAFE.get(); }
 
-    private static final VoxelShape SHAPE_DOWN = Block.box(0, 10, 0, 16, 16, 16);
-    private static final VoxelShape SHAPE_UP = Block.box(0, 0, 0, 16, 6, 16);
-    private static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 10, 16, 16, 16);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 6);
-    private static final VoxelShape SHAPE_WEST = Block.box(10, 0, 0, 16, 16, 16);
-    private static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, 6, 16, 16);
+    protected static final VoxelShape SHAPE_DOWN = Block.box(0, 10, 0, 16, 16, 16);
+    protected static final VoxelShape SHAPE_UP = Block.box(0, 0, 0, 16, 6, 16);
+    protected static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 10, 16, 16, 16);
+    protected static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 6);
+    protected static final VoxelShape SHAPE_WEST = Block.box(10, 0, 0, 16, 16, 16);
+    protected static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, 6, 16, 16);
 
     protected BlockChargeBase(Properties properties) {
         super(properties);
@@ -111,7 +111,7 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
         return Shapes.empty();
     }
 
-    private static boolean supported(LevelReader level, BlockPos pos, Direction facing) {
+    protected static boolean supported(LevelReader level, BlockPos pos, Direction facing) {
         BlockPos support = pos.relative(facing.getOpposite());
         return level.getBlockState(support).isFaceSturdy(level, support, facing);
     }

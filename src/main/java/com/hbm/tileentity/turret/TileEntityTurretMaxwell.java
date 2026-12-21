@@ -41,16 +41,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretMaxwell extends TileEntityTurretBaseNT implements IUpgradeInfoProvider {
 
-    private static final Identifier GUI = turretGui("maxwell");
+    protected static final Identifier GUI = turretGui("maxwell");
 
-    private static @Nullable List<ItemStack> upgradeDisplay;
+    protected static @Nullable List<ItemStack> upgradeDisplay;
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
     public int beam;
     public double lastDist;
 
-    private boolean shot;
+    protected boolean shot;
 
     public TileEntityTurretMaxwell(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_MAXWELL.get(), pos, state);
@@ -158,9 +158,9 @@ public class TileEntityTurretMaxwell extends TileEntityTurretBaseNT implements I
     }
 
     /** 1.7 flags recounted every 20 ticks: the 5G emitter and the screaming-scientist kill sound. */
-    private boolean fiveG;
-    private boolean screm;
-    private int checkDelay;
+    protected boolean fiveG;
+    protected boolean screm;
+    protected int checkDelay;
 
     @Override
     protected void tickServer() {

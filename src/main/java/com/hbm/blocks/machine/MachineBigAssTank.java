@@ -45,7 +45,7 @@ public class MachineBigAssTank extends MachineGiantTank implements ICapabilityBl
     }
 
     /** 1.7: the four cross arms and the two long spurs the intake caps sit on. */
-    private static final int[][] ARMS = {
+    protected static final int[][] ARMS = {
             {4, 0, 5, -4, 2, 2}, {4, 0, -4, 5, 2, 2},
             {4, 0, 2, 2, 5, -4}, {4, 0, 2, 2, -4, 5},
             {3, 0, 6, -5, 0, 0}, {3, 0, -5, 6, 0, 0}};
@@ -97,7 +97,7 @@ public class MachineBigAssTank extends MachineGiantTank implements ICapabilityBl
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn().fluidOut().items()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn().fluidOut().items()
             .fluidContacts(TileEntityMachineGiantTank.class);
 
     @Override

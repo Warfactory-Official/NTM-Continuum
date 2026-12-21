@@ -20,7 +20,7 @@ public class TileEntityFluidDuctVariant extends TileEntityFluidDuctNT {
     }
 
     /** One tile class serves three block-entity types, split by renderer: neo pipe, box duct, paintable cube. */
-    private static BlockEntityType<?> typeFor(BlockState state) {
+    protected static BlockEntityType<?> typeFor(BlockState state) {
         if (state.getBlock() instanceof FluidDuctBox) return ModFluidNetBlockEntities.BOX.get();
         if (state.getBlock() instanceof FluidDuctPaintable) return ModFluidNetBlockEntities.PAINTABLE.get();
         return ModFluidNetBlockEntities.DUCT.get();

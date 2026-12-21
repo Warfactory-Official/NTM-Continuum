@@ -63,7 +63,7 @@ public class FoundryTank extends CompatBlock implements TickingBlock, ICrucibleA
     public static final Map<Direction, BooleanProperty> OUTLET_BY_DIRECTION = Map.of(
             Direction.NORTH, OUT_NORTH, Direction.SOUTH, OUT_SOUTH, Direction.EAST, OUT_EAST, Direction.WEST, OUT_WEST);
 
-    private static final VoxelShape SHAPE = Shapes.or(
+    protected static final VoxelShape SHAPE = Shapes.or(
             Shapes.box(0, 0, 0, 1, 0.125, 1),
             Shapes.box(0, 0, 0, 1, 1, 0.125), Shapes.box(0, 0, 0.875, 1, 1, 1),
             Shapes.box(0, 0, 0, 0.125, 1, 1), Shapes.box(0.875, 0, 0, 1, 1, 1));
@@ -107,14 +107,14 @@ public class FoundryTank extends CompatBlock implements TickingBlock, ICrucibleA
     }
 
     /** An outlet next to the basin counts when it points away from it (1.7 {@code meta == dir.ordinal()}). */
-    private static boolean isOutlet(BlockGetter level, BlockPos pos, Direction dir) {
+    protected static boolean isOutlet(BlockGetter level, BlockPos pos, Direction dir) {
         BlockState neighbour = level.getBlockState(pos.relative(dir));
         return neighbour.getBlock() instanceof FoundryOutlet
                 && neighbour.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 && neighbour.getValue(BlockStateProperties.HORIZONTAL_FACING) == dir;
     }
 
-    private static BlockState withNeighbour(BlockState state, BlockGetter level, BlockPos pos, Direction dir) {
+    protected static BlockState withNeighbour(BlockState state, BlockGetter level, BlockPos pos, Direction dir) {
         state = state.setValue(TANK_BY_DIRECTION.get(dir), isTank(level, pos.relative(dir)));
         if (OUTLET_BY_DIRECTION.containsKey(dir)) state = state.setValue(OUTLET_BY_DIRECTION.get(dir), isOutlet(level, pos, dir));
         return state;

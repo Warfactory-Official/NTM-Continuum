@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  */
 public class ItemClayTablet extends CompatItem implements LegacyMeta {
 
-    private final int set;
+    protected final int set;
 
     public ItemClayTablet(Properties properties, int set) {
         super(properties);

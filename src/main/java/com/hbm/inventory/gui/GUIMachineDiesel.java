@@ -27,7 +27,7 @@ import java.util.Optional;
  */
 public class GUIMachineDiesel extends CompatContainerScreen<ContainerMachineDiesel> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_diesel.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_diesel.png");
 
     public GUIMachineDiesel(ContainerMachineDiesel menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 203);
@@ -72,7 +72,7 @@ public class GUIMachineDiesel extends CompatContainerScreen<ContainerMachineDies
         return false;
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop) {
         int maxF = tank.getMaxFill();
         int h = maxF <= 0 ? 0 : (int) ((long) tank.getFill() * 52 / maxF);
         if (h <= 0) return;

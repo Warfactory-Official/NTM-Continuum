@@ -17,8 +17,8 @@ public final class NeutronNodeWorld {
     public static void removeAllWorlds() { streamWorlds.clear(); }
     public static void removeEmptyWorlds() { streamWorlds.values().removeIf(state -> state.streams.isEmpty()); }
     public static class StreamWorld {
-        private final ConcurrentLinkedQueue<NeutronStream> streams = new ConcurrentLinkedQueue<>();
-        private final ConcurrentHashMap<BlockPos, NeutronNode> nodeCache = new ConcurrentHashMap<>();
+        protected final ConcurrentLinkedQueue<NeutronStream> streams = new ConcurrentLinkedQueue<>();
+        protected final ConcurrentHashMap<BlockPos, NeutronNode> nodeCache = new ConcurrentHashMap<>();
         public void runStreamInteractions(Level world) { for (NeutronStream stream : streams) stream.runStreamInteraction(world, this); }
         public void addStream(NeutronStream stream) { streams.add(stream); }
         public void removeAllStreams() { streams.clear(); }

@@ -42,7 +42,7 @@ public class SatellitePrecisionLaser extends Satellite {
         this(0L, -1);
     }
 
-    private SatellitePrecisionLaser(long lastShot, int targetedEntity) {
+    protected SatellitePrecisionLaser(long lastShot, int targetedEntity) {
         this.lastShot = lastShot;
         this.targetedEntity = targetedEntity;
     }

@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUINukeMan extends CompatContainerScreen<ContainerNukeMan> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fatmanschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fatmanschematic.png");
 
     public GUINukeMan(ContainerNukeMan menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

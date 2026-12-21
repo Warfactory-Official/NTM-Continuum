@@ -62,21 +62,21 @@ public class ContainerPneumoStorageAccess extends PneumaticMenuBase<TileEntityPn
     };
 
     /** 1.7 canInteractWith: 15 blocks, against vanilla's 8. */
-    private static final double REACH_SQ = 15.0D * 15.0D;
+    protected static final double REACH_SQ = 15.0D * 15.0D;
 
-    private final Player player;
+    protected final Player player;
     /** Both sides: every type the client has been told about, in the order it was told. */
-    private final Int2ObjectLinkedOpenHashMap<Entry> entries = new Int2ObjectLinkedOpenHashMap<>();
+    protected final Int2ObjectLinkedOpenHashMap<Entry> entries = new Int2ObjectLinkedOpenHashMap<>();
     /** Server: the same entries, to find the id of a cache slot again. */
-    private final Object2ObjectOpenCustomHashMap<ItemStack, Entry> byStack =
+    protected final Object2ObjectOpenCustomHashMap<ItemStack, Entry> byStack =
             new Object2ObjectOpenCustomHashMap<>(StackCache.TYPE_AND_COMPONENTS);
-    private final List<Delta> outbox = new ArrayList<>();
+    protected final List<Delta> outbox = new ArrayList<>();
 
-    private int nextEntryId;
-    private int listingStart;
-    private int listingSize;
-    private Comparator<Entry> sorter = SORT_BY_STACK_SIZE;
-    private Predicate<ItemStack> filter = stack -> true;
+    protected int nextEntryId;
+    protected int listingStart;
+    protected int listingSize;
+    protected Comparator<Entry> sorter = SORT_BY_STACK_SIZE;
+    protected Predicate<ItemStack> filter = stack -> true;
 
     public ContainerPneumoStorageAccess(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos, TileEntityPneumoStorageAccess.class));
@@ -103,7 +103,7 @@ public class ContainerPneumoStorageAccess extends PneumaticMenuBase<TileEntityPn
      * 1.7 sorts on the item id, then the metadata, then whether there is NBT; the metadata and NBT are both item
      * data here, which the data hash separates.
      */
-    private static int compareType(Entry a, Entry b) {
+    protected static int compareType(Entry a, Entry b) {
         int id = Integer.compare(BuiltInRegistries.ITEM.getId(a.display.getItem()),
                 BuiltInRegistries.ITEM.getId(b.display.getItem()));
         if (id != 0) return id;
@@ -160,7 +160,7 @@ public class ContainerPneumoStorageAccess extends PneumaticMenuBase<TileEntityPn
     }
 
     /** Server: what the cache holds against what this client has been told. 1.7 {@code checkAndSyncCache}. */
-    private void syncCache() {
+    protected void syncCache() {
         if (tile == null || !(player instanceof ServerPlayer serverPlayer)) return;
         StackCache cache = tile.cache;
         if (cache == null || cache.hasExpired) return;
@@ -271,7 +271,7 @@ public class ContainerPneumoStorageAccess extends PneumaticMenuBase<TileEntityPn
     }
 
     /** 1.7 {@code getInventorySpace}: how much of {@code stack} the main inventory takes, at most one stack. */
-    private int inventorySpace(ItemStack stack) {
+    protected int inventorySpace(ItemStack stack) {
         int space = 0;
         for (ItemStack existing : Inventories.main(player.getInventory())) {
             if (existing.isEmpty()) return stack.getMaxStackSize();

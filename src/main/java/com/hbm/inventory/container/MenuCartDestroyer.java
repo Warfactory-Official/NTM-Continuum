@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class MenuCartDestroyer extends CompatContainerMenu {
 
-    private final Container container;
+    protected final Container container;
 
     public MenuCartDestroyer(int containerId, Inventory playerInv) {
         this(containerId, playerInv, new SimpleContainer(EntityMinecartDestroyer.FILTER_SLOTS));

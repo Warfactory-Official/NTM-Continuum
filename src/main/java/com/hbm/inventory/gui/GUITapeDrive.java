@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUITapeDrive}. */
 public class GUITapeDrive extends CompatContainerScreen<ContainerTapeDrive> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_tape_drive.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_tape_drive.png");
 
     public GUITapeDrive(ContainerTapeDrive menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 /** Custom dropped-item behaviour (e.g. the demon core snapping shut). Dropped-item ticking is deferred. */
 public class HazardTypeDangerousDrop implements IHazardType {
 
-    private final ObjDoubleConsumer<ItemEntity> onDroppedItemUpdate;
+    protected final ObjDoubleConsumer<ItemEntity> onDroppedItemUpdate;
 
     public HazardTypeDangerousDrop(ObjDoubleConsumer<ItemEntity> onDrop) {
         this.onDroppedItemUpdate = onDrop;

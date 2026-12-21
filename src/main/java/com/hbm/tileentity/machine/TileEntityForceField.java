@@ -137,7 +137,7 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
         field.update(level);
     }
 
-    private void update(Level level) {
+    protected void update(Level level) {
         boolean remote = level.isClientSide();
 
         if (!remote) {
@@ -195,13 +195,13 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
         }
     }
 
-    private int impact(Entity e) {
+    protected int impact(Entity e) {
         double mass = e.getBbHeight() * e.getBbWidth() * e.getBbWidth();
         double speed = getMotionWithFallback(e);
         return (int) (mass * speed * 50);
     }
 
-    private void damage(int ouch) {
+    protected void damage(int ouch) {
         health -= ouch;
 
         if (ouch >= (this.maxHealth / 250)) blink = 5;
@@ -212,7 +212,7 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
         }
     }
 
-    private void doField(Level level, float rad) {
+    protected void doField(Level level, float rad) {
 
         List<Entity> oLegacy = new ArrayList<>(outside);
         List<Entity> iLegacy = new ArrayList<>(inside);
@@ -259,7 +259,7 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
      * {@code setLocationAndAngles(..., 0, 0)} did, with its speed pointed {@code sign} along the centre line,
      * and then steps it back by that new motion.
      */
-    private void bounce(Level level, Entity entity, float shell, int sign) {
+    protected void bounce(Level level, Entity entity, float shell, int sign) {
         Vec3 centre = SubLevels.toWorld(level, worldPosition);
         Vec3 vec = centre.subtract(entity.position()).normalize();
 
@@ -276,14 +276,14 @@ public class TileEntityForceField extends TileEntityMachineBase implements IEner
         entity.setPos(entity.getX() - newMotion.x, entity.getY() - newMotion.y, entity.getZ() - newMotion.z);
     }
 
-    private static void playSpark(Level level, Entity entity) {
+    protected static void playSpark(Level level, Entity entity) {
         // 1.7 "hbm:weapon.sparkShoot": the sounds.json entry picked one of three files
         var sounds = ModGunSounds.SPARK_SHOOT;
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                 sounds[level.getRandom().nextInt(sounds.length)].get(), SoundSource.BLOCKS, 2.5F, 1.0F);
     }
 
-    private double getMotionWithFallback(Entity e) {
+    protected double getMotionWithFallback(Entity e) {
         Vec3 v1 = e.getDeltaMovement();
         Vec3 v2 = new Vec3(e.getX() - e.xo, e.getY() - e.yo, e.getZ() - e.zo);
 

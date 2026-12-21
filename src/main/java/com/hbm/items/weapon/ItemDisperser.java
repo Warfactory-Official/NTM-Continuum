@@ -24,8 +24,8 @@ import net.minecraft.world.level.Level;
  */
 public class ItemDisperser extends ItemFluidTank {
 
-    private final Kind kind;
-    private final String base;
+    protected final Kind kind;
+    protected final String base;
 
     public ItemDisperser(Item.Properties properties, int capacity, String base, Kind kind) {
         super(properties, capacity, base);

@@ -58,9 +58,9 @@ public class MachineOilWell extends BlockMultiblockMachine
         return 0;
     }
 
-    private static final int[] PLINTH = {1, -1, 0, 0, 0, 0};
-    private static final int[] TOWER = {8, 0, 1, 1, 1, 1};
-    private static final int[] LEG = {-1, 1, 0, 0, 0, 0};
+    protected static final int[] PLINTH = {1, -1, 0, 0, 0, 0};
+    protected static final int[] TOWER = {8, 0, 1, 1, 1, 1};
+    protected static final int[] LEG = {-1, 1, 0, 0, 0, 0};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {
@@ -104,7 +104,7 @@ public class MachineOilWell extends BlockMultiblockMachine
     }
 
     /** Cores whose struck cell is being removed right now, so that removal's own explosion hook stays plain. */
-    private static final ThreadLocal<Set<BlockPos>> REMOVING = ThreadLocal.withInitial(HashSet::new);
+    protected static final ThreadLocal<Set<BlockPos>> REMOVING = ThreadLocal.withInitial(HashSet::new);
 
     @Override
     protected boolean onExplosion(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
@@ -153,13 +153,13 @@ public class MachineOilWell extends BlockMultiblockMachine
         return true;
     }
 
-    private static @Nullable TileEntityMachineOilWell fuelled(ServerLevel level, BlockPos core) {
+    protected static @Nullable TileEntityMachineOilWell fuelled(ServerLevel level, BlockPos core) {
         return level.getBlockEntity(core) instanceof TileEntityMachineOilWell well
                 && (well.tanks[0].getFill() > 0 || well.tanks[1].getFill() > 0) ? well : null;
     }
 
     /** 1.7 {@code onBlockExploded}, after the struck cell is gone: any fill at all becomes a fixed strength 15 blast. */
-    private static void blowUp(ServerLevel level, BlockPos core, TileEntityMachineOilWell well, Protection.Source source) {
+    protected static void blowUp(ServerLevel level, BlockPos core, TileEntityMachineOilWell well, Protection.Source source) {
         well.tanks[0].setFill(0);
         well.tanks[1].setFill(0);
 

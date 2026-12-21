@@ -47,7 +47,7 @@ public class DecoPipe extends CompatBlock implements SimpleWaterloggedBlock {
 
     public final Style style;
     /** Collision per {@link Direction.Axis#ordinal()}; see {@link #getCollisionShape}. */
-    private final VoxelShape[] collision = new VoxelShape[3];
+    protected final VoxelShape[] collision = new VoxelShape[3];
 
     public DecoPipe(Properties properties, Style style) {
         super(properties);
@@ -100,7 +100,7 @@ public class DecoPipe extends CompatBlock implements SimpleWaterloggedBlock {
     }
 
     /** The {@code template_pipe*} geometry standing along Y, in pixels. */
-    private static VoxelShape collisionY(Style style) {
+    protected static VoxelShape collisionY(Style style) {
         return switch (style) {
             case PLAIN -> octagon(8, 8, 5.543, 0, 16);
             case RIM -> rimmed();
@@ -115,12 +115,12 @@ public class DecoPipe extends CompatBlock implements SimpleWaterloggedBlock {
         };
     }
 
-    private static VoxelShape rimmed() {
+    protected static VoxelShape rimmed() {
         return Shapes.or(octagon(8, 8, 5.543, 1, 15), octagon(8, 8, 6.467, 0, 1), octagon(8, 8, 6.467, 15, 16));
     }
 
     /** An axis-aligned stand-in for the model's octagonal prism of apothem {@code a} around {@code (cx, cz)}. */
-    private static VoxelShape octagon(double cx, double cz, double a, double y0, double y1) {
+    protected static VoxelShape octagon(double cx, double cz, double a, double y0, double y1) {
         double half = a * 0.41421356; // half a face: a * tan(22.5 degrees)
         double corner = a * 0.70710678; // a square that touches the diagonal faces
         return Shapes.or(Block.box(cx - a, y0, cz - half, cx + a, y1, cz + half),
@@ -129,7 +129,7 @@ public class DecoPipe extends CompatBlock implements SimpleWaterloggedBlock {
     }
 
     /** Lays a Y-standing shape along {@code axis}, as the blockstate's x/z rotations do (every style is symmetric). */
-    private static VoxelShape along(VoxelShape y, Direction.Axis axis) {
+    protected static VoxelShape along(VoxelShape y, Direction.Axis axis) {
         if (axis == Direction.Axis.Y) return y;
         VoxelShape out = Shapes.empty();
         for (AABB box : y.toAabbs()) {

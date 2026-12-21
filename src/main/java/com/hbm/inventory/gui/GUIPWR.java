@@ -36,9 +36,9 @@ import java.util.Optional;
  */
 public class GUIPWR extends CompatContainerScreen<ContainerPWR> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_pwr.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_pwr.png");
 
-    private EditBox field;
+    protected EditBox field;
 
     public GUIPWR(ContainerPWR menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 188);
@@ -101,9 +101,9 @@ public class GUIPWR extends CompatContainerScreen<ContainerPWR> {
     }
 
     /** 1.7 {@code GUIElements.drawSmoothGauge(x, y, z, progress, 5, 2, 1, 0x7F0000)}: the same needle the press uses. */
-    private static final int SS = 8;
+    protected static final int SS = 8;
 
-    private static void drawSmoothGauge(GuiGraphicsExtractor graphics, int cx, int cy, double progress) {
+    protected static void drawSmoothGauge(GuiGraphicsExtractor graphics, int cx, int cy, double progress) {
         progress = Mth.clamp(progress, 0.0, 1.0);
         float angle = (float) Math.toRadians(progress * 270.0 + 45.0);
         GuiDraw.pushMatrix(graphics);
@@ -115,7 +115,7 @@ public class GUIPWR extends CompatContainerScreen<ContainerPWR> {
         GuiDraw.popMatrix(graphics);
     }
 
-    private static void fillNeedle(GuiGraphicsExtractor g, double mult, int color) {
+    protected static void fillNeedle(GuiGraphicsExtractor g, double mult, int color) {
         double tipLen = 5 * mult * SS, backLen = 2 * mult * SS, backSide = 1 * mult * SS;
         double total = tipLen + backLen;
         int top = (int) Math.round(tipLen), bot = (int) Math.round(-backLen);
@@ -126,7 +126,7 @@ public class GUIPWR extends CompatContainerScreen<ContainerPWR> {
     }
 
     /** Repeats the 16x16 fluid texture up from the tank's bottom, matching the old GL_REPEAT quad. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
         int max = tank.getMaxFill();
         int filled = max <= 0 ? 0 : (int) ((long) tank.getFill() * height / max);
         if (filled <= 0) return;
@@ -192,12 +192,12 @@ public class GUIPWR extends CompatContainerScreen<ContainerPWR> {
     }
 
     /** The old GUI used an open lower bound and a closed upper bound for painted hover regions. */
-    private boolean legacyHover(int x, int y, int width, int height, int mouseX, int mouseY) {
+    protected boolean legacyHover(int x, int y, int width, int height, int mouseX, int mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY > topPos + y && mouseY <= topPos + y + height;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, lines, Optional.empty(), mouseX, mouseY);
     }
 

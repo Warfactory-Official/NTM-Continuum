@@ -64,13 +64,13 @@ public abstract class EntityRailCarBase extends CompatEntity {
     public BoundingBoxDummyEntity[] dummies = new BoundingBoxDummyEntity[0];
 
     /** The rail walk's working set. Owned per entity, and an entity belongs to one thread. */
-    private final RailContext railInfo = new RailContext();
-    private final MoveContext railMove = new MoveContext(RailCheckType.CORE, 0);
+    protected final RailContext railInfo = new RailContext();
+    protected final MoveContext railMove = new MoveContext(RailCheckType.CORE, 0);
     /** {@link #rotateOffset}'s answer */
-    private double rotX, rotY, rotZ;
+    protected double rotX, rotY, rotZ;
 
-    private final EntityInterpolation interp = new EntityInterpolation(this);
-    private final Runnable couplingStep = this::updateCouplings;
+    protected final EntityInterpolation interp = new EntityInterpolation(this);
+    protected final Runnable couplingStep = this::updateCouplings;
 
     public EntityRailCarBase(EntityType<? extends EntityRailCarBase> type, Level level) {
         super(type, level);
@@ -158,7 +158,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
     }
 
     /** Touches the neighbouring cars, so under region ticking it waits for the exclusive window. */
-    private void updateCouplings() {
+    protected void updateCouplings() {
         if(!this.isOnRail) {
             if(this.coupledFront != null) this.coupledFront.couple(this.coupledFront.getCouplingFrom(this), null);
             if(this.coupledBack != null) this.coupledBack.couple(this.coupledBack.getCouplingFrom(this), null);
@@ -186,7 +186,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
      * {@code new Vec3(x, y, z).xRot(pitch).yRot(-yaw)} spelled out into {@link #rotX}/{@link #rotY}/{@link #rotZ}.
      * Table trig, so the result matches what the two allocating calls produced.
      */
-    private void rotateOffset(double x, double y, double z, float pitchDeg, float yawDeg) {
+    protected void rotateOffset(double x, double y, double z, float pitchDeg, float yawDeg) {
         float pitch = (float) (pitchDeg * Math.PI / 180D);
         float yaw = (float) (-yawDeg * Math.PI / 180D);
         float cp = Mth.cos(pitch), sp = Mth.sin(pitch);
@@ -329,9 +329,9 @@ public abstract class EntityRailCarBase extends CompatEntity {
     /** Invisible entities that make up the dynamic bounding structure of the train, moving as the train rotates. */
     public static class BoundingBoxDummyEntity extends CompatEntity {
 
-        private static final EntityDataAccessor<Integer> TRAIN_ID = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.INT);
-        private static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.FLOAT);
-        private static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.FLOAT);
+        protected static final EntityDataAccessor<Integer> TRAIN_ID = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.INT);
+        protected static final EntityDataAccessor<Float> WIDTH = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.FLOAT);
+        protected static final EntityDataAccessor<Float> HEIGHT = SynchedEntityData.defineId(BoundingBoxDummyEntity.class, EntityDataSerializers.FLOAT);
 
         public EntityRailCarBase train;
 
@@ -346,7 +346,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
             setSize(width, height);
         }
 
-        private void setSize(float width, float height) {
+        protected void setSize(float width, float height) {
             if(this.entityData.get(WIDTH) == width && this.entityData.get(HEIGHT) == height) return;
             this.entityData.set(WIDTH, width);
             this.entityData.set(HEIGHT, height);
@@ -412,7 +412,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
         }
     }
 
-    private static final DummyConfig[] NO_DUMMIES = new DummyConfig[0];
+    protected static final DummyConfig[] NO_DUMMIES = new DummyConfig[0];
 
     public DummyConfig[] getDummies() {
         return NO_DUMMIES;
@@ -444,7 +444,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
         return true;
     }
 
-    private final double[] couplingScratch = new double[3];
+    protected final double[] couplingScratch = new double[3];
 
     public Vec3 getCouplingPos(TrainCoupling coupling) {
         if(!getCouplingPos(coupling, couplingScratch)) return null;
@@ -529,22 +529,22 @@ public abstract class EntityRailCarBase extends CompatEntity {
 
     public static class LogicalTrainUnit {
 
-        private static final EntityTypeTest<Entity, EntityRailCarBase> RAIL_CARS = EntityTypeTest.forClass(EntityRailCarBase.class);
+        protected static final EntityTypeTest<Entity, EntityRailCarBase> RAIL_CARS = EntityTypeTest.forClass(EntityRailCarBase.class);
 
         /** Cars that ticked this tick, in tick order; region workers add too. Drained every tick. */
         static final ConcurrentLinkedQueue<EntityRailCarBase> TICKED = new ConcurrentLinkedQueue<>();
         /** Reused by {@link #collideTrain}; the query would otherwise mint a list per LTU per tick. */
-        private static final List<EntityRailCarBase> COLLIDE_HITS = new ArrayList<>();
+        protected static final List<EntityRailCarBase> COLLIDE_HITS = new ArrayList<>();
         /** Monotonic, so an LTU spanning several ticking cars is moved once - 1.7 deduplicated with a HashSet. */
-        private static long updateStamp;
+        protected static long updateStamp;
 
-        private long stamp;
+        protected long stamp;
         protected double pushForce;
         protected EntityRailCarBase trains[];
 
         /** The two coupling points {@link #moveWagonTo} compares; long-lived so the comparison is allocation-free. */
-        private final double[] couplingA = new double[3];
-        private final double[] couplingB = new double[3];
+        protected final double[] couplingA = new double[3];
+        protected final double[] couplingB = new double[3];
 
         static void updateTicked() {
             long stamp = ++updateStamp;
@@ -557,7 +557,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
             }
         }
 
-        private void updateMotion() {
+        protected void updateMotion() {
 
             double speed = this.getTotalSpeed() + this.pushForce;
 
@@ -840,7 +840,7 @@ public abstract class EntityRailCarBase extends CompatEntity {
         }
 
         /** Which way {@code from}'s LTU has to be shoved to get clear of {@code into}. */
-        private static void pushApart(EntityRailCarBase from, EntityRailCarBase into, double push) {
+        protected static void pushApart(EntityRailCarBase from, EntityRailCarBase into, double push) {
             LogicalTrainUnit ltu = from.ltu;
             if(ltu == null) return;
 

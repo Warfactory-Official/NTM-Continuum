@@ -15,7 +15,7 @@ import java.util.Optional;
 
 /** Compact RadGen screen with one progress bar and one output bar per channel. */
 public class GUIMachineRadGen extends CompatContainerScreen<ContainerMachineRadGen> {
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_radgen.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_radgen.png");
 
     public GUIMachineRadGen(ContainerMachineRadGen menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 184);
@@ -65,7 +65,7 @@ public class GUIMachineRadGen extends CompatContainerScreen<ContainerMachineRadG
         }
     }
 
-    private TileEntityMachineRadGen getGenerator() {
+    protected TileEntityMachineRadGen getGenerator() {
         return menu.getGenerator();
     }
 }

@@ -86,7 +86,7 @@ public class BlockCanCrate extends CompatBlock {
         return 5 + rand.nextInt(4);
     }
 
-    private static ItemStack stackOf(String id) {
+    protected static ItemStack stackOf(String id) {
         Item item = BuiltInRegistries.ITEM.getValue(Ids.of("hbm", id));
         return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
     }

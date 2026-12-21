@@ -72,7 +72,7 @@ public class TileEntityMachineSatLink extends TileEntityLoadedBase
      * opaque; 26.1's height map tracks anything that blocks motion, so the mast would hide the dish from
      * itself. The comparison is made against the top of the mast instead, which asks the same question.
      */
-    private static boolean seesSky(ServerLevel level, BlockPos pos) {
+    protected static boolean seesSky(ServerLevel level, BlockPos pos) {
         // getHeight is one above the highest motion-blocking block; whether the mast's own top cell counts
         // differs by era (1.20.1's blocksMotion sees the folded cell), so "nothing above the mast" is
         // stated as the cell after it.
@@ -87,7 +87,7 @@ public class TileEntityMachineSatLink extends TileEntityLoadedBase
         link.lift = approach(link.lift, link.connected ? ACTIVE_LIFT : INACTIVE_LIFT);
     }
 
-    private static float approach(float value, float target) {
+    protected static float approach(float value, float target) {
         if (Math.abs(value - target) <= SPEED) return target;
         return value < target ? value + SPEED : value - SPEED;
     }
@@ -101,7 +101,7 @@ public class TileEntityMachineSatLink extends TileEntityLoadedBase
         if (sat != null) this.info = sat.getInfo(level);
     }
 
-    private @Nullable Satellite satellite(Level level) {
+    protected @Nullable Satellite satellite(Level level) {
         if (!(level instanceof ServerLevel server)) return null;
         return SatelliteSavedData.get(server, getBlockPos()).getSatFromFreq(freq);
     }
@@ -171,7 +171,7 @@ public class TileEntityMachineSatLink extends TileEntityLoadedBase
         return null;
     }
 
-    private void reportRadio() {
+    protected void reportRadio() {
         BlockPos pos = getBlockPos();
         SatelliteRayScan.reportEvent(level, pos.getX(), pos.getY(), pos.getZ(), SatelliteRayScan.RayEvent.INFO_RADIO, 300);
         setChanged();

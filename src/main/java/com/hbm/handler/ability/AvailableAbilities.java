@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public class AvailableAbilities {
 
     // Insertion order matters
-    private final HashMap<IBaseAbility, Integer> abilities = new HashMap<>();
+    protected final HashMap<IBaseAbility, Integer> abilities = new HashMap<>();
 
     public AvailableAbilities() { }
 

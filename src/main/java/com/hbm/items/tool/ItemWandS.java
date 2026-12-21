@@ -43,11 +43,11 @@ public class ItemWandS extends CompatItem {
         super(properties);
     }
 
-    private static CompoundTag data(ItemStack stack) {
+    protected static CompoundTag data(ItemStack stack) {
         return ModDataComponents.PERSISTENT_DATA.get(stack).map(CompoundTag::copy).orElse(new CompoundTag());
     }
 
-    private static String blockName(BlockState state) {
+    protected static String blockName(BlockState state) {
         return state.getBlock().getDescriptionId();
     }
 
@@ -150,17 +150,17 @@ public class ItemWandS extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static void setPosition(CompoundTag tag, int x, int y, int z) {
+    protected static void setPosition(CompoundTag tag, int x, int y, int z) {
         tag.putInt("x", x);
         tag.putInt("y", y);
         tag.putInt("z", z);
     }
 
-    private static Set<BlockState> getBlocks(CompoundTag tag) {
+    protected static Set<BlockState> getBlocks(CompoundTag tag) {
         return new LinkedHashSet<>(SavedIds.readStateList(tag, "blocks"));
     }
 
-    private static void setBlocks(CompoundTag tag, Set<BlockState> blocks) {
+    protected static void setBlocks(CompoundTag tag, Set<BlockState> blocks) {
         tag.put("blocks", SavedIds.stateList(blocks));
         tag.remove("metas");
     }

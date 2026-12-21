@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 public class ItemBDCL extends CompatItem implements ConsumableTreatments.Handled {
 
     /** The 1.7 {@code itemInUseCount} seen on each successive tick of the drink. */
-    private static final int[] COUNTS = {40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25,
+    protected static final int[] COUNTS = {40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25,
             24, 22, 21, 20, 18, 17, 16, 14, 13, 12, 10, 9, 8, 6, 5, 4, 2, 1};
 
     public ItemBDCL(Properties properties) {

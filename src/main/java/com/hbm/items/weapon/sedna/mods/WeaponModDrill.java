@@ -4,12 +4,12 @@ import com.hbm.items.weapon.sedna.factory.XFactoryDrill;
 import net.minecraft.world.item.ItemStack;
 /** Drill modifier stat bridge. The drill action itself remains with its factory owner. */
 public class WeaponModDrill extends WeaponModBase {
-    private float damage = 1F;
-    private double reach = 1D;
-    private float threshold = -1F;
-    private float piercing = -1F;
-    private int aoe = -1;
-    private int harvest = -1;
+    protected float damage = 1F;
+    protected double reach = 1D;
+    protected float threshold = -1F;
+    protected float piercing = -1F;
+    protected int aoe = -1;
+    protected int harvest = -1;
     public WeaponModDrill(int id) { super(id, "DRILL"); setPriority(PRIORITY_SET); }
     public WeaponModDrill damage(float v) { damage = v; return this; }
     public WeaponModDrill reach(double v) { reach = v; return this; }

@@ -31,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityFireworks extends CompatEntity {
 
-    private int color;
-    private int character;
+    protected int color;
+    protected int character;
 
     public EntityFireworks(EntityType<? extends EntityFireworks> type, Level level) {
         super(type, level);

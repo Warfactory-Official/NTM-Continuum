@@ -22,9 +22,9 @@ public class ContainerPAQuadrupole extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 2;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityPAQuadrupole machineTile;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityPAQuadrupole machineTile;
 
     public ContainerPAQuadrupole(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -36,7 +36,7 @@ public class ContainerPAQuadrupole extends AbstractContainerMenu {
                 ContainerLevelAccess.create(tile.getLevel(), tile.getBlockPos()));
     }
 
-    private ContainerPAQuadrupole(int containerId, Inventory playerInventory, @Nullable TileEntityPAQuadrupole tile, ContainerLevelAccess access) {
+    protected ContainerPAQuadrupole(int containerId, Inventory playerInventory, @Nullable TileEntityPAQuadrupole tile, ContainerLevelAccess access) {
         super(ModMenus.PA_QUADRUPOLE.get(), containerId);
         this.machineTile = tile;
         this.machine = tile != null ? tile : new SimpleContainer(MACHINE_SLOTS);
@@ -47,7 +47,7 @@ public class ContainerPAQuadrupole extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -56,7 +56,7 @@ public class ContainerPAQuadrupole extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityPAQuadrupole resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityPAQuadrupole resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityPAQuadrupole tile ? tile : null;
     }

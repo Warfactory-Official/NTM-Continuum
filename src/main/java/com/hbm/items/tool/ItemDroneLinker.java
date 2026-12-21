@@ -31,13 +31,13 @@ public class ItemDroneLinker extends CompatItem {
         super(properties);
     }
 
-    private MutableComponent prefix() {
+    protected MutableComponent prefix() {
         return Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable(getDescriptionId()).withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA));
     }
 
-    private void say(Player player, String text, ChatFormatting color) {
+    protected void say(Player player, String text, ChatFormatting color) {
         player.sendSystemMessage(prefix().append(Component.literal(text).withStyle(color)));
     }
 

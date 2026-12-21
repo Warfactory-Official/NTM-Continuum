@@ -113,7 +113,7 @@ public class EntityMass extends CompatPathfinderMob implements Enemy, IResistanc
         }
     }
 
-    private void patrol() {
+    protected void patrol() {
         Level level = level();
         moveTimer--;
 

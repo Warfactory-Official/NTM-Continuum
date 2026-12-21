@@ -22,9 +22,9 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineExposureChamber extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 7;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineExposureChamber chamber;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineExposureChamber chamber;
 
     public ContainerMachineExposureChamber(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -37,7 +37,7 @@ public class ContainerMachineExposureChamber extends AbstractContainerMenu {
                 ContainerLevelAccess.create(chamber.getLevel(), chamber.getBlockPos()));
     }
 
-    private ContainerMachineExposureChamber(int containerId, Inventory playerInventory,
+    protected ContainerMachineExposureChamber(int containerId, Inventory playerInventory,
                                             @Nullable TileEntityMachineExposureChamber chamber,
                                             ContainerLevelAccess access) {
         super(ModMenus.MACHINE_EXPOSURE_CHAMBER.get(), containerId);
@@ -55,7 +55,7 @@ public class ContainerMachineExposureChamber extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 104);
     }
 
-    private Slot validated(int machineSlot, int menuSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int menuSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -64,13 +64,13 @@ public class ContainerMachineExposureChamber extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int machineSlot, int menuSlot, int x, int y) {
+    protected Slot takeOnly(int machineSlot, int menuSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineExposureChamber resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineExposureChamber resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineExposureChamber chamber ? chamber : null;
     }

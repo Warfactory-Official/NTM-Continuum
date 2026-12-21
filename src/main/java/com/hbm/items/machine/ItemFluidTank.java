@@ -30,7 +30,7 @@ import net.minecraft.world.item.TooltipFlag;
 public class ItemFluidTank extends CompatItem implements IFillableItem, StackRemainder {
 
     public final int capacity;
-    private final String base; // texture/lang base, e.g. "fluid_tank" / "fluid_barrel"
+    protected final String base; // texture/lang base, e.g. "fluid_tank" / "fluid_barrel"
 
     public ItemFluidTank(Properties properties, int capacity, String base) {
         super(properties);

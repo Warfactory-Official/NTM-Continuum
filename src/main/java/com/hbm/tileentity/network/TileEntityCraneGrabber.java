@@ -148,7 +148,7 @@ public class TileEntityCraneGrabber extends TileEntityCraneBase implements ICont
     }
 
     /** 1.7: the reach shrinks in front of a double or triple belt so only the nearest lane is taken from. */
-    private List<EntityMovingItem> grabbable(Direction inputSide) {
+    protected List<EntityMovingItem> grabbable(Direction inputSide) {
         double reach = 1D;
         if (inputSide.getAxis().isHorizontal()) { // ignore if pointing up or down
             Block b = level.getBlockState(worldPosition.relative(inputSide)).getBlock();

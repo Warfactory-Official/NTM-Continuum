@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class RailStandardSwitchFlipped extends RailStandardSwitch {
 
-    private static final int[][] SIDE_TRACK_FLIPPED = {
+    protected static final int[][] SIDE_TRACK_FLIPPED = {
             {2, 1}, {3, 1}, {4, 1}, {5, 1},
             {4, 2}, {5, 2},
             {5, 3},

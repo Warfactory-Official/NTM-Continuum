@@ -70,7 +70,7 @@ public class TileEntityFusionMHDT extends TileEntityLoadedBase
     };
 
     public long plasmaEnergy;
-    private long plasmaEnergySync;
+    protected long plasmaEnergySync;
 
     /** Last tick's plasma, which 1.7's OpenComputers callbacks reported. */
     public long plasmaEnergySync() { return plasmaEnergySync; }
@@ -80,7 +80,7 @@ public class TileEntityFusionMHDT extends TileEntityLoadedBase
     public float rotor;
     public float prevRotor;
     public float rotorSpeed;
-    private AudioWrapper audio;
+    protected AudioWrapper audio;
 
     public TileEntityFusionMHDT(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FUSION_MHDT.get(), pos, state);
@@ -215,7 +215,7 @@ public class TileEntityFusionMHDT extends TileEntityLoadedBase
     @Override protected boolean syncFullTagOnChunkLoad() { return true; }
 
     /** Where this machine claims its end of the torus beam, 6 blocks out the back at +2. */
-    private static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
+    protected static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
         return new BlockPos(pos.getX() + dir.offsetX * 6, pos.getY() + 2,
                 pos.getZ() + dir.offsetZ * 6);
     }

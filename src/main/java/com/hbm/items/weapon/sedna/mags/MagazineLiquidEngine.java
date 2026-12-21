@@ -13,10 +13,10 @@ public class MagazineLiquidEngine implements IMagazine<FluidType> {
     public static final String KEY_MAG_COUNT = "magcount";
     public static final String KEY_MAG_PREV = "magprev";
     public static final String KEY_MAG_AFTER = "magafter";
-    private final Supplier<FluidType[]> acceptedSupplier;
+    protected final Supplier<FluidType[]> acceptedSupplier;
     public int index;
     public int capacity;
-    private FluidType[] acceptedTypes;
+    protected FluidType[] acceptedTypes;
 
     public MagazineLiquidEngine(int index, int capacity, Supplier<FluidType[]> acceptedTypes) {
         this.index = index;

@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
  */
 public class ParticleAshes extends ParticleRotating {
 
-    private final float baseScale;
+    protected final float baseScale;
 
     public ParticleAshes(ClientLevel level, double x, double y, double z, float scale) {
         super(level, x, y, z);

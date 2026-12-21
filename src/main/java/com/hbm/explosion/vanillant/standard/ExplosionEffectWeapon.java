@@ -8,9 +8,9 @@ import net.minecraft.world.level.Level;
 /** The look a warhead wears: a knot of fireballs, sized by the caller. */
 public class ExplosionEffectWeapon implements IExplosionSFX {
 
-    private final int cloudCount;
-    private final float cloudScale;
-    private final float cloudSpeedMult;
+    protected final int cloudCount;
+    protected final float cloudScale;
+    protected final float cloudSpeedMult;
 
     public ExplosionEffectWeapon(int cloudCount, float cloudScale, float cloudSpeedMult) {
         this.cloudCount = cloudCount;

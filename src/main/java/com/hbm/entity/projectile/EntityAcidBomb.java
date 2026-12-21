@@ -25,7 +25,7 @@ import net.minecraft.world.phys.HitResult;
 
 public class EntityAcidBomb extends EntityThrowableInterp {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityAcidBomb>> TYPE =
             REG.entity("entity_acid_bomb", key -> Entities.build(
@@ -62,7 +62,7 @@ public class EntityAcidBomb extends EntityThrowableInterp {
         }
     }
 
-    private DamageSource acidDamageSource() {
+    protected DamageSource acidDamageSource() {
         Holder<DamageType> holder = level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                                             .getOrThrow(ModDamageSources.ACID_PLAYER); // 1.7: s_acid = "acidPlayer"
         // 1.7 EntityDamageSourceIndirect(s_acid, this, thrower): the bomb is the direct source even without a thrower

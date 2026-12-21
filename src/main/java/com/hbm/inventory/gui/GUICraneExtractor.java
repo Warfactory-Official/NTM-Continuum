@@ -28,7 +28,7 @@ import com.hbm.module.ModulePatternMatcher;
 /** 1.7 {@code GUICraneExtractor} ("Conveyor Ejector"): 212 wide. */
 public class GUICraneExtractor extends CompatContainerScreen<ContainerCraneExtractor> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crane_ejector.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crane_ejector.png");
 
     public GUICraneExtractor(ContainerCraneExtractor menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 212, 185);
@@ -100,26 +100,26 @@ public class GUICraneExtractor extends CompatContainerScreen<ContainerCraneExtra
     }
 
     /** The old GUI used a closed lower bound and an open upper bound on x, the reverse on y. */
-    private boolean legacyHover(int x, int y, int width, int height, double mouseX, double mouseY) {
+    protected boolean legacyHover(int x, int y, int width, int height, double mouseX, double mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY > topPos + y && mouseY <= topPos + y + height;
     }
 
-    private void click(BlockPos pos, CompoundTag data) {
+    protected void click(BlockPos pos, CompoundTag data) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(pos, data));
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, lines, Optional.empty(), mouseX, mouseY);
     }
 
-    private static Component onOff(boolean on) {
+    protected static Component onOff(boolean on) {
         return on ? Component.literal("ON").withStyle(ChatFormatting.GREEN) : Component.literal("OFF").withStyle(ChatFormatting.RED);
     }
 
     /** 1.7 {@code isMouseOverSlot}. */
-    private boolean overSlot(Slot slot, double mouseX, double mouseY) {
+    protected boolean overSlot(Slot slot, double mouseX, double mouseY) {
         return isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY);
     }
 }

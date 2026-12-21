@@ -57,7 +57,7 @@ public class CrucibleRecipes extends GenericRecipes {
 
     public static final CrucibleRecipes INSTANCE = new CrucibleRecipes();
 
-    private CrucibleRecipes() {
+    protected CrucibleRecipes() {
         TABLE.changed.register(this::reload);
     }
 
@@ -131,7 +131,7 @@ public class CrucibleRecipes extends GenericRecipes {
             return names;
         }
 
-        private static Component materialLine(Mats.MaterialStack stack) {
+        protected static Component materialLine(Mats.MaterialStack stack) {
             return Component.empty().append(stack.material.getLocalizedName())
                     .append(": " + Mats.formatAmount(stack.amount, StandardInfo.shiftHeld()));
         }
@@ -148,7 +148,7 @@ public class CrucibleRecipes extends GenericRecipes {
         if (recipeOrderedList.isEmpty()) TABLE.rows();
     }
 
-    private void reload() {
+    protected void reload() {
         List<GenericRecipe> recipes = new ArrayList<>();
         for (CrucibleRecipe recipe : TABLE.rows()) {
             recipe.bindIcon();

@@ -24,9 +24,9 @@ import com.hbm.inventory.FluidContainers;
  */
 public class ItemFluidContainerNT extends ItemFluidTank {
 
-    private final Predicate<FluidType> allowed;
-    private final ToIntFunction<FluidType> tint;
-    private final boolean fillable;
+    protected final Predicate<FluidType> allowed;
+    protected final ToIntFunction<FluidType> tint;
+    protected final boolean fillable;
 
     public ItemFluidContainerNT(Properties properties, String base, Predicate<FluidType> allowed, ToIntFunction<FluidType> tint) {
         this(properties, base, 1000, true, allowed, tint);

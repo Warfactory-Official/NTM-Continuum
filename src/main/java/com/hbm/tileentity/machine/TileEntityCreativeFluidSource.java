@@ -21,7 +21,7 @@ import com.hbm.tileentity.TilePortShapes;
 public class TileEntityCreativeFluidSource extends TileEntityLoadedBase implements IFluidStandardSenderMK2 {
 
     public static final int CAPACITY = 1_000_000;
-    private final FluidTankNTM tank = new FluidTankNTM(Fluids.WATER, CAPACITY);
+    protected final FluidTankNTM tank = new FluidTankNTM(Fluids.WATER, CAPACITY);
 
     public TileEntityCreativeFluidSource(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CREATIVE_FLUID_SOURCE.get(), pos, state);

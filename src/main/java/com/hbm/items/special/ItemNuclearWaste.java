@@ -5,7 +5,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 /** Waste with authored protection against damage and despawning while dropped. */
 public class ItemNuclearWaste extends ItemCustomLore {
-    private final boolean protectDropped;
+    protected final boolean protectDropped;
 
     public ItemNuclearWaste(Properties properties) {
         this(properties, true);

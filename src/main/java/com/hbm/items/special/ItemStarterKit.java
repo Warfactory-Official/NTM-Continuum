@@ -50,14 +50,14 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ItemStarterKit extends CompatItem {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
+    protected static final Logger LOGGER = LogUtils.getLogger();
 
     public enum Kind {
         NUKE_STARTER, NUKE_ADVANCED, NUKE_COMMERCIALLY, NUKE_ELECTRIC, GADGET, BOY, MAN, MIKE, TSAR, MULTI, CUSTOM,
         FLEIJA, SOLINIUM, PROTOTYPE, MISSILE, STEALTH_BOY, EUPHEMIUM, HAZMAT, HAZMAT_RED, HAZMAT_GREY
     }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public ItemStarterKit(Properties properties, Kind kind) {
         super(properties);
@@ -68,15 +68,15 @@ public class ItemStarterKit extends CompatItem {
         return kind;
     }
 
-    private static ItemStack hbm(String id, int count) {
+    protected static ItemStack hbm(String id, int count) {
         return of("hbm", id, count);
     }
 
-    private static ItemStack mc(String id, int count) {
+    protected static ItemStack mc(String id, int count) {
         return of("minecraft", id, count);
     }
 
-    private static ItemStack of(String namespace, String id, int count) {
+    protected static ItemStack of(String namespace, String id, int count) {
         Item item = BuiltInRegistries.ITEM.getValue(Ids.of(namespace, id));
         if (item == null || item == Items.AIR) {
             UNRESOLVED.add(namespace + ":" + id);
@@ -87,7 +87,7 @@ public class ItemStarterKit extends CompatItem {
     }
 
     /** Every kit entry id the registry did not resolve. */
-    private static final Set<String> UNRESOLVED = ConcurrentHashMap.newKeySet();
+    protected static final Set<String> UNRESOLVED = ConcurrentHashMap.newKeySet();
 
     /**
      * The give-list and hazmat ids of every kit that resolved to nothing; expected empty, because a misspelt id
@@ -101,7 +101,7 @@ public class ItemStarterKit extends CompatItem {
         return new TreeSet<>(UNRESOLVED);
     }
 
-    private static ItemStack fluid(ItemFluidTank container, FluidType type, int count) {
+    protected static ItemStack fluid(ItemFluidTank container, FluidType type, int count) {
         ItemStack stack = container.make(type, container.capacity);
         stack.setCount(count);
         return stack;
@@ -325,7 +325,7 @@ public class ItemStarterKit extends CompatItem {
     }
 
     /** 1.7 {@code giveHaz}: drop the worn armour at eye height, then dress the player in the suit. */
-    private static void giveHaz(Level world, Player p, int tier) {
+    protected static void giveHaz(Level world, Player p, int tier) {
         EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
         for (EquipmentSlot slot : slots) {
             ItemStack worn = p.getItemBySlot(slot);

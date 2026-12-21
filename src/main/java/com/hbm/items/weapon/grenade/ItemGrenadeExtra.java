@@ -54,7 +54,7 @@ public class ItemGrenadeExtra extends Item {
         }
     }
 
-    private static void glue(EntityGrenadeUniversal grenade, HitResult impact) {
+    protected static void glue(EntityGrenadeUniversal grenade, HitResult impact) {
         if (!(impact instanceof BlockHitResult blockHit)) return;
         Vec3 hit = blockHit.getLocation();
         grenade.setPos(hit.x, hit.y, hit.z);
@@ -62,7 +62,7 @@ public class ItemGrenadeExtra extends Item {
         grenade.getStuck(blockHit.getBlockPos(), blockHit.getDirection().get3DDataValue());
     }
 
-    private static void proximityFuze(EntityGrenadeUniversal grenade) {
+    protected static void proximityFuze(EntityGrenadeUniversal grenade) {
         if (grenade.getTimer() < 10 || grenade.getTimer() % 3 != 0) return;
         List<LivingEntity> living = grenade.level().getEntitiesOfClass(LivingEntity.class,
                 new AABB(grenade.getX(), grenade.getY(), grenade.getZ(), grenade.getX(), grenade.getY(),
@@ -76,7 +76,7 @@ public class ItemGrenadeExtra extends Item {
         }
     }
 
-    private static void spawnTriplex(EntityGrenadeUniversal grenade) {
+    protected static void spawnTriplex(EntityGrenadeUniversal grenade) {
         ItemStack frag = ItemGrenadeUniversal.make(grenade.getShell(), grenade.getFilling(),
                 ItemGrenadeFuze.EnumGrenadeFuze.S3);
 

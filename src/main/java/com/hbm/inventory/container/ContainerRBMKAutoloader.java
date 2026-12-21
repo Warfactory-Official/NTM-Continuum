@@ -22,9 +22,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class ContainerRBMKAutoloader extends AbstractContainerMenu {
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable BlockEntityRBMKAutoloader loader;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable BlockEntityRBMKAutoloader loader;
 
     public ContainerRBMKAutoloader(int id, Inventory inventory, BlockPos pos) {
         this(id, inventory, inventory.player.level().getBlockEntity(pos) instanceof BlockEntityRBMKAutoloader l ? l : null,
@@ -35,7 +35,7 @@ public class ContainerRBMKAutoloader extends AbstractContainerMenu {
         this(id, inventory, loader, ContainerLevelAccess.create(loader.getLevel(), loader.getBlockPos()));
     }
 
-    private ContainerRBMKAutoloader(int id, Inventory inventory, @Nullable BlockEntityRBMKAutoloader loader, ContainerLevelAccess access) {
+    protected ContainerRBMKAutoloader(int id, Inventory inventory, @Nullable BlockEntityRBMKAutoloader loader, ContainerLevelAccess access) {
         super(ModRBMKMenus.RBMK_AUTOLOADER.get(), id);
         this.loader = loader;
         this.machine = loader != null ? loader : new SimpleContainer(BlockEntityRBMKAutoloader.SLOTS);

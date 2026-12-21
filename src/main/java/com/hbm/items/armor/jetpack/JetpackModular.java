@@ -40,7 +40,7 @@ public class JetpackModular extends JetpackBase {
     public static final String KEY_COOLDOWN = "cooldown";
     public static final String KEY_SHOTSFIRED = "shotsfired";
     public static final String KEY_THROTTLE = "throttle";
-    private static final String KEY_PART = "jetpack_part_";
+    protected static final String KEY_PART = "jetpack_part_";
 
     public JetpackModular(Properties properties) {
         super(properties);
@@ -137,11 +137,11 @@ public class JetpackModular extends JetpackBase {
         if (player.getDeltaMovement().y > -0.2) player.fallDistance = 0F;
     }
 
-    private static CompoundTag data(ItemStack stack) {
+    protected static CompoundTag data(ItemStack stack) {
         return ModDataComponents.PERSISTENT_DATA.getOr(stack, new CompoundTag());
     }
 
-    private static void edit(ItemStack stack, Consumer<CompoundTag> change) {
+    protected static void edit(ItemStack stack, Consumer<CompoundTag> change) {
         CompoundTag current = data(stack);
         CompoundTag tag = current.copy();
         change.accept(tag);

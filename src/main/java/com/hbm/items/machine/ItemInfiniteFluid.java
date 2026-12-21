@@ -44,12 +44,12 @@ public class ItemInfiniteFluid extends CompatItem implements IInfiniteFluidItem,
     public static final GolemComponent<FluidType> WRONG_WATER_TABLE =
             ModDataComponents.WRONG_WATER_TABLE;
 
-    private final @Nullable Supplier<FluidType> type;
-    private final int amount;
-    private final int chance;
-    private final boolean anyPressure;
+    protected final @Nullable Supplier<FluidType> type;
+    protected final int amount;
+    protected final int chance;
+    protected final boolean anyPressure;
     /** hbm-space {@code requiresTable}: works only where the water table is its fluid (inf_water, inf_water_mk2). */
-    private final boolean requiresTable;
+    protected final boolean requiresTable;
 
     public ItemInfiniteFluid(Properties properties, @Nullable Supplier<FluidType> type, int amount, int chance, boolean anyPressure) {
         this(properties, type, amount, chance, anyPressure, false);

@@ -32,18 +32,18 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class FluidTankRenderer extends GemBER<TileEntityMachineFluidTank, FluidTankRenderState> {
 
-    private static final Identifier OBJ = Ids.of("hbm", "models/fluidtank.obj");
-    private static final Identifier FRAME_TEX = Ids.of("hbm", "textures/models/machines/tank.png");
-    private static final Identifier TANK_NONE = Ids.of("hbm", "textures/models/tank/tank_none.png");
-    private static final float BASE_YAW = 180F;
+    protected static final Identifier OBJ = Ids.of("hbm", "models/fluidtank.obj");
+    protected static final Identifier FRAME_TEX = Ids.of("hbm", "textures/models/machines/tank.png");
+    protected static final Identifier TANK_NONE = Ids.of("hbm", "textures/models/tank/tank_none.png");
+    protected static final float BASE_YAW = 180F;
 
-    private final WavefrontObj model = WavefrontObj.load(OBJ);
-    private final WavefrontObj exploded = WavefrontObj.load(Ids.of("hbm", "models/fluidtank_exploded.obj"));
-    private final Surface inner = Surface.cutout(Ids.of("hbm", "textures/models/tank/tank_inner.png").toString());
-    private final Surface frame = Surface.cutout(FRAME_TEX.toString());
-    private final Map<Identifier, Surface> skins = new ConcurrentHashMap<>();
+    protected final WavefrontObj model = WavefrontObj.load(OBJ);
+    protected final WavefrontObj exploded = WavefrontObj.load(Ids.of("hbm", "models/fluidtank_exploded.obj"));
+    protected final Surface inner = Surface.cutout(Ids.of("hbm", "textures/models/tank/tank_inner.png").toString());
+    protected final Surface frame = Surface.cutout(FRAME_TEX.toString());
+    protected final Map<Identifier, Surface> skins = new ConcurrentHashMap<>();
     /** Cache of fluid registry name -> resolved body texture (falling back to tank_none when a fluid has no skin). */
-    private static final Map<String, Identifier> BODY_TEX = new ConcurrentHashMap<>();
+    protected static final Map<String, Identifier> BODY_TEX = new ConcurrentHashMap<>();
 
     /**
      * The body skin for a fluid, falling back to {@code tank_none} when that fluid ships no
@@ -51,7 +51,7 @@ public class FluidTankRenderer extends GemBER<TileEntityMachineFluidTank, FluidT
      * tank texture and would render the missing-texture sprite. Existence is checked once per fluid
      * against the client resource manager and cached.
      */
-    private static Identifier bodyTextureFor(FluidType fluid) {
+    protected static Identifier bodyTextureFor(FluidType fluid) {
         // in the fluid's own namespace: an addon fluid ships <ns>:textures/models/tank/tank_<key>.png
         return BODY_TEX.computeIfAbsent(fluid.getNamespace() + ":" + fluid.getKey(), name -> {
             Identifier tex = Ids.of(fluid.getNamespace(), "textures/models/tank/tank_" + fluid.getKey() + ".png");
@@ -75,7 +75,7 @@ public class FluidTankRenderer extends GemBER<TileEntityMachineFluidTank, FluidT
         tank.child(exploded.part("Tank"), frame).skin(this::skinOf).visibleIf(state -> state.exploded);
     }
 
-    private Surface skinOf(FluidTankRenderState state) {
+    protected Surface skinOf(FluidTankRenderState state) {
         return skins.computeIfAbsent(state.bodyTexture, id -> Surface.cutout(id.toString()));
     }
 

@@ -32,9 +32,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class FELRenderer extends GemBER<TileEntityFEL, FELRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/fel.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/fel.png");
 
     /** The beam can be 24 blocks long, so the machine must stay visible from well outside its own cell. */
@@ -71,7 +71,7 @@ public class FELRenderer extends GemBER<TileEntityFEL, FELRenderState> {
                 : be.mode.renderedBeamColor;
     }
 
-    private static long gameTime(TileEntityFEL be) {
+    protected static long gameTime(TileEntityFEL be) {
         return be.getLevel() != null ? be.getLevel().getGameTime() : 0L;
     }
 

@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class YellowBarrel extends BlockBarrelDeco {
 
-    private final boolean vitrified;
+    protected final boolean vitrified;
 
     public YellowBarrel(Properties properties, String texture, int kindId, boolean vitrified) {
         super(properties, texture, kindId, false);

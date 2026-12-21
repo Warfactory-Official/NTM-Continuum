@@ -36,9 +36,9 @@ public class TileEntityCMPort extends TileEntityLoadedBase
         return getCore();
     }
 
-    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
+    protected static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
-    private @Nullable BlockPos core;
+    protected @Nullable BlockPos core;
 
     public TileEntityCMPort(BlockPos pos, BlockState state) {
         super(ModCustomMachineBlockEntities.CM_PORT.get(), pos, state);

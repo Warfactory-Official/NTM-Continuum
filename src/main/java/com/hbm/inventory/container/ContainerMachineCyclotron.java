@@ -24,9 +24,9 @@ public class ContainerMachineCyclotron extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 12;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineCyclotron cyclotron;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineCyclotron cyclotron;
 
     public ContainerMachineCyclotron(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -39,7 +39,7 @@ public class ContainerMachineCyclotron extends AbstractContainerMenu {
                 ContainerLevelAccess.create(cyclotron.getLevel(), cyclotron.getBlockPos()));
     }
 
-    private ContainerMachineCyclotron(int containerId, Inventory playerInventory,
+    protected ContainerMachineCyclotron(int containerId, Inventory playerInventory,
                                       @Nullable TileEntityMachineCyclotron cyclotron,
                                       ContainerLevelAccess access) {
         super(ModMenus.MACHINE_CYCLOTRON.get(), containerId);
@@ -62,7 +62,7 @@ public class ContainerMachineCyclotron extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 15, 133);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerMachineCyclotron.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -70,13 +70,13 @@ public class ContainerMachineCyclotron extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineCyclotron resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCyclotron resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCyclotron cyclotron ? cyclotron : null;
     }

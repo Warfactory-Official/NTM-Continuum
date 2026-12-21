@@ -30,10 +30,10 @@ import org.jspecify.annotations.Nullable;
 public class EntitySiegeTunneler extends EntityBurrowingSwingingBase {
 
     // 1.7 dataWatcher 12: the tier, synced by runtime index and saved by name
-    private static final EntityDataAccessor<Integer> TIER =
+    protected static final EntityDataAccessor<Integer> TIER =
             SynchedEntityData.defineId(EntitySiegeTunneler.class, EntityDataSerializers.INT);
 
-    private static final String TIER_MODIFIER = "hbm:siege_tier_damage";
+    protected static final String TIER_MODIFIER = "hbm:siege_tier_damage";
 
     public EntitySiegeTunneler(EntityType<? extends EntitySiegeTunneler> type, Level level) {
         super(type, level);

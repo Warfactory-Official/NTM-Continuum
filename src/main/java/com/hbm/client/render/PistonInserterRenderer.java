@@ -31,8 +31,8 @@ public class PistonInserterRenderer extends GemBER<TileEntityPistonInserter, Pis
         public boolean blockItem;
     }
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/piston_inserter.obj"));
-    private final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/piston_inserter.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/piston_inserter.obj"));
+    protected final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/piston_inserter.png");
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -48,7 +48,7 @@ public class PistonInserterRenderer extends GemBER<TileEntityPistonInserter, Pis
     }
 
     /** The 1.7 per-metadata GL rotation sequence. */
-    private static void orient(Gem.Part<State> part, Direction facing) {
+    protected static void orient(Gem.Part<State> part, Direction facing) {
         switch (facing) {
             case DOWN -> part.rotate(Gem.Axes.X, 180F);
             case UP -> {}
@@ -59,7 +59,7 @@ public class PistonInserterRenderer extends GemBER<TileEntityPistonInserter, Pis
         }
     }
 
-    private static void orient(PoseStack poseStack, Direction facing) {
+    protected static void orient(PoseStack poseStack, Direction facing) {
         switch (facing) {
             case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(180F));
             case UP -> {}

@@ -36,14 +36,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntitySawblade extends EntityThrowableInterp {
 
-    private static final EntityDataAccessor<Integer> ORIENTATION =
+    protected static final EntityDataAccessor<Integer> ORIENTATION =
             SynchedEntityData.defineId(EntitySawblade.class, EntityDataSerializers.INT);
 
     /** 1.7: below this the blade stops bouncing and settles instead. */
-    private static final double SETTLE_SPEED = 0.75D;
+    protected static final double SETTLE_SPEED = 0.75D;
     public static final int LANDED = 6;
     /** 1.7: anything softer than this is punched out by the bounce. */
-    private static final float BREAKABLE_RESISTANCE = 50F;
+    protected static final float BREAKABLE_RESISTANCE = 50F;
 
     public EntitySawblade(EntityType<? extends EntitySawblade> type, Level level) {
         super(type, level);

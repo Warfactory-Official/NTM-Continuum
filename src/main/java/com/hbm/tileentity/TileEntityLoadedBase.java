@@ -65,13 +65,13 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
 
     public boolean isLoaded = true;
     public boolean muffled = false;
-    private @Nullable UUID placerId;
-    private Protection.Source placerSource = Protection.Source.NONE;
+    protected @Nullable UUID placerId;
+    protected Protection.Source placerSource = Protection.Source.NONE;
 
     /** Set by subclasses when a synced field changes; gates {@link #networkPackMK2()}. */
     protected boolean hasDataChanged = true;
     /** FNV-1a hash of the last buf payload sent, so identical packets aren't re-broadcast. */
-    private long lastPackedBufHash = 0L;
+    protected long lastPackedBufHash = 0L;
 
     public TileEntityLoadedBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -165,8 +165,8 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
     }
 
     /** A port connection with no foreign energy block is asked again only after this long. */
-    private static final int FOREIGN_RETRY_TICKS = 20;
-    private long @Nullable [] foreignRetry;
+    protected static final int FOREIGN_RETRY_TICKS = 20;
+    protected long @Nullable [] foreignRetry;
 
     public void provideFluid(FluidTankNTM[] tanks) { provideFluid(tanks, this.fluidOutPorts); }
     public void provideFluid(FluidTankNTM[] tanks, TilePort[] ports) {
@@ -210,7 +210,7 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
         fluidOutPorts = null;
     }
 
-    private void disablePorts(TilePort[] ports) {
+    protected void disablePorts(TilePort[] ports) {
         if (ports != null && level != null) for (TilePort port : ports) if (port != null) port.disableIfPresent(level);
     }
 
@@ -239,7 +239,7 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
         setChanged();
     }
 
-    private static final int SAVE_INTERVAL = 100;
+    protected static final int SAVE_INTERVAL = 100;
 
     public void dataChanged() {
         this.hasDataChanged = true;
@@ -363,7 +363,7 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
         super.setRemoved();
     }
 
-    private void releasePorts(TilePort[] ports) {
+    protected void releasePorts(TilePort[] ports) {
         if (ports != null && level != null) for (TilePort port : ports) if (port != null) port.release(level, this);
     }
 
@@ -375,7 +375,7 @@ public class TileEntityLoadedBase extends CompatBlockEntity implements ILoadedTi
     protected void writeMuffled(ByteBuf output) { output.writeBoolean(muffled); }
     protected void readMuffled(ByteBuf input) { muffled = input.readBoolean(); }
 
-    private byte[] compilePayload() {
+    protected byte[] compilePayload() {
         var buf = GolemBuffers.wrap(Unpooled.buffer(), level);
         try {
             serialize(buf);

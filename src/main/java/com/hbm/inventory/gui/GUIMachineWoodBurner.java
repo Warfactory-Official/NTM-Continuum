@@ -18,7 +18,7 @@ import java.util.List;
 
 /** Wood Burner screen, from 1.7.10 {@code GUIMachineWoodBurner} ({@code generators/gui_wood_burner_alt.png}, 176×186). */
 public class GUIMachineWoodBurner extends CompatContainerScreen<ContainerMachineWoodBurner> {
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_wood_burner_alt.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_wood_burner_alt.png");
 
     public GUIMachineWoodBurner(ContainerMachineWoodBurner menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 186);

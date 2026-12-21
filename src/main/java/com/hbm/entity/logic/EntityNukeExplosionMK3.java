@@ -170,7 +170,7 @@ public class EntityNukeExplosionMK3 extends EntityExplosionChunkloading {
         age++;
     }
 
-    private void initExplosion() {
+    protected void initExplosion() {
         int x = (int) getX();
         int y = (int) getY();
         int z = (int) getZ();

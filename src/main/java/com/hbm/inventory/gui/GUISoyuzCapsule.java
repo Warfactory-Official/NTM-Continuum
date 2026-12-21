@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUISoyuzCapsule}: {@code gui_soyuz_capsule.png} at 176x186, the title green and centred at x=115. */
 public class GUISoyuzCapsule extends CompatContainerScreen<ContainerSoyuzCapsule> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_soyuz_capsule.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_soyuz_capsule.png");
 
     public GUISoyuzCapsule(ContainerSoyuzCapsule menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);

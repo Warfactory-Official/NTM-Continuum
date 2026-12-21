@@ -20,11 +20,11 @@ import org.jspecify.annotations.Nullable;
 
 public class EntityAIBreaking extends Goal {
 
-    private final Mob digger;
-    private @Nullable LivingEntity target;
-    private @Nullable BlockPos marked;
-    private int digTick;
-    private int scanTick;
+    protected final Mob digger;
+    protected @Nullable LivingEntity target;
+    protected @Nullable BlockPos marked;
+    protected int digTick;
+    protected int scanTick;
 
     public EntityAIBreaking(Mob digger) {
         this.digger = digger;
@@ -123,7 +123,7 @@ public class EntityAIBreaking extends Goal {
      * Sweeps one point of the digger's bounding box per call, raycasting along its facing for an
      * obstruction. Larger mobs cover more points, so they take proportionally longer to find one.
      */
-    private @Nullable BlockHitResult nextObstacle(Mob mob, double dist) {
+    protected @Nullable BlockHitResult nextObstacle(Mob mob, double dist) {
         float pitch = mob.xRotO + (mob.getXRot() - mob.xRotO);
         float yaw = mob.yRotO + (mob.getYRot() - mob.yRotO);
 
@@ -148,7 +148,7 @@ public class EntityAIBreaking extends Goal {
         return null;
     }
 
-    private static @Nullable BlockHitResult rayCast(Level level, Mob mob, double x, double y, double z,
+    protected static @Nullable BlockHitResult rayCast(Level level, Mob mob, double x, double y, double z,
                                                     float yaw, float pitch, double dist) {
         Vec3 from = new Vec3(x, y, z);
         float f3 = Mth.cos(-yaw * 0.017453292F - (float) Math.PI);

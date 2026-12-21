@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Block;
 /** A bomb block item whose tooltip states its blast. */
 public class ItemNukeBlock extends CompatBlockItem {
 
-    private final BlastInfo blast;
+    protected final BlastInfo blast;
 
     public ItemNukeBlock(Block block, Item.Properties properties, BlastInfo blast) {
         super(block, properties);

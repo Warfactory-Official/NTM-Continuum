@@ -106,7 +106,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         }
     }
 
-    private static boolean conAberrator(TileEntityDungeonSpawner tile) {
+    protected static boolean conAberrator(TileEntityDungeonSpawner tile) {
         Level world = tile.getLevel();
         if (world.getDifficulty() == Difficulty.PEACEFUL) return false;
         int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
@@ -124,7 +124,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         return false;
     }
 
-    private static void phaseAberrator(TileEntityDungeonSpawner tile) {
+    protected static void phaseAberrator(TileEntityDungeonSpawner tile) {
         ServerLevel world = (ServerLevel) tile.getLevel();
         int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
         if (tile.phase == 1 || tile.phase == 2) {
@@ -143,7 +143,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         }
     }
 
-    private static boolean conAltar(TileEntityDungeonSpawner tile) {
+    protected static boolean conAltar(TileEntityDungeonSpawner tile) {
         Level world = tile.getLevel();
         if (world.getDifficulty() == Difficulty.PEACEFUL) return false;
         int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
@@ -157,7 +157,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
         return false;
     }
 
-    private static void phaseAltar(TileEntityDungeonSpawner tile) {
+    protected static void phaseAltar(TileEntityDungeonSpawner tile) {
         ServerLevel world = (ServerLevel) tile.getLevel();
         int x = tile.getBlockPos().getX(), y = tile.getBlockPos().getY(), z = tile.getBlockPos().getZ();
 
@@ -184,7 +184,7 @@ public class DungeonSpawner extends CompatBlock implements TickingBlock {
     }
 
     /** Ten undead soldiers around the spawner, each tried at seven heights from three below upwards. */
-    private static void spawnRing(ServerLevel world, int x, int y, int z, double radius) {
+    protected static void spawnRing(ServerLevel world, int x, int y, int z, double radius) {
         double vx = radius, vz = 0;
         for (int i = 0; i < 10; i++) {
             EntityUndeadSoldier mob = Entities.createTriggered(ModNtmEntities.UNDEAD_SOLDIER.get(), world);

@@ -33,10 +33,10 @@ public class MachineTapeDrive extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final VoxelShape EAST = Block.box(0, 0, 0, 12, 16, 16);
-    private static final VoxelShape SOUTH = Block.box(0, 0, 0, 16, 16, 12);
-    private static final VoxelShape WEST = Block.box(4, 0, 0, 16, 16, 16);
-    private static final VoxelShape NORTH = Block.box(0, 0, 4, 16, 16, 16);
+    protected static final VoxelShape EAST = Block.box(0, 0, 0, 12, 16, 16);
+    protected static final VoxelShape SOUTH = Block.box(0, 0, 0, 16, 16, 12);
+    protected static final VoxelShape WEST = Block.box(4, 0, 0, 16, 16, 16);
+    protected static final VoxelShape NORTH = Block.box(0, 0, 4, 16, 16, 16);
 
     public MachineTapeDrive(Properties properties) {
         super(properties);

@@ -25,7 +25,7 @@ public class RenderCog extends CompatEntityRenderer<EntityCog, RenderCog.State> 
     public static final long COG_SPIN_PERIOD = 360L * 3L;
     public static final int LANDED = 6;
 
-    private final RenderType[] types = {
+    protected final RenderType[] types = {
             CompatRenderTypes.entityCutoutCull(ResourceManager.stirling_tex),
             CompatRenderTypes.entityCutoutCull(ResourceManager.stirling_steel_tex)};
 
@@ -35,7 +35,7 @@ public class RenderCog extends CompatEntityRenderer<EntityCog, RenderCog.State> 
     }
 
     /** 1.7 keys the skin off {@code meta == 0}, and the creative stirling spawns its gear at meta 2. */
-    private static int steel(EntityCog cog) {
+    protected static int steel(EntityCog cog) {
         return cog.getMeta() == 0 ? 0 : 1;
     }
 

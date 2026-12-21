@@ -67,7 +67,7 @@ public class FoundryChannel extends CompatBlock implements TickingBlock, ICrucib
         return state.setValue(META, getConnectionMeta(level, pos));
     }
 
-    private int getConnectionMeta(LevelReader world, BlockPos pos) {
+    protected int getConnectionMeta(LevelReader world, BlockPos pos) {
         int meta = 0;
         if (canConnectTo(world, pos, Direction.EAST)) meta |= 1;
         if (canConnectTo(world, pos, Direction.WEST)) meta |= 2;

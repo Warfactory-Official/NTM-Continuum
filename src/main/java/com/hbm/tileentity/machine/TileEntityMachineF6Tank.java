@@ -34,7 +34,7 @@ public abstract class TileEntityMachineF6Tank extends TileEntityMachineBase
         implements MenuProvider, IFluidStandardTransceiverMK2, WorldlyContainer {
 
     public static final int CAPACITY = 64_000;
-    private static final int[] IO_SLOTS = {0, 2, 1, 3};
+    protected static final int[] IO_SLOTS = {0, 2, 1, 3};
 
     public final FluidTankNTM tank;
     public byte lastRedstone;

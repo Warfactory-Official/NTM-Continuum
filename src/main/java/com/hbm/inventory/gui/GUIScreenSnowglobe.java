@@ -21,7 +21,7 @@ import java.util.List;
  */
 public class GUIScreenSnowglobe extends CompatScreen {
 
-    private final TileEntitySnowglobe snowglobe;
+    protected final TileEntitySnowglobe snowglobe;
 
     public GUIScreenSnowglobe(TileEntitySnowglobe snowglobe) {
         super(Component.literal("Snowglobe"));
@@ -60,7 +60,7 @@ public class GUIScreenSnowglobe extends CompatScreen {
         }
     }
 
-    private void centered(GuiGraphicsExtractor graphics, String text, int left, int sizeX, int y, int color) {
+    protected void centered(GuiGraphicsExtractor graphics, String text, int left, int sizeX, int y, int color) {
         GuiDraw.text(graphics, font, text, left + sizeX / 2 - font.width(text) / 2, y, 0xFF000000 | color, true);
     }
 

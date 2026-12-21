@@ -42,8 +42,8 @@ public class RenderPipeAnchor<T extends BlockEntity & TileEntityPipelineBase> ex
         public final List<Integer> colors = new ArrayList<>();
     }
 
-    private final Identifier tex;
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/pipe_anchor.obj"));
+    protected final Identifier tex;
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/pipe_anchor.obj"));
 
     /** {@code texture} is the name under {@code textures/models/network/}: pipe_anchor, _exhaust or _pneumatic. */
     public RenderPipeAnchor(String texture) {
@@ -142,7 +142,7 @@ public class RenderPipeAnchor<T extends BlockEntity & TileEntityPipelineBase> ex
     }
 
     /** 1.7 {@code ColorUtil.lightenColor}. */
-    private static int lighten(int hex, double percent) {
+    protected static int lighten(int hex, double percent) {
         int r = (hex >> 16) & 0xFF, g = (hex >> 8) & 0xFF, b = hex & 0xFF;
         r = (int) (r + (255 - r) * percent);
         g = (int) (g + (255 - g) * percent);

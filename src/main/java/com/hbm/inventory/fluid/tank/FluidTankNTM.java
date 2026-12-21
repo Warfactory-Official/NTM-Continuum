@@ -23,14 +23,14 @@ import org.jspecify.annotations.Nullable;
 
 /** A kind-typed buffer which retains the exact resource it holds and an optional identifier pin. */
 public class FluidTankNTM implements Cloneable {
-    private FluidType type;
-    private @Nullable FluidType pin;
-    private @Nullable FluidType held;
-    private @Nullable FluidType[] pinnedConnections;
-    private transient @Nullable BlockEntity owner;
-    private int fluid;
-    private int maxFluid;
-    private int pressure;
+    protected FluidType type;
+    protected @Nullable FluidType pin;
+    protected @Nullable FluidType held;
+    protected @Nullable FluidType[] pinnedConnections;
+    protected transient @Nullable BlockEntity owner;
+    protected int fluid;
+    protected int maxFluid;
+    protected int pressure;
 
     public FluidTankNTM(FluidType type, int maxFluid) {
         this.type = type;
@@ -77,7 +77,7 @@ public class FluidTankNTM implements Cloneable {
         return Fluids.equivalentResources(type);
     }
 
-    private void declaredChanged() {
+    protected void declaredChanged() {
         if (owner == null) return;
         owner.setChanged();
         if (!(owner.getLevel() instanceof ServerLevel level)) return;
@@ -226,11 +226,11 @@ public class FluidTankNTM implements Cloneable {
         return doFill ? receive(incoming, amount) : Math.min(amount, maxFluid - fluid);
     }
 
-    private static @Nullable FluidType resource(String id) {
+    protected static @Nullable FluidType resource(String id) {
         var exact = id.isEmpty() ? Fluids.NONE : Fluids.byRegistryNameExact(id);
         return exact == Fluids.NONE ? null : exact;
     }
-    private void restoreIdentities(@Nullable FluidType pin, @Nullable FluidType held, boolean missingHeld) {
+    protected void restoreIdentities(@Nullable FluidType pin, @Nullable FluidType held, boolean missingHeld) {
         pin = Fluids.inTanks(pin);
         held = Fluids.inTanks(held);
         if (held == type) held = null;
@@ -285,7 +285,7 @@ public class FluidTankNTM implements Cloneable {
     }
     /** The same native tank payload in an independently encoded state unit. */
     public void packetSerialize(ByteBuf buffer) { packetSerialize(buffer, fluid, getFluid(), pin); }
-    private void packetSerialize(ByteBuf buffer, int fill, FluidType resource, @Nullable FluidType snapshotPin) {
+    protected void packetSerialize(ByteBuf buffer, int fill, FluidType resource, @Nullable FluidType snapshotPin) {
         buffer.writeInt(fill);
         buffer.writeInt(maxFluid);
         buffer.writeInt(Fluids.networkId(type));

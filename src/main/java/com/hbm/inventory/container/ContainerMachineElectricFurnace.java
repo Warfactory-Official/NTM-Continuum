@@ -23,9 +23,9 @@ public class ContainerMachineElectricFurnace extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineElectricFurnace furnace;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineElectricFurnace furnace;
 
     public ContainerMachineElectricFurnace(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -35,7 +35,7 @@ public class ContainerMachineElectricFurnace extends AbstractContainerMenu {
         this(containerId, playerInventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerMachineElectricFurnace(int containerId, Inventory playerInventory, @Nullable TileEntityMachineElectricFurnace furnace, ContainerLevelAccess access) {
+    protected ContainerMachineElectricFurnace(int containerId, Inventory playerInventory, @Nullable TileEntityMachineElectricFurnace furnace, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_ELECTRIC_FURNACE.get(), containerId);
         this.furnace = furnace;
         this.machine = furnace != null ? furnace : new SimpleContainer(MACHINE_SLOTS);
@@ -52,13 +52,13 @@ public class ContainerMachineElectricFurnace extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 162));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineElectricFurnace.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineElectricFurnace resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineElectricFurnace resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineElectricFurnace f ? f : null;
     }

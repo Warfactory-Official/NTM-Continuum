@@ -48,7 +48,7 @@ public class ItemPollutionDetector extends CompatItem {
         send(player, 102, "pollution.heavymetal", heavymetal);
     }
 
-    private static void send(ServerPlayer player, int id, String key, float value) {
+    protected static void send(ServerPlayer player, int id, String key, float value) {
         GolemNetwork.sendToPlayer(player, PlayerInformPayload.CODEC, PlayerInformPayload.of(id, 4000,
                 ChatFormatting.YELLOW, new Translated(key), ": " + value));
     }

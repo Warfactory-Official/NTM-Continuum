@@ -23,9 +23,9 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUICoreStabilizer extends GUIDFCBase<ContainerCoreStabilizer> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_stabilizer.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_stabilizer.png");
 
-    private EditBox field;
+    protected EditBox field;
 
     public GUICoreStabilizer(ContainerCoreStabilizer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

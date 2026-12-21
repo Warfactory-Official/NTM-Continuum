@@ -66,7 +66,7 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
         te.networkPackNT();
     }
 
-    private void setupTanks() {
+    protected void setupTanks() {
         FractionRecipes.FractionPair pair = FractionRecipes.getFractions(tanks[0].getTankType());
         if (pair != null) {
             tanks[1].setTankType(pair.left().type);
@@ -81,7 +81,7 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.flare(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private void fractionate() {
+    protected void fractionate() {
         FractionRecipes.FractionPair pair = FractionRecipes.getFractions(tanks[0].getTankType());
         if (pair == null) return;
 
@@ -95,7 +95,7 @@ public class TileEntityMachineFractionTower extends TileEntityLoadedBase impleme
         }
     }
 
-    private boolean hasSpace(int left, int right) {
+    protected boolean hasSpace(int left, int right) {
         return tanks[1].getFill() + left <= tanks[1].getMaxFill() && tanks[2].getFill() + right <= tanks[2].getMaxFill();
     }
 

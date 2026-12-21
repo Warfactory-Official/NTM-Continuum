@@ -91,7 +91,7 @@ public class EntityBOTPrimeBody extends EntityBOTPrimeBase {
         faceFollowed();
     }
 
-    private void faceFollowed() {
+    protected void faceFollowed() {
 
         if (this.targetedEntity == null) return;
 

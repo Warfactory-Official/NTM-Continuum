@@ -11,8 +11,8 @@ import java.util.function.Predicate;
  */
 public class EntityAISwimmingConditional extends Goal {
 
-    private final Mob living;
-    private final Predicate<Mob> condition;
+    protected final Mob living;
+    protected final Predicate<Mob> condition;
 
     public EntityAISwimmingConditional(Mob living, Predicate<Mob> condition) {
         this.living = living;

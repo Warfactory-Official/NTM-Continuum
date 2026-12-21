@@ -33,12 +33,12 @@ public class Charger extends CompatBlock implements TickingBlock, ICapabilityBlo
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final float F = 0.0625F;
+    protected static final float F = 0.0625F;
     // 1.7 setBlockBoundsBasedOnState, by metadata 2 (north), 3 (south), 4 (west), 5 (east)
-    private static final VoxelShape NORTH = Shapes.box(5 * F, 0.25F, 12 * F, 11 * F, 0.75F, 1F);
-    private static final VoxelShape SOUTH = Shapes.box(5 * F, 0.25F, 0F, 11 * F, 0.75F, 4 * F);
-    private static final VoxelShape WEST = Shapes.box(12 * F, 0.25F, 5 * F, 1F, 0.75F, 11 * F);
-    private static final VoxelShape EAST = Shapes.box(0F, 0.25F, 5 * F, 4 * F, 0.75F, 11 * F);
+    protected static final VoxelShape NORTH = Shapes.box(5 * F, 0.25F, 12 * F, 11 * F, 0.75F, 1F);
+    protected static final VoxelShape SOUTH = Shapes.box(5 * F, 0.25F, 0F, 11 * F, 0.75F, 4 * F);
+    protected static final VoxelShape WEST = Shapes.box(12 * F, 0.25F, 5 * F, 1F, 0.75F, 11 * F);
+    protected static final VoxelShape EAST = Shapes.box(0F, 0.25F, 5 * F, 4 * F, 0.75F, 11 * F);
 
     public Charger(Properties properties) {
         super(properties);
@@ -87,7 +87,7 @@ public class Charger extends CompatBlock implements TickingBlock, ICapabilityBlo
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn()
             .faces(TileEntityCharger.class, (be, side) -> be.canConnect(ForgeDirection.getOrientation(side)));
 
     @Override

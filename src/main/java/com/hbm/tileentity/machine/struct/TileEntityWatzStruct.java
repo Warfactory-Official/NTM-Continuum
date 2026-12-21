@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntityWatzStruct extends TileEntityStructBase {
 
-    private static final StructPattern PATTERN = buildPattern();
+    protected static final StructPattern PATTERN = buildPattern();
 
     public TileEntityWatzStruct(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STRUCT_WATZ_CORE.get(), pos, state);
@@ -28,7 +28,7 @@ public class TileEntityWatzStruct extends TileEntityStructBase {
 
     @Override protected BlockMultiblockCore target() { return ModMachineBlocks.watz.get(); }
 
-    private static StructPattern buildPattern() {
+    protected static StructPattern buildPattern() {
         StructPattern.Builder b = StructPattern.builder();
 
         // The two supercooler blocks stacked directly on the core.
@@ -60,7 +60,7 @@ public class TileEntityWatzStruct extends TileEntityStructBase {
         return b.build();
     }
 
-    private static void casing(StructPattern.Builder b, int x, int y, int z) {
+    protected static void casing(StructPattern.Builder b, int x, int y, int z) {
         b.add(x, y, z, ModMachineBlocks.watz_casing_tooled, "watz_casing_tooled");
     }
 }

@@ -89,7 +89,7 @@ public class SatelliteDetector extends Satellite {
 
     /** Written only in the exclusive window or host-less; elsewhere reports queue in {@link #INBOX}. */
     public static final List<RadiationBurst> bursts = new ArrayList<>();
-    private static final ConcurrentLinkedQueue<RadiationBurst> INBOX = new ConcurrentLinkedQueue<>();
+    protected static final ConcurrentLinkedQueue<RadiationBurst> INBOX = new ConcurrentLinkedQueue<>();
 
     public static void reportEvent(Level level, int lifetime, BurstIntensity intensity, double x, double z) {
         if (level == null || level.isClientSide()) return;

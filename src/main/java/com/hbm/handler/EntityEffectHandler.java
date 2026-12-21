@@ -93,13 +93,13 @@ import net.minecraft.world.level.block.Blocks;
  */
 public class EntityEffectHandler {
 
-    private static final int SYNC_INTERVAL = 5;
-    private static final Set<String> BAD_RESULTS = ConcurrentHashMap.newKeySet();
+    protected static final int SYNC_INTERVAL = 5;
+    protected static final Set<String> BAD_RESULTS = ConcurrentHashMap.newKeySet();
 
     /** Any listener returning true skips the radiation, contamination, digamma and lung disease handlers for that entity. */
     public static final Hook<Predicate<LivingEntity>> SKIP_DOSE_HANDLERS = Hook.notifying();
 
-    private static boolean skipDose(LivingEntity entity) {
+    protected static boolean skipDose(LivingEntity entity) {
         if (SKIP_DOSE_HANDLERS.isEmpty()) return false;
         for (Predicate<LivingEntity> listener : SKIP_DOSE_HANDLERS) {
             if (listener.test(entity)) return true;
@@ -174,7 +174,7 @@ public class EntityEffectHandler {
      * {@code inventoryTick} is server-only, so both ride the {@code MixinLivingEntity} tick, which runs
      * on both sides exactly as the two Forge hooks did.
      */
-    private static void handleArmor(Player player) {
+    protected static void handleArmor(Player player) {
         ArmorFSB.handleTick(player);
 
         for (EquipmentSlot slot : ARMOR_SLOTS) {
@@ -203,7 +203,7 @@ public class EntityEffectHandler {
         if (player instanceof ServerPlayer serverPlayer) JetpackHandler.serverTick(serverPlayer);
     }
 
-    private static final EquipmentSlot[] ARMOR_SLOTS = {
+    protected static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     /**
@@ -211,7 +211,7 @@ public class EntityEffectHandler {
      * on their own clock and are staggered by entity id so a crowd does not all take damage on the
      * same tick. Water puts ordinary fire out; white phosphorus and balefire keep going.
      */
-    private static void handleFire(LivingEntity entity) {
+    protected static void handleFire(LivingEntity entity) {
         if (!(entity.level() instanceof ServerLevel server)) return;
         if (!entity.isAlive()) return; // 1.7 handleTemperature: isEntityAlive
 
@@ -260,14 +260,14 @@ public class EntityEffectHandler {
     }
 
     /** 1.7 "random.fizz" at the entity's middle, pitch 1.5..2. */
-    private static void fizz(ServerLevel level, LivingEntity entity) {
+    protected static void fizz(ServerLevel level, LivingEntity entity) {
         level.playSound(null, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(),
                 SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 1F,
                 1.5F + entity.getRandom().nextFloat() * 0.5F);
     }
 
     /** 1.7 {@code FlameCreator.composeEffect} at a random point inside the entity's box. */
-    private static void flame(ServerLevel level, LivingEntity entity, int meta) {
+    protected static void flame(ServerLevel level, LivingEntity entity, int meta) {
         RandomSource rand = entity.getRandom();
         float width = entity.getBbWidth();
         FlameCreator.composeEffect(level,
@@ -281,7 +281,7 @@ public class EntityEffectHandler {
      * strength-3 block-breaking explosion at its middle. Every fifth tick of its life it drips one coal-block dust
      * particle (1.7 {@code sweat}, 25 blocks).
      */
-    private static void handleOil(LivingEntity entity) {
+    protected static void handleOil(LivingEntity entity) {
         int oil = HbmLivingProps.getOil(entity);
         if (oil <= 0) return;
         if (entity.isOnFire()) {
@@ -301,7 +301,7 @@ public class EntityEffectHandler {
      * wither III above) unless the helmet stops blistering gas; heavy metal above 25 gives the lead effect (I below
      * 50, III above; 1.7 gives III twice) unless it stops fine particles.
      */
-    private static void handlePollution(LivingEntity entity) {
+    protected static void handlePollution(LivingEntity entity) {
         if (!RadiationConfig.enablePollution) return;
         if (entity.tickCount % 60 != 0) return;
         BlockPos eye = BlockPos.containing(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ());
@@ -327,7 +327,7 @@ public class EntityEffectHandler {
         }
     }
 
-    private static void handleContamination(LivingEntity entity) {
+    protected static void handleContamination(LivingEntity entity) {
         Iterator<ContaminationEffect> iterator = HbmLivingProps.getCont(entity).iterator();
         while (iterator.hasNext()) {
             ContaminationEffect con = iterator.next();
@@ -345,7 +345,7 @@ public class EntityEffectHandler {
      * entities are skipped by {@code contaminate} itself. A direct dose, not a chunk-radiation source, as in 1.7.
      * 1.7 read the 2D biome at the feet; the port reads the biome at the entity's block.
      */
-    private static void craterBiomeRadiation(LivingEntity entity) {
+    protected static void craterBiomeRadiation(LivingEntity entity) {
         float radiation = craterBiomeRad(entity.level().getBiome(entity.blockPosition()), entity.isInWaterOrRain()); // 1.7 isWet
 
         if (radiation > 0) {
@@ -366,7 +366,7 @@ public class EntityEffectHandler {
     }
 
     /** 1.7 {@code onUpdate}, client: three {@code townaura} (mycelium) motes a tick around the local player in a crater or inner crater. */
-    private static void craterAura(Player player) {
+    protected static void craterAura(Player player) {
         var biome = player.level().getBiome(player.blockPosition());
         if (!biome.is(ModBiomes.crater) && !biome.is(ModBiomes.crater_inner)) return;
         var rand = player.getRandom();
@@ -382,7 +382,7 @@ public class EntityEffectHandler {
      * flashes a tick ({@code effectNT} type {@code radiation}, played locally). The port syncs radiation only to the
      * owning client, as 1.7 did, so this runs for the local player.
      */
-    private static void radiationFlash(Player player) {
+    protected static void radiationFlash(Player player) {
         float radiation = (float) HbmLivingProps.getRadiation(player);
         if (radiation <= 600) return;
         CompoundTag data = new CompoundTag();
@@ -408,7 +408,7 @@ public class EntityEffectHandler {
         return Math.max(0D, offset);
     }
 
-    private static void handleRadiation(LivingEntity entity) {
+    protected static void handleRadiation(LivingEntity entity) {
 
         if (ContaminationUtil.isRadImmune(entity))
             return;
@@ -456,12 +456,12 @@ public class EntityEffectHandler {
     }
 
     /** 1.7 {@code canVomit}: everything but water creatures. */
-    private static boolean canVomit(LivingEntity entity) {
+    protected static boolean canVomit(LivingEntity entity) {
         return entity.getType().getCategory() != MobCategory.WATER_CREATURE;
     }
 
     /** 1.7 {@code handleAnthrax}: while infected, health may fall but never rise. */
-    private static void handleAnthrax(LivingEntity entity) {
+    protected static void handleAnthrax(LivingEntity entity) {
         if (HbmLivingProps.hasAnthrax(entity) && entity.isAlive()) {
             float lastHealth = HbmLivingProps.getAnthraxLastHealth(entity);
             float health = entity.getHealth();
@@ -473,7 +473,7 @@ public class EntityEffectHandler {
         }
     }
 
-    private static void handleRadiationEffect(LivingEntity entity) {
+    protected static void handleRadiationEffect(LivingEntity entity) {
         Level level = entity.level();
         if (level.isClientSide()) return;
         if (!(level instanceof ServerLevel serverLevel)) return;
@@ -539,7 +539,7 @@ public class EntityEffectHandler {
         }
     }
 
-    private static void convert(Mob from, String toType, ServerLevel level) {
+    protected static void convert(Mob from, String toType, ServerLevel level) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Ids.parse(toType)).orElse(null);
         if (type == null || !(Entities.createForConversion(type, level) instanceof Mob to)) {
             if (BAD_RESULTS.add(toType)) Constants.LOG.warn("Radiation transformation: {} is not a mob type", toType);
@@ -551,7 +551,7 @@ public class EntityEffectHandler {
         }
     }
 
-    private static void handleDigamma(LivingEntity entity) {
+    protected static void handleDigamma(LivingEntity entity) {
         double digamma = HbmLivingProps.getDigamma(entity);
         if (digamma < 0.01F) return;
         // 1.7 handleDigamma: one soul-sand sweat particle, on every tick from 9 digamma up, else 1 in (10 - digamma)
@@ -569,7 +569,7 @@ public class EntityEffectHandler {
      * nausea, from 1:00 nausea and weakness V, from 0:30 1 damage (1 in 400), from 0:05 2 damage (1 in 100), and at
      * 0 a 1000-damage death. From 0:30 a 20-tick blood-vomit burst every 200 ticks, with its sound on the last tick.
      */
-    private static void handleContagion(LivingEntity entity) {
+    protected static void handleContagion(LivingEntity entity) {
         if (!ServerConfig.ENABLE_MKU.get()) return;
         if (!(entity.level() instanceof ServerLevel level)) return;
 
@@ -643,12 +643,12 @@ public class EntityEffectHandler {
         }
     }
 
-    private static final EquipmentSlot[] MKU_ARMOR_SLOTS = {
+    protected static final EquipmentSlot[] MKU_ARMOR_SLOTS = {
             EquipmentSlot.FEET, EquipmentSlot.LEGS,
             EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     /** 1.7: hazmat 2 and a bacteria-proof helmet keep the MKU out ("liable to change to hazmat 1 at bob's pleasure"). */
-    private static boolean mkuProof(LivingEntity living) {
+    protected static boolean mkuProof(LivingEntity living) {
         return ArmorUtil.checkForHaz2(living) && ArmorRegistry.hasProtection(living,
                 EquipmentSlot.HEAD, ArmorRegistry.HazardClass.BACTERIA);
     }
@@ -659,7 +659,7 @@ public class EntityEffectHandler {
      * player's soot at eye level (above 30 soot a player coughs even with healthy lungs) unless the helmet stops
      * coarse particles. Each cough also sends 1.7's coughed-blood and coughed-coal-smoke bursts.
      */
-    private static void handleLungDisease(LivingEntity entity) {
+    protected static void handleLungDisease(LivingEntity entity) {
 
         if (entity instanceof Player player && player.isCreative()) {
             HbmLivingProps.setBlackLung(entity, 0);
@@ -711,7 +711,7 @@ public class EntityEffectHandler {
         }
     }
 
-    private static void syncToPlayer(ServerPlayer player) {
+    protected static void syncToPlayer(ServerPlayer player) {
         EntityHbmProps props = HbmLivingProps.getData(player);
         ByteBuf buf = Unpooled.buffer();
         props.serialize(buf);

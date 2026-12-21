@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BlockObjRenderer<T extends BlockEntity> extends GemBER<T, MachineRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
+    protected final WavefrontObj model;
+    protected final Surface surface;
 
     /** @param obj path under {@code models/}; @param texture path under the mod's assets root */
     public BlockObjRenderer(String obj, String texture) {

@@ -40,7 +40,7 @@ import java.util.List;
 /** The legacy black-hole field: block extraction, entity pull, absolute damage, and antimatter detonation. */
 public class EntityBlackHole extends CompatEntity implements Owners.Carrier {
 
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     @Override
     public @Nullable UUID protectionOwner() {
@@ -124,7 +124,7 @@ public class EntityBlackHole extends CompatEntity implements Owners.Carrier {
         else ExclusiveWork.run(this, () -> pull(size, range));
     }
 
-    private void pull(float size, double range) {
+    protected void pull(float size, double range) {
         if (!level().isClientSide()) {
             if (breaksBlocks) pullBlocks(size, getX(), getY(), getZ());
             pullSubLevels(size, range);
@@ -181,7 +181,7 @@ public class EntityBlackHole extends CompatEntity implements Owners.Carrier {
     }
 
     /** port: moving sub-levels (Create Aeronautics) in range fall in like entities and lose blocks to the same rays. */
-    private void pullSubLevels(float size, double range) {
+    protected void pullSubLevels(float size, double range) {
         Vec3 centre = position();
         for (SubLevels.Local local : SubLevels.intoSubLevels(level(), centre, range)) {
             if (breaksBlocks) pullBlocks(size, local.point().x, local.point().y, local.point().z);
@@ -192,7 +192,7 @@ public class EntityBlackHole extends CompatEntity implements Owners.Carrier {
         }
     }
 
-    private void pullBlocks(float size, double centreX, double centreY, double centreZ) {
+    protected void pullBlocks(float size, double centreX, double centreY, double centreZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         Protection.Gate gate = Protection.gate(level(), Protection.Source.ofPlayer(owner), Protection.Cause.TERRAFORM);
         for (int k = 0; k < size * 2F; k++) {

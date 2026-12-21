@@ -21,8 +21,8 @@ public class ContainerMachineCatalyticReformer extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 11;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineCatalyticReformer te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineCatalyticReformer te;
 
     public ContainerMachineCatalyticReformer(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -50,19 +50,19 @@ public class ContainerMachineCatalyticReformer extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInv, i, 8 + i * 18, 214));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineCatalyticReformer.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineCatalyticReformer resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCatalyticReformer resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCatalyticReformer t ? t : null;
     }

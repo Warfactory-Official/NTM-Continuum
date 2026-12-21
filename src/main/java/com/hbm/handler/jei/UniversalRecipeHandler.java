@@ -100,7 +100,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     }
 
     /** 1.7 hides {@code item_secret} from every universal tab. */
-    private static boolean secret(ItemStack stack) {
+    protected static boolean secret(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("item_secret");
     }
 
@@ -160,7 +160,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
         return rows;
     }
 
-    private static Row grenade(EnumGrenadeShell shell, GrenadeFillingDefinition filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
+    protected static Row grenade(EnumGrenadeShell shell, GrenadeFillingDefinition filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
         List<List<ItemStack>> in = new ArrayList<>();
         in.add(List.of(ModEntityItems.grenade_shell.stack(shell)));
         in.add(List.of(new ItemStack(filling.item())));
@@ -184,7 +184,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
         return pairs(ReactorDataMaps.WATZ_PELLET.byId(), ReactorDataMaps.WatzPellet::depleted);
     }
 
-    private static <V> List<Row> pairs(Map<String, V> map, Function<V, String> result) {
+    protected static <V> List<Row> pairs(Map<String, V> map, Function<V, String> result) {
         List<Row> rows = new ArrayList<>();
         for (Map.Entry<String, V> entry : map.entrySet()) {
             ItemStack in = new ItemStack(ReactorDataMaps.itemOf(entry.getKey()));
@@ -211,14 +211,14 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     }
 
     /** 1.7 {@code ComparableStackHeat.toStack}: yield at {@code 1 - enrichment / 5}, at most 99%, poison 50. */
-    private static ItemStack rod(ItemRBMKRod rod, int enrichment, boolean poison) {
+    protected static ItemStack rod(ItemRBMKRod rod, int enrichment, boolean poison) {
         ItemStack stack = new ItemStack(rod);
         ItemRBMKRod.setYield(stack, Math.min(1 - enrichment / 5D, 0.99) * rod.stats().yield());
         if (poison) ItemRBMKRod.setPoison(stack, 50);
         return stack;
     }
 
-    private static ItemStack pellets(ItemRBMKPellet pellet, int meta) {
+    protected static ItemStack pellets(ItemRBMKPellet pellet, int meta) {
         ItemStack stack = pellet.of(meta);
         stack.setCount(8);
         return stack;

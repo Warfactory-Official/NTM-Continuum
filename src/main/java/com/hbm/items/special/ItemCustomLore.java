@@ -25,7 +25,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemCustomLore extends CompatItem {
 
-    private boolean hasEffect;
+    protected boolean hasEffect;
 
     public ItemCustomLore(Item.Properties properties) {
         super(properties);

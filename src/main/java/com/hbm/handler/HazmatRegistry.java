@@ -63,10 +63,10 @@ public class HazmatRegistry {
     public static final double paa = 1.7D;          // 97%
 
     /** Code-registered resistances, below the data map's ({@link com.hbm.api.data.ArmorDataMaps#RADIATION_RESISTANCE}). */
-    private static final HashMap<Item, Double> entries = new HashMap<>();
+    protected static final HashMap<Item, Double> entries = new HashMap<>();
 
     /** {@code config/hbmConfig/hbmRadResist.json}: per-item overrides above everything else. */
-    private static volatile Map<Item, Double> configOverrides = Map.of();
+    protected static volatile Map<Item, Double> configOverrides = Map.of();
 
     public static void registerHazmat(Item item, double resistance) {
         entries.put(item, resistance);
@@ -118,7 +118,7 @@ public class HazmatRegistry {
         }
     }
 
-    private static void writeDefault(Path file) {
+    protected static void writeDefault(Path file) {
         try (Writer out = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
              JsonWriter writer = new JsonWriter(out)) {
             writer.setIndent("  ");
@@ -141,7 +141,7 @@ public class HazmatRegistry {
         }
     }
 
-    private static HashMap<Item, Double> readConfig(Path config) {
+    protected static HashMap<Item, Double> readConfig(Path config) {
         try (Reader reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
             JsonObject json = new Gson().fromJson(reader, JsonObject.class);
             HashMap<Item, Double> conf = new HashMap<>();

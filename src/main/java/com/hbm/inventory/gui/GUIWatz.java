@@ -26,7 +26,7 @@ import java.util.Optional;
  */
 public class GUIWatz extends CompatContainerScreen<ContainerWatz> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/reactors/gui_watz.png");
 
     public GUIWatz(ContainerWatz menu, Inventory playerInventory, Component title) {
@@ -117,7 +117,7 @@ public class GUIWatz extends CompatContainerScreen<ContainerWatz> {
         return true;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, this.font, lines, Optional.empty(), mouseX, mouseY);
     }
 }

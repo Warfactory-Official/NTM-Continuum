@@ -71,7 +71,7 @@ public class MachineBlastFurnace extends BlockMultiblockMachine implements IFlui
         return MASK_NONE;
     }
 
-    private static int worldFace(Direction side, Direction facing) {
+    protected static int worldFace(Direction side, Direction facing) {
         return 1 << MultiblockMaskTable.toLocal(side, facing).ordinal();
     }
 

@@ -8,8 +8,8 @@ public class Tuple {
 
     public static class ObjectLongPair<T> {
 
-        private final T key;
-        private final long value;
+        protected final T key;
+        protected final long value;
 
         public ObjectLongPair(T x, long y) {
             this.key = x;

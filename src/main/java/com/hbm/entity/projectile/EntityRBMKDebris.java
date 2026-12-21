@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 /** Flying RBMK column fragments. This is separate from ZIRNOX debris: its ascent destroys a 3x3x3 path. */
 public class EntityRBMKDebris extends CompatEntity {
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityRBMKDebris.class, EntityDataSerializers.INT);
 
     public float rot;

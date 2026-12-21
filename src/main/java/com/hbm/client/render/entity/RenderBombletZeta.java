@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
  */
 public class RenderBombletZeta extends CompatEntityRenderer<EntityBombletZeta, RenderBombletZeta.State> {
 
-    private final RenderType body = CompatRenderTypes.entityCutoutCull(ResourceManager.bomblet_zeta_tex);
+    protected final RenderType body = CompatRenderTypes.entityCutoutCull(ResourceManager.bomblet_zeta_tex);
 
     public RenderBombletZeta(EntityRendererProvider.Context context) {
         super(context);

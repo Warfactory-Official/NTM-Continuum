@@ -54,8 +54,8 @@ public class Spotlight extends CompatBlock implements ISpotlight {
     public final boolean isOn;
     public final int beamLength;
     public final LightType type;
-    private final Supplier<Block> off;
-    private final Supplier<Block> on;
+    protected final Supplier<Block> off;
+    protected final Supplier<Block> on;
 
     public Spotlight(Properties properties, int beamLength, LightType type, boolean isOn, Supplier<Block> off, Supplier<Block> on) {
         super(properties);
@@ -86,7 +86,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
     }
 
     // Returns an xyz (half-)size for a given object type
-    private float[] getBounds() {
+    protected float[] getBounds() {
         return switch (type) {
             case FLUORESCENT -> new float[]{0.5F, 0.5F, 0.1F};
             case HALOGEN -> new float[]{0.35F, 0.25F, 0.2F};
@@ -94,7 +94,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
         };
     }
 
-    private float[] swizzleBounds(Direction dir) {
+    protected float[] swizzleBounds(Direction dir) {
         float[] bounds = getBounds();
         return switch (dir) {
             case EAST, WEST -> new float[]{bounds[2], bounds[1], bounds[0]};
@@ -143,7 +143,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
         updateBeam(state, level, pos);
     }
 
-    private boolean updatePower(BlockState state, Level level, BlockPos pos) {
+    protected boolean updatePower(BlockState state, Level level, BlockPos pos) {
         if (state.getValue(BROKEN)) return false;
         boolean isPowered = level.hasNeighborSignal(pos);
         if (isOn && isPowered) {
@@ -156,7 +156,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
         return false;
     }
 
-    private static BlockState copyTo(Block block, BlockState from) {
+    protected static BlockState copyTo(Block block, BlockState from) {
         return block.defaultBlockState().setValue(FACING, from.getValue(FACING)).setValue(BROKEN, from.getValue(BROKEN));
     }
 
@@ -187,7 +187,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
         updateBeam(state, level, pos);
     }
 
-    private void updateBeam(BlockState state, Level level, BlockPos pos) {
+    protected void updateBeam(BlockState state, Level level, BlockPos pos) {
         if (!isOn) return;
         SpotlightBeams.propagateBeam(level, pos, state.getValue(FACING), beamLength, SpotlightBeams.META_YELLOW);
     }
@@ -200,7 +200,7 @@ public class Spotlight extends CompatBlock implements ISpotlight {
         return InteractionResult.SUCCESS;
     }
 
-    private void repair(Level level, BlockPos pos) {
+    protected void repair(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof Spotlight) || !state.getValue(BROKEN)) return;
         level.setBlock(pos, copyTo(on.get(), state).setValue(BROKEN, false), 2);

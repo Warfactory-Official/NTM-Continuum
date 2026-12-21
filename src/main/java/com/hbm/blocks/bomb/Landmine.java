@@ -59,7 +59,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
 
     public enum Type { AP, HE, SHRAP, FAT, NAVAL }
 
-    private static final ThreadLocal<Boolean> SAFE_MODE = ThreadLocal.withInitial(() -> false);
+    protected static final ThreadLocal<Boolean> SAFE_MODE = ThreadLocal.withInitial(() -> false);
 
     /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
     public static boolean safeMode = false;
@@ -82,9 +82,9 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
         return ACTIVE.isEmpty() || ACTIVE.invoker().allows(level, pos, mine);
     }
 
-    private static final VoxelShape SHAPE_AP = Block.box(5, 0, 5, 11, 1, 11);
-    private static final VoxelShape SHAPE_HE = Block.box(4, 0, 4, 12, 2, 12);
-    private static final VoxelShape SHAPE_FAT = Block.box(5, 0, 4, 11, 6, 12);
+    protected static final VoxelShape SHAPE_AP = Block.box(5, 0, 5, 11, 1, 11);
+    protected static final VoxelShape SHAPE_HE = Block.box(4, 0, 4, 12, 2, 12);
+    protected static final VoxelShape SHAPE_FAT = Block.box(5, 0, 4, 11, 6, 12);
 
     public final Type type;
     public final double range;
@@ -123,7 +123,7 @@ public class Landmine extends CompatBlock implements TickingBlock, IBomb, IToola
         };
     }
 
-    private static boolean hasSupport(LevelReader level, BlockPos pos) {
+    protected static boolean hasSupport(LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
         BlockState state = level.getBlockState(below);
         return state.isFaceSturdy(level, below, Direction.UP) || state.getBlock() instanceof FenceBlock;

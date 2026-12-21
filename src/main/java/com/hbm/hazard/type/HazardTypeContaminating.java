@@ -25,9 +25,9 @@ import net.minecraft.world.level.block.Block;
  */
 public class HazardTypeContaminating implements IHazardType {
 
-    private static final int MAX_RADIUS = 500;
+    protected static final int MAX_RADIUS = 500;
 
-    private static int computeRadius(double level) {
+    protected static int computeRadius(double level) {
         return (int) Math.min(Math.sqrt(level) + 0.5D, MAX_RADIUS);
     }
 
@@ -73,14 +73,14 @@ public class HazardTypeContaminating implements IHazardType {
     }
 
     /** The port has no BlockClean base class; keep the old clean-room short-circuit by identity. */
-    private static boolean isCleanBlock(Block block) {
+    protected static boolean isCleanBlock(Block block) {
         return block == ModBlocks.tile_lab.get()
                 || block == ModBlocks.tile_lab_cracked.get()
                 || block == ModDecoBlocks.deco_rbmk.get()
                 || block == ModDecoBlocks.deco_rbmk_smooth.get();
     }
 
-    private static void getUsed(Block block, BlockPos pos, Level world) {
+    protected static void getUsed(Block block, BlockPos pos, Level world) {
         if (!Protection.mayAlter(world, pos, Protection.Source.NONE, Protection.Cause.RADIATION_BLOCK_CONVERSION)) return;
         if (block == ModBlocks.tile_lab.get() && world.getRandom().nextInt(2000) == 0) {
             world.setBlock(pos, ModBlocks.tile_lab_cracked.get().defaultBlockState(), Block.UPDATE_ALL);

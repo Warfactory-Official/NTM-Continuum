@@ -159,10 +159,10 @@ public class BlockWandTandem extends CompatBlock implements TickingBlock, ILookO
         public int replaceMeta = 0;
         public boolean isRollable = true; // sets joint type, rollable joints can be placed in any orientation for vertical jigsaw connections
 
-        private boolean isArmed = false;
-        private @Nullable SpawnCondition structure;
+        protected boolean isArmed = false;
+        protected @Nullable SpawnCondition structure;
         /** The armed structure's name, kept even while no such structure is registered. */
-        private String structureName = "";
+        protected String structureName = "";
 
         public TileEntityWandTandem(BlockPos pos, BlockState state) {
             super(ModStructureWandBlocks.WAND_TANDEM_ENTITY.get(), pos, state);
@@ -173,7 +173,7 @@ public class BlockWandTandem extends CompatBlock implements TickingBlock, ILookO
             tile.networkPackNT();
         }
 
-        private void tryGenerate() {
+        protected void tryGenerate() {
             if (!this.isArmed || structure == null || target == null || target.isEmpty() || pool == null || pool.isEmpty()) return;
             Level world = level;
             if (world == null) return;
@@ -204,7 +204,7 @@ public class BlockWandTandem extends CompatBlock implements TickingBlock, ILookO
             world.setBlock(worldPosition, replaceState, 2);
         }
 
-        private int directionOffsetToCoordBase(ForgeDirection from, ForgeDirection to) {
+        protected int directionOffsetToCoordBase(ForgeDirection from, ForgeDirection to) {
             for (int i = 0; i < 4; i++) {
                 if (from == to) return i % 4;
                 from = from.getRotation(ForgeDirection.DOWN);

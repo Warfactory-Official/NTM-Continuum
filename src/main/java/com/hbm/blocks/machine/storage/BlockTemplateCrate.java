@@ -34,8 +34,8 @@ public class BlockTemplateCrate extends CarriedBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final Supplier<? extends BlockEntityType<TileEntityCrateTemplate>> blockEntityType;
-    private final Supplier<MenuType<ContainerCrateTemplate>> menuType;
+    protected final Supplier<? extends BlockEntityType<TileEntityCrateTemplate>> blockEntityType;
+    protected final Supplier<MenuType<ContainerCrateTemplate>> menuType;
 
     public BlockTemplateCrate(Properties properties) {
         this(properties, TemplateCrateLayout::blockEntityType, TemplateCrateLayout::menuType);

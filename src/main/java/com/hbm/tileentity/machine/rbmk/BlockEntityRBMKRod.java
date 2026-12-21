@@ -73,7 +73,7 @@ public class BlockEntityRBMKRod extends BlockEntityRBMKBase implements IRBMKFlux
             spreadFlux(output, outputRatio); hasRod = true;
         } else { lastFluxRatio = lastFluxQuantity = lastFluxOut = fluxQuantity = fluxFastRatio = 0D; hasRod = false; super.tickServer(); }
     }
-    private double fluxFor(ItemRBMKRod.NType type) { double fast = fluxQuantity * fluxFastRatio, slow = fluxQuantity * (1D - fluxFastRatio); return switch (type) { case SLOW -> slow + fast * .5D; case FAST -> fast + slow * .3D; case ANY -> fluxQuantity; }; }
+    protected double fluxFor(ItemRBMKRod.NType type) { double fast = fluxQuantity * fluxFastRatio, slow = fluxQuantity * (1D - fluxFastRatio); return switch (type) { case SLOW -> slow + fast * .5D; case FAST -> fast + slow * .3D; case ANY -> fluxQuantity; }; }
     public void spreadFlux(double flux, double ratio) {
         if (flux == 0D) { NeutronNodeWorld.removeNode(level, worldPosition); return; }
         StreamWorld world = NeutronNodeWorld.getOrAddWorld(level); RBMKNeutronNode node = (RBMKNeutronNode) world.getNode(worldPosition);

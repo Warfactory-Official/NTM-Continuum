@@ -304,7 +304,7 @@ public class EntityGlyphidScout extends EntityGlyphid {
         return false;
     }
 
-    private static boolean isBasalt(Block block) {
+    protected static boolean isBasalt(Block block) {
         return BuiltInRegistries.BLOCK.getOptional(Library.id("basalt")).map(basalt -> basalt == block)
                                       .orElse(false);
     }

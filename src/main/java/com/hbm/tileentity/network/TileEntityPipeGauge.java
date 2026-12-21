@@ -23,7 +23,7 @@ import com.hbm.blocks.network.FluidDuctGauge;
 public class TileEntityPipeGauge extends TileEntityFluidDuctVariant implements IRORValueProvider {
 
     public long deltaTick = 0;
-    private long deltaSecond = 0;
+    protected long deltaSecond = 0;
     public long deltaLastSecond = 0;
 
     public TileEntityPipeGauge(BlockPos pos, BlockState state) {

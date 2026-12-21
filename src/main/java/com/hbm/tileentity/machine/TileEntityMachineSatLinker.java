@@ -32,7 +32,7 @@ public class TileEntityMachineSatLinker extends TileEntityMachineBase
 
     public static final int SAT_ID_RANGE = 10_000_000;
 
-    private static final int[] ACCESS = new int[] {1};
+    protected static final int[] ACCESS = new int[] {1};
 
     public TileEntityMachineSatLinker(BlockPos pos, BlockState state) {
         super(ModSatelliteBlockEntities.MACHINE_SATLINKER.get(), pos, state, 3);

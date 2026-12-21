@@ -57,9 +57,9 @@ public class ItemCustomMissilePart extends CompatItem {
     public @Nullable Identifier mesh;
     public @Nullable Identifier skin;
 
-    private String title;
-    private String author;
-    private String witty;
+    protected String title;
+    protected String author;
+    protected String witty;
 
     public @Nullable String title() {
         return title;
@@ -349,8 +349,8 @@ public class ItemCustomMissilePart extends CompatItem {
         return this;
     }
 
-    private static Set<Identifier> vertexNormalMeshes = Set.of();
-    private static boolean normalPolicyInstalled;
+    protected static Set<Identifier> vertexNormalMeshes = Set.of();
+    protected static boolean normalPolicyInstalled;
 
     public static void configureVertexNormals(Set<Identifier> meshes) {
         vertexNormalMeshes = Set.copyOf(meshes);

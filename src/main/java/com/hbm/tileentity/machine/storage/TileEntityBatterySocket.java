@@ -66,7 +66,7 @@ public class TileEntityBatterySocket extends TileEntityBatteryBase implements Me
     /** Carried battery stack, synced to clients so the renderer can draw the inserted battery. */
     public ItemStack syncStack = ItemStack.EMPTY;
 
-    private final long[] log = new long[20];
+    protected final long[] log = new long[20];
 
     // 1.7 radiovoltaic discharge state
     public int damageTimer;
@@ -203,7 +203,7 @@ public class TileEntityBatterySocket extends TileEntityBatteryBase implements Me
 
     // The inserted battery item IS the storage
 
-    private ItemStack battery() {
+    protected ItemStack battery() {
         return inventory.getStackInSlot(0);
     }
 
@@ -280,7 +280,7 @@ public class TileEntityBatterySocket extends TileEntityBatteryBase implements Me
 
     // Multiblock port geometry (ported unchanged from the 1.12.2 socket)
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 

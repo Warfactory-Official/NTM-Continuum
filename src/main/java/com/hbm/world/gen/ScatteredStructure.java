@@ -52,7 +52,7 @@ public class ScatteredStructure extends Structure {
             Codec.STRING.fieldOf("feature").forGetter(s -> s.feature)
     ).apply(i, ScatteredStructure::new));
 
-    private static final Reg REG = Reg.of(LegacyDungeonStructure.STRUCTURE_TYPES, LegacyDungeonStructure.STRUCTURE_PIECES);
+    protected static final Reg REG = Reg.of(LegacyDungeonStructure.STRUCTURE_TYPES, LegacyDungeonStructure.STRUCTURE_PIECES);
 
     public static final RegistryObject<StructureType<ScatteredStructure>> TYPE =
             REG.register(Registries.STRUCTURE_TYPE, "scattered", () -> Structures.type(CODEC));
@@ -61,7 +61,7 @@ public class ScatteredStructure extends Structure {
 
     public static void init() {}
 
-    private final String feature;
+    protected final String feature;
 
     public ScatteredStructure(StructureSettings settings, String feature) {
         super(settings);
@@ -116,7 +116,7 @@ public class ScatteredStructure extends Structure {
         return terrain.block(x, y - 1, z) == Blocks.stone;
     }
 
-    private static ConfiguredFeature<?, ?> configured(RegistryAccess registries, String feature) {
+    protected static ConfiguredFeature<?, ?> configured(RegistryAccess registries, String feature) {
         ResourceKey<ConfiguredFeature<?, ?>> key = ResourceKey.create(Registries.CONFIGURED_FEATURE, Ids.of(Constants.MOD_ID, feature));
         return RegistryLookups.holder(registries, Registries.CONFIGURED_FEATURE, key).value();
     }
@@ -127,9 +127,9 @@ public class ScatteredStructure extends Structure {
     /** One site: the feature, its column and its random. */
     public static class Piece extends StructurePiece {
 
-        private final String feature;
-        private final int x, z;
-        private final long seed;
+        protected final String feature;
+        protected final int x, z;
+        protected final long seed;
 
         Piece(String feature, int x, int z, long seed, BoundingBox box) {
             super(PIECE.get(), 0, box);

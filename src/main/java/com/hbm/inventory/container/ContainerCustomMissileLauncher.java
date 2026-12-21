@@ -21,8 +21,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class ContainerCustomMissileLauncher extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
-    private final Container machine;
-    private final @Nullable TileEntityCustomMissileLauncher launcher;
+    protected final Container machine;
+    protected final @Nullable TileEntityCustomMissileLauncher launcher;
 
     protected ContainerCustomMissileLauncher(MenuType<?> type, int containerId, Inventory playerInventory,
                                              @Nullable TileEntityCustomMissileLauncher launcher) {

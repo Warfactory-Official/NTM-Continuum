@@ -76,7 +76,7 @@ public abstract class GuiInfoContainerProcessor<T extends AbstractContainerMenu>
         else if (recipe != null && power >= recipe.power) led(graphics, lX + 5, lY, sX - 3, sY);
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int y, int u, int v) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int y, int u, int v) {
         GuiDraw.blit(graphics, getTexture(), leftPos + x, topPos + y, (float) u, (float) v, 3, 6, 256, 256);
     }
 

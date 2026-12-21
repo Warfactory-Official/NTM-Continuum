@@ -25,9 +25,9 @@ public interface IParse {
         public final Map<String, String> variables = new HashMap<>();
         public final HashMap<String, Integer> jmp = new HashMap<>();
 
-        private String buffer = "";
-        private final String[] stack = new String[ServerConfig.MAX_STACK_SIZE.get()];
-        private int stackSize = 0;
+        protected String buffer = "";
+        protected final String[] stack = new String[ServerConfig.MAX_STACK_SIZE.get()];
+        protected int stackSize = 0;
         public String splitString = ";";
         public int clockSpeed = 1;
         public int current = 0;

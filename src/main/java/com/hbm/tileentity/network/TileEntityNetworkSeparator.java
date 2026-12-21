@@ -41,7 +41,7 @@ public class TileEntityNetworkSeparator extends TileEntityLoadedBase implements 
     /** Sum of the whole previous log. */
     public long deltaSecond = 0;
 
-    private long power;
+    protected long power;
     public ConnectionPriority priority = ConnectionPriority.NORMAL;
     public boolean redstone = false;
     public long configuredLimit = 1_000;
@@ -74,7 +74,7 @@ public class TileEntityNetworkSeparator extends TileEntityLoadedBase implements 
         return cachedInPort;
     }
 
-    private PortDef portAt(ForgeDirection dir) {
+    protected PortDef portAt(ForgeDirection dir) {
         return PortDef.make(worldPosition.getX() + dir.offsetX, worldPosition.getY(), worldPosition.getZ() + dir.offsetZ, dir);
     }
 
@@ -151,7 +151,7 @@ public class TileEntityNetworkSeparator extends TileEntityLoadedBase implements 
     }
 
     /** 1.7 {@code EnumUtil.grabEnumSafely}: an index out of range wraps. */
-    private static ConnectionPriority priorityOf(int index) {
+    protected static ConnectionPriority priorityOf(int index) {
         return ConnectionPriority.VALUES[Math.floorMod(index, ConnectionPriority.VALUES.length)];
     }
 

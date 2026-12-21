@@ -26,16 +26,16 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIScreenSatCoord extends CompatScreen {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/satellites/gui_sat_coord.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/satellites/gui_sat_coord.png");
     protected int xSize = 176;
     protected int ySize = 126;
     protected int guiLeft;
     protected int guiTop;
-    private final Player player;
+    protected final Player player;
 
-    private EditBox xField;
-    private EditBox yField;
-    private EditBox zField;
+    protected EditBox xField;
+    protected EditBox yField;
+    protected EditBox zField;
 
     public GUIScreenSatCoord(Player player) {
         super(Component.empty());
@@ -58,11 +58,11 @@ public class GUIScreenSatCoord extends CompatScreen {
         return ySize;
     }
     /** 1.7 kept the stack it was opened with; the held stack is re-read here since component updates replace it. */
-    private ItemStack device() {
+    protected ItemStack device() {
         return player.getMainHandItem();
     }
 
-    private boolean connected() {
+    protected boolean connected() {
         ItemStack device = device();
         return device.getItem() instanceof ItemSatInterface && ItemSatInterface.isConnected(device);
     }
@@ -78,7 +78,7 @@ public class GUIScreenSatCoord extends CompatScreen {
         this.zField = field(guiLeft + 66, guiTop + 92);
     }
 
-    private EditBox field(int x, int y) {
+    protected EditBox field(int x, int y) {
         EditBox box = new EditBox(font, x, y, 48, 12, Component.empty());
         box.setTextColor(0xFFFFFFFF);
         box.setTextColorUneditable(0xFFFFFFFF);
@@ -126,7 +126,7 @@ public class GUIScreenSatCoord extends CompatScreen {
     }
 
     /** Coordinates must be finite; Java's floating-point parser also accepts NaN and infinities. */
-    private static boolean isNumber(String text) {
+    protected static boolean isNumber(String text) {
         try {
             return Double.isFinite(Double.parseDouble(text));
         } catch (NumberFormatException e) {

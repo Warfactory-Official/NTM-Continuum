@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class EntityBlockSpider extends CompatMonster {
 
-    private static final EntityDataAccessor<Integer> DISGUISE = SynchedEntityData.defineId(EntityBlockSpider.class,
+    protected static final EntityDataAccessor<Integer> DISGUISE = SynchedEntityData.defineId(EntityBlockSpider.class,
             EntityDataSerializers.INT);
 
     public EntityBlockSpider(EntityType<? extends EntityBlockSpider> type, Level level) {

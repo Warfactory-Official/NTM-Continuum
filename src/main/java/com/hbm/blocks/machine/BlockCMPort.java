@@ -47,7 +47,7 @@ public class BlockCMPort extends BlockCM implements EntityBlock, WorldlyContaine
     }
 
     /** The controller seen through a port: the same slots and rules it answers at its own faces. */
-    private static final class PortContainer implements WorldlyContainer {
+    protected static final class PortContainer implements WorldlyContainer {
         private final TileEntityCustomMachine core;
 
         private PortContainer(TileEntityCustomMachine core) {

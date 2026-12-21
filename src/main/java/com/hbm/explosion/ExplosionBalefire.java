@@ -39,12 +39,12 @@ public class ExplosionBalefire {
     public int radius2;
     public Level level;
     public @Nullable UUID detonator;
-    private Protection.Gate gate;
-    private int n = 1;
-    private int nlimit;
-    private int shell;
-    private int leg;
-    private int element;
+    protected Protection.Gate gate;
+    protected int n = 1;
+    protected int nlimit;
+    protected int shell;
+    protected int leg;
+    protected int element;
 
     /**
      * An addon's change to the crater, chosen per blast (ADDON-API-INVENTORY H-65; NTM: Space's antimatter balefire).
@@ -68,7 +68,7 @@ public class ExplosionBalefire {
         default void floor(ExplosionBalefire explosion, int x, int depth, int z, int dist, int layer) {}
     }
 
-    private static final Map<Identifier, Variant> VARIANTS =
+    protected static final Map<Identifier, Variant> VARIANTS =
             new ConcurrentHashMap<>();
 
     /** Registers a crater variant under {@code id} (a second registration of one id is an error). */
@@ -147,12 +147,12 @@ public class ExplosionBalefire {
         return this.n > this.nlimit;
     }
 
-    private void put(BlockPos pos, BlockState state, int flags) {
+    protected void put(BlockPos pos, BlockState state, int flags) {
         if (gate == null) gate = Protection.gate(level, Protection.Source.ofPlayer(detonator), Protection.Cause.EXPLOSION);
         if (gate.mayAlter(pos)) level.setBlock(pos, state, flags);
     }
 
-    private void breakColumn(int x, int z) {
+    protected void breakColumn(int x, int z) {
         int dist = (int) (radius - Math.sqrt(x * x + z * z));
 
         if (dist <= 0) return;
@@ -219,7 +219,7 @@ public class ExplosionBalefire {
      * 1.7 carried the cluster's metadata across the swap; both clusters are pillars, so the axis is what
      * that metadata now spells.
      */
-    private static BlockState copyPillarAxis(BlockState from, Block to) {
+    protected static BlockState copyPillarAxis(BlockState from, Block to) {
         BlockState result = to.defaultBlockState();
         if (from.hasProperty(BlockStateProperties.AXIS)
                 && result.hasProperty(BlockStateProperties.AXIS)) {
@@ -229,11 +229,11 @@ public class ExplosionBalefire {
         return result;
     }
 
-    private static boolean isSchrabidiumCluster(BlockState state) {
+    protected static boolean isSchrabidiumCluster(BlockState state) {
         return state.is(ModDecoContent.block_schrabidium_cluster.get());
     }
 
-    private static BlockState euphemiumClusterOf(BlockState state) {
+    protected static BlockState euphemiumClusterOf(BlockState state) {
         return copyPillarAxis(state, ModDecoContent.block_euphemium_cluster.get());
     }
 }

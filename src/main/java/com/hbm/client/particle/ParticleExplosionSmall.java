@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
  */
 public class ParticleExplosionSmall extends ParticleFXRotating {
 
-    private final float baseScale;
+    protected final float baseScale;
 
     public ParticleExplosionSmall(ClientLevel level, double x, double y, double z, float scale, float speedMult) {
         super(level, x, y, z);

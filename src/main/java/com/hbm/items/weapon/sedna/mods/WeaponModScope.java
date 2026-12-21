@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 /** Scope stat hook; the client renderer supplies the actual overlay texture when one is available. */
 public class WeaponModScope extends WeaponModBase {
-    private final Identifier overrideTexture;
+    protected final Identifier overrideTexture;
     public WeaponModScope(int id) { this(id, null); }
     public WeaponModScope(int id, Identifier texture) { super(id, "SCOPE"); overrideTexture = texture; }
     @Override public <T> T eval(T base, ItemStack gun, String key, Object parent) {

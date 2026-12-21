@@ -90,7 +90,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityLoadedBase
         networkPackNT();
     }
 
-    private static @Nullable String errorMessage(EnumStatementReturn ret) {
+    protected static @Nullable String errorMessage(EnumStatementReturn ret) {
         return switch (ret) {
             case UNRECOGNIZED_COMMAND -> "Unrecognized command";
             case PARAMETER_MISSING -> "Parameter missing";
@@ -105,7 +105,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityLoadedBase
         };
     }
 
-    private void ensureContext() {
+    protected void ensureContext() {
         if (ctx == null) ctx = new ParseContext(level);
         if (ctx.world != level) ctx.world = level;
     }
@@ -209,7 +209,7 @@ public class TileEntityRadioAUTOCAL extends TileEntityLoadedBase
         dataChanged();
     }
 
-    private void loadScript(String payload) {
+    protected void loadScript(String payload) {
         ctx.jmp.clear();
         script = payload.split("\n");
         for (int i = 0; i < script.length; i++) {

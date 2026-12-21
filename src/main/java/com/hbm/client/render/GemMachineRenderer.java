@@ -18,9 +18,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class GemMachineRenderer<T extends BlockEntity> extends GemBER<T, MachineRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final float baseYaw;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final float baseYaw;
 
     public GemMachineRenderer(float baseYaw, String obj, String texture) {
         this.model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/" + obj));

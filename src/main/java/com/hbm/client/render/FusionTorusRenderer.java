@@ -43,15 +43,15 @@ import net.minecraft.world.phys.Vec3;
 public class FusionTorusRenderer extends GemBER<TileEntityFusionTorus, FusionTorusRenderState> {
 
     /** OBJ part names, indexed by arm. Upstream's numbering is not in direction order. */
-    private static final String[] BOLTS = {"Bolts2", "Bolts4", "Bolts3", "Bolts1"};
+    protected static final String[] BOLTS = {"Bolts2", "Bolts4", "Bolts3", "Bolts1"};
     /** The glow and sparkle layers are fine detail; upstream skips them past this range. */
-    private static final double DETAIL_RANGE_SQ = 100 * 100;
+    protected static final double DETAIL_RANGE_SQ = 100 * 100;
 
-    private final WavefrontObj model;
-    private final Surface shell;
-    private final RenderType plasmaLayer;
-    private final RenderType glowLayer;
-    private final RenderType sparkleLayer;
+    protected final WavefrontObj model;
+    protected final Surface shell;
+    protected final RenderType plasmaLayer;
+    protected final RenderType glowLayer;
+    protected final RenderType sparkleLayer;
 
     public FusionTorusRenderer() {
         this.model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/fusion/torus.obj"));
@@ -111,7 +111,7 @@ public class FusionTorusRenderer extends GemBER<TileEntityFusionTorus, FusionTor
     }
 
     /** Upstream's {@code BobMathUtil.sps}: a sine of a cosine, giving an eased back-and-forth drift. */
-    private static double sps(double x) {
+    protected static double sps(double x) {
         return Math.sin(Math.PI / 2D * Math.cos(x));
     }
 
@@ -142,7 +142,7 @@ public class FusionTorusRenderer extends GemBER<TileEntityFusionTorus, FusionTor
         poseStack.popPose();
     }
 
-    private void drawLayer(FusionTorusRenderState state, PoseStack poseStack, SubmitSink sink,
+    protected void drawLayer(FusionTorusRenderState state, PoseStack poseStack, SubmitSink sink,
                            RenderType layer, float u, float v, float r, float g, float b, float a) {
         int color = channel(a) << 24 | channel(r) << 16 | channel(g) << 8 | channel(b);
         // Full-bright: plasma lights itself. The render type disables culling, so single-sided geometry
@@ -152,7 +152,7 @@ public class FusionTorusRenderer extends GemBER<TileEntityFusionTorus, FusionTor
     }
 
     /** The doubled layers overshoot 1.0; clamp on the way into the byte. */
-    private static int channel(float value) {
+    protected static int channel(float value) {
         return Math.max(0, Math.min(255, Math.round(value * 255F)));
     }
 }

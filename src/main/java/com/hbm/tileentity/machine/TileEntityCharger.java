@@ -42,9 +42,9 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
     /** 1.7 {@code delay}: ticks for the clamps to slide out. */
     public static final int DELAY = 20;
 
-    private List<Player> players = new ArrayList<>();
-    private long charge = 0;
-    private int lastOp = 0;
+    protected List<Player> players = new ArrayList<>();
+    protected long charge = 0;
+    protected int lastOp = 0;
     boolean particles = false;
 
     public int usingTicks;
@@ -55,7 +55,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
     }
 
     /** 1.7 {@code ForgeDirection.getOrientation(meta).getOpposite()}: from the charger towards its mount. */
-    private ForgeDirection back() {
+    protected ForgeDirection back() {
         BlockState state = getBlockState();
         Direction facing = state.hasProperty(Charger.FACING) ? state.getValue(Charger.FACING) : Direction.NORTH;
         return ForgeDirection.getOrientation(facing.getOpposite());
@@ -126,7 +126,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
      * The clamp animation, run on both sides as 1.7's {@code updateEntity} was. 1.7 played the piston sounds
      * through {@code worldObj.playSoundEffect}, which only reaches players from the server; so here.
      */
-    private void animate(Level level, BlockPos pos) {
+    protected void animate(Level level, BlockPos pos) {
         lastUsingTicks = usingTicks;
 
         if ((charge > 0 || particles) && usingTicks < DELAY) {
@@ -146,7 +146,7 @@ public class TileEntityCharger extends TileEntityLoadedBase implements IEnergyRe
     }
 
     /** 1.7 {@code getEquipmentInSlot(0..4)}: the held item, then boots, leggings, chestplate, helmet. */
-    private static final EquipmentSlot[] SLOTS = {
+    protected static final EquipmentSlot[] SLOTS = {
             EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     @Override

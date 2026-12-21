@@ -28,18 +28,18 @@ public class ItemLootCrate extends CompatItem {
 
     public enum Pool { SIZE_10, SIZE_15, MISC }
 
-    private static List<ItemCustomMissilePart> list10;
-    private static List<ItemCustomMissilePart> list15;
-    private static List<ItemCustomMissilePart> listMisc;
+    protected static List<ItemCustomMissilePart> list10;
+    protected static List<ItemCustomMissilePart> list15;
+    protected static List<ItemCustomMissilePart> listMisc;
 
-    private final Pool pool;
+    protected final Pool pool;
 
     public ItemLootCrate(Properties properties, Pool pool) {
         super(properties);
         this.pool = pool;
     }
 
-    private static void fill() {
+    protected static void fill() {
         if (list10 != null) return;
         List<ItemCustomMissilePart> l10 = new ArrayList<>();
         List<ItemCustomMissilePart> l15 = new ArrayList<>();
@@ -80,7 +80,7 @@ public class ItemLootCrate extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static ItemCustomMissilePart choose(List<ItemCustomMissilePart> parts, RandomSource rand) {
+    protected static ItemCustomMissilePart choose(List<ItemCustomMissilePart> parts, RandomSource rand) {
         while (true) {
             ItemCustomMissilePart item = parts.get(rand.nextInt(parts.size()));
             boolean pass = switch (item.rarity) {

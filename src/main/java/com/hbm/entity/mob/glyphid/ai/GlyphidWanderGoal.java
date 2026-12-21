@@ -16,9 +16,9 @@ import org.jspecify.annotations.Nullable;
 public class GlyphidWanderGoal extends RandomStrollGoal {
 
     /** About 1 in 72 per tick; the goal selector halves it back through {@code reducedTickDelay}. */
-    private static final int LEGACY_WANDER_INTERVAL = 72;
+    protected static final int LEGACY_WANDER_INTERVAL = 72;
 
-    private final EntityGlyphid glyphid;
+    protected final EntityGlyphid glyphid;
 
     public GlyphidWanderGoal(EntityGlyphid glyphid, double speedModifier) {
         super(glyphid, speedModifier, LEGACY_WANDER_INTERVAL);

@@ -24,7 +24,7 @@ import com.hbm.util.ConveyorInventories;
 public class TileEntityCraneInserter extends TileEntityCraneBase implements IControlReceiver {
 
     public static final int SLOT_COUNT = 21;
-    private static final int[] ACCESS = ConveyorInventories.range(SLOT_COUNT);
+    protected static final int[] ACCESS = ConveyorInventories.range(SLOT_COUNT);
 
     public boolean destroyer = true;
 
@@ -43,7 +43,7 @@ public class TileEntityCraneInserter extends TileEntityCraneBase implements ICon
         networkPackNT();
     }
 
-    private void push() {
+    protected void push() {
         Direction output = getOutputSide();
         Container target = ConveyorInventories.containerAt(level, worldPosition.relative(output));
         if (target == null) return;

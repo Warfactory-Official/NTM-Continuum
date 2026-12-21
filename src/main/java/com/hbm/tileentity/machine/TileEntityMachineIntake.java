@@ -59,7 +59,7 @@ public class TileEntityMachineIntake extends TileEntityLoadedBase
      * as water to steam"), at least 1 mB, asked of {@link com.hbm.api.environment.Environment#compressAir} (which
      * captures it from the planet or the sealed room). A full tank asks nothing. Plain HBM always has air.
      */
-    private boolean canCompress(Level level, BlockPos pos) {
+    protected boolean canCompress(Level level, BlockPos pos) {
         int consumption = compair.getMaxFill() - compair.getFill();
         if (consumption <= 0) return true;
         consumption = Math.max(1, consumption / 100);

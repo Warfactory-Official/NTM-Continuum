@@ -66,7 +66,7 @@ public class BlockConveyorChute extends BlockConveyorBase implements IToolable {
         return below instanceof IConveyorBelt || below instanceof IEnterableBlock;
     }
 
-    private static boolean beltAt(BlockGetter level, BlockPos pos) {
+    protected static boolean beltAt(BlockGetter level, BlockPos pos) {
         return level.getBlockState(pos).getBlock() instanceof IConveyorBelt;
     }
 
@@ -91,7 +91,7 @@ public class BlockConveyorChute extends BlockConveyorBase implements IToolable {
         return withNeighbours(state, level, pos);
     }
 
-    private static boolean falling(Level level, BlockPos pos, Vec3 itemPos) {
+    protected static boolean falling(Level level, BlockPos pos, Vec3 itemPos) {
         return feedsOn(level, pos) || itemPos.y > pos.getY() + 0.25;
     }
 

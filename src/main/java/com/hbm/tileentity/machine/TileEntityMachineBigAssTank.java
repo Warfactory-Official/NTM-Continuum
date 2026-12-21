@@ -47,10 +47,10 @@ public class TileEntityMachineBigAssTank extends TileEntityMachineGiantTank {
     }
 
     /** Unavoidable heavy-machine gravity check, matching TileEntityLoadedBase's 95% support threshold. */
-    private int tiltBlocksChecked;
-    private int tiltBlocksValid;
+    protected int tiltBlocksChecked;
+    protected int tiltBlocksValid;
 
-    private void checkTilt(Level level) {
+    protected void checkTilt(Level level) {
         if (!TickPhase.every(level, worldPosition, 20L)) return;
         // hbm-space TileEntityLoadedBase.checkTilt: nothing tilts in orbit (com.hbm.api.environment.Environment)
         if (Environment.inOrbit(level)) {

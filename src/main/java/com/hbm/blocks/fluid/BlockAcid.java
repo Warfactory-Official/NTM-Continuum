@@ -45,7 +45,7 @@ public class BlockAcid extends FluidBlock {
         if (!level.isClientSide()) react(level, pos);
     }
 
-    private void react(Level level, BlockPos pos) {
+    protected void react(Level level, BlockPos pos) {
         for (Direction dir : Direction.values()) {
             BlockPos at = pos.relative(dir);
             BlockState there = level.getBlockState(at);

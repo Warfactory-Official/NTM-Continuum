@@ -65,7 +65,7 @@ public abstract class ArmorPAMeleeBase implements IPAMelee {
         }
     }
 
-    private void hitEntity(Player player, Entity hit, boolean light) {
+    protected void hitEntity(Player player, Entity hit, boolean light) {
         float damage = light ? lightDamage() : heavyDamage();
         float threshold = light ? 5F : 15F;
         float piercing = light ? 0.1F : 0.25F;

@@ -63,7 +63,7 @@ import net.minecraft.world.phys.AABB;
  */
 public class EntityMist extends CompatEntity implements Owners.Carrier {
 
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     @Override
     public @Nullable UUID protectionOwner() {
@@ -75,11 +75,11 @@ public class EntityMist extends CompatEntity implements Owners.Carrier {
         this.owner = owner;
     }
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityMist.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> WIDTH =
+    protected static final EntityDataAccessor<Float> WIDTH =
             SynchedEntityData.defineId(EntityMist.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> HEIGHT =
+    protected static final EntityDataAccessor<Float> HEIGHT =
             SynchedEntityData.defineId(EntityMist.class, EntityDataSerializers.FLOAT);
 
     public int maxAge = 150;
@@ -162,7 +162,7 @@ public class EntityMist extends CompatEntity implements Owners.Carrier {
         }
     }
 
-    private void spread(ServerLevel server, float width, float height) {
+    protected void spread(ServerLevel server, float width, float height) {
         FluidType type = getFluid();
         if (type == null) return;
 
@@ -199,12 +199,12 @@ public class EntityMist extends CompatEntity implements Owners.Carrier {
         return !e.isSpectator();
     }
 
-    private AABB box(float width, float height) {
+    protected AABB box(float width, float height) {
         return new AABB(getX() - width / 2D, getY(), getZ() - width / 2D,
                 getX() + width / 2D, getY() + height, getZ() + width / 2D);
     }
 
-    private void affect(ServerLevel server, Entity e, FluidType type, double intensity) {
+    protected void affect(ServerLevel server, Entity e, FluidType type, double intensity) {
         if (!Protection.mayHarm(server, e, Owners.sourceOf(this), Protection.Hazard.GAS)) return;
         LivingEntity living = e instanceof LivingEntity ? (LivingEntity) e : null;
         int temperature = type.getTemperature();
@@ -286,7 +286,7 @@ public class EntityMist extends CompatEntity implements Owners.Carrier {
     }
 
     /** The cloud itself, drawn as drifting tower smoke tinted with the fluid's own colour. */
-    private void drift(float width, float height) {
+    protected void drift(float width, float height) {
         FluidType type = getFluid();
         if (type == null) return;
 

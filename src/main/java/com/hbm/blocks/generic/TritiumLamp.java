@@ -20,10 +20,10 @@ import com.hbm.blocks.machine.SpotlightBeam;
  */
 public class TritiumLamp extends CompatBlock implements ISpotlight {
 
-    private final boolean isOn;
-    private final int meta;
-    private final Supplier<Block> off;
-    private final Supplier<Block> on;
+    protected final boolean isOn;
+    protected final int meta;
+    protected final Supplier<Block> off;
+    protected final Supplier<Block> on;
 
     public TritiumLamp(Properties properties, boolean isOn, int meta, Supplier<Block> off, Supplier<Block> on) {
         super(properties);
@@ -33,7 +33,7 @@ public class TritiumLamp extends CompatBlock implements ISpotlight {
         this.on = on;
     }
 
-    private void checkPower(Level level, BlockPos pos) {
+    protected void checkPower(Level level, BlockPos pos) {
         if (isOn && !level.hasNeighborSignal(pos)) {
             level.scheduleTick(pos, this, 4);
         } else if (!isOn && level.hasNeighborSignal(pos)) {
@@ -69,7 +69,7 @@ public class TritiumLamp extends CompatBlock implements ISpotlight {
         for (Direction dir : Direction.values()) SpotlightBeams.unpropagateBeam(level, pos, dir);
     }
 
-    private void updateBeam(Level level, BlockPos pos) {
+    protected void updateBeam(Level level, BlockPos pos) {
         if (!isOn) return;
         for (Direction dir : Direction.values()) SpotlightBeams.propagateBeam(level, pos, dir, getBeamLength(), meta);
     }

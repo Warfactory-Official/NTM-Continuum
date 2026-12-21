@@ -98,7 +98,7 @@ public class ItemCustomMissile extends CompatItem {
                 cast(parts.thruster()));
     }
 
-    private static @Nullable ItemCustomMissilePart cast(@Nullable Item item) {
+    protected static @Nullable ItemCustomMissilePart cast(@Nullable Item item) {
         return item instanceof ItemCustomMissilePart part ? part : null;
     }
 

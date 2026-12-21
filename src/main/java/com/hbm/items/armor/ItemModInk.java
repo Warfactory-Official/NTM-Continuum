@@ -21,7 +21,7 @@ public class ItemModInk extends ItemArmorMod {
      * 1.7 {@code red_flower} metas 0..8: poppy, blue orchid, allium, azure bluet, the four tulips and
      * oxeye daisy. {@code nextInt(9)} picks one of them uniformly.
      */
-    private static final Item[] RED_FLOWERS = {Items.POPPY, Items.BLUE_ORCHID, Items.ALLIUM, Items.AZURE_BLUET,
+    protected static final Item[] RED_FLOWERS = {Items.POPPY, Items.BLUE_ORCHID, Items.ALLIUM, Items.AZURE_BLUET,
             Items.RED_TULIP, Items.ORANGE_TULIP, Items.WHITE_TULIP, Items.PINK_TULIP, Items.OXEYE_DAISY};
 
     public ItemModInk(Item.Properties properties) {

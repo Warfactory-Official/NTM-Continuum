@@ -63,12 +63,12 @@ public class TileEntityPileFuel extends TileEntityPileBase implements IPileNeutr
         }
     }
 
-    private void dissipateHeat() {
+    protected void dissipateHeat() {
         // remove 5% of the stored heat per tick; 6.5% for windscale
         this.heat -= getBlockState().getValue(BlockGraphiteDrilledBase.ALUMINUM) ? heat * 0.065 : heat * 0.05;
     }
 
-    private int react() {
+    protected int react() {
         // max heat reduces reaction by 50% due to thermal expansion
         int reaction = (int) (this.neutrons * (1D - ((double) this.heat / (double) maxHeat) * 0.5D));
 
@@ -87,13 +87,13 @@ public class TileEntityPileFuel extends TileEntityPileBase implements IPileNeutr
         return lastProgress;
     }
 
-    private void checkRedstone(int lastProgress) {
+    protected void checkRedstone(int lastProgress) {
         int lastLevel = Mth.clamp((lastProgress * 16) / maxProgress, 0, 15);
         int newLevel = Mth.clamp((progress * 16) / maxProgress, 0, 15);
         if (lastLevel != newLevel && level != null) level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
     }
 
-    private void transmute() {
+    protected void transmute() {
         BlockState state = getBlockState();
         if (state.getValue(BlockGraphiteDrilledBase.OUT)) {
             // Might be subject to change, but 1000 seems like a good number.

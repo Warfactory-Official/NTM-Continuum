@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class BlockMutatorLava implements IBlockMutator {
 
-    private final Block lava;
+    protected final Block lava;
 
     public BlockMutatorLava(Block lava) {
         this.lava = lava;

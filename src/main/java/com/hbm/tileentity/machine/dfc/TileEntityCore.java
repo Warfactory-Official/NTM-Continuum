@@ -60,7 +60,7 @@ public class TileEntityCore extends TileEntityMachineBase implements MenuProvide
     public boolean meltdownTick;
     protected int consumption;
     protected int prevConsumption;
-    private boolean lastTickValid;
+    protected boolean lastTickValid;
 
     public TileEntityCore(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DFC_CORE.get(), pos, state, 3);
@@ -144,13 +144,13 @@ public class TileEntityCore extends TileEntityMachineBase implements MenuProvide
      * and gives the same answer: a core inside someone else's crater melts down rather than nesting a
      * second blast inside the first.
      */
-    private boolean blastSuppressed(Level level) {
+    protected boolean blastSuppressed(Level level) {
         AABB nearby = box(getBlockPos(), 300);
         return !level.getEntitiesOfClass(EntityNukeExplosionMK5.class, nearby).isEmpty();
     }
 
     /** The whole reaction volume goes up, scaled by how much fuel was in it and how hot it had run. */
-    private void detonate(Level level) {
+    protected void detonate(Level level) {
         BlockPos pos = getBlockPos();
         int size = blastSize();
 
@@ -172,7 +172,7 @@ public class TileEntityCore extends TileEntityMachineBase implements MenuProvide
      * What it is like to stand near a running core: lethal if it can see you within ten blocks, and
      * unsurvivable within three. A meltdown tick widens both and poisons the chunk instead.
      */
-    private void radiation(Level level) {
+    protected void radiation(Level level) {
         double scale = meltdownTick ? 5 : 3;
         double range = meltdownTick ? 50 : 10;
         BlockPos pos = getBlockPos();
@@ -192,7 +192,7 @@ public class TileEntityCore extends TileEntityMachineBase implements MenuProvide
         }
     }
 
-    private static AABB box(BlockPos pos, double range) {
+    protected static AABB box(BlockPos pos, double range) {
         return new AABB(pos.getX() - range + 0.5, pos.getY() - range + 0.5, pos.getZ() - range + 0.5,
                 pos.getX() + range + 0.5, pos.getY() + range + 0.5, pos.getZ() + range + 0.5);
     }
@@ -261,7 +261,7 @@ public class TileEntityCore extends TileEntityMachineBase implements MenuProvide
         return getCore();
     }
 
-    private static int averageHex(int first, int second) {
+    protected static int averageHex(int first, int second) {
         int r = (((first >> 16 & 0xFF) + (second >> 16 & 0xFF)) / 2) << 16;
         int g = (((first >> 8 & 0xFF) + (second >> 8 & 0xFF)) / 2) << 8;
         int b = ((first & 0xFF) + (second & 0xFF)) / 2;

@@ -39,12 +39,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class AssemblyMachineRenderer extends GemBER<TileEntityMachineAssemblyMachine, AssemblyRenderState> {
 
-    private static final float BASE_YAW = 90F;
-    private static final int FRAME_HEIGHT = 3;
+    protected static final float BASE_YAW = 90F;
+    protected static final int FRAME_HEIGHT = 3;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/assembly_machine.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/assembly_machine.png");
 
     /**
@@ -70,7 +70,7 @@ public class AssemblyMachineRenderer extends GemBER<TileEntityMachineAssemblyMac
         arm(ring, "2", -1F, state -> state.arm2);
     }
 
-    private void arm(Gem.Part<AssemblyRenderState> ring, String suffix, float side,
+    protected void arm(Gem.Part<AssemblyRenderState> ring, String suffix, float side,
                      Function<AssemblyRenderState, double[]> angles) {
         Gem.Part<AssemblyRenderState> lower = ring.joint()
                 .translate(0F, 1.625F, side * 0.9375F)

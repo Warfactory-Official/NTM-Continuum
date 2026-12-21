@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class ContainerMachineMissileAssembly extends AbstractContainerMenu {
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineMissileAssembly assembly;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineMissileAssembly assembly;
 
     public ContainerMachineMissileAssembly(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,

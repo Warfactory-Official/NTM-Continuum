@@ -92,7 +92,7 @@ public class SatelliteRayScan extends Satellite {
 
     /** Written only in the exclusive window or host-less; elsewhere reports queue in {@link #INBOX}. */
     public static final LinkedHashMap<DimPos, RayEvent> rayEvents = new LinkedHashMap<>();
-    private static final ConcurrentLinkedQueue<Map.Entry<DimPos, RayEvent>> INBOX = new ConcurrentLinkedQueue<>();
+    protected static final ConcurrentLinkedQueue<Map.Entry<DimPos, RayEvent>> INBOX = new ConcurrentLinkedQueue<>();
 
     /** A machine announcing itself. The newest report for a position replaces the last. */
     public static void reportEvent(Level level, int x, int y, int z, String info, int lifetime) {

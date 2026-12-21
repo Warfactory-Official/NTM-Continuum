@@ -18,7 +18,7 @@ import java.util.Optional;
 /** The old 176x221 mass-storage screen, including the stockpile gauge and two controls. */
 public class GUIMassStorage extends CompatContainerScreen<ContainerMassStorage> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_mass_storage.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_mass_storage.png");
 
     public GUIMassStorage(ContainerMassStorage menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 221);

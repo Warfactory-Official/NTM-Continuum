@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntityMachineSatDock extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
-    private static final int[] access = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
+    protected static final int[] access = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 };
 
     public TileEntityMachineSatDock(BlockPos pos, BlockState state) {
         super(ModSatelliteBlockEntities.SAT_DOCK.get(), pos, state, 16);
@@ -43,7 +43,7 @@ public class TileEntityMachineSatDock extends TileEntityMachineBase implements M
         if (level instanceof ServerLevel server) dock.update(server);
     }
 
-    private void update(ServerLevel level) {
+    protected void update(ServerLevel level) {
         BlockPos pos = getBlockPos();
         long time = level.getGameTime() + identity(pos.getX(), pos.getY(), pos.getZ());
         ItemStack chip = inventory.getStackInSlot(15);
@@ -58,7 +58,7 @@ public class TileEntityMachineSatDock extends TileEntityMachineBase implements M
     }
 
     /** 1.7 {@code fauxpointtwelve.BlockPos.getIdentity}, which staggers the pads' request ticks. */
-    private static int identity(int x, int y, int z) {
+    protected static int identity(int x, int y, int z) {
         return (y + z * 27644437) * 27644437 + x;
     }
 

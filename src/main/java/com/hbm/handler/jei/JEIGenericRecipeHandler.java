@@ -39,7 +39,7 @@ public class JEIGenericRecipeHandler extends HbmRecipeCategory<GenericRecipe> {
     protected final Drawable slotFrame;    // gui_nei 5,87 18x18
     protected final Drawable machinePill;  // gui_nei 59,87 18x36 (arrow above, machine below)
     protected final Drawable blueprintPill; // gui_nei 77,87 18x50 (blueprint, arrow, machine)
-    private Extras extras = Extras.NONE;
+    protected Extras extras = Extras.NONE;
 
     /** The lower-right stat lines of 1.7's {@code printNEIExtras}, which 1.7 picks by recipe class. */
     public enum Extras {
@@ -173,7 +173,7 @@ public class JEIGenericRecipeHandler extends HbmRecipeCategory<GenericRecipe> {
         drawExtras(recipe, g);
     }
 
-    private void drawExtras(GenericRecipe recipe, GuiGraphicsExtractor g) {
+    protected void drawExtras(GenericRecipe recipe, GuiGraphicsExtractor g) {
         if (extras == Extras.NONE) return;
         int side = 164;
         String duration = BobMathUtil.getShortNumber(recipe.duration) + " ticks";

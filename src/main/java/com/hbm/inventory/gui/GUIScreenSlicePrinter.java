@@ -33,21 +33,21 @@ import java.util.Set;
  */
 public class GUIScreenSlicePrinter extends CompatScreen {
 
-    private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-    private static final int CELL = 16;
+    protected static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+    protected static final int CELL = 16;
     /** Frames a slice stays on screen before it is captured; the capture reads the last completed frame. */
-    private static final int FRAMES_PER_SLICE = 3;
+    protected static final int FRAMES_PER_SLICE = 3;
 
-    private final int x1, y1, z1;
-    private final int x2, y2, z2;
-    private final int sizeX, sizeY, sizeZ;
-    private final ForgeDirection dir;
-    private final Set<Block> whitelist;
-    private final String dirname;
+    protected final int x1, y1, z1;
+    protected final int x2, y2, z2;
+    protected final int sizeX, sizeY, sizeZ;
+    protected final ForgeDirection dir;
+    protected final Set<Block> whitelist;
+    protected final String dirname;
 
-    private int yIndex;
-    private int framesOnSlice;
-    private boolean finished;
+    protected int yIndex;
+    protected int framesOnSlice;
+    protected boolean finished;
 
     public GUIScreenSlicePrinter(int x1, int y1, int z1, int x2, int y2, int z2, ForgeDirection dir, Set<Block> whitelist) {
         super(Component.literal("PWR Printer"));

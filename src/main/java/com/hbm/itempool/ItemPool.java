@@ -54,7 +54,7 @@ public class ItemPool {
     public static volatile Map<String, ItemPool> POOLS = Map.of();
 
     /** In a holder: the class is loaded at mod construction ({@link #declare}), before stacks can be built. */
-    private static final class Backup {
+    protected static final class Backup {
         static final List<Entry> POOL = List.of(
                 Entry.of(Items.BREAD, 1, 3, 10),
                 Entry.of(Items.STICK, 2, 5, 10)
@@ -62,10 +62,10 @@ public class ItemPool {
     }
 
     /** The merged rows of every pool, by pool name, as the datapacks gave them. */
-    private static volatile Map<String, JsonArray> raw = Map.of();
+    protected static volatile Map<String, JsonArray> raw = Map.of();
     /** The registries the server decodes item components with; null until a server started. */
-    private static HolderLookup.@Nullable Provider decodeWith;
-    private static volatile boolean decoded;
+    protected static HolderLookup.@Nullable Provider decodeWith;
+    protected static volatile boolean decoded;
 
     public final String name;
     public List<Entry> pool = List.of();
@@ -79,7 +79,7 @@ public class ItemPool {
         DataFiles.stackedFolder(FOLDER, ItemPool::apply);
     }
 
-    private static void apply(Map<String, List<JsonElement>> stacks) {
+    protected static void apply(Map<String, List<JsonElement>> stacks) {
         List<String> ids = new ArrayList<>(stacks.keySet());
         // HBM's own rows first (1.7's order), then every other namespace in id order
         ids.sort(Comparator.comparing((String id) -> !id.startsWith(Constants.MOD_ID + ":")).thenComparing(id -> id));
@@ -107,7 +107,7 @@ public class ItemPool {
         decode();
     }
 
-    private static synchronized void decode() {
+    protected static synchronized void decode() {
         if (decoded || decodeWith == null) return;
         RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, decodeWith);
         Map<String, ItemPool> built = new HashMap<>();
@@ -132,7 +132,7 @@ public class ItemPool {
         return raw;
     }
 
-    private static List<Entry> body(JsonElement pool, RegistryOps<JsonElement> ops) {
+    protected static List<Entry> body(JsonElement pool, RegistryOps<JsonElement> ops) {
         List<Entry> body = new ArrayList<>();
         for (JsonElement element : pool.getAsJsonArray()) {
             Entry entry = entry(element.getAsJsonObject(), ops);
@@ -141,7 +141,7 @@ public class ItemPool {
         return List.copyOf(body);
     }
 
-    private static @Nullable Entry entry(JsonObject json, RegistryOps<JsonElement> ops) {
+    protected static @Nullable Entry entry(JsonObject json, RegistryOps<JsonElement> ops) {
         Row row = Row.read(json);
         int min = row.min();
         int max = row.max();
@@ -204,7 +204,7 @@ public class ItemPool {
         return entry == null || entry.isEmpty() ? ItemStack.EMPTY : ItemStacks.copyWithCount(entry.template(), 1);
     }
 
-    private static @Nullable Entry select(List<Entry> pool, RandomSource rand) {
+    protected static @Nullable Entry select(List<Entry> pool, RandomSource rand) {
         int total = 0;
         for (Entry e : pool) total += e.weight();
         if (total <= 0) return null;

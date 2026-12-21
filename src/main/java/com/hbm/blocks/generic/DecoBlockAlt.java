@@ -39,7 +39,7 @@ public class DecoBlockAlt extends CompatBlock implements TickingBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     /** 1.7 setBlockBounds(0, 0, 0, 1, 8 * 0.0625, 1), for both the outline and the collision box. */
-    private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D);
+    protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 8.0D, 16.0D);
 
     public DecoBlockAlt(Properties properties) {
         super(properties);

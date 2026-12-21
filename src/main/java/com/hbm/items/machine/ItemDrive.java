@@ -25,7 +25,7 @@ public class ItemDrive extends Item {
         KLAUS,						// kkklanker
     }
 
-    private final EnumDriveType type;
+    protected final EnumDriveType type;
 
     public ItemDrive(Properties properties, EnumDriveType type) {
         super(properties);

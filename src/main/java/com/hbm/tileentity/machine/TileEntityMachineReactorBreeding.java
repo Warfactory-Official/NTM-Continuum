@@ -31,7 +31,7 @@ public class TileEntityMachineReactorBreeding extends TileEntityMachineBase impl
     public int flux;
     public float progress;
 
-    private static final int[] slots_io = {0, 1};
+    protected static final int[] slots_io = {0, 1};
 
     public TileEntityMachineReactorBreeding(BlockPos pos, BlockState state) {
         super(ModNuclearMiscBlockEntities.REACTOR_BREEDING.get(), pos, state, 2);
@@ -88,7 +88,7 @@ public class TileEntityMachineReactorBreeding extends TileEntityMachineBase impl
         return output.getCount() < output.getMaxStackSize();
     }
 
-    private void processItem() {
+    protected void processItem() {
         if (!canProcess()) return;
 
         BreederRecipe rec = BreederRecipes.getOutput(inventory.getStackInSlot(0));

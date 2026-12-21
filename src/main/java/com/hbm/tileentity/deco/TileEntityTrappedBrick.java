@@ -40,14 +40,14 @@ import java.util.List;
  */
 public class TileEntityTrappedBrick extends CompatBlockEntity {
 
-    private AABB detector = null;
-    private Direction dir = null;
+    protected AABB detector = null;
+    protected Direction dir = null;
 
     public TileEntityTrappedBrick(BlockPos pos, BlockState state) {
         super(ModDungeonBlockEntities.TRAPPED_BRICK.get(), pos, state);
     }
 
-    private Trap trap() {
+    protected Trap trap() {
         return getBlockState().getBlock() instanceof TrappedBrick brick ? brick.trap : Trap.FIRE;
     }
 
@@ -57,7 +57,7 @@ public class TileEntityTrappedBrick extends CompatBlockEntity {
         if (!level.getEntitiesOfClass(Player.class, brick.detector).isEmpty()) brick.trigger();
     }
 
-    private void trigger() {
+    protected void trigger() {
         ServerLevel level = (ServerLevel) this.level;
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
 
@@ -115,7 +115,7 @@ public class TileEntityTrappedBrick extends CompatBlockEntity {
         TrappedBrick.spring(level, worldPosition);
     }
 
-    private void setDetector() {
+    protected void setDetector() {
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
         switch (trap()) {
             case FALLING_ROCKS, SPIDERS -> detector = new AABB(x - 1, y - 3, z - 1, x + 2, y, z + 2);
@@ -126,7 +126,7 @@ public class TileEntityTrappedBrick extends CompatBlockEntity {
         }
     }
 
-    private void setDetectorDirectional() {
+    protected void setDetectorDirectional() {
         List<Direction> dirs = new ArrayList<>(List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
         Collections.shuffle(dirs);
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();

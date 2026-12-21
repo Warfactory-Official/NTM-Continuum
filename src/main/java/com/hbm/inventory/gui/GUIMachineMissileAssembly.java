@@ -33,10 +33,10 @@ import org.jspecify.annotations.Nullable;
  */
 public class GUIMachineMissileAssembly extends CompatContainerScreen<ContainerMachineMissileAssembly> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_missile_assembly.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_missile_assembly.png");
 
-    private @Nullable EntityMissileCustom preview;
-    private @Nullable MissileStruct previewFor;
+    protected @Nullable EntityMissileCustom preview;
+    protected @Nullable MissileStruct previewFor;
 
     public GUIMachineMissileAssembly(ContainerMachineMissileAssembly menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -79,11 +79,11 @@ public class GUIMachineMissileAssembly extends CompatContainerScreen<ContainerMa
         drawMissile(graphics, assembler.currentStruct());
     }
 
-    private void lamp(GuiGraphicsExtractor graphics, int x, float u) {
+    protected void lamp(GuiGraphicsExtractor graphics, int x, float u) {
         GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + 23, u, 0F, 6, 8, 256, 256);
     }
 
-    private void drawMissile(GuiGraphicsExtractor graphics, MissileStruct struct) {
+    protected void drawMissile(GuiGraphicsExtractor graphics, MissileStruct struct) {
         if (this.minecraft == null || this.minecraft.level == null) return;
         if (struct.warhead() == null && struct.fuselage() == null && struct.fins() == null && struct.thruster() == null) return;
         if (preview == null) {
@@ -108,7 +108,7 @@ public class GUIMachineMissileAssembly extends CompatContainerScreen<ContainerMa
                 translation, rotation);
     }
 
-    private static ItemStack stackOf(@Nullable Item item) {
+    protected static ItemStack stackOf(@Nullable Item item) {
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 }

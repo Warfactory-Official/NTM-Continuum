@@ -275,7 +275,7 @@ public class CannerySILEX extends CanneryBase {
     /** The SILEX through its own renderer, which adds a base yaw of 90 degrees to the state's. */
     public static class ActorSILEX implements ITileActorRenderer {
 
-        private static final float BASE_YAW = 90F;
+        protected static final float BASE_YAW = 90F;
 
         @Override
         public void renderActor(WorldInAJar world, PoseStack pose, SubmitSink sink, CameraInfo camera, int ticks, float interp, CompoundTag data) {

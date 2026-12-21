@@ -58,16 +58,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier {
 
-    private static final EntityDataAccessor<Integer> BULLET_CONFIG =
+    protected static final EntityDataAccessor<Integer> BULLET_CONFIG =
             SynchedEntityData.defineId(EntityBulletBaseMK4.class, EntityDataSerializers.INT);
 
     /** How far past an entity's own box a bullet still counts as a hit, as upstream. */
-    private static final double HITBOX_GRACE = 0.3D;
+    protected static final double HITBOX_GRACE = 0.3D;
 
     public BulletConfig config;
     public LivingEntity thrower;
     /** Owner of a round fired with no live shooter (submunitions); a live thrower wins. */
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
     public float damage;
     /** A per-round life shorter than the config's, 1.12.2 {@code EntityBulletBase.overrideMaxAge}; -1 for none. */
     public int expiresOverride = -1;
@@ -87,8 +87,8 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     public double prevVelocity;
     /** Source charge-thrower hook state; culling is consumed by the client renderer. */
     public boolean ignoreFrustum;
-    private boolean inGround;
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected boolean inGround;
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityBulletBaseMK4(EntityType<? extends EntityBulletBaseMK4> type, Level level) {
         super(type, level);
@@ -214,7 +214,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
         return config.velocity + accel;
     }
 
-    private void steerTowardsLockon() {
+    protected void steerTowardsLockon() {
         Entity locked = lockonTarget;
         if (locked == null || !locked.isAlive()) return;
 
@@ -361,7 +361,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
      * 1.7's client never moves a bullet itself ({@code EntityThrowableInterp}): it closes a third of the gap to the
      * server's position each tick and aims the tracer along the step it took. Server rotations never reach it.
      */
-    private void followServer() {
+    protected void followServer() {
         if (config == null) config = getBulletConfig();
         if (config == null) {
             discard();
@@ -400,7 +400,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     }
 
     /** Every hittable entity whose box the segment crosses, nearest first. */
-    private List<EntityHitResult> entitiesAlong(Vec3 from, Vec3 to) {
+    protected List<EntityHitResult> entitiesAlong(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = new ArrayList<>();
         for (Entity entity : candidates(from, to)) {
             Optional<Vec3> clip = ProjectileHits.clip(this, entity, HITBOX_GRACE, from, to);
@@ -411,12 +411,12 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
         return hits;
     }
 
-    private EntityHitResult nearestEntityAlong(Vec3 from, Vec3 to) {
+    protected EntityHitResult nearestEntityAlong(Vec3 from, Vec3 to) {
         List<EntityHitResult> hits = entitiesAlong(from, to);
         return hits.isEmpty() ? null : hits.get(0);
     }
 
-    private List<Entity> candidates(Vec3 from, Vec3 to) {
+    protected List<Entity> candidates(Vec3 from, Vec3 to) {
         // The shooter is only exempt for the first few ticks, so a bullet can still hit its own firer
         // once it has had time to travel, which is how upstream's ricochets can come back at you.
         Predicate<Entity> filter = entity -> ProjectileHits.shootable(entity)
@@ -424,7 +424,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
         return level().getEntities(this, new AABB(from, to).inflate(1.0D), filter);
     }
 
-    private void alignRotationWithMotion() {
+    protected void alignRotationWithMotion() {
         Vec3 motion = getDeltaMovement();
         if (motion.lengthSqr() < 1.0E-7D) return;
         setYRot((float) (Math.atan2(motion.x, motion.z) * 180D / Math.PI));
@@ -432,7 +432,7 @@ public class EntityBulletBaseMK4 extends CompatEntity implements Owners.Carrier 
     }
 
     /** Source-style rotation from the actual displacement; the tick's start angle stays in yRotO for interpolation. */
-    private void updateRotationFromDisplacement(Vec3 displacement) {
+    protected void updateRotationFromDisplacement(Vec3 displacement) {
         if (displacement.lengthSqr() < 1.0E-7D) return;
         float yaw = (float) (Math.atan2(displacement.x, displacement.z) * 180D / Math.PI);
         float pitch = (float) (Math.atan2(displacement.y,

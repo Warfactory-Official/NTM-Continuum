@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class RenderMissileCustom extends CompatEntityRenderer<EntityMissileCustom, RenderMissileCustom.State> {
 
-    private final MissilePronter pronter = new MissilePronter();
+    protected final MissilePronter pronter = new MissilePronter();
 
     public RenderMissileCustom(EntityRendererProvider.Context context) {
         super(context);

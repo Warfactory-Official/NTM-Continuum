@@ -39,7 +39,7 @@ import java.util.List;
  */
 public class EntitySatellitePod extends EntityThrowableInterp implements IRadarDetectableNT {
 
-    private static final EntityDataAccessor<Integer> STATE =
+    protected static final EntityDataAccessor<Integer> STATE =
             SynchedEntityData.defineId(EntitySatellitePod.class, EntityDataSerializers.INT);
     public static final int STATE_LEGS_UP = 0;
     public static final int STATE_LEGS_DOWN = 1;

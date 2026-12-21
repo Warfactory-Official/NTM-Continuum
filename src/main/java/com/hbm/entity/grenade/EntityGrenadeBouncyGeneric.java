@@ -21,7 +21,7 @@ import dev.golem.core.data.DataOut;
 public class EntityGrenadeBouncyGeneric extends EntityGrenadeBouncyBase implements IGenericGrenade {
 
     // 1.7: dataWatcher 12 - item id; 26.1 syncs the item
-    private static final EntityDataAccessor<ItemStack> GRENADE =
+    protected static final EntityDataAccessor<ItemStack> GRENADE =
             SynchedEntityData.defineId(EntityGrenadeBouncyGeneric.class, EntityDataSerializers.ITEM_STACK);
 
     public EntityGrenadeBouncyGeneric(EntityType<? extends EntityGrenadeBouncyGeneric> type, Level level) {

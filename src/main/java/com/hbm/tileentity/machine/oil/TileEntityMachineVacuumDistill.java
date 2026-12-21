@@ -51,8 +51,8 @@ public class TileEntityMachineVacuumDistill extends TileEntityMachineBase
 
     public long power = 0;
     public boolean isOn;
-    private AudioWrapper audio;
-    private int audioTime;
+    protected AudioWrapper audio;
+    protected int audioTime;
     public FluidTankNTM[] tanks;
 
     public static final int SLOT_COUNT = 12;
@@ -99,7 +99,7 @@ public class TileEntityMachineVacuumDistill extends TileEntityMachineBase
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.refinery(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private void refine() {
+    protected void refine() {
         RefineryRecipes.VacuumRecipe recipe = RefineryRecipes.getVacuum(tanks[0].getTankType());
         if (recipe == null) {
             for (int i = 1; i < 5; i++) tanks[i].setTankType(Fluids.NONE);

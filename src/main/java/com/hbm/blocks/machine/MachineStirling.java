@@ -119,7 +119,7 @@ public class MachineStirling extends BlockMultiblockMachine implements IEnergyCo
         return cloneWithCogState(level, pos);
     }
 
-    private ItemStack cloneWithCogState(BlockGetter level, BlockPos pos) {
+    protected ItemStack cloneWithCogState(BlockGetter level, BlockPos pos) {
         ItemStack stack = new ItemStack(this);
         BlockPos core = MultiblockSurface.coreOfAny(level, pos);
         if (core != null && level.getBlockEntity(core) instanceof TileEntityStirling stirling

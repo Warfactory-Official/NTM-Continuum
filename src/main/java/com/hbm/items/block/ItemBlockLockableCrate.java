@@ -23,7 +23,7 @@ import java.util.List;
  */
 public class ItemBlockLockableCrate extends CompatBlockItem {
 
-    private final int slots;
+    protected final int slots;
 
     public ItemBlockLockableCrate(Block block, Properties properties, int slots) {
         super(block, properties);

@@ -18,10 +18,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RenderLaserColumn<T extends Entity> extends CompatEntityRenderer<T, RenderLaserColumn.State> {
 
-    private static final int HEIGHT = 250;
+    protected static final int HEIGHT = 250;
 
-    private final int outer;
-    private final int inner;
+    protected final int outer;
+    protected final int inner;
 
     protected RenderLaserColumn(EntityRendererProvider.Context context, int outer, int inner) {
         super(context);
@@ -48,7 +48,7 @@ public class RenderLaserColumn<T extends Entity> extends CompatEntityRenderer<T,
         }
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z, int color) {
+    protected static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z, int color) {
         Vertexes.color(buffer, pose, (float) x, (float) y, (float) z, color);
     }
 

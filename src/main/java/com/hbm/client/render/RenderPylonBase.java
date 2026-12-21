@@ -36,9 +36,9 @@ public abstract class RenderPylonBase<T extends TileEntityPylonBase> extends Gem
     /** The old {@code ClientConfig.RENDER_CABLE_HANG}: straight wires when off. */
     public static boolean RENDER_CABLE_HANG = true;
 
-    private static final Identifier WIRE = Ids.of(Constants.MOD_ID, "textures/models/network/wire.png");
-    private static final Identifier WIRE_GREYSCALE = Ids.of(Constants.MOD_ID, "textures/models/network/wire_greyscale.png");
-    private static final int COUNT = 10;
+    protected static final Identifier WIRE = Ids.of(Constants.MOD_ID, "textures/models/network/wire.png");
+    protected static final Identifier WIRE_GREYSCALE = Ids.of(Constants.MOD_ID, "textures/models/network/wire_greyscale.png");
+    protected static final int COUNT = 10;
     public static final int LINE_COLOR = 0xBB3311;
 
     @Override
@@ -102,7 +102,7 @@ public abstract class RenderPylonBase<T extends TileEntityPylonBase> extends Gem
         }
     }
 
-    private static double sq(double d) {
+    protected static double sq(double d) {
         return d * d;
     }
 
@@ -122,7 +122,7 @@ public abstract class RenderPylonBase<T extends TileEntityPylonBase> extends Gem
      * 1.7 {@code renderLine}: half a wire, its "hang" computed here. A straight wire (hang off) is lit
      * by the pylon's own block, the way the 1.7 straight arm never sampled along its span.
      */
-    private static void renderLine(PoseStack.Pose pose, VertexConsumer buffer, PylonRenderState.WireHalf w, int color, int ownLight) {
+    protected static void renderLine(PoseStack.Pose pose, VertexConsumer buffer, PylonRenderState.WireHalf w, int color, int ownLight) {
         double x0 = w.x0(), y0 = w.y0(), z0 = w.z0(), x1 = w.x1(), y1 = w.y1(), z1 = w.z1();
         double dX = x0 - x1, dY = y0 - y1, dZ = z0 - z1;
 
@@ -158,7 +158,7 @@ public abstract class RenderPylonBase<T extends TileEntityPylonBase> extends Gem
     }
 
     /** 1.7 {@code drawLineSegment}: two crossed quads from one point to the next, the texture wrapping along them. */
-    private static void drawLineSegment(PoseStack.Pose pose, VertexConsumer buffer, double x, double y, double z,
+    protected static void drawLineSegment(PoseStack.Pose pose, VertexConsumer buffer, double x, double y, double z,
                                         double a, double b, double c, double iX, double iY, double iZ, double jX, double jZ,
                                         int light, int color) {
         double deltaX = a - x, deltaY = b - y, deltaZ = c - z;
@@ -181,7 +181,7 @@ public abstract class RenderPylonBase<T extends TileEntityPylonBase> extends Gem
         vertex(buffer, pose, a + jX, b, c + jZ, wrap, 0, light, color);
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z,
+    protected static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z,
                                float u, float v, int light, int color) {
         // Lighting was off for the wires in 1.7. The flat render type ignores the normal on 26.1; below it
         // the stock entity shader still reads one, and straight up evaluates to exactly 1.0 (see

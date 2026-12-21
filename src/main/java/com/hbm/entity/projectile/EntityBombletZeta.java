@@ -51,7 +51,7 @@ public class EntityBombletZeta extends CompatEntity {
     /** 1.7 type 4: an MK5 blast, 1-in-100 balefire flash. */
     public static final Kind NUKE = KINDS.register(new Kind("nuke", EntityBombletZeta::nuke));
 
-    private Kind kind = HE;
+    protected Kind kind = HE;
 
     // 26.1: Entity.setXRot clamps to +-90; 1.7:99 writes rotationPitch raw and a steep dive needs -180..-90.
     public float renderPitch;
@@ -112,7 +112,7 @@ public class EntityBombletZeta extends CompatEntity {
         discard();
     }
 
-    private void blast(boolean fire, float sfxSize, float sfxStrength) {
+    protected void blast(boolean fire, float sfxSize, float sfxStrength) {
         ExplosionVNT vnt = new ExplosionVNT(level(), getX() + 0.5F, getY() + 1.5F, getZ() + 0.5F, 4F, this); // exploder: see MachineExplosionDamage
         vnt.setBlockAllocator(new BlockAllocatorStandard());
         vnt.setBlockProcessor(fire ? new BlockProcessorStandard().withBlockEffect(new BlockMutatorFire()) : new BlockProcessorStandard());
@@ -122,7 +122,7 @@ public class EntityBombletZeta extends CompatEntity {
         vnt.explode();
     }
 
-    private void chlorine() {
+    protected void chlorine() {
         level().playSound(null, getX() + 0.5D, getY() + 0.5D, getZ() + 0.5D, SoundEvents.FIRE_EXTINGUISH,
                 SoundSource.PLAYERS,
                 5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F);
@@ -131,7 +131,7 @@ public class EntityBombletZeta extends CompatEntity {
         level().addFreshEntity(Owners.inherit(mist, this));
     }
 
-    private void nuke() {
+    protected void nuke() {
         level().addFreshEntity(Owners.inherit(EntityNukeExplosionMK5.statFac(level(),
                 (int) (BombConfig.fatmanRadius * 1.5F), getX(), getY(), getZ()), this));
         if (level() instanceof ServerLevel server) {

@@ -23,9 +23,9 @@ public class ContainerMachineKeyForge extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = TileEntityMachineKeyForge.SLOT_COUNT;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineKeyForge forge;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineKeyForge forge;
 
     public ContainerMachineKeyForge(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -35,7 +35,7 @@ public class ContainerMachineKeyForge extends AbstractContainerMenu {
         this(containerId, playerInventory, forge, ContainerLevelAccess.create(forge.getLevel(), forge.getBlockPos()));
     }
 
-    private ContainerMachineKeyForge(int containerId, Inventory playerInventory, @Nullable TileEntityMachineKeyForge forge, ContainerLevelAccess access) {
+    protected ContainerMachineKeyForge(int containerId, Inventory playerInventory, @Nullable TileEntityMachineKeyForge forge, ContainerLevelAccess access) {
         super(ModSecurityMenus.MACHINE_KEYFORGE.get(), containerId);
         this.forge = forge;
         this.machine = forge != null ? forge : new SimpleContainer(MACHINE_SLOTS);
@@ -52,7 +52,7 @@ public class ContainerMachineKeyForge extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 162));
     }
 
-    private static @Nullable TileEntityMachineKeyForge resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineKeyForge resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineKeyForge f ? f : null;
     }

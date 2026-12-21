@@ -19,14 +19,15 @@ import net.minecraft.world.entity.player.Inventory;
 
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /** What 1.7's {@link GUIElectrolyserFluid} and {@link GUIElectrolyserMetal} share, drawn by the menu's mode. */
 public abstract class GUIMachineElectrolyser extends CompatContainerScreen<ContainerMachineElectrolyser>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier FLUID_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_fluid.png");
-    private static final Identifier METAL_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_metal.png");
+    protected static final Identifier FLUID_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_fluid.png");
+    protected static final Identifier METAL_TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electrolyser_metal.png");
 
     protected GUIMachineElectrolyser(ContainerMachineElectrolyser menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 210, 204);
@@ -65,7 +66,7 @@ public abstract class GUIMachineElectrolyser extends CompatContainerScreen<Conta
         }
     }
 
-    private void drawMaterial(GuiGraphicsExtractor graphics, Mats.@org.jspecify.annotations.Nullable MaterialStack material, int x) {
+    protected void drawMaterial(GuiGraphicsExtractor graphics, Mats.@Nullable MaterialStack material, int x) {
         if (material == null) return;
         int height = material.amount * 42 / TileEntityMachineElectrolyser.MAX_MATERIAL;
         if (height <= 0) return;
@@ -75,7 +76,7 @@ public abstract class GUIMachineElectrolyser extends CompatContainerScreen<Conta
     }
 
     /** 1.7 {@code renderTank(guiLeft + x, guiTop + 70, z, 16, 52)}: the 1.7 call passes the bottom edge. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y) {
         GuiUtil.tank(graphics, tank, leftPos + x, topPos + y + 52, 16, 52);
     }
 
@@ -126,7 +127,7 @@ public abstract class GUIMachineElectrolyser extends CompatContainerScreen<Conta
         return false;
     }
 
-    private void materialTooltip(GuiGraphicsExtractor graphics, Mats.@org.jspecify.annotations.Nullable MaterialStack stack, int x, int y) {
+    protected void materialTooltip(GuiGraphicsExtractor graphics, Mats.@Nullable MaterialStack stack, int x, int y) {
         GuiDraw.tooltip(graphics, font, stack == null ? List.of(Component.literal("Empty").withStyle(ChatFormatting.RED))
                 : List.of(stack.material.getLocalizedName().copy().append(": "
                         // 1.7: Keyboard.isKeyDown(KEY_LSHIFT): the physical left shift key, not the sneak state.

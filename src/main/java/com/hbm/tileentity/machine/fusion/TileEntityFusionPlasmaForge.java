@@ -54,7 +54,7 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardReceiverMK2, IFusionPowerReceiver,
         IControlReceiver, WorldlyContainer, IRORValueProvider, ModuleMachineBase.Holder {
 
-    private static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+    protected static final int[] IO_SLOTS = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 
     public static final int SLOT_BATTERY = 0;
     public static final int SLOT_BLUEPRINT = 1;
@@ -316,22 +316,22 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
     }
 
     public class ForgeArm {
-        private final boolean striker;
+        protected final boolean striker;
         public final double[] angles;
         public final double[] prevAngles;
-        private final double[] targetAngles;
-        private final double[] speed;
-        private int delay;
-        private ArmState state = ArmState.RETIRE;
+        protected final double[] targetAngles;
+        protected final double[] speed;
+        protected int delay;
+        protected ArmState state = ArmState.RETIRE;
 
-        private ForgeArm(boolean striker) {
+        protected ForgeArm(boolean striker) {
             this.striker = striker;
             int count = striker ? 6 : 4;
             angles = new double[count]; prevAngles = new double[count]; targetAngles = new double[count]; speed = new double[count];
             for (int i = 0; i < speed.length; i++) speed[i] = i > 4 ? 0.5D : 15D;
         }
 
-        private void updateArm() {
+        protected void updateArm() {
             System.arraycopy(angles, 0, prevAngles, 0, angles.length);
             if (!didProcess) state = ArmState.RETIRE;
             if (state == ArmState.RETIRE) delay = 0;
@@ -343,7 +343,7 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
             else aim();
         }
 
-        private void strike() {
+        protected void strike() {
             switch (state) {
                 case REPOSITION -> { if (move()) { delay = 5; state = ArmState.EXTEND1; targetAngles[4] = 0.5D; } }
                 case EXTEND1 -> { if (move()) { state = ArmState.RETRACT1; targetAngles[4] = 0D; playStrikerSound(); } }
@@ -366,7 +366,7 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
             }
         }
 
-        private void aim() {
+        protected void aim() {
             if (state == ArmState.REPOSITION && move()) {
                 delay = 20 + ARM_RAND.nextInt(3) * 10;
                 choose(JET_POSITIONS);
@@ -375,7 +375,7 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
             }
         }
 
-        private void retire(double[][] positions) {
+        protected void retire(double[][] positions) {
             Arrays.fill(targetAngles, 0D);
             if (move()) {
                 delay = 10;
@@ -384,7 +384,7 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
             }
         }
 
-        private boolean move() {
+        protected boolean move() {
             boolean moving = false;
             for (int i = 0; i < angles.length; i++) {
                 double delta = targetAngles[i] - angles[i];
@@ -396,13 +396,13 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
         }
 
         /** 1.7 sets only the listed joints: the pistons and the jet's spare angle keep their targets. */
-        private void choose(double[][] positions) {
+        protected void choose(double[][] positions) {
             double[] position = positions[ARM_RAND.nextInt(positions.length)];
             System.arraycopy(position, 0, targetAngles, 0, position.length);
         }
 
         /** 1.7 plays this at the core's corner, not its centre. */
-        private void playStrikerSound() {
+        protected void playStrikerSound() {
             level.playLocalSound(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(),
                     ModSounds.BOLTGUN.get(), SoundSource.PLAYERS, getVolume(0.25F), 1.25F, false);
         }
@@ -414,21 +414,21 @@ public class TileEntityFusionPlasmaForge extends TileEntityMachineBase
         }
     }
 
-    private enum ArmState { REPOSITION, EXTEND1, RETRACT1, EXTEND2, RETRACT2, RETIRE }
+    protected enum ArmState { REPOSITION, EXTEND1, RETRACT1, EXTEND2, RETRACT2, RETIRE }
 
-    private static final Random ARM_RAND = new Random();
-    private static final double[][] STRIKER_POSITIONS = {
+    protected static final Random ARM_RAND = new Random();
+    protected static final double[][] STRIKER_POSITIONS = {
             {20, -30, -20, 30}, {45, -80, 15, 30}, {30, -45, -10, 30}, {15, -20, -30, 30}, {0, 10, -55, 30}};
-    private static final double[][] JET_POSITIONS = {
+    protected static final double[][] JET_POSITIONS = {
             {10, 45, -120}, {20, 45, -140}, {0, 30, -80}, {0, 40, -100}, {30, 50, -160}};
 
     /** A plasma node, five out at +2 on a side: 1.7 takes the beam across the forge, not through the port ends. */
-    private static BlockPos node(BlockPos pos, ForgeDirection side) {
+    protected static BlockPos node(BlockPos pos, ForgeDirection side) {
         return pos.offset(side.offsetX * 5, 2, side.offsetZ * 5);
     }
 
     /** Where this forge's outgoing beam lands, one further out than its node. */
-    private static BlockPos beam(BlockPos pos, ForgeDirection side) {
+    protected static BlockPos beam(BlockPos pos, ForgeDirection side) {
         return pos.offset(side.offsetX * 6, 2, side.offsetZ * 6);
     }
 

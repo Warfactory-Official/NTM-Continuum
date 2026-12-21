@@ -29,7 +29,7 @@ import java.util.Random;
  */
 public class BlockGlyphidSpawner extends CompatBlock implements TickingBlock {
 
-    private static final Random RAND = new Random();
+    protected static final Random RAND = new Random();
 
     public BlockGlyphidSpawner(Properties properties) {
         super(properties);
@@ -58,7 +58,7 @@ public class BlockGlyphidSpawner extends CompatBlock implements TickingBlock {
         return List.of(new ItemStack(ModItems.egg_glyphid.get(), 1 + RAND.nextInt(3) + OreDrops.fortune(params)));
     }
 
-    private ItemStack stackFor(BlockState state) {
+    protected ItemStack stackFor(BlockState state) {
         return asItem() instanceof ItemBlockDecoVariant item
                 ? item.of(state.getValue(BlockGlyphid.TYPE).ordinal()) : new ItemStack(this);
     }

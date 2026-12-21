@@ -158,7 +158,7 @@ public class MachineStrandCaster extends BlockMultiblockMachine
     }
 
     /** 1.7: the two courses of runout table above the strand. */
-    private static final int[] TABLE = {2, 0, 1, 0, 1, 0};
+    protected static final int[] TABLE = {2, 0, 1, 0, 1, 0};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

@@ -59,8 +59,8 @@ public class TileEntityMachineRadiolysis extends TileEntityMachineBase
             new FluidTankNTM(Fluids.NONE, 2_000)
     };
 
-    private static final int[] slot_io = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13};
-    private static final int[] slot_rtg = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    protected static final int[] slot_io = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13};
+    protected static final int[] slot_rtg = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
     public TileEntityMachineRadiolysis(BlockPos pos, BlockState state) {
         super(ModNuclearMiscBlockEntities.RADIOLYSIS.get(), pos, state, 15); // 10 rtg slots, 2 fluid ID slots (io), 2 irradiation slots (io), battery slot
@@ -101,7 +101,7 @@ public class TileEntityMachineRadiolysis extends TileEntityMachineBase
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.flare(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
     /* Processing Methods */
-    private void crack() {
+    protected void crack() {
         RadiolysisRecipe quart = RadiolysisRecipes.getRadiolysis(tanks[0].getTankType());
 
         if (quart != null) {
@@ -116,11 +116,11 @@ public class TileEntityMachineRadiolysis extends TileEntityMachineBase
         }
     }
 
-    private boolean hasSpace(int left, int right) {
+    protected boolean hasSpace(int left, int right) {
         return tanks[1].getFill() + left <= tanks[1].getMaxFill() && tanks[2].getFill() + right <= tanks[2].getMaxFill();
     }
 
-    private void setupTanks() {
+    protected void setupTanks() {
         RadiolysisRecipe quart = RadiolysisRecipes.getRadiolysis(tanks[0].getTankType());
 
         if (quart != null) {
@@ -134,7 +134,7 @@ public class TileEntityMachineRadiolysis extends TileEntityMachineBase
     }
 
     // Code: pressure, sword, sterilize.
-    private void sterilize() {
+    protected void sterilize() {
         ItemStack input = inventory.getStackInSlot(12);
         if (input.isEmpty()) return;
 
@@ -162,7 +162,7 @@ public class TileEntityMachineRadiolysis extends TileEntityMachineBase
         }
     }
 
-    private boolean checkIfValid() {
+    protected boolean checkIfValid() {
         ItemStack input = inventory.getStackInSlot(12);
         return !input.isEmpty() && CONTAGION.getOr(input, false);
     }

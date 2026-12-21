@@ -137,11 +137,11 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
         }
     }
 
-    private int loadFromStack(ItemStack stack, ItemStack source, int loadLimit) {
+    protected int loadFromStack(ItemStack stack, ItemStack source, int loadLimit) {
         return loadFromStack(stack, source, loadLimit, false);
     }
 
-    private int loadFromStack(ItemStack stack, ItemStack source, int loadLimit, boolean infinite) {
+    protected int loadFromStack(ItemStack stack, ItemStack source, int loadLimit, boolean infinite) {
         BulletConfig config = getAmount(stack, null) == 0 ? acceptedConfig(source) : getType(stack, null);
         if (config == null || !config.matchesAmmo(source)) return 0;
         if (getAmount(stack, null) == 0) setType(stack, config);
@@ -153,7 +153,7 @@ public abstract class MagazineSingleTypeBase implements IMagazine<BulletConfig> 
         return toLoad;
     }
 
-    private BulletConfig acceptedConfig(ItemStack source) {
+    protected BulletConfig acceptedConfig(ItemStack source) {
         for (BulletConfig config : acceptedBullets) if (config.matchesAmmo(source)) return config;
         return null;
     }

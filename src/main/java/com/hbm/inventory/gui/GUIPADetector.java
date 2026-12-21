@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /** Detector panel: the collision chamber's power and coolant readouts, plus its product slots. */
 public class GUIPADetector extends GUIPABase<ContainerPADetector> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/particleaccelerator/gui_detector.png");
 
     public GUIPADetector(ContainerPADetector menu, Inventory playerInventory, Component title) {

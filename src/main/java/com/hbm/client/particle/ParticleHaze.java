@@ -31,12 +31,12 @@ public class ParticleHaze extends CompatParticle {
     /** {@code assets/hbm/textures/particle/haze.png} on the particles atlas (no {@code particle/} prefix). */
     public static final Identifier HAZE = Ids.of("hbm", "haze");
 
-    private static final int QUADS = 25;
-    private static final float SCALE = 10F;
-    private static final float[] OFFSET_X = new float[QUADS];
-    private static final float[] OFFSET_Y = new float[QUADS];
-    private static final float[] OFFSET_Z = new float[QUADS];
-    private static final float[] SIZE = new float[QUADS];
+    protected static final int QUADS = 25;
+    protected static final float SCALE = 10F;
+    protected static final float[] OFFSET_X = new float[QUADS];
+    protected static final float[] OFFSET_Y = new float[QUADS];
+    protected static final float[] OFFSET_Z = new float[QUADS];
+    protected static final float[] SIZE = new float[QUADS];
 
     static {
         // 1.7 call order per quad: dX, dY, dZ, size, then the three per-vertex-block gaussians.

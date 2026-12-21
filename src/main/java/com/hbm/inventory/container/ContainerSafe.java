@@ -27,7 +27,7 @@ public class ContainerSafe extends ContainerCrateBase {
         layout(inventory);
     }
 
-    private void layout(Inventory inventory) {
+    protected void layout(Inventory inventory) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 5; j++) {
                 this.addSlot(new SlotCrate(crate, j + i * 5, 8 + j * 18 + 18 * 2, 18 + i * 18));

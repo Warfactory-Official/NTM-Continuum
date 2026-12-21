@@ -32,13 +32,13 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
      * every satellite, so they are stated once here rather than in each type's own codec. A class whose 1.7
      * {@code writeToNBT} skipped super ({@link Satellite#savesBaseData()}) writes none of the three.
      */
-    private static final Codec<EnumDriveType> DRIVE_CODEC = Codec.STRING.comapFlatMap(
+    protected static final Codec<EnumDriveType> DRIVE_CODEC = Codec.STRING.comapFlatMap(
             name -> {
                 for (EnumDriveType type : EnumDriveType.values()) if (type.name().equals(name)) return DataResult.success(type);
                 return DataResult.error(() -> "Unknown drive type " + name);
             }, EnumDriveType::name);
 
-    private static final Codec<Entry> ENTRY_CODEC = RecordCodecBuilder.create(i -> i.group(
+    protected static final Codec<Entry> ENTRY_CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("freq").forGetter(Entry::freq),
             SatelliteType.DISPATCH_CODEC.fieldOf("sat").forGetter(Entry::sat),
             Codec.INT.optionalFieldOf("targetX").forGetter(e -> base(e, e.sat().targetX)),
@@ -74,20 +74,20 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         return new Entry(freq, sat);
     }));
 
-    private static List<ItemStack> slots(ItemStack[] stacks) {
+    protected static List<ItemStack> slots(ItemStack[] stacks) {
         List<ItemStack> list = new ArrayList<>(stacks.length);
         for (ItemStack stack : stacks) list.add(stack == null ? ItemStack.EMPTY : stack);
         return list;
     }
 
-    private static <T> Optional<T> base(Entry entry, T value) {
+    protected static <T> Optional<T> base(Entry entry, T value) {
         return entry.sat().savesBaseData() ? Optional.of(value) : Optional.empty();
     }
 
     public static final Codec<SatelliteSavedData> CODEC = RecordCodecBuilder.create(i -> i.group(
             ENTRY_CODEC.listOf().optionalFieldOf("sats", List.of()).forGetter(SatelliteSavedData::toEntries)
     ).apply(i, SatelliteSavedData::fromEntries));
-    private static final String ID = Constants.MOD_ID + ":satellites";
+    protected static final String ID = Constants.MOD_ID + ":satellites";
 
     @Override
     protected Codec<SatelliteSavedData> codec() {
@@ -121,7 +121,7 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         return local;
     }
 
-    private static SatelliteSavedData fromEntries(List<Entry> entries) {
+    protected static SatelliteSavedData fromEntries(List<Entry> entries) {
         SatelliteSavedData data = new SatelliteSavedData();
         for (Entry entry : entries) {
             data.attach(entry.freq(), entry.sat());
@@ -156,7 +156,7 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         setDirty();
     }
 
-    private void attach(int freq, Satellite sat) {
+    protected void attach(int freq, Satellite sat) {
         var previous = sats.put(freq, sat);
         if (previous != null && previous != sat) previous.attachOwner(null);
         sat.attachOwner(this);
@@ -173,7 +173,7 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         return true;
     }
 
-    private List<Entry> toEntries() {
+    protected List<Entry> toEntries() {
         List<Entry> entries = new ArrayList<>(sats.size());
         for (Map.Entry<Integer, Satellite> sat : sats.entrySet()) {
             entries.add(new Entry(sat.getKey(), sat.getValue()));
@@ -181,6 +181,6 @@ public class SatelliteSavedData extends CompatSavedData<SatelliteSavedData> {
         return entries;
     }
 
-    private record Entry(int freq, Satellite sat) {
+    protected record Entry(int freq, Satellite sat) {
     }
 }

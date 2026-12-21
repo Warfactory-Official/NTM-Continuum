@@ -19,10 +19,10 @@ import org.jspecify.annotations.Nullable;
 /** Four rows of fuel channels and their matching output slots, plus the player inventory. */
 public class ContainerMachineRadGen extends AbstractContainerMenu {
 
-    private static final int MACHINE_SLOTS = 24;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineRadGen generator;
+    protected static final int MACHINE_SLOTS = 24;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineRadGen generator;
 
     public ContainerMachineRadGen(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -34,7 +34,7 @@ public class ContainerMachineRadGen extends AbstractContainerMenu {
                 ContainerLevelAccess.create(generator.getLevel(), generator.getBlockPos()));
     }
 
-    private ContainerMachineRadGen(int containerId, Inventory playerInventory,
+    protected ContainerMachineRadGen(int containerId, Inventory playerInventory,
                                    @Nullable TileEntityMachineRadGen generator, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_RAD_GEN.get(), containerId);
         this.generator = generator;
@@ -56,7 +56,7 @@ public class ContainerMachineRadGen extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 102);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -65,7 +65,7 @@ public class ContainerMachineRadGen extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int machineSlot, int x, int y) {
+    protected Slot takeOnly(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -74,7 +74,7 @@ public class ContainerMachineRadGen extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityMachineRadGen resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineRadGen resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity blockEntity = playerInventory.player.level().getBlockEntity(pos);
         return blockEntity instanceof TileEntityMachineRadGen generator ? generator : null;
     }

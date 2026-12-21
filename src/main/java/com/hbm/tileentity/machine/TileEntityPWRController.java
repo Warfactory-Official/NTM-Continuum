@@ -109,7 +109,7 @@ public class TileEntityPWRController extends TileEntityMachineBase
     /** Set by the printer; the next sync packet carries the structure snapshot instead of the reactor state. */
     public boolean isPrinting;
 
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public PortDef[] ports = new PortDef[0];
     protected final List<BlockPos> rods = new ArrayList<>();
@@ -379,7 +379,7 @@ public class TileEntityPWRController extends TileEntityMachineBase
                 worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 1F, 10F, 1.0F, 20);
     }
 
-    private @Nullable AudioWrapper rebootAudio(AudioWrapper old) {
+    protected @Nullable AudioWrapper rebootAudio(AudioWrapper old) {
         old.stopSound();
         AudioWrapper fresh = createAudioLoop();
         if (fresh != null) fresh.startSound();

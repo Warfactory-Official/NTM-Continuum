@@ -35,8 +35,8 @@ public class TileEntityPistonInserter extends TileEntityLoadedBase {
     // when a fake animatorcel gives you something so 20fps you gotta hit him with the true interpolation stare
     public double renderExtend;
     public double lastExtend;
-    private int syncExtend;
-    private int turnProgress;
+    protected int syncExtend;
+    protected int turnProgress;
 
     public TileEntityPistonInserter(BlockPos pos, BlockState state) {
         super(ModConveyorBlockEntities.PISTON_INSERTER.get(), pos, state);

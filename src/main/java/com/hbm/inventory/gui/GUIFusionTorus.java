@@ -30,14 +30,14 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIFusionTorus extends CompatContainerScreen<ContainerFusionTorus> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/reactors/gui_fusion_torus.png");
 
-    private static final int RECIPE_X = 43;
-    private static final int RECIPE_Y = 80;
-    private static final int RECIPE_SIZE = 18;
+    protected static final int RECIPE_X = 43;
+    protected static final int RECIPE_Y = 80;
+    protected static final int RECIPE_SIZE = 18;
     /** 1.7 hard-codes 123 K, the cooled-machine target. */
-    private static final int COOL_KELVIN = 123;
+    protected static final int COOL_KELVIN = 123;
 
     public GUIFusionTorus(ContainerFusionTorus menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 230, 244);
@@ -104,7 +104,7 @@ public class GUIFusionTorus extends CompatContainerScreen<ContainerFusionTorus> 
         NuclearMiscGuiUtil.drawTank(graphics, torus.coolantTanks[1], x + 206, y + 46, 16, 52);
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int y) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int y) {
         GuiDraw.blit(graphics, TEXTURE, x, y, 246F, 14F, 8, 8, 256, 256);
     }
 
@@ -174,7 +174,7 @@ public class GUIFusionTorus extends CompatContainerScreen<ContainerFusionTorus> 
     }
 
     /** 1.7's {@code COLOR + "-> " + RESET + text}: only the arrow is coloured. */
-    private static Component arrow(String arrow, ChatFormatting color, String text) {
+    protected static Component arrow(String arrow, ChatFormatting color, String text) {
         return Component.literal(arrow).withStyle(color).append(Component.literal(text).withStyle(ChatFormatting.RESET));
     }
 
@@ -192,11 +192,11 @@ public class GUIFusionTorus extends CompatContainerScreen<ContainerFusionTorus> 
         return true;
     }
 
-    private static FusionRecipe recipe(TileEntityFusionTorus torus) {
+    protected static FusionRecipe recipe(TileEntityFusionTorus torus) {
         return torus.fusionModule.getRecipe() instanceof FusionRecipe fusion ? fusion : null;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, this.font, text, Optional.empty(), mouseX, mouseY);
     }
 }

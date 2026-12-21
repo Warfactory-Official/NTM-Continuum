@@ -18,8 +18,8 @@ import net.minecraft.world.level.Level;
  */
 public class ItemModFood extends CompatItem implements ConsumableTreatments.Handled {
 
-    private final int duration;
-    private final boolean drink;
+    protected final int duration;
+    protected final boolean drink;
 
     public ItemModFood(Properties properties) {
         this(properties, 32, false);

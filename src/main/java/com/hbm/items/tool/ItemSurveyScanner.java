@@ -45,7 +45,7 @@ public class ItemSurveyScanner extends CompatItem {
         super(properties);
     }
 
-    private static String id(Block block) {
+    protected static String id(Block block) {
         var key = BuiltInRegistries.BLOCK.getKey(block);
         return key.getNamespace().equals("hbm") ? key.getPath() : "";
     }
@@ -72,10 +72,10 @@ public class ItemSurveyScanner extends CompatItem {
         Component report() { return deposit == null ? Component.literal(message).withStyle(colour) : deposit.message(); }
     }
 
-    private record Alias(Supplier<? extends Block> block, Deposit deposit) {}
-    private record Line(Component message, List<Supplier<? extends Block>> blocks) {}
-    private static final List<Alias> ALIASES = new CopyOnWriteArrayList<>();
-    private static final List<Line> LINES = new CopyOnWriteArrayList<>();
+    protected record Alias(Supplier<? extends Block> block, Deposit deposit) {}
+    protected record Line(Component message, List<Supplier<? extends Block>> blocks) {}
+    protected static final List<Alias> ALIASES = new CopyOnWriteArrayList<>();
+    protected static final List<Line> LINES = new CopyOnWriteArrayList<>();
 
     /** A real scan result, also used by the held item's chat and marker path. */
     public record Survey(Set<Deposit> deposits, ItemStack bedrockOre, List<Component> lines, List<Component> messages) {}
@@ -89,7 +89,7 @@ public class ItemSurveyScanner extends CompatItem {
      * 1.7's checks in its message order (its "wow, this sucks!" if-chain: a block counts for the first check it matches).
      * An addon adds its own deposits with {@link #addFinding}; NTM: Space's natural gas and brine went in after OIL.
      */
-    private static final List<Finding> FINDINGS = new CopyOnWriteArrayList<>(List.of(
+    protected static final List<Finding> FINDINGS = new CopyOnWriteArrayList<>(List.of(
             hbm(Deposit.OIL, "ore_oil"),
             hbm(Deposit.BEDROCK_OIL, "ore_bedrock_oil"),
             hbm(Deposit.COLTAN, "ore_coltan", "ore_coltan_deepslate"),
@@ -97,7 +97,7 @@ public class ItemSurveyScanner extends CompatItem {
             hbm(Deposit.SCHIST, "stone_gneiss"),
             hbm(Deposit.AUSTRALIUM, "ore_australium")));
 
-    private static Finding hbm(Deposit deposit, String... paths) {
+    protected static Finding hbm(Deposit deposit, String... paths) {
         List<String> ids = List.of(paths);
         return new Finding(block -> ids.contains(id(block)), deposit.text, deposit.colour, deposit);
     }
@@ -114,7 +114,7 @@ public class ItemSurveyScanner extends CompatItem {
 
     public static Survey scan(Level world, BlockPos origin) { return scan(world, origin, null); }
 
-    private static Survey scan(Level world, BlockPos origin, @Nullable ServerPlayer marked) {
+    protected static Survey scan(Level world, BlockPos origin, @Nullable ServerPlayer marked) {
         var findings = List.copyOf(FINDINGS);
         var lines = List.copyOf(LINES);
         var aliases = new IdentityHashMap<Block, Deposit>();
@@ -194,7 +194,7 @@ public class ItemSurveyScanner extends CompatItem {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private static boolean hasEntanglementKit(Player player) {
+    protected static boolean hasEntanglementKit(Player player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("entanglement_kit")) {

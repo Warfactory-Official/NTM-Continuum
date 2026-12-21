@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code FluidDuctPaintable.TileEntityPipePaintable}: the coated duct and the block it is painted as. */
 public class TileEntityPipePaintable extends TileEntityFluidDuctVariant implements DuctPaint.Holder {
 
-    private final DuctPaint paint = new DuctPaint();
+    protected final DuctPaint paint = new DuctPaint();
 
     public TileEntityPipePaintable(BlockPos pos, BlockState state) {
         super(ModFluidNetBlockEntities.PAINTABLE.get(), pos, state);

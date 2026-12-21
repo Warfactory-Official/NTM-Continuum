@@ -32,23 +32,23 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
         public float plateOffset;
     }
 
-    private static final String TEXTURE = Constants.MOD_ID + ":textures/models/machines/strand_caster.png";
-    private static final RenderType BILLET = CompatRenderTypes.flatCutout(Ids.parse(TEXTURE));
+    protected static final String TEXTURE = Constants.MOD_ID + ":textures/models/machines/strand_caster.png";
+    protected static final RenderType BILLET = CompatRenderTypes.flatCutout(Ids.parse(TEXTURE));
     /** 1.7's clip plane {@code z <= 0.5}: the billet's hidden end never leaves the back of the mold. */
-    private static final double[][] MOLD_BACK = {{0D, 0D, -1D, 0.5D}};
-    private static final Surface LAVA =
+    protected static final double[][] MOLD_BACK = {{0D, 0D, -1D, 0.5D}};
+    protected static final Surface LAVA =
             Surface.emissive(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
 
-    private static final Geometry MELT = Quads.named(Constants.MOD_ID + ":strand_caster_melt")
+    protected static final Geometry MELT = Quads.named(Constants.MOD_ID + ":strand_caster_melt")
             .normal(0F, 1F, 0F)
             .vertex(-0.9F, 0F, -0.999F, 0F, 0F).vertex(-0.9F, 0F, 0.999F, 0F, 1F)
             .vertex(0.9F, 0F, 0.999F, 1F, 1F).vertex(0.9F, 0F, -0.999F, 1F, 0F)
             .build();
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/strand_caster.obj"));
-    private final ClippedObjPart billet = new ClippedObjPart(model, "plate");
-    private final Surface body = Surface.cutout(TEXTURE);
+    protected final ClippedObjPart billet = new ClippedObjPart(model, "plate");
+    protected final Surface body = Surface.cutout(TEXTURE);
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -97,7 +97,7 @@ public class StrandCasterRenderer extends GemBER<TileEntityMachineStrandCaster, 
         pose.popPose();
     }
 
-    private static float yaw(ForgeDirection direction) {
+    protected static float yaw(ForgeDirection direction) {
         return switch (direction) {
             case WEST -> 90F;
             case SOUTH -> 180F;

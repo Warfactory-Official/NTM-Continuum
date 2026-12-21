@@ -62,7 +62,7 @@ public class MachineCondenserPowered extends BlockMultiblockMachine
         return new ILookOverlay.Data(getName().getString(), 0xffff00, 0x404000, text);
     }
 
-    private static String tankLine(FluidTankNTM tank) {
+    protected static String tankLine(FluidTankNTM tank) {
         return tank.getTankType().getDisplayNameString() + ": "
                 + String.format(Locale.US, "%,d", tank.getFill()) + "/"
                 + String.format(Locale.US, "%,d", tank.getMaxFill()) + "mB";

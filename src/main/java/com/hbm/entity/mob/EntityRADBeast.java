@@ -49,10 +49,10 @@ import java.util.EnumSet;
 public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
 
     /** 1.7 dataWatcher id 16: the current victim's entity id, so the renderer can draw the beam. */
-    private static final EntityDataAccessor<Integer> VICTIM =
+    protected static final EntityDataAccessor<Integer> VICTIM =
             SynchedEntityData.defineId(EntityRADBeast.class, EntityDataSerializers.INT);
 
-    private static final double LEADER_HEALTH = 360.0D;
+    protected static final double LEADER_HEALTH = 360.0D;
 
     /**
      * 1.7 left movementSpeed at its 0.7 default, but the beast ran the pre-goal ("old") AI: EntityCreature set
@@ -61,12 +61,12 @@ public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
      * so the same pace is sqrt(0.07). Vanilla made the same conversion when its old-AI mobs moved to goals
      * (spider 0.8 to 0.3, zombie pigman 0.5 to 0.23).
      */
-    private static final double OLD_AI_SPEED = Math.sqrt(0.7D * 0.1D);
+    protected static final double OLD_AI_SPEED = Math.sqrt(0.7D * 0.1D);
 
-    private float heightOffset = 0.5F;
-    private int heightOffsetUpdateTime;
+    protected float heightOffset = 0.5F;
+    protected int heightOffsetUpdateTime;
     /** 1.7 {@code EntityLiving.attackTime}: 20 after every hit, and the beam's own visibility window. */
-    private int attackDelay;
+    protected int attackDelay;
 
     public EntityRADBeast(EntityType<? extends EntityRADBeast> type, Level level) {
         super(type, level);
@@ -168,7 +168,7 @@ public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
     }
 
     /** 1.7 rendered the leader as molten and the rank-and-file as merely hot. */
-    private void spawnHeatParticles() {
+    protected void spawnHeatParticles() {
         if (isLeader()) {
             level().addParticle(ParticleTypes.LAVA,
                     getX() + (random.nextDouble() - 0.5D) * getBbWidth(),
@@ -241,7 +241,7 @@ public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
         }
     }
 
-    private static Item wasteFor(ZirnoxFuel rod) {
+    protected static Item wasteFor(ZirnoxFuel rod) {
         return ModZirnoxItems.waste(rod);
     }
 
@@ -249,12 +249,12 @@ public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
      * 1.7 {@code attackEntity}, plus the pursuit {@code EntityCreature.updateEntityActionState} ran around it -
      * this claims {@link Goal.Flag#MOVE}, so the stroll goal cannot supply that movement while a target exists.
      */
-    private static class RadiationAttackGoal extends Goal {
+    protected static class RadiationAttackGoal extends Goal {
 
-        private static final double PULSE_RANGE = 30.0D;
-        private static final double MELEE_RANGE = 2.0D;
+        protected static final double PULSE_RANGE = 30.0D;
+        protected static final double MELEE_RANGE = 2.0D;
 
-        private final EntityRADBeast beast;
+        protected final EntityRADBeast beast;
 
         RadiationAttackGoal(EntityRADBeast beast) {
             this.beast = beast;
@@ -293,7 +293,7 @@ public class EntityRADBeast extends CompatMonster implements IRadiationImmune {
         }
 
         /** 1.7 {@code attackEntity}; answers its {@code hasAttacked} write. */
-        private boolean attackEntity(LivingEntity target) {
+        protected boolean attackEntity(LivingEntity target) {
             double distance = this.beast.distanceTo(target);
             AABB self = this.beast.getBoundingBox();
             AABB other = target.getBoundingBox();

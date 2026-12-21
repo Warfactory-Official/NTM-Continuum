@@ -258,11 +258,11 @@ public class GUIScreenToolAbility extends CompatScreen {
         GuiDraw.blit(graphics, texture, x, y, digit * 10, 123, 10, 15, 256, 256);
     }
 
-    private boolean isInAABB(double mouseX, double mouseY, int x, int y, int width, int height) {
+    protected boolean isInAABB(double mouseX, double mouseY, int x, int y, int width, int height) {
         return x <= mouseX && x + width > mouseX && y <= mouseY && y + height > mouseY;
     }
 
-    private boolean abilityAvailable(IBaseAbility ability) {
+    protected boolean abilityAvailable(IBaseAbility ability) {
         if (!availableAbilities.supportsAbility(ability)) return false;
 
         ToolPreset activePreset = config.getActivePreset();

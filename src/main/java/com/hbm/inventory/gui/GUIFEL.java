@@ -28,10 +28,10 @@ import java.util.Optional;
  */
 public class GUIFEL extends CompatContainerScreen<ContainerFEL> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_fel.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_fel.png");
 
-    private static final int POWER_X = 182, POWER_Y = 27, POWER_W = 16, POWER_H = 113;
-    private static final int TOGGLE_X = 142, TOGGLE_Y = 41, TOGGLE_W = 29, TOGGLE_H = 17;
+    protected static final int POWER_X = 182, POWER_Y = 27, POWER_W = 16, POWER_H = 113;
+    protected static final int TOGGLE_X = 142, TOGGLE_Y = 41, TOGGLE_W = 29, TOGGLE_H = 17;
 
     public GUIFEL(ContainerFEL menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 203, 169);
@@ -80,7 +80,7 @@ public class GUIFEL extends CompatContainerScreen<ContainerFEL> {
         }
     }
 
-    private static long gameTime() {
+    protected static long gameTime() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null ? mc.level.getGameTime() : 0L;
     }

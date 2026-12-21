@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUIPneumoStorageClutter}: the 6x9 bank with the compressor gauge and pressure selector at the right. */
 public class GUIPneumoStorageClutter extends PneumaticScreenBase<ContainerPneumoStorageClutter> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_clutter.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_clutter.png");
 
     public GUIPneumoStorageClutter(ContainerPneumoStorageClutter menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 200, 235);

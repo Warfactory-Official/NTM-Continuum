@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code MachineSuperComputer}: the cabinet, its crown and the cable run toward the front. */
 public class MachineSuperComputer extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
-    private static final int[][] EXTRAS = {
+    protected static final int[][] EXTRAS = {
             {6, -6, 3, 3, 1, 1},
             {6, -6, 1, 1, 3, 3},
             {7, -7, 1, 1, 1, 1},

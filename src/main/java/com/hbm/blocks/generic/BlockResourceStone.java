@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BlockResourceStone extends CompatBlock {
 
-    private final boolean malachite;
-    private final boolean asbestos;
+    protected final boolean malachite;
+    protected final boolean asbestos;
 
     public BlockResourceStone(Properties properties, String variant) {
         super(properties);
@@ -54,7 +54,7 @@ public class BlockResourceStone extends CompatBlock {
      * the gas again right after). Here it runs from the drop computation, which is called after the block
      * was removed, so it only fills the space if it is still empty.
      */
-    private static void releaseAsbestos(LootParams.Builder params) {
+    protected static void releaseAsbestos(LootParams.Builder params) {
         Vec3 origin = params.getOptionalParameter(
                 LootContextParams.ORIGIN);
         if (origin == null) return;

@@ -31,11 +31,11 @@ import org.jspecify.annotations.Nullable;
  */
 public class RenderRADBeast extends CompatMobRenderer<EntityRADBeast, RenderRADBeast.State> {
 
-    private static final int COLOR = 0x004000;
-    private static final double ORIGIN = 1.25D;
-    private static final Identifier MASK = Ids.of("hbm", "textures/models/armor/m65_blaze.png");
+    protected static final int COLOR = 0x004000;
+    protected static final double ORIGIN = 1.25D;
+    protected static final Identifier MASK = Ids.of("hbm", "textures/models/armor/m65_blaze.png");
     /** {@code ModelM65Blaze.render}: {@code 1/16 * 18}, then {@code 1.01} against z-fighting with the head. */
-    private static final float MASK_SCALE = 18F / 16F * 1.01F;
+    protected static final float MASK_SCALE = 18F / 16F * 1.01F;
 
     public RenderRADBeast(EntityRendererProvider.Context context) {
         super(context, LivingModel.blaze(context), 0.5F);
@@ -83,7 +83,7 @@ public class RenderRADBeast extends CompatMobRenderer<EntityRADBeast, RenderRADB
      * {@link #submitExtra} runs at the entity origin. {@code ModelBiped.setRotationAngles} gives the head pivot 0,0
      * and yaw/pitch straight from the head angles; the mask copies those.
      */
-    private void submitMask(State state, PoseStack poseStack, SubmitSink sink) {
+    protected void submitMask(State state, PoseStack poseStack, SubmitSink sink) {
         if (state.isInvisible) return;
         poseStack.pushPose();
         poseStack.scale(state.scale, state.scale, state.scale);

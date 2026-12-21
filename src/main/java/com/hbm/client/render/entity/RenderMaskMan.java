@@ -26,8 +26,8 @@ import net.minecraft.world.BossEvent;
  */
 public class RenderMaskMan extends CompatEntityRenderer<EntityMaskMan, RenderMaskMan.State> {
 
-    private static final RenderType BODY = CompatRenderTypes.entityCutoutNoCull(ResourceManager.maskman_tex);
-    private static final RenderType IOU = CompatRenderTypes.entityCutoutNoCull(ResourceManager.iou_tex);
+    protected static final RenderType BODY = CompatRenderTypes.entityCutoutNoCull(ResourceManager.maskman_tex);
+    protected static final RenderType IOU = CompatRenderTypes.entityCutoutNoCull(ResourceManager.iou_tex);
 
     public RenderMaskMan(EntityRendererProvider.Context context) {
         super(context);
@@ -91,7 +91,7 @@ public class RenderMaskMan extends CompatEntityRenderer<EntityMaskMan, RenderMas
         poseStack.popPose();
     }
 
-    private static void limb(PoseStack poseStack, SubmitSink sink, String part, int light, int overlay,
+    protected static void limb(PoseStack poseStack, SubmitSink sink, String part, int light, int overlay,
                              float x, float y, float z, float roll) {
         poseStack.pushPose();
         poseStack.translate(x, y, z);
@@ -100,7 +100,7 @@ public class RenderMaskMan extends CompatEntityRenderer<EntityMaskMan, RenderMas
         poseStack.popPose();
     }
 
-    private static void part(PoseStack poseStack, SubmitSink sink, RenderType type, String part, int light,
+    protected static void part(PoseStack poseStack, SubmitSink sink, RenderType type, String part, int light,
                              int overlay) {
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) ->
                 NtmEntityModels.MASK_MAN.renderPart(part, pose, buffer, light, overlay));

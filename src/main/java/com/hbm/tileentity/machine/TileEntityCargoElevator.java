@@ -41,12 +41,12 @@ public class TileEntityCargoElevator extends TileEntityLoadedBase implements IRO
     public double extension;
     public double prevExtension;
     public double syncExtension;
-    private int sync;
-    private int shapeHeight = -1;
-    private double shapeExtension;
-    private VoxelShape shape = Shapes.empty();
-    private int railsHeight = -1;
-    private VoxelShape rails = Shapes.empty();
+    protected int sync;
+    protected int shapeHeight = -1;
+    protected double shapeExtension;
+    protected VoxelShape shape = Shapes.empty();
+    protected int railsHeight = -1;
+    protected VoxelShape rails = Shapes.empty();
 
     public TileEntityCargoElevator(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CARGO_ELEVATOR.get(), pos, state);
@@ -82,7 +82,7 @@ public class TileEntityCargoElevator extends TileEntityLoadedBase implements IRO
     }
 
     /** True when this lift has just been swallowed by one below it and must stop ticking as a core. */
-    private boolean spliceIntoLower(Level level, BlockPos pos) {
+    protected boolean spliceIntoLower(Level level, BlockPos pos) {
         BlockCargoElevator elevator = ModMachineBlocks.cargo_elevator.get();
         if (level.getBlockState(pos.below()).getBlock() != elevator) return false;
 
@@ -129,7 +129,7 @@ public class TileEntityCargoElevator extends TileEntityLoadedBase implements IRO
         return rails;
     }
 
-    private void carryRiders(Level level, BlockPos pos) {
+    protected void carryRiders(Level level, BlockPos pos) {
         if (extension == prevExtension) return;
 
         double upper = pos.getY() + 1D + Math.max(extension, prevExtension);
@@ -154,7 +154,7 @@ public class TileEntityCargoElevator extends TileEntityLoadedBase implements IRO
         }
     }
 
-    private static boolean fallsOnItsOwn(Entity entity) {
+    protected static boolean fallsOnItsOwn(Entity entity) {
         return !entity.isNoGravity() && !(entity instanceof Mob mob && mob.isNoAi());
     }
 

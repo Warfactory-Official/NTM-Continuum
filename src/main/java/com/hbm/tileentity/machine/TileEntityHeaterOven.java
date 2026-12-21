@@ -75,7 +75,7 @@ public class TileEntityHeaterOven extends TileEntityFireboxBase {
         TileEntityFireboxBase.serverTick(level, pos, state, oven);
     }
 
-    private void tryPullHeat(Level level) {
+    protected void tryPullHeat(Level level) {
         IHeatSource source = IHeatSource.at(level, worldPosition.below());
         if (source == null) return;
 

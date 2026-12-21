@@ -26,7 +26,7 @@ public class DroneDock extends CompatBlock implements TickingBlock {
         REQUESTER
     }
 
-    private final Type type;
+    protected final Type type;
 
     public DroneDock(Properties properties, Type type) {
         super(properties);

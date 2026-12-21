@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 public class EntityGhost extends CompatPathfinderMob {
 
-    private static final double DESPAWN_RANGE = 50D;
+    protected static final double DESPAWN_RANGE = 50D;
 
     public EntityGhost(EntityType<? extends EntityGhost> type, Level level) {
         super(type, level);

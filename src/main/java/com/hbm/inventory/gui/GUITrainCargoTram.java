@@ -16,11 +16,11 @@ import java.util.Optional;
 /** 1.7 GUITrainCargoTram (ntm-next ScreenTrainCargoTram): cargo grid, charge slot and the power gauge. */
 public class GUITrainCargoTram extends CompatContainerScreen<MenuTrainCargoTram> {
 
-    private static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_cargo_tram.png");
+    protected static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_cargo_tram.png");
 
-    private static final int POWER_X = 152, POWER_Y = 18, POWER_W = 16, POWER_H = 52;
-    private static final int POWER_BOTTOM = 70, POWER_U = 176, POWER_V_BOTTOM = 52;
-    private static final int LIT_X = 156, LIT_Y = 4;
+    protected static final int POWER_X = 152, POWER_Y = 18, POWER_W = 16, POWER_H = 52;
+    protected static final int POWER_BOTTOM = 70, POWER_U = 176, POWER_V_BOTTOM = 52;
+    protected static final int LIT_X = 156, LIT_Y = 4;
 
     public GUITrainCargoTram(MenuTrainCargoTram menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 204);

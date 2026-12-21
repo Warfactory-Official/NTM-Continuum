@@ -29,7 +29,7 @@ import java.util.Random;
  */
 public class TileEntityBroadcaster extends TileEntityLoadedBase {
 
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public TileEntityBroadcaster(BlockPos pos, BlockState state) {
         super(ModDecoCrateBlockEntities.BROADCASTER.get(), pos, state);
@@ -68,7 +68,7 @@ public class TileEntityBroadcaster extends TileEntityLoadedBase {
         if (te.audio != null) te.audio.keepAlive();
     }
 
-    private @Nullable AudioWrapper createAudioLoop() {
+    protected @Nullable AudioWrapper createAudioLoop() {
         Random rand = new Random(worldPosition.getX() + worldPosition.getY() + worldPosition.getZ());
         SoundEvent sound = switch (rand.nextInt(3) + 1) {
             case 1 -> ModSounds.BROADCAST_1.get();

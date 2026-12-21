@@ -30,7 +30,7 @@ import java.util.List;
 public abstract class EntityMovingConveyorObject extends CompatEntity {
 
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     protected EntityMovingConveyorObject(EntityType<? extends EntityMovingConveyorObject> type, Level level) {
         super(type, level);
@@ -108,7 +108,7 @@ public abstract class EntityMovingConveyorObject extends CompatEntity {
      * 1.7 derived the entry side from the sign of the block-position delta, one axis at a time, and left it
      * {@code UNKNOWN} for diagonals; {@code null} is that case.
      */
-    private static @Nullable Direction enterDirection(BlockPos from, BlockPos to) {
+    protected static @Nullable Direction enterDirection(BlockPos from, BlockPos to) {
         int dx = Integer.signum(to.getX() - from.getX());
         int dy = Integer.signum(to.getY() - from.getY());
         int dz = Integer.signum(to.getZ() - from.getZ());

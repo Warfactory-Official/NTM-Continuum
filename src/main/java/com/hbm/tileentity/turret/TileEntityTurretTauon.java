@@ -26,17 +26,17 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretTauon extends TileEntityTurretBaseNT {
 
-    private static final Identifier GUI = turretGui("tau");
+    protected static final Identifier GUI = turretGui("tau");
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
     public int beam;
     public float spin;
     public float lastSpin;
     public double lastDist;
 
-    private int timer;
-    private boolean shot;
+    protected int timer;
+    protected boolean shot;
 
     public TileEntityTurretTauon(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_TAUON.get(), pos, state);

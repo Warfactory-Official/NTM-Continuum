@@ -17,10 +17,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
  */
 public class ParticleFlamethrower extends ParticleRotating {
 
-    private final int type;
-    private final float baseRed;
-    private final float baseGreen;
-    private final float baseBlue;
+    protected final int type;
+    protected final float baseRed;
+    protected final float baseGreen;
+    protected final float baseBlue;
 
     public ParticleFlamethrower(ClientLevel level, double x, double y, double z, int type) {
         super(level, x, y, z);
@@ -89,7 +89,7 @@ public class ParticleFlamethrower extends ParticleRotating {
         this.setAlpha(clamp(alpha));
     }
 
-    private static float clamp(float value) {
+    protected static float clamp(float value) {
         return value < 0F ? 0F : value > 1F ? 1F : value;
     }
 

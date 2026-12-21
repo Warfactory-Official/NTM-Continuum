@@ -127,13 +127,13 @@ public class ItemMultiDetonator extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static MutableComponent prefix() {
+    protected static MutableComponent prefix() {
         return Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("item.hbm.detonator_multi").withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA));
     }
 
-    private static void addLocation(ItemStack stack, BlockPos pos) {
+    protected static void addLocation(ItemStack stack, BlockPos pos) {
         List<BlockPos> locations = new ArrayList<>(getLocations(stack));
         locations.add(pos);
         POSITIONS.set(stack, List.copyOf(locations));

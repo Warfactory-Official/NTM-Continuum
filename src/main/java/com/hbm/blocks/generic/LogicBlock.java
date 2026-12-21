@@ -41,7 +41,7 @@ import java.util.function.Function;
  */
 public class LogicBlock extends CompatBlock implements TickingBlock {
 
-    private final boolean invisible;
+    protected final boolean invisible;
 
     public LogicBlock(Properties properties, boolean invisible) {
         super(properties);

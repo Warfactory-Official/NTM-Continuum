@@ -30,15 +30,15 @@ public class EntityHbmProps {
     /** 1.7 {@code HbmLivingProps.maxBlacklung}: two hours of exposure (1.12.2 halved it; 1.7 is the spec). */
     public static final int MAX_BLACKLUNG = 2 * 60 * 60 * 20;
 
-    private double rads = 0D;
-    private double neutrons = 0D;
-    private double envRads = 0D;
-    private double radBuf = 0D;
-    private double digamma = 0D;
-    private int asbestos = 0;
-    private int blacklung = 0;
-    private int contagion = 0;
-    private int oil = 0;
+    protected double rads = 0D;
+    protected double neutrons = 0D;
+    protected double envRads = 0D;
+    protected double radBuf = 0D;
+    protected double digamma = 0D;
+    protected int asbestos = 0;
+    protected int blacklung = 0;
+    protected int contagion = 0;
+    protected int oil = 0;
     public int phosphorus = 0;
     public int fire = 0;
     public int balefire = 0;
@@ -49,12 +49,12 @@ public class EntityHbmProps {
     public float anthraxLastHealth = 0F;
     /** 1.7 HbmPlayerProps.grenadeDeployment: the universal grenade's pin state, kept out of every persistence path. */
     public int grenadeDeployment = 0;
-    private final List<ContaminationEffect> contamination = new ArrayList<>();
+    protected final List<ContaminationEffect> contamination = new ArrayList<>();
     /** Live crane input only; excluded from persistence and entity sync. */
-    private final boolean[] craneKeysPressed = new boolean[EnumCraneKey.VALUES.length];
+    protected final boolean[] craneKeysPressed = new boolean[EnumCraneKey.VALUES.length];
     /** Persistent general backpack/HUD toggles formerly carried by HbmCapability. */
-    private boolean enableBackpack = true;
-    private boolean enableHUD = true;
+    protected boolean enableBackpack = true;
+    protected boolean enableHUD = true;
     /** 1.7 HbmPlayerProps shield: absorbed before armor modules; raised by ItemModShield. Synced for the HUD bar (G-C). */
     public float shield = 0;
     public float maxShield = 0;

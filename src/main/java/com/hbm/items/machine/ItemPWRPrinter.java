@@ -42,18 +42,18 @@ public class ItemPWRPrinter extends CompatItem {
         void open(int x1, int y1, int z1, int x2, int y2, int z2, ForgeDirection dir, Set<Block> whitelist);
     }
 
-    private static int x1, y1, z1;
-    private static int x2, y2, z2;
-    private static Block @Nullable [] blockSync;
-    private static ForgeDirection dir = ForgeDirection.NORTH;
+    protected static int x1, y1, z1;
+    protected static int x2, y2, z2;
+    protected static Block @Nullable [] blockSync;
+    protected static ForgeDirection dir = ForgeDirection.NORTH;
 
-    private final Set<BlockPos> fill = new HashSet<>();
+    protected final Set<BlockPos> fill = new HashSet<>();
 
     public ItemPWRPrinter(Properties properties) {
         super(properties);
     }
 
-    private static Set<Block> whitelist() {
+    protected static Set<Block> whitelist() {
         Set<Block> whitelist = new HashSet<>();
         whitelist.add(ModPwrBlocks.PWR_BLOCK.get());
         whitelist.add(ModPwrBlocks.PWR_CONTROLLER.get());
@@ -155,7 +155,7 @@ public class ItemPWRPrinter extends CompatItem {
         floodFill(level, pos.offset(dir.offsetX, 0, dir.offsetZ));
     }
 
-    private void floodFill(Level level, BlockPos pos) {
+    protected void floodFill(Level level, BlockPos pos) {
         if (fill.contains(pos)) return;
 
         if (level.getBlockState(pos).getBlock() instanceof BlockPWR) {

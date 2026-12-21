@@ -31,7 +31,7 @@ public class BlockReeds extends BlockTerrainPlant implements EntityBlock {
         super(properties);
     }
 
-    private static boolean isWater(BlockState state) {
+    protected static boolean isWater(BlockState state) {
         return state.is(Blocks.WATER);
     }
 

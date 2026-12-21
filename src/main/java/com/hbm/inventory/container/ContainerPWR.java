@@ -23,8 +23,8 @@ public class ContainerPWR extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 3;
 
-    private final Container machine;
-    private final @Nullable TileEntityPWRController controller;
+    protected final Container machine;
+    protected final @Nullable TileEntityPWRController controller;
 
     public ContainerPWR(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -45,7 +45,7 @@ public class ContainerPWR extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 106);
     }
 
-    private static @Nullable TileEntityPWRController resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityPWRController resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityPWRController controller ? controller : null;
     }

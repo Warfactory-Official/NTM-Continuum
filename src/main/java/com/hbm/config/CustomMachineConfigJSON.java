@@ -337,7 +337,7 @@ public final class CustomMachineConfigJSON {
         /** The controller's shaped recipe, if the config has one; ingredients resolve on first use. */
         public String @Nullable [] recipeShape;
         public @Nullable Map<Character, JsonArray> recipePartsRaw;
-        private @Nullable Map<Character, AStack> recipeParts;
+        protected @Nullable Map<Character, AStack> recipeParts;
 
         /** Definitions of blocks that this machine is composed of */
         public List<ComponentDefinition> components;
@@ -370,7 +370,7 @@ public final class CustomMachineConfigJSON {
             public int x;
             public int y;
             public int z;
-            private @Nullable List<Block> blocks;
+            protected @Nullable List<Block> blocks;
 
             /** The accepted blocks, one per listed meta, in the listed order (1.7 {@code allowedMetas} + {@code block}). */
             public List<Block> blocks() {

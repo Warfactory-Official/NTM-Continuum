@@ -34,7 +34,7 @@ public class TileEntityDiFurnace extends TileEntityMachineBase
     public static final int MAX_FUEL = 12_800;
     public static final int PROCESSING_SPEED = 400;
 
-    private static final int[] ALL_SLOTS = {0, 1, 2, 3};
+    protected static final int[] ALL_SLOTS = {0, 1, 2, 3};
 
     public int progress;
     public int fuel;
@@ -83,7 +83,7 @@ public class TileEntityDiFurnace extends TileEntityMachineBase
         furnace.networkPackNT();
     }
 
-    private boolean loadFuel(Level level, BlockPos pos) {
+    protected boolean loadFuel(Level level, BlockPos pos) {
         ItemStack fuel = inventory.getStackInSlot(2);
         int fuelPower = DiFurnaceRecipes.getItemPower(fuel);
         // hbm-space's breatheAir(0): a fuel that burns needs air where the furnace stands (a check, nothing consumed);
@@ -184,7 +184,7 @@ public class TileEntityDiFurnace extends TileEntityMachineBase
         return canStoreOutput(recipe.outputItem[0], remainderFirst, remainderSecond);
     }
 
-    private boolean canStoreOutput(ItemStack... incoming) {
+    protected boolean canStoreOutput(ItemStack... incoming) {
         ItemStack projected = inventory.getStackInSlot(3).copy();
         for (ItemStack stack : incoming) {
             if (stack.isEmpty()) continue;
@@ -201,13 +201,13 @@ public class TileEntityDiFurnace extends TileEntityMachineBase
         return true;
     }
 
-    private ItemStack remainder(ItemStack input, int consumedCount) {
+    protected ItemStack remainder(ItemStack input, int consumedCount) {
         ItemStack remainder = Compat.craftingRemainder(input);
         if (!remainder.isEmpty()) remainder.setCount(remainder.getCount() * consumedCount);
         return remainder;
     }
 
-    private void processItem() {
+    protected void processItem() {
         ItemStack first = inventory.getStackInSlot(0);
         ItemStack second = inventory.getStackInSlot(1);
         DiFurnaceRecipes.Match match = DiFurnaceRecipes.INSTANCE.getMatch(first, second);
@@ -224,7 +224,7 @@ public class TileEntityDiFurnace extends TileEntityMachineBase
 
     /** Raw insertion is used only for legacy crafting remainders; old ItemStackHandler internal writes
      * did not apply the external slot-validity filter to those remainders. */
-    private ItemStack insertRaw(int slot, ItemStack incoming, boolean simulate) {
+    protected ItemStack insertRaw(int slot, ItemStack incoming, boolean simulate) {
         if (incoming.isEmpty()) return ItemStack.EMPTY;
         ItemStack existing = inventory.getStackInSlot(slot);
         int limit = Math.min(inventory.getSlotLimit(slot), incoming.getMaxStackSize());

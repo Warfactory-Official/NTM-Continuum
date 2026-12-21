@@ -11,9 +11,9 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 public class EntityAIMaskmanMinigun extends Goal {
 
-    private final PathfinderMob owner;
-    private final int delay;
-    private int timer;
+    protected final PathfinderMob owner;
+    protected final int delay;
+    protected int timer;
 
     public EntityAIMaskmanMinigun(PathfinderMob owner, int delay) {
         this.owner = owner;

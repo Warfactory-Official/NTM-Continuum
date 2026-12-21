@@ -31,12 +31,12 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntityMultiblock extends TileEntityStructBase {
 
-    private static final StructPattern COMPACT = compactPattern();
+    protected static final StructPattern COMPACT = compactPattern();
     /** The ring plus the scaffold column on side 0 (+X), 1 (+Z), 2 (-X), 3 (-Z), matching RenderMultiblock's cycle order. */
-    private static final StructPattern[] TABLE = {
+    protected static final StructPattern[] TABLE = {
             tablePattern(3, 0), tablePattern(0, 3), tablePattern(-3, 0), tablePattern(0, -3)};
 
-    private final boolean large;
+    protected final boolean large;
 
     public TileEntityMultiblock(BlockPos pos, BlockState state) {
         super(state.is(ModCustomMissileBlocks.struct_launcher_core_large.get())
@@ -78,7 +78,7 @@ public class TileEntityMultiblock extends TileEntityStructBase {
         // `te` is not valid after this point.
     }
 
-    private boolean isCompact(BlockGetter level, BlockPos pos) {
+    protected boolean isCompact(BlockGetter level, BlockPos pos) {
         Block plate = ModBlocks.struct_launcher.get();
         for (int i = -1; i <= 1; i++)
             for (int j = -1; j <= 1; j++)
@@ -87,7 +87,7 @@ public class TileEntityMultiblock extends TileEntityStructBase {
     }
 
     /** 1.7 {@code isTable}: the side the scaffold stands on, or null. Meta 0/1/2/3 were +X/-X/+Z/-Z. */
-    private Direction isTable(BlockGetter level, BlockPos pos) {
+    protected Direction isTable(BlockGetter level, BlockPos pos) {
         Block plate = ModBlocks.struct_launcher.get();
         for (int i = -4; i <= 4; i++)
             for (int j = -4; j <= 4; j++)
@@ -103,7 +103,7 @@ public class TileEntityMultiblock extends TileEntityStructBase {
         return null;
     }
 
-    private static StructPattern compactPattern() {
+    protected static StructPattern compactPattern() {
         StructPattern.Builder b = StructPattern.builder();
         for (int i = -1; i <= 1; i++)
             for (int j = -1; j <= 1; j++)
@@ -111,7 +111,7 @@ public class TileEntityMultiblock extends TileEntityStructBase {
         return b.build();
     }
 
-    private static StructPattern tablePattern(int sx, int sz) {
+    protected static StructPattern tablePattern(int sx, int sz) {
         StructPattern.Builder b = StructPattern.builder();
         for (int i = -4; i <= 4; i++)
             for (int j = -4; j <= 4; j++)

@@ -39,7 +39,7 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase
     public final FluidTankNTM water = new FluidTankNTM(Fluids.WATER, 64_000);
     public final FluidTankNTM steam = new FluidTankNTM(Fluids.SPENTSTEAM, 64_000);
 
-    private long lastProgressTick;
+    protected long lastProgressTick;
     /** Synced copies of output slots 1..6; the base class already carries slot 1 as syncOutput. */
     public final ItemStack[] syncOutputs = new ItemStack[6];
 
@@ -124,7 +124,7 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase
     @Override public FluidTankNTM[] getSendingTanks() { return new FluidTankNTM[]{steam}; }
     @Override public FluidTankNTM[] getAllTanks() { return new FluidTankNTM[]{water, steam}; }
 
-    private int maxProcessable() {
+    protected int maxProcessable() {
         ItemMold.Mold mold = getInstalledMold();
         if (type == null || mold == null) return 0;
         ItemStack output = mold.getOutput(type);
@@ -228,7 +228,7 @@ public class TileEntityMachineStrandCaster extends TileEntityFoundryCastingBase
         };
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 

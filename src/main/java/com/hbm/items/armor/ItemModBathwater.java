@@ -19,14 +19,14 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModBathwater extends ItemArmorMod {
 
-    private final boolean mk2;
+    protected final boolean mk2;
 
     public ItemModBathwater(boolean mk2, Item.Properties properties) {
         super(ArmorModHandler.extra, true, true, true, true, properties);
         this.mk2 = mk2;
     }
 
-    private ChatFormatting colour() {
+    protected ChatFormatting colour() {
         boolean first = System.currentTimeMillis() % 1000 < 500;
         if (mk2) return first ? ChatFormatting.GREEN : ChatFormatting.YELLOW;
         return first ? ChatFormatting.BLUE : ChatFormatting.LIGHT_PURPLE;

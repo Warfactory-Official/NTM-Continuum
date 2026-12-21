@@ -61,7 +61,7 @@ public class MachineSteamEngine extends BlockMultiblockMachine
         return new ILookOverlay.Data(this.getName().getString(), 0xffff00, 0x404000, text);
     }
 
-    private static String tankLine(FluidTankNTM tank) {
+    protected static String tankLine(FluidTankNTM tank) {
         return tank.getTankType().getDisplayNameString() + ": " + tank.getFill() + "/" + tank.getMaxFill() + "mB";
     }
 
@@ -101,7 +101,7 @@ public class MachineSteamEngine extends BlockMultiblockMachine
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerOut().fluidIn().fluidOut()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerOut().fluidIn().fluidOut()
             .faces(BlockEntity.class, (be, side) -> side.getAxis().isHorizontal());
 
     @Override

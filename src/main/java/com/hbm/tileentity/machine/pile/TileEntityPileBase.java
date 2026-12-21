@@ -57,17 +57,17 @@ public abstract class TileEntityPileBase extends CompatBlockEntity {
         new PileNeutronStream(node, neutronVector, flux);
     }
 
-    private static Vec3 rotateAroundX(Vec3 v, float angle) {
+    protected static Vec3 rotateAroundX(Vec3 v, float angle) {
         float c = (float) Math.cos(angle), s = (float) Math.sin(angle);
         return new Vec3(v.x, v.y * c + v.z * s, v.z * c - v.y * s);
     }
 
-    private static Vec3 rotateAroundY(Vec3 v, float angle) {
+    protected static Vec3 rotateAroundY(Vec3 v, float angle) {
         float c = (float) Math.cos(angle), s = (float) Math.sin(angle);
         return new Vec3(v.x * c + v.z * s, v.y, v.z * c - v.x * s);
     }
 
-    private static Vec3 rotateAroundZ(Vec3 v, float angle) {
+    protected static Vec3 rotateAroundZ(Vec3 v, float angle) {
         float c = (float) Math.cos(angle), s = (float) Math.sin(angle);
         return new Vec3(v.x * c + v.y * s, v.y * c - v.x * s, v.z);
     }

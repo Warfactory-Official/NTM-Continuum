@@ -89,11 +89,11 @@ public class LogicBlockActions {
         return ItemClayTablet.of(variant);
     }
 
-    private static int heightValue(Level world, int x, int z) {
+    protected static int heightValue(Level world, int x, int z) {
         return world.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
     }
 
-    private static void chat(Player player, String tag, String message) {
+    protected static void chat(Player player, String tag, String message) {
         if (player == null) return;
         player.sendSystemMessage(Component.literal(tag).withStyle(ChatFormatting.LIGHT_PURPLE)
                 .append(Component.literal(message).withStyle(ChatFormatting.RESET)));
@@ -136,7 +136,7 @@ public class LogicBlockActions {
         }
     };
 
-    private static void collapseRoof(TileEntityLogicBlock tile, int r) {
+    protected static void collapseRoof(TileEntityLogicBlock tile, int r) {
         ServerLevel world = (ServerLevel) tile.getLevel();
         BlockPos pos = tile.getBlockPos();
         if (tile.phase == 0) return;
@@ -191,7 +191,7 @@ public class LogicBlockActions {
         }
     };
 
-    private static void mobs(TileEntityLogicBlock tile, EntityType<? extends Mob> type, Consumer<Mob> dress) {
+    protected static void mobs(TileEntityLogicBlock tile, EntityType<? extends Mob> type, Consumer<Mob> dress) {
         ServerLevel world = (ServerLevel) tile.getLevel();
         BlockPos pos = tile.getBlockPos();
         if (tile.phase == 1) {
@@ -207,7 +207,7 @@ public class LogicBlockActions {
         }
     }
 
-    private static EntityAIFireGun gunTask(Mob mob, double maxRange, float inaccuracy) {
+    protected static EntityAIFireGun gunTask(Mob mob, double maxRange, float inaccuracy) {
         EntityAIFireGun gunTask = new EntityAIFireGun(mob);
         gunTask.minWait = 4;
         gunTask.maxWait = 5;
@@ -397,7 +397,7 @@ public class LogicBlockActions {
     };
 
     /** 1.7 {@code InventoryPlayer.hasItem}: any slot holding the item, whatever its data. */
-    private static boolean hasItem(Player player, Item item) {
+    protected static boolean hasItem(Player player, Item item) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             if (player.getInventory().getItem(i).is(item)) return true;
         }

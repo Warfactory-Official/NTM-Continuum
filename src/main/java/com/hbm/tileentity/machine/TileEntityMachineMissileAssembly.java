@@ -47,7 +47,7 @@ public class TileEntityMachineMissileAssembly extends TileEntityMachineBase impl
         te.networkPackNT();
     }
 
-    private @Nullable ItemCustomMissilePart part(int slot) {
+    protected @Nullable ItemCustomMissilePart part(int slot) {
         return ItemCustomMissilePart.part(inventory.getStackInSlot(slot));
     }
 

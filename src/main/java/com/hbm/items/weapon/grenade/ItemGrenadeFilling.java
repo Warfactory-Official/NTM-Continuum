@@ -83,7 +83,7 @@ public class ItemGrenadeFilling extends Item {
                 .setOnBeamImpact(XFactoryEnergy.LAMBDA_STANDARD_BEAM_HIT));
     }
 
-    private static void explodeDemo(EntityGrenadeUniversal grenade) {
+    protected static void explodeDemo(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 5F,
                 grenade.getThrower());
         vnt.setSource(Protection.Source.of(grenade));
@@ -95,7 +95,7 @@ public class ItemGrenadeFilling extends Item {
         vnt.explode();
     }
 
-    private static void explodeCluster(EntityGrenadeUniversal grenade) {
+    protected static void explodeCluster(EntityGrenadeUniversal grenade) {
         standardExplode(grenade, 7.5F, 15F, 10F, 0.1F);
         int frags = 30;
         if (grenade.getShell() == ItemGrenadeShell.EnumGrenadeShell.FRAG)
@@ -110,7 +110,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeClusterHeavy(EntityGrenadeUniversal grenade) {
+    protected static void explodeClusterHeavy(EntityGrenadeUniversal grenade) {
         standardExplode(grenade, 7.5F, 15F, 10F, 0.1F);
         for (int i = 0; i < 15; i++) {
             EntityBulletBaseMK4 bullet = new EntityBulletBaseMK4(grenade.level(), pellets_heavy, 30F, 0F,
@@ -122,7 +122,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeIncendiary(EntityGrenadeUniversal grenade) {
+    protected static void explodeIncendiary(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         standardExplode(grenade, 3F, 10F, 0F, 0F);
         EntityFireLingering fire = new EntityFireLingering(level).setArea(6, 2)
@@ -133,7 +133,7 @@ public class ItemGrenadeFilling extends Item {
         igniteAround(grenade, 2);
     }
 
-    private static void explodeWhitePhosphorus(EntityGrenadeUniversal grenade) {
+    protected static void explodeWhitePhosphorus(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         standardExplode(grenade, 3F, 10F, 0F, 0F);
         EntityFireLingering fire = new EntityFireLingering(level).setArea(6, 2)
@@ -152,7 +152,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void igniteAround(EntityGrenadeUniversal grenade, int radius) {
+    protected static void igniteAround(EntityGrenadeUniversal grenade, int radius) {
         if (!(grenade.level() instanceof ServerLevel server)) return;
         BlockPos origin = BlockPos.containing(grenade.getX(), grenade.getY(), grenade.getZ());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -173,13 +173,13 @@ public class ItemGrenadeFilling extends Item {
                 }
     }
 
-    private static void explodeEmp(EntityGrenadeUniversal grenade) {
+    protected static void explodeEmp(EntityGrenadeUniversal grenade) {
         explodeStandardEnergy(grenade, 15F, 3F, DamageClass.ELECTRIC, 0.5F, 0.5F, 1F, 3F);
         ExplosionNukeGeneric.empBlast(grenade.level(), Protection.Source.of(grenade),
                 BlockPos.containing(grenade.getX(), grenade.getY(), grenade.getZ()), 5);
     }
 
-    private static void explodeLaser(EntityGrenadeUniversal grenade) {
+    protected static void explodeLaser(EntityGrenadeUniversal grenade) {
         tinyExplode(grenade, 2F, 5F);
 
         double x = grenade.getX();
@@ -205,7 +205,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeNuclear(EntityGrenadeUniversal grenade) {
+    protected static void explodeNuclear(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 10F);
         vnt.setSource(Protection.Source.of(grenade));
         vnt.setEntityProcessor(new EntityProcessorCrossSmooth(2, 100).withRangeMod(1.5F));
@@ -215,7 +215,7 @@ public class ItemGrenadeFilling extends Item {
         spawnMush(grenade);
     }
 
-    private static void explodeNuclearDemo(EntityGrenadeUniversal grenade) {
+    protected static void explodeNuclearDemo(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 10F);
         vnt.setSource(Protection.Source.of(grenade));
         vnt.setBlockAllocator(new BlockAllocatorStandard(64));
@@ -227,7 +227,7 @@ public class ItemGrenadeFilling extends Item {
         spawnMush(grenade);
     }
 
-    private static void explodeSchrabidium(EntityGrenadeUniversal grenade) {
+    protected static void explodeSchrabidium(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         EntityNukeExplosionMK3 ex = EntityNukeExplosionMK3.statFacFleija(
                 level, grenade.getX(), grenade.getY(), grenade.getZ(), 20);

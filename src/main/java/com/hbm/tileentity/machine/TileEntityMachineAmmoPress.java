@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class TileEntityMachineAmmoPress extends TileEntityMachineBase
         implements IControlReceiver, MenuProvider, WorldlyContainer {
 
-    private static final int[] ACCESS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    protected static final int[] ACCESS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
     /** The selected recipe's id ({@code hbm:ammo_press/m357_bp}), empty for none; saved and synced by id, never by index. */
     public String selectedRecipe = "";
@@ -133,7 +133,7 @@ public class TileEntityMachineAmmoPress extends TileEntityMachineBase
         return true;
     }
 
-    private void produceAmmo(AmmoPressRecipe recipe) {
+    protected void produceAmmo(AmmoPressRecipe recipe) {
         for (int i = 0; i < 9; i++) {
             if (recipe.input[i] != null) inventory.getStackInSlot(i).shrink(recipe.input[i].stacksize);
         }
@@ -233,7 +233,7 @@ public class TileEntityMachineAmmoPress extends TileEntityMachineBase
         }
     }
 
-    private static List<String> signatures() {
+    protected static List<String> signatures() {
         List<String> keys = new ArrayList<>();
         for (AmmoPressRecipes.AmmoPressRecipe recipe : AmmoPressRecipes.recipes) {
             keys.add(BuiltInRegistries.ITEM.getKey(recipe.output.getItem()) + "x" + recipe.output.getCount());

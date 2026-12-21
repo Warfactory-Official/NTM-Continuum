@@ -139,7 +139,7 @@ public class EntityBalefire extends EntityExplosionChunkloading {
         if (exp != null) exp.saveToNbt(output, "exp_");
     }
 
-    private static @Nullable Identifier parseVariant(String name) {
+    protected static @Nullable Identifier parseVariant(String name) {
         try {
             return Ids.parse(name);
         } catch (RuntimeException e) {

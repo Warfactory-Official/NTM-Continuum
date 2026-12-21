@@ -20,8 +20,8 @@ import java.util.function.Consumer;
  */
 public class ItemCatalog extends CompatItem {
 
-    private static Consumer<ItemStack> clientScreenOpener = stack -> {};
-    private final boolean hidden;
+    protected static Consumer<ItemStack> clientScreenOpener = stack -> {};
+    protected final boolean hidden;
 
     public ItemCatalog(Properties properties, boolean hidden) {
         super(properties);

@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityTorpedo extends CompatEntity {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityTorpedo(EntityType<? extends EntityTorpedo> type, Level level) {
         super(type, level);

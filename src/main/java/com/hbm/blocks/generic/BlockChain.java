@@ -65,23 +65,23 @@ public class BlockChain extends CompatBlock implements SimpleWaterloggedBlock {
         return Shapes.empty();
     }
 
-    private static boolean sturdy(LevelReader level, BlockPos pos, Direction face) {
+    protected static boolean sturdy(LevelReader level, BlockPos pos, Direction face) {
         return level.getBlockState(pos).isFaceSturdy(level, pos, face);
     }
 
     /** The old {@code isSideSolid(below, UP) || (below is this chain with the same meta)} test. */
-    private static boolean heldBelow(LevelReader level, BlockPos pos, BlockState state) {
+    protected static boolean heldBelow(LevelReader level, BlockPos pos, BlockState state) {
         BlockPos below = pos.below();
         if (sturdy(level, below, Direction.UP)) return true;
         BlockState other = level.getBlockState(below);
         return other.is(state.getBlock()) && sameAttachment(other, state);
     }
 
-    private static boolean sameAttachment(BlockState a, BlockState b) {
+    protected static boolean sameAttachment(BlockState a, BlockState b) {
         return a.getValue(WALL) == b.getValue(WALL) && (!a.getValue(WALL) || a.getValue(FACING) == b.getValue(FACING));
     }
 
-    private static BlockState withEnd(LevelReader level, BlockPos pos, BlockState state) {
+    protected static BlockState withEnd(LevelReader level, BlockPos pos, BlockState state) {
         return state.setValue(END, !heldBelow(level, pos, state));
     }
 
@@ -130,7 +130,7 @@ public class BlockChain extends CompatBlock implements SimpleWaterloggedBlock {
         return false;
     }
 
-    private boolean isHeld(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean isHeld(BlockState state, LevelReader level, BlockPos pos) {
         BlockState above = level.getBlockState(pos.above());
         if (above.is(this) && sameAttachment(above, state)) return true;
         if (sturdy(level, pos.above(), Direction.DOWN) && !state.getValue(WALL)) return true;

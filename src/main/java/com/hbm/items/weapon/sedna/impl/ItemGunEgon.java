@@ -80,7 +80,7 @@ public class ItemGunEgon extends ItemGunBaseNT {
         }
     }
 
-    private static void burn(ServerLevel level, LivingEntity living) {
+    protected static void burn(ServerLevel level, LivingEntity living) {
         DamageSource source = ModDamageSources.source(level, ModDamageSources.GLUON);
         float damage = Math.min(living.getHealth(), 2F);
         living.getCombatTracker().recordDamage(source, damage);
@@ -161,7 +161,7 @@ public class ItemGunEgon extends ItemGunBaseNT {
     }
 
     /** The face of {@code box} that {@code at}, a point on its surface, lies on. */
-    private static Direction side(AABB box, Vec3 at) {
+    protected static Direction side(AABB box, Vec3 at) {
         double eps = 1.0E-7D;
         if (Math.abs(at.x - box.minX) < eps) return Direction.WEST;
         if (Math.abs(at.x - box.maxX) < eps) return Direction.EAST;

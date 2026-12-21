@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 /** The 24-slot nuclear waste disposal drum from the 1.12.2 source. */
 public class MachineStorageDrum extends CompatBlock implements TickingBlock {
 
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
+    protected static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
 
     public MachineStorageDrum(Properties properties) {
         super(properties);

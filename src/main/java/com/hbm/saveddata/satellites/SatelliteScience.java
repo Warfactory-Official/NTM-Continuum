@@ -64,7 +64,7 @@ public class SatelliteScience extends Satellite {
 
     @Override public String getType() { return "SCIENCE_PROBE"; }
 
-    private List<String> taskNames() {
+    protected List<String> taskNames() {
         List<String> names = new ArrayList<>(assemblerTasks.size());
         for (AssemblerTask task : assemblerTasks) names.add(task.recipe);
         return names;

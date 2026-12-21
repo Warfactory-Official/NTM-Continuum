@@ -32,27 +32,27 @@ import java.util.Map;
  */
 public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorRenderState> {
 
-    private static final float[] tran = new float[3];
-    private static final float[] orig = new float[3];
-    private static final float[] rot = new float[3];
+    protected static final float[] tran = new float[3];
+    protected static final float[] orig = new float[3];
+    protected static final float[] rot = new float[3];
 
-    private final Map<Identifier, WavefrontObj> models = new HashMap<>();
-    private final Map<String, ClippedObjPart> clipped = new HashMap<>();
-    private @Nullable DoorColladaModel seal;
+    protected final Map<Identifier, WavefrontObj> models = new HashMap<>();
+    protected final Map<String, ClippedObjPart> clipped = new HashMap<>();
+    protected @Nullable DoorColladaModel seal;
 
-    private WavefrontObj model(Identifier id) {
+    protected WavefrontObj model(Identifier id) {
         return models.computeIfAbsent(id, WavefrontObj::load);
     }
 
-    private ClippedObjPart clippedPart(Identifier id, String part) {
+    protected ClippedObjPart clippedPart(Identifier id, String part) {
         return clipped.computeIfAbsent(id + "#" + part, key -> new ClippedObjPart(model(id), part));
     }
 
-    private static RenderType cull(Identifier texture) {
+    protected static RenderType cull(Identifier texture) {
         return CompatRenderTypes.entityCutoutCull(texture);
     }
 
-    private static RenderType noCull(Identifier texture) {
+    protected static RenderType noCull(Identifier texture) {
         return CompatRenderTypes.entityCutoutNoCull(texture);
     }
 
@@ -118,7 +118,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- the original RenderDoorGeneric body: animated Collada scene, or OBJ parts moved per DoorDecl ---
 
-    private void renderGeneric(DoorRenderState state, DoorDecl door, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderGeneric(DoorRenderState state, DoorDecl door, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         float[] offset = door.getOffsetTransform();
         poseStack.translate(offset[0], offset[1], offset[2]);
         double[][] clip = door.getClippingPlanes();
@@ -165,7 +165,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
         }
     }
 
-    private void drawPart(WavefrontObj model, Identifier modelId, String part, @Nullable Identifier texture, double[][] clip,
+    protected void drawPart(WavefrontObj model, Identifier modelId, String part, @Nullable Identifier texture, double[][] clip,
                           PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         if (texture == null) return;
         if (clip.length == 0) {
@@ -187,11 +187,11 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
         poseStack.translate(-orig[0] + tran[0], -orig[1] + tran[1], -orig[2] + tran[2]);
     }
 
-    private void part(WavefrontObj model, String part, RenderType type, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void part(WavefrontObj model, String part, RenderType type, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) -> model.renderPart(part, pose, buffer, light, overlay));
     }
 
-    private void clippedPart(Identifier modelId, String part, RenderType type, double[][] planes, double ox, double oy, double oz,
+    protected void clippedPart(Identifier modelId, String part, RenderType type, double[][] planes, double ox, double oy, double oz,
                              PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         ClippedObjPart clippedPart = clippedPart(modelId, part);
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) -> clippedPart.draw(pose, buffer, light, overlay, planes, ox, oy, oz));
@@ -199,7 +199,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderVaultDoor ---
 
-    private void renderVaultDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderVaultDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         Identifier doorTex = DoorDecl.PHEO_VAULT_DOOR_3;
         Identifier labelTex = DoorDecl.PHEO_LABEL_101;
 
@@ -244,7 +244,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderFireDoor ---
 
-    private void renderFireDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderFireDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.FIRE_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxRaise = 2.75;
@@ -265,7 +265,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderSlidingBlastDoor ---
 
-    private void renderSlidingBlastDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderSlidingBlastDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = noCull(DoorDecl.SLIDE_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxOpen = 2.125;
@@ -315,7 +315,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderSealDoor ---
 
-    private void renderSealDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderSealDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.SLIDING_SEAL_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxRaise = 1;
@@ -339,7 +339,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderSecureDoor ---
 
-    private void renderSecureDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderSecureDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.SECURE_ACCESS_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxRaise = 3.5;
@@ -359,7 +359,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderAirlockDoor ---
 
-    private void renderAirlockDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderAirlockDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = noCull(DoorDecl.ROUND_AIRLOCK_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxOpen = 1.5;
@@ -391,7 +391,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderSlidingDoor (QE sliding) ---
 
-    private void renderSlidingDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderSlidingDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = noCull(DoorDecl.QE_SLIDING.getSkinFromIndex(state.skinIndex));
 
         double maxOpen = 0.95;
@@ -419,7 +419,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderContainmentDoor ---
 
-    private void renderContainmentDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderContainmentDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.QE_CONTAINMENT.getSkinFromIndex(state.skinIndex));
 
         double maxRaise = 2.25;
@@ -443,7 +443,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderWaterDoor ---
 
-    private void renderWaterDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderWaterDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.WATER_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxRot = 120;
@@ -490,7 +490,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderVehicleDoor ---
 
-    private void renderVehicleDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderVehicleDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = noCull(DoorDecl.LARGE_VEHICLE_DOOR.getSkinFromIndex(state.skinIndex));
 
         double maxOpen = 3;
@@ -522,7 +522,7 @@ public class RenderDoorGeneric implements CompatBER<TileEntityDoorGeneric, DoorR
 
     // --- RenderCargoDoor ---
 
-    private void renderCargoDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected void renderCargoDoor(DoorRenderState state, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         RenderType type = cull(DoorDecl.CARGO_DOOR.getSkinFromIndex(state.skinIndex));
 
         double botMove = 0;

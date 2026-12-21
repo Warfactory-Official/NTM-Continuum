@@ -37,7 +37,7 @@ public class TileEntityEmitter extends TileEntityLoadedBase {
         emitter.update(level, state);
     }
 
-    private void update(Level level, BlockState state) {
+    protected void update(Level level, BlockState state) {
         Direction dir = state.getValue(BlockEmitter.FACING);
         long time = level.getGameTime();
 

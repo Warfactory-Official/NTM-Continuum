@@ -16,7 +16,7 @@ import java.util.Locale;
 /** 1.7 {@code GUIPneumoStorageMono}: three typed cells with fill bars, counts and percentages. */
 public class GUIPneumoStorageMono extends PneumaticScreenBase<ContainerPneumoStorageMono> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_mono.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_mono.png");
 
     public GUIPneumoStorageMono(ContainerPneumoStorageMono menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 200, 181);

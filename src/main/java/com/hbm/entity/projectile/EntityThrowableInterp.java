@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
  */
 public abstract class EntityThrowableInterp extends EntityThrowableNT {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this, 3 + approachNum());
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this, 3 + approachNum());
 
     public EntityThrowableInterp(EntityType<? extends EntityThrowableInterp> type, Level level) {
         super(type, level);

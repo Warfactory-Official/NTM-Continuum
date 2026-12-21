@@ -28,7 +28,7 @@ import com.hbm.tileentity.ModExplosivesBlockEntities;
  */
 public class TileEntityLandmine extends CompatBlockEntity implements Owners.Placed {
 
-    private @Nullable UUID placerId;
+    protected @Nullable UUID placerId;
 
     @Override
     public @Nullable UUID placer() {
@@ -41,7 +41,7 @@ public class TileEntityLandmine extends CompatBlockEntity implements Owners.Plac
         setChanged();
     }
 
-    private boolean isPrimed = false;
+    protected boolean isPrimed = false;
     public boolean waitingForPlayer = false;
 
     public TileEntityLandmine(BlockPos pos, BlockState state) {

@@ -131,7 +131,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
     public final WeaponQuality quality;
 
     /** {@code "#.##"} with US symbols, as the original {@code FORMAT_DMG}. */
-    private static final DecimalFormat FORMAT_DMG = new DecimalFormat("#.##",
+    protected static final DecimalFormat FORMAT_DMG = new DecimalFormat("#.##",
             DecimalFormatSymbols.getInstance(Locale.US));
 
     /** The original {@code addInformation}'s base damage and damage-with-ammo lines for one receiver. */
@@ -214,7 +214,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         super.appendCompatHoverText(stack, context, tooltip, flag);
     }
 
-    private static ItemStack tooltipAmmoIcon(IMagazine<?> magazine, ItemStack stack, Object ammo) {
+    protected static ItemStack tooltipAmmoIcon(IMagazine<?> magazine, ItemStack stack, Object ammo) {
         if (ammo instanceof BulletConfig bullet) return bullet.toStack();
         if (ammo instanceof FluidType fluid && fluid != Fluids.NONE) return ItemFluidIcon.make(fluid);
         if (magazine instanceof MagazineEnergy
@@ -224,7 +224,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         return ItemStack.EMPTY;
     }
 
-    private static String tooltipAmmoState(IMagazine<?> magazine, ItemStack stack) {
+    protected static String tooltipAmmoState(IMagazine<?> magazine, ItemStack stack) {
         if (magazine instanceof MagazineInfinite) return "∞";
         if (magazine instanceof MagazineEnergy
                 || magazine instanceof MagazineElectricEngine) {
@@ -418,7 +418,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         }
     }
 
-    private void edge(ItemStack stack, int index, boolean newState, boolean oldState,
+    protected void edge(ItemStack stack, int index, boolean newState, boolean oldState,
             BiConsumer<ItemStack, LambdaContext> onPress, BiConsumer<ItemStack, LambdaContext> onRelease,
             LambdaContext ctx, BiConsumer<ItemStack, Boolean> store) {
         if (newState == oldState) return;
@@ -491,7 +491,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         if (off != main) clientHeldTick(player, InteractionHand.OFF_HAND);
     }
 
-    private static void clientHeldTick(Player player, InteractionHand hand) {
+    protected static void clientHeldTick(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!(stack.getItem() instanceof ItemGunBaseNT gun)) return;
 
@@ -678,7 +678,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
     public static void setIsLockedOn(ItemStack stack, boolean value) { setValueBool(stack, KEY_LOCKEDON, value); }
     public static GunAnimation getLastAnim(ItemStack stack, int index) { return savedEnum(GunAnimation.class, getValueString(stack, KEY_LASTANIM + index)); }
     public static void setLastAnim(ItemStack stack, int index, GunAnimation value) { setValueString(stack, KEY_LASTANIM + index, value.name()); }
-    private static <E extends Enum<E>> E savedEnum(Class<E> type, String name) {
+    protected static <E extends Enum<E>> E savedEnum(Class<E> type, String name) {
         E first = type.getEnumConstants()[0];
         return name.isEmpty() ? first : SavedIds.byName(type, name, first);
     }
@@ -702,7 +702,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
     public static void setIsEquipped(ItemStack stack, boolean value) { setValueBool(stack, KEY_EQUIPPED, value); }
 
     /** Identity, rather than item type, distinguishes two identical akimbo stacks. */
-    private static InteractionHand handOf(Entity entity, ItemStack stack) {
+    protected static InteractionHand handOf(Entity entity, ItemStack stack) {
         return entity instanceof Player player && player.getItemInHand(InteractionHand.OFF_HAND) == stack
                 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
@@ -713,13 +713,13 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
      * Which bucket a key belongs to. Everything the state machine scribbles on goes to the volatile
      * component; anything a player would notice losing goes to the durable one.
      */
-    private static boolean isPersistent(String key) {
+    protected static boolean isPersistent(String key) {
         return key.startsWith(KEY_WEAR) || key.startsWith(KEY_MODE) || key.startsWith("mag")
                 || key.startsWith("KEY_MOD_LIST_") || key.startsWith("KEY_MOD_NAMES_") || key.equals("coincount") || key.equals("coincharge")
                 || key.equals("colors") || key.equals("flashlight") || key.equals(KEY_CORRUPTED) || key.equals("stattrack");
     }
 
-    private static CompoundTag read(ItemStack stack, String key) {
+    protected static CompoundTag read(ItemStack stack, String key) {
         return (isPersistent(key) ? ModDataComponents.GUN_DATA : ModDataComponents.GUN_STATE)
                 .getOr(stack, EMPTY);
     }
@@ -731,7 +731,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
      * component marks the stack dirty and re-syncs it, so an unconditional write would put a gun that is
      * merely <i>being held</i> into a permanent packet loop.
      */
-    private static void write(ItemStack stack, String key, Consumer<CompoundTag> mutator) {
+    protected static void write(ItemStack stack, String key, Consumer<CompoundTag> mutator) {
         var component = isPersistent(key) ? ModDataComponents.GUN_DATA : ModDataComponents.GUN_STATE;
         CompoundTag current = component.getOr(stack, EMPTY);
         CompoundTag next = current.copy();
@@ -739,7 +739,7 @@ public class ItemGunBaseNT extends CompatItem implements IKeybindReceiver, IProt
         if (!next.equals(current)) component.set(stack, next);
     }
 
-    private static final CompoundTag EMPTY = new CompoundTag();
+    protected static final CompoundTag EMPTY = new CompoundTag();
 
     /** Snapshot helpers used by the modifier manager for its dynamic per-config integer lists. */
     public static CompoundTag getGunData(ItemStack stack) {

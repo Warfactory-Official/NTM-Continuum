@@ -122,7 +122,7 @@ public class ItemMold extends CompatItem {
     /** Shape mold with fixed per-material overrides (stone/obsidian blocks map to vanilla blocks). */
     public static class MoldBlock extends MoldShape {
 
-        private final Map<NTMMaterial, Supplier<ItemStack>> blockOverrides = new LinkedHashMap<>();
+        protected final Map<NTMMaterial, Supplier<ItemStack>> blockOverrides = new LinkedHashMap<>();
 
         public MoldBlock(int id, int size, String name, MaterialShapes shape) {
             super(id, size, name, shape);
@@ -144,7 +144,7 @@ public class ItemMold extends CompatItem {
     /** Casts a fixed item from exactly one material. */
     public static class MoldSingle extends Mold {
 
-        private final Supplier<ItemStack> outSupplier;
+        protected final Supplier<ItemStack> outSupplier;
         public final NTMMaterial mat;
         public final int amount;
 
@@ -178,7 +178,7 @@ public class ItemMold extends CompatItem {
     /** Casts per-material fixed items (blades, stamps, casings). */
     public static class MoldMulti extends Mold {
 
-        private final Map<NTMMaterial, Supplier<ItemStack>> map = new LinkedHashMap<>();
+        protected final Map<NTMMaterial, Supplier<ItemStack>> map = new LinkedHashMap<>();
         public final int amount;
 
         public MoldMulti(int id, int size, String name, int amount) {
@@ -210,7 +210,7 @@ public class ItemMold extends CompatItem {
         }
     }
 
-    private static String prettify(String name) {
+    protected static String prettify(String name) {
         StringBuilder sb = new StringBuilder();
         for (String part : name.toLowerCase(Locale.US).split("_")) {
             if (part.isEmpty()) continue;

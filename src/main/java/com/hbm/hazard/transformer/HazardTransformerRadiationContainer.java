@@ -69,7 +69,7 @@ public class HazardTransformerRadiationContainer implements IHazardTransformer {
     }
 
     /** 1.7 {@code BobMathUtil.squirt}. */
-    private static double squirt(double x) {
+    protected static double squirt(double x) {
         return Math.sqrt(x + 1D / ((x + 2D) * (x + 2D))) - 1D / (x + 2D);
     }
 }

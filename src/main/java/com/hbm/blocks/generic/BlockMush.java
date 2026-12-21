@@ -27,7 +27,7 @@ import com.hbm.config.TerrainConfig;
 public class BlockMush extends BlockTerrainPlant implements CompatBonemealableBlock {
 
     /** 1.7 bounds: {@code 0.3..0.7} horizontally, {@code 0.4} high. */
-    private static final VoxelShape SHAPE = Block.box(4.8, 0, 4.8, 11.2, 6.4, 11.2);
+    protected static final VoxelShape SHAPE = Block.box(4.8, 0, 4.8, 11.2, 6.4, 11.2);
 
     public BlockMush(Properties properties) {
         super(properties);

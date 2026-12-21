@@ -22,7 +22,7 @@ import com.hbm.tileentity.ModDroneBlockEntities;
 public class TileEntityDroneProvider extends TileEntityRequestNetwork implements IDroneContainer.Provider, WorldlyContainer {
 
     public static final int SLOT_COUNT = 9;
-    private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    protected static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     public TileEntityDroneProvider(BlockPos pos, BlockState state) {
         super(ModDroneBlockEntities.DRONE_PROVIDER.get(), pos, state, SLOT_COUNT);

@@ -74,7 +74,7 @@ public abstract class TileEntityChimneyBase extends TileEntityLoadedBase impleme
         return type == Fluids.SMOKE || type == Fluids.SMOKE_LEADED || type == Fluids.SMOKE_POISON;
     }
 
-    private static final FluidType[] SMOKE_TYPES = {
+    protected static final FluidType[] SMOKE_TYPES = {
             Fluids.SMOKE, Fluids.SMOKE_LEADED, Fluids.SMOKE_POISON
     };
 

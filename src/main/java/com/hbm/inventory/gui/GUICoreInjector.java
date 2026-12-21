@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** The injector's panel: the two fuel tanks and the identifier bay that picks what each one carries. */
 public class GUICoreInjector extends GUIDFCBase<ContainerCoreInjector> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_injector.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_injector.png");
 
     public GUICoreInjector(ContainerCoreInjector menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

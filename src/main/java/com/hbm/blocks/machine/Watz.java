@@ -54,7 +54,7 @@ public class Watz extends BlockMultiblockMachine implements IFluidConnectorBlock
     @Override public int getOffset() { return 3; }
 
     /** The four extra passes, with the negative extents that turn the box into a cross. */
-    private static final int[][] ARMS = {
+    protected static final int[][] ARMS = {
             {2, 0, 2, 2, 2, -2},
             {2, 0, 2, 2, -2, 2},
             {2, 0, 1, 1, 3, -3},
@@ -86,7 +86,7 @@ public class Watz extends BlockMultiblockMachine implements IFluidConnectorBlock
         super.onBlockRemoved(state, level, pos, movedByPiston);
     }
 
-    private static void drop(Level level, BlockPos pos, ItemStack stack) {
+    protected static void drop(Level level, BlockPos pos, ItemStack stack) {
         if (stack.isEmpty()) return;
         Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
     }

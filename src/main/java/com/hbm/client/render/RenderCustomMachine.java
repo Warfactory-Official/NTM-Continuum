@@ -36,9 +36,9 @@ import java.util.Map;
  */
 public class RenderCustomMachine implements CompatBER<TileEntityCustomMachine, RenderCustomMachine.State> {
 
-    private static final int FULL_BRIGHT = 0xF000F0;
-    private static final float ALPHA = 0.75F;
-    private static final Map<Block, Identifier[]> TEXTURES = new HashMap<>();
+    protected static final int FULL_BRIGHT = 0xF000F0;
+    protected static final float ALPHA = 0.75F;
+    protected static final Map<Block, Identifier[]> TEXTURES = new HashMap<>();
 
     public static class State extends CompatRenderState {
         public record Ghost(BlockPos offset, Identifier top, Identifier side) {}
@@ -79,7 +79,7 @@ public class RenderCustomMachine implements CompatBER<TileEntityCustomMachine, R
     }
 
     /** {top, side} for a block, or null when neither file exists. */
-    private static Identifier[] textures(Block block) {
+    protected static Identifier[] textures(Block block) {
         return TEXTURES.computeIfAbsent(block, b -> {
             Identifier id = BuiltInRegistries.BLOCK.getKey(b);
             String ns = id.getNamespace(), path = id.getPath();

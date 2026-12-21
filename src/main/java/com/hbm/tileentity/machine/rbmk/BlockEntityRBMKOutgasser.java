@@ -59,7 +59,7 @@ public class BlockEntityRBMKOutgasser extends BlockEntityRBMKBase implements IRB
         ItemStack output = recipe.solidOutput(), slot = inventory.getStackInSlot(SLOT_OUTPUT);
         return output.isEmpty() || slot.isEmpty() || ItemStacks.sameItemAndData(slot, output) && slot.getCount() + output.getCount() <= slot.getMaxStackSize();
     }
-    private void process() {
+    protected void process() {
         if (!(OutgasserRecipes.INSTANCE.getRecipe(inventory.getStackInSlot(SLOT_INPUT)) instanceof OutgasserRecipe recipe)) return;
         ItemStack input = inventory.getStackInSlot(SLOT_INPUT); input.shrink(1);
         if (input.isEmpty()) inventory.setStackInSlot(SLOT_INPUT, ItemStack.EMPTY);

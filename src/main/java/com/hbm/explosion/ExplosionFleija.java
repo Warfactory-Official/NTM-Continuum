@@ -27,12 +27,12 @@ public class ExplosionFleija {
     public float explosionCoefficient = 1.0F;
     public float explosionCoefficient2 = 1.0F;
     public UUID detonator;
-    private Protection.Gate gate;
-    private int n = 1;
-    private int nlimit;
-    private int shell;
-    private int leg;
-    private int element;
+    protected Protection.Gate gate;
+    protected int n = 1;
+    protected int nlimit;
+    protected int shell;
+    protected int leg;
+    protected int element;
 
     public ExplosionFleija(int x, int y, int z, Level world, int rad, float coefficient, float coefficient2) {
         this.posX = x;
@@ -59,12 +59,12 @@ public class ExplosionFleija {
         return this.n > this.nlimit;
     }
 
-    private Protection.Gate gate() {
+    protected Protection.Gate gate() {
         if (gate == null) gate = Protection.gate(worldObj, Protection.Source.ofPlayer(detonator), Protection.Cause.EXPLOSION);
         return gate;
     }
 
-    private void breakColumn(int x, int z) {
+    protected void breakColumn(int x, int z) {
         int dist = this.radius2 - (x * x + z * z);
         if (dist > 0) {
             dist = (int) Math.sqrt(dist);

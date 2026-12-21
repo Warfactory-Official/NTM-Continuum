@@ -18,7 +18,7 @@ import net.minecraft.util.RandomSource;
 public class RenderCloudRainbow extends CompatEntityRenderer<EntityCloudFleijaRainbow, RenderCloudRainbow.State> {
 
     // renderer-local RandomSource - the level's is off-thread
-    private final RandomSource random = RandomSource.create();
+    protected final RandomSource random = RandomSource.create();
 
     public RenderCloudRainbow(EntityRendererProvider.Context context) {
         super(context);
@@ -60,7 +60,7 @@ public class RenderCloudRainbow extends CompatEntityRenderer<EntityCloudFleijaRa
         poseStack.popPose();
     }
 
-    private void submitSphere(PoseStack poseStack, SubmitSink sink, RenderType type) {
+    protected void submitSphere(PoseStack poseStack, SubmitSink sink, RenderType type) {
         // glColor3ub(rand x3) - unsigned bytes, alpha 1
         int color = 0xFF000000 | random.nextInt(0x100) << 16 | random.nextInt(0x100) << 8 | random.nextInt(0x100);
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) -> NtmEntityModels.SPHERE.renderAll(

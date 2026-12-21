@@ -23,23 +23,23 @@ import net.minecraft.util.Mth;
 public class PrimedExplosiveRenderer
         extends GemEntityRenderer<EntityPrimedExplosive, PrimedExplosiveRenderState> {
 
-    private static final Surface FLASH =
+    protected static final Surface FLASH =
             Surface.translucent(Constants.MOD_ID + ":textures/models/misc/white.png");
 
     /** The flash is a lamp over the charge, not a lit surface. */
-    private static final int FULL_BRIGHT = 0xF000F0;
+    protected static final int FULL_BRIGHT = 0xF000F0;
 
-    private static final Geometry SIDES = sides(Quads.named(Constants.MOD_ID + ":primed_sides")).build();
-    private static final Geometry TOP = top(Quads.named(Constants.MOD_ID + ":primed_top")).build();
-    private static final Geometry BOTTOM = bottom(Quads.named(Constants.MOD_ID + ":primed_bottom")).build();
-    private static final Geometry CUBE =
+    protected static final Geometry SIDES = sides(Quads.named(Constants.MOD_ID + ":primed_sides")).build();
+    protected static final Geometry TOP = top(Quads.named(Constants.MOD_ID + ":primed_top")).build();
+    protected static final Geometry BOTTOM = bottom(Quads.named(Constants.MOD_ID + ":primed_bottom")).build();
+    protected static final Geometry CUBE =
             bottom(top(sides(Quads.named(Constants.MOD_ID + ":primed_cube")))).build();
 
-    private static final Geometry BARREL =
+    protected static final Geometry BARREL =
             WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/barrel.obj")).part("Barrel");
 
-    private static final Map<String, Surface[]> SKINS = new ConcurrentHashMap<>();
-    private static final Map<String, Surface> BARREL_SKINS = new ConcurrentHashMap<>();
+    protected static final Map<String, Surface[]> SKINS = new ConcurrentHashMap<>();
+    protected static final Map<String, Surface> BARREL_SKINS = new ConcurrentHashMap<>();
 
     public PrimedExplosiveRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -101,7 +101,7 @@ public class PrimedExplosiveRenderer
     }
 
     /** Upstream's quartic ramp over the last ten ticks, flat at one until then. */
-    private static float swell(float fuse) {
+    protected static float swell(float fuse) {
         if (fuse >= 10F) return 1F;
         float swell = Mth.clamp(1F - fuse / 10F, 0F, 1F);
         swell *= swell;
@@ -109,26 +109,26 @@ public class PrimedExplosiveRenderer
         return 1F + swell * 0.3F;
     }
 
-    private static int flash(float fuse) {
+    protected static int flash(float fuse) {
         float alpha = (1F - fuse / 100F) * 0.8F;
         return ((int) (Mth.clamp(alpha, 0F, 1F) * 255F) << 24) | 0xFFFFFF;
     }
 
-    private static Surface[] skins(String name) {
+    protected static Surface[] skins(String name) {
         return SKINS.computeIfAbsent(name, base -> new Surface[] {
                 cutout(base + "_side"), cutout(base + "_top"), cutout(base + "_bottom")
         });
     }
 
-    private static Surface barrelSkin(String name) {
+    protected static Surface barrelSkin(String name) {
         return BARREL_SKINS.computeIfAbsent(name, PrimedExplosiveRenderer::cutout);
     }
 
-    private static Surface cutout(String name) {
+    protected static Surface cutout(String name) {
         return Surface.cutout(Constants.MOD_ID + ":textures/blocks/" + name + ".png");
     }
 
-    private static Quads.Builder sides(Quads.Builder faces) {
+    protected static Quads.Builder sides(Quads.Builder faces) {
         quad(faces, 0F, 0F, -1F, 0F, 0F, 0F, 0F, 1F, 0F, 1F, 1F, 0F, 1F, 0F, 0F);
         quad(faces, 0F, 0F, 1F, 1F, 0F, 1F, 1F, 1F, 1F, 0F, 1F, 1F, 0F, 0F, 1F);
         quad(faces, -1F, 0F, 0F, 0F, 0F, 1F, 0F, 1F, 1F, 0F, 1F, 0F, 0F, 0F, 0F);
@@ -136,15 +136,15 @@ public class PrimedExplosiveRenderer
         return faces;
     }
 
-    private static Quads.Builder top(Quads.Builder faces) {
+    protected static Quads.Builder top(Quads.Builder faces) {
         return quad(faces, 0F, 1F, 0F, 0F, 1F, 0F, 0F, 1F, 1F, 1F, 1F, 1F, 1F, 1F, 0F);
     }
 
-    private static Quads.Builder bottom(Quads.Builder faces) {
+    protected static Quads.Builder bottom(Quads.Builder faces) {
         return quad(faces, 0F, -1F, 0F, 0F, 0F, 1F, 0F, 0F, 0F, 1F, 0F, 0F, 1F, 0F, 1F);
     }
 
-    private static Quads.Builder quad(Quads.Builder faces, float nx, float ny, float nz,
+    protected static Quads.Builder quad(Quads.Builder faces, float nx, float ny, float nz,
             float x0, float y0, float z0, float x1, float y1, float z1,
             float x2, float y2, float z2, float x3, float y3, float z3) {
         return faces.normal(nx, ny, nz)

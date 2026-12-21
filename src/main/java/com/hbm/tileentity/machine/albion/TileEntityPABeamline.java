@@ -19,7 +19,7 @@ public class TileEntityPABeamline extends BlockEntity implements IParticleUser {
         super(ModBlockEntities.PA_BEAMLINE.get(), pos, state);
     }
 
-    private ForgeDirection getBeamDir() {
+    protected ForgeDirection getBeamDir() {
         return MachineCore.facing(getBlockState())
                 .getRotation(ForgeDirection.DOWN);
     }

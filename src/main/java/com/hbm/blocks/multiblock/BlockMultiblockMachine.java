@@ -122,7 +122,7 @@ public abstract class BlockMultiblockMachine extends BlockMultiblockCore {
      * A core state not yet in the world is vanilla's placement test at the clicked cell, which 1.7 ran
      * against a full block there; the whole silhouette would refuse a player standing in front of it.
      */
-    private VoxelShape shapeAt(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
+    protected VoxelShape shapeAt(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
         if (bounding.isEmpty()) return Shapes.block();
         if (!state.getValue(CELL)) {
             if (forCollision && level.getBlockState(pos) != state) return Shapes.block();

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUIDroneDock}: a plain 3x3 drone bay. */
 public class GUIDroneDock extends PneumaticScreenBase<ContainerDroneDock> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_dock.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_dock.png");
 
     public GUIDroneDock(ContainerDroneDock menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 185);

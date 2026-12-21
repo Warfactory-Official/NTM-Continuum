@@ -11,9 +11,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RocketTargetingPredictive implements IRocketTargetingBehavior {
 
-    private static final int BUFFER = 20;
+    protected static final int BUFFER = 20;
 
-    private final double[][] targetMotion = new double[BUFFER][3];
+    protected final double[][] targetMotion = new double[BUFFER][3];
 
     @Override
     public void recalculateTargetPosition(EntityArtilleryRocket rocket, Entity target) {

@@ -44,8 +44,8 @@ public class MachineChungus extends BlockMultiblockMachine
 
     /** 1.7 {@code getAllDimensions()[1..3]}. */
     protected static final int[] CROWN = {4, -4, 0, 3, 1, 1};
-    private static final int[] DUCT = {3, 0, 6, -1, 1, 1};
-    private static final int[] TAIL = {2, 0, 10, -7, 1, 1};
+    protected static final int[] DUCT = {3, 0, 6, -1, 1, 1};
+    protected static final int[] TAIL = {2, 0, 10, -7, 1, 1};
 
     public MachineChungus(Properties properties) {
         super(properties);
@@ -209,7 +209,7 @@ public class MachineChungus extends BlockMultiblockMachine
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerOut().fluidIn().fluidOut()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerOut().fluidIn().fluidOut()
             .faces(BlockEntity.class, (be, side) -> side.getAxis().isHorizontal());
 
     @Override

@@ -57,24 +57,24 @@ import java.util.List;
 public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
 
     // 1.7 dataWatcher ids 16 / 17 / 18 / 19
-    private static final EntityDataAccessor<Boolean> BEAM =
+    protected static final EntityDataAccessor<Boolean> BEAM =
             SynchedEntityData.defineId(EntityUFO.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> WAYPOINT_X =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_X =
             SynchedEntityData.defineId(EntityUFO.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> WAYPOINT_Y =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_Y =
             SynchedEntityData.defineId(EntityUFO.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> WAYPOINT_Z =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_Z =
             SynchedEntityData.defineId(EntityUFO.class, EntityDataSerializers.INT);
 
 
-    private final List<Entity> secondaries = new ArrayList<>();
+    protected final List<Entity> secondaries = new ArrayList<>();
 
     public int courseChangeCooldown;
     public int scanCooldown;
     public int hurtCooldown;
     public int beamTimer;
 
-    private @Nullable Entity target;
+    protected @Nullable Entity target;
 
     public EntityUFO(EntityType<? extends EntityUFO> type, Level level) {
         super(type, level);
@@ -164,7 +164,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
      * 1.7: players are the primary target and anything else living within a hundred blocks and line of sight is
      * a secondary. With no player around the saucer picks a secondary at random and hunts that instead.
      */
-    private void scanForTargets() {
+    protected void scanForTargets() {
 
         this.secondaries.clear();
         this.target = null;
@@ -194,7 +194,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
     }
 
     /** 1.7: aim thirty-five blocks past the target on a randomly rotated bearing, well above the terrain. */
-    private void setCourse() {
+    protected void setCourse() {
 
         Vec3 vec = new Vec3(getX() - this.target.getX(), 0D, getZ() - this.target.getZ());
 
@@ -216,7 +216,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
      * 1.7's tractor beam: armed whenever the saucer passes within twenty-five blocks of its target, it kills
      * anything standing in the column between the saucer and the ground.
      */
-    private void tickBeam(ServerLevel level) {
+    protected void tickBeam(ServerLevel level) {
 
         if (this.beamTimer <= 0 && getBeam()) setBeam(false);
 
@@ -261,7 +261,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
      * 1.7's phase clock: two hundred ticks of lasers, then a hundred of rockets, both firing at the secondaries
      * when it has any and at the primary otherwise.
      */
-    private void tickWeapons() {
+    protected void tickWeapons() {
 
         boolean laserPhase = this.tickCount % 300 < 200;
         int period = laserPhase ? 4 : 20;
@@ -282,13 +282,13 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
         }
     }
 
-    private void shoot(Entity victim, boolean laser) {
+    protected void shoot(Entity victim, boolean laser) {
         if (laser) laserAttack(victim);
         else rocketAttack(victim);
     }
 
     /** 1.7: the shot comes off the saucer's rim, ten blocks out on a random bearing, not off its centre. */
-    private void laserAttack(Entity victim) {
+    protected void laserAttack(Entity victim) {
 
         Vec3 vec = new Vec3(getX() - victim.getX(), 0D, getZ() - victim.getZ())
                 .yRot((float) Math.toRadians(-80 + this.random.nextInt(160)))
@@ -310,7 +310,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
         level().playSound(null, getX(), getY(), getZ(), ModSounds.BALLS_LASER.get(), SoundSource.HOSTILE, 5F, 1F);
     }
 
-    private void rocketAttack(Entity victim) {
+    protected void rocketAttack(Entity victim) {
 
         Vec3 heading = new Vec3(victim.getX() - getX(), victim.getY() + victim.getBbHeight() / 2D - getY() - 0.5D,
                 victim.getZ() - getZ()).normalize();
@@ -325,7 +325,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
     }
 
 
-    private void approachWaypoint() {
+    protected void approachWaypoint() {
 
         setDeltaMovement(Vec3.ZERO);
 
@@ -345,7 +345,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
         }
     }
 
-    private boolean isCourseTraversable(double distance) {
+    protected boolean isCourseTraversable(double distance) {
 
         Vec3 step = new Vec3(getWaypointX() - getX(), getWaypointY() - getY(), getWaypointZ() - getZ())
                 .scale(1D / distance);
@@ -359,7 +359,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
         return true;
     }
 
-    private int groundBelow() {
+    protected int groundBelow() {
 
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int x = Mth.floor(getX());
@@ -373,7 +373,7 @@ public class EntityUFO extends CompatMob implements Enemy, IRadiationImmune {
     }
 
 
-    private boolean canTarget(Entity entity) {
+    protected boolean canTarget(Entity entity) {
         return !(entity instanceof EntityUFO) && !(entity instanceof EntityBulletBaseMK4);
     }
 

@@ -38,11 +38,11 @@ import java.util.function.Consumer;
  */
 public class GunItemModel implements ItemModel {
 
-    private final WeaponRenderer renderer;
-    private final ModelRenderProperties properties;
-    private final Body body = new Body();
+    protected final WeaponRenderer renderer;
+    protected final ModelRenderProperties properties;
+    protected final Body body = new Body();
 
-    private GunItemModel(WeaponRenderer renderer, ModelRenderProperties properties) {
+    protected GunItemModel(WeaponRenderer renderer, ModelRenderProperties properties) {
         this.renderer = renderer;
         this.properties = properties;
     }
@@ -83,7 +83,7 @@ public class GunItemModel implements ItemModel {
             ItemDisplayContext context, @Nullable ItemOwner owner) {}
 
     /** The draw itself. Stateless: everything it needs arrives in the argument. */
-    private static class Body implements SpecialModelRenderer<Argument> {
+    protected static class Body implements SpecialModelRenderer<Argument> {
 
         @Override
         public void submit(@Nullable Argument argument, PoseStack pose, SubmitNodeCollector collector,

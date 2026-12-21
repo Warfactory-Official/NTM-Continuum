@@ -21,9 +21,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GUIRebar extends CompatContainerScreen<ContainerRebar> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_rebar.png");
-    private static final int X_SIZE = 176;
-    private static final int Y_SIZE = 182;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_rebar.png");
+    protected static final int X_SIZE = 176;
+    protected static final int Y_SIZE = 182;
 
     public GUIRebar(ContainerRebar menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, X_SIZE, Y_SIZE);

@@ -210,8 +210,8 @@ public abstract class EntityRailCarRidable extends EntityRailCarCargo {
     /** Dynamic seats generated when a player clicks near a seat-spot, moves and rotates with the train as one would expect. */
     public static class SeatDummyEntity extends CompatEntity {
 
-        private static final EntityDataAccessor<Integer> TRAIN_ID = SynchedEntityData.defineId(SeatDummyEntity.class, EntityDataSerializers.INT);
-        private static final EntityDataAccessor<Integer> SEAT_INDEX = SynchedEntityData.defineId(SeatDummyEntity.class, EntityDataSerializers.INT);
+        protected static final EntityDataAccessor<Integer> TRAIN_ID = SynchedEntityData.defineId(SeatDummyEntity.class, EntityDataSerializers.INT);
+        protected static final EntityDataAccessor<Integer> SEAT_INDEX = SynchedEntityData.defineId(SeatDummyEntity.class, EntityDataSerializers.INT);
 
         public EntityRailCarRidable train;
 

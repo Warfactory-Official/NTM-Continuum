@@ -27,9 +27,9 @@ import dev.golem.core.data.DataOut;
 public class EntityDisperserCanister extends EntityGrenadeBase {
 
     // 1.7: dataWatcher 12/13 - fluid id and item
-    private static final EntityDataAccessor<Integer> FLUID =
+    protected static final EntityDataAccessor<Integer> FLUID =
             SynchedEntityData.defineId(EntityDisperserCanister.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<ItemStack> TYPE =
+    protected static final EntityDataAccessor<ItemStack> TYPE =
             SynchedEntityData.defineId(EntityDisperserCanister.class, EntityDataSerializers.ITEM_STACK);
 
     public EntityDisperserCanister(EntityType<? extends EntityDisperserCanister> type, Level level) {

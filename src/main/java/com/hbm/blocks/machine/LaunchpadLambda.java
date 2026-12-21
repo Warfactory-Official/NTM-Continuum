@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class LaunchpadLambda extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
-    private static final int[][] WALLS = {
+    protected static final int[][] WALLS = {
             {2, -2, 7, -6, 7, 7},
             {2, -2, -6, 7, 7, 7},
             {2, -2, 7, 7, 7, -6},
@@ -64,7 +64,7 @@ public class LaunchpadLambda extends BlockMultiblockMachine implements IEnergyCo
     }
 
     /** {@code TileEntityLaunchpadLambda.getPorts}: seven forward, two to six to the left, one up. */
-    private static BlockPos port(BlockPos core, Direction facing, int i) {
+    protected static BlockPos port(BlockPos core, Direction facing, int i) {
         return core.relative(facing, 7).relative(facing.getClockWise(), -(2 + i)).above();
     }
 

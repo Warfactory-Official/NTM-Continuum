@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 
 public class EntityBOTPrimeHead extends EntityBOTPrimeBase {
 
-    private static final int BODY_SEGMENTS = 74;
+    protected static final int BODY_SEGMENTS = 74;
 
 
     public EntityBOTPrimeHead(EntityType<? extends EntityBOTPrimeHead> type, Level level) {

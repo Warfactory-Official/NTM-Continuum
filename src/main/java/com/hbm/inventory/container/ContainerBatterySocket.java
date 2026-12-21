@@ -24,11 +24,11 @@ import org.jspecify.annotations.Nullable;
  */
 public class ContainerBatterySocket extends AbstractContainerMenu {
 
-    private static final int MACHINE_SLOTS = 1;
+    protected static final int MACHINE_SLOTS = 1;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityBatterySocket socket;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityBatterySocket socket;
 
     /** Client-side: resolve the BlockEntity by position. */
     public ContainerBatterySocket(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -42,7 +42,7 @@ public class ContainerBatterySocket extends AbstractContainerMenu {
                 ContainerLevelAccess.create(socket.getLevel(), socket.getBlockPos()));
     }
 
-    private ContainerBatterySocket(int containerId, Inventory playerInventory, @Nullable TileEntityBatterySocket socket, ContainerLevelAccess access) {
+    protected ContainerBatterySocket(int containerId, Inventory playerInventory, @Nullable TileEntityBatterySocket socket, ContainerLevelAccess access) {
         super(ModMenus.BATTERY_SOCKET.get(), containerId);
         this.socket = socket;
         this.machine = socket != null ? socket : new SimpleContainer(MACHINE_SLOTS);
@@ -52,7 +52,7 @@ public class ContainerBatterySocket extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 99);
     }
 
-    private static @Nullable TileEntityBatterySocket resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityBatterySocket resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityBatterySocket socket ? socket : null;
     }
@@ -106,7 +106,7 @@ public class ContainerBatterySocket extends AbstractContainerMenu {
     }
 
     /** A slot that only accepts {@link com.hbm.api.energymk2.IBatteryItem}s (via {@link Container#canPlaceItem}). */
-    private static final class BatterySlot extends Slot {
+    protected static final class BatterySlot extends Slot {
         BatterySlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }

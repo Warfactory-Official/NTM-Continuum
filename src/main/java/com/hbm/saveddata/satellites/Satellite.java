@@ -64,7 +64,7 @@ public abstract class Satellite {
     /** Set by a ticking satellite that changed; the tick loop turns it into {@code SatelliteSavedData.setDirty()}. */
     public boolean isDirty = false;
 
-    private @Nullable SatelliteSavedData owner;
+    protected @Nullable SatelliteSavedData owner;
 
     /** The registry that saves this instance, including registries restored directly by the codec. */
     public final void attachOwner(@Nullable SatelliteSavedData owner) {

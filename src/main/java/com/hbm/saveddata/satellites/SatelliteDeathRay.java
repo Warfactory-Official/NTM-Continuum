@@ -34,7 +34,7 @@ public class SatelliteDeathRay extends Satellite {
         this(0L);
     }
 
-    private SatelliteDeathRay(long lastShot) {
+    protected SatelliteDeathRay(long lastShot) {
         this.lastShot = lastShot;
     }
 

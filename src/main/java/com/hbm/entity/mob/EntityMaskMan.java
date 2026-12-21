@@ -46,7 +46,7 @@ public class EntityMaskMan extends CompatMonster implements IRadiationImmune {
     // 1.7's edge detector read EntityLivingBase.prevHealth, which starts at zero. Seeding this from the max health
     // instead re-armed the crossing on every load, so a mask man left below half health blew up again each time
     // its chunk came back.
-    private float lastHealth;
+    protected float lastHealth;
 
     public EntityMaskMan(EntityType<? extends EntityMaskMan> type, Level level) {
         super(type, level);

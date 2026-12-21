@@ -11,7 +11,7 @@ import com.hbm.tileentity.bomb.TileEntityNukeCustom;
 /** The Custom Nuke's chest-like 9x3 grid at (8,18); player inventory at y = 140. */
 public class ContainerNukeCustom extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = new int[27][];
+    protected static final int[][] POSITIONS = new int[27][];
 
     static {
         for (int i = 0; i < 27; i++) {
@@ -27,7 +27,7 @@ public class ContainerNukeCustom extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeCustom(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
+    protected ContainerNukeCustom(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
         super(ModBombs2Menus.NUKE_CUSTOM.get(), containerId, playerInventory, bomb, pos,
                 ModBombs2Blocks.nuke_custom.get(), 27, POSITIONS, 140);
     }

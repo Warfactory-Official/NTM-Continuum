@@ -29,7 +29,7 @@ import com.hbm.interfaces.IRadResistantBlock;
  */
 public class DummyBlockBlast extends CompatBlock implements TickingBlock, IBomb, IRadResistantBlock {
 
-    private static final ThreadLocal<Boolean> SAFE_BREAK = ThreadLocal.withInitial(() -> false);
+    protected static final ThreadLocal<Boolean> SAFE_BREAK = ThreadLocal.withInitial(() -> false);
 
     /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
     public static boolean safeBreak = false;
@@ -57,7 +57,7 @@ public class DummyBlockBlast extends CompatBlock implements TickingBlock, IBomb,
         return new ItemStack(ModDoorBlocks.BLAST_DOOR.get());
     }
 
-    private static @Nullable TileEntityBlastDoor doorOf(Level level, BlockPos pos) {
+    protected static @Nullable TileEntityBlastDoor doorOf(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof TileEntityBlastDoorDummy dummy
                 && level.getBlockEntity(dummy.target) instanceof TileEntityBlastDoor door) return door;
         return null;

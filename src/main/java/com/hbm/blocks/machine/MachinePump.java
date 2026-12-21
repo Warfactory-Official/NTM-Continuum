@@ -30,7 +30,7 @@ import java.util.Locale;
 /** The shared 3x3x5 groundwater-pump multiblock. */
 public class MachinePump extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, ILookOverlay, ITooltipProvider {
 
-    private final boolean steam;
+    protected final boolean steam;
 
     public MachinePump(Properties properties) {
         this(properties, false);
@@ -89,7 +89,7 @@ public class MachinePump extends BlockMultiblockMachine implements IEnergyConnec
         return new ILookOverlay.Data(getName().getString(), 0xffff00, 0x404000, text);
     }
 
-    private static int warningColor() {
+    protected static int warningColor() {
         return System.currentTimeMillis() % 1000 < 500 ? 0xff0000 : 0xffff00;
     }
 

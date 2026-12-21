@@ -34,7 +34,7 @@ public class EntityQuackos extends EntityDuck {
 
     /** An addon may enable 1.7 Space's repeated-kill safety valve. */
     public static BooleanSupplier serverSafety = () -> false;
-    private int killCounter;
+    protected int killCounter;
 
 
     public EntityQuackos(EntityType<? extends EntityQuackos> type, Level level) {

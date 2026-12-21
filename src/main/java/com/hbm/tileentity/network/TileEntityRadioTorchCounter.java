@@ -34,7 +34,7 @@ public class TileEntityRadioTorchCounter extends TileEntityInventoryBase impleme
     public final ModulePatternMatcher matcher = new ModulePatternMatcher(MAPPING_SIZE);
     public boolean polling;
     /** A changed filter, mode or channel broadcasts once even if the count is unchanged. */
-    private final boolean[] forceUpdate = new boolean[MAPPING_SIZE];
+    protected final boolean[] forceUpdate = new boolean[MAPPING_SIZE];
 
     public TileEntityRadioTorchCounter(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIO_TORCH_COUNTER.get(), pos, state, MAPPING_SIZE);
@@ -156,11 +156,11 @@ public class TileEntityRadioTorchCounter extends TileEntityInventoryBase impleme
         return new RadioCounterMenu(id, inventory, this);
     }
 
-    private static String limited(String value, int max) {
+    protected static String limited(String value, int max) {
         return value.length() <= max ? value : value.substring(0, max);
     }
 
-    private Direction getTorchFacing() {
+    protected Direction getTorchFacing() {
         return getBlockState().hasProperty(RadioTorchBase.FACING)
                 ? getBlockState().getValue(RadioTorchBase.FACING) : Direction.UP;
     }

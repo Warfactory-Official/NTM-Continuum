@@ -50,11 +50,11 @@ public class BlockDoorGeneric extends BlockMultiblockMachine implements IBomb, I
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
     public final DoorDecl type;
-    private final ConcurrentHashMap<Long, VoxelShape> doorShapes = new ConcurrentHashMap<>();
+    protected final ConcurrentHashMap<Long, VoxelShape> doorShapes = new ConcurrentHashMap<>();
 
     /** 1.12.2 {@code BlockDoorGeneric.isRadResistant}: these doors seal radiation while closed. */
-    private boolean sealsRadiation;
-    private final boolean coreOpens;
+    protected boolean sealsRadiation;
+    protected final boolean coreOpens;
 
     public BlockDoorGeneric sealsRadiation() {
         this.sealsRadiation = true;
@@ -158,7 +158,7 @@ public class BlockDoorGeneric extends BlockMultiblockMachine implements IBomb, I
 
     // --- interaction ---
 
-    private @Nullable TileEntityDoorGeneric doorAt(BlockGetter level, BlockPos pos, BlockState state) {
+    protected @Nullable TileEntityDoorGeneric doorAt(BlockGetter level, BlockPos pos, BlockState state) {
         BlockPos core = coreOf(level, pos, state);
         if (core == null) return null;
         return level.getBlockEntity(core) instanceof TileEntityDoorGeneric door ? door : null;
@@ -237,7 +237,7 @@ public class BlockDoorGeneric extends BlockMultiblockMachine implements IBomb, I
      * door's frame (with the original's extra quarter turn), ask the declaration for that cell's box,
      * and turn the box back out by the facing. A cell that cannot find its core is a full cube.
      */
-    private VoxelShape doorShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
+    protected VoxelShape doorShape(BlockState state, BlockGetter level, BlockPos pos, boolean forCollision) {
         boolean open;
         BlockPos core;
         BlockState coreState;

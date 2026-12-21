@@ -47,8 +47,8 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     public static final int SLOT_OUTPUT = 3;
 
 
-    private static final int[] SLOTS_DOWN = {3};            // output only (extract from below)
-    private static final int[] SLOTS_SIDE = {0, 1, 2};      // fuel / stamp / input (insert from the sides)
+    protected static final int[] SLOTS_DOWN = {3};            // output only (extract from below)
+    protected static final int[] SLOTS_SIDE = {0, 1, 2};      // fuel / stamp / input (insert from the sides)
 
     public int speed = 0;
     public static final int maxSpeed = 400;
@@ -59,8 +59,8 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     /** Client-only: last tick's stroke, so the head glides between packets the way 1.7 interpolates it. */
     public int lastProgress;
     public static final int maxProgress = 200;
-    private boolean isRetracting = false;
-    private int delay;
+    protected boolean isRetracting = false;
+    protected int delay;
 
     /** Client-only: the ingredient (slot 2) being pressed, for the floating-item render above the head. */
     @Nullable
@@ -144,7 +144,7 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
         te.networkPackNT();
     }
 
-    private void craftItem() {
+    protected void craftItem() {
         ItemStack input = inventory.getStackInSlot(SLOT_INPUT);
         ItemStack stamp = inventory.getStackInSlot(SLOT_STAMP);
         ItemStack output = PressRecipes.getOutput(input, stamp);
@@ -159,7 +159,7 @@ public class TileEntityMachinePress extends TileEntityMachineBase implements Men
     }
 
     /** Damages a breakable stamp by one; clears the slot when it wears out (matching the original). */
-    private void damageStamp(ItemStack stamp) {
+    protected void damageStamp(ItemStack stamp) {
         if (!stamp.isDamageableItem()) return;
         stamp.setDamageValue(stamp.getDamageValue() + 1);
         if (stamp.getDamageValue() >= stamp.getMaxDamage()) {

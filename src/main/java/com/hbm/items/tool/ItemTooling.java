@@ -17,7 +17,7 @@ import java.util.List;
 /** The ordinary 1.12.2 {@code ItemTooling} path for blocks implementing {@link IToolable}. */
 public class ItemTooling extends ItemCraftingDegradation {
 
-    private final IToolable.ToolType type;
+    protected final IToolable.ToolType type;
 
     public ItemTooling(Properties properties, IToolable.ToolType type) {
         super(properties);

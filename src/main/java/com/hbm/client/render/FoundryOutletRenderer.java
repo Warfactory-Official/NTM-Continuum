@@ -40,10 +40,10 @@ public class FoundryOutletRenderer<T extends TileEntityFoundryOutlet> extends Ge
         public float pourLen;
     }
 
-    private final WavefrontObj body;
+    protected final WavefrontObj body;
     /** material name -> the surface it wears (multi-texture OBJ, resolved from the .mtl). */
-    private final Map<String, Surface> materials = new LinkedHashMap<>();
-    private final RenderType streamType;
+    protected final Map<String, Surface> materials = new LinkedHashMap<>();
+    protected final RenderType streamType;
 
     public FoundryOutletRenderer(String objPath) {
         this.body = WavefrontObj.load(Ids.of(Constants.MOD_ID, objPath));

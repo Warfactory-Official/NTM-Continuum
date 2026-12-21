@@ -62,7 +62,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
         super(ModTerrainBlockEntities.VOLCANO_CORE.get(), pos, state);
     }
 
-    private BlockVolcano.Mode mode() {
+    protected BlockVolcano.Mode mode() {
         return getBlockState().getBlock() instanceof BlockVolcano v ? v.mode : BlockVolcano.Mode.STATIC_ACTIVE;
     }
 
@@ -119,14 +119,14 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
         out.putInt("timer", this.volcanoTimer);
     }
 
-    private boolean shouldGrow() {
+    protected boolean shouldGrow() {
         return mode().growing && worldPosition.getY() < MAX_GROW_Y;
     }
 
-    private boolean isSmoking() { return mode() != BlockVolcano.Mode.SMOLDERING; }
-    private boolean isSpewing() { return mode() != BlockVolcano.Mode.SMOLDERING; }
-    private boolean hasVerticalChannel() { return mode() != BlockVolcano.Mode.SMOLDERING; }
-    private double magmaChamberSize() { return mode() == BlockVolcano.Mode.SMOLDERING ? 15 : 0; }
+    protected boolean isSmoking() { return mode() != BlockVolcano.Mode.SMOLDERING; }
+    protected boolean isSpewing() { return mode() != BlockVolcano.Mode.SMOLDERING; }
+    protected boolean hasVerticalChannel() { return mode() != BlockVolcano.Mode.SMOLDERING; }
+    protected double magmaChamberSize() { return mode() == BlockVolcano.Mode.SMOLDERING ? 15 : 0; }
 
     public int getUpdateRate() {
         return switch (mode()) {
@@ -137,7 +137,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Two magma explosions: one from bedrock to the core, one from the core to 15 blocks above. */
-    private void blastMagmaChannel(ServerLevel world) {
+    protected void blastMagmaChannel(ServerLevel world) {
         RandomSource rand = world.getRandom();
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
         lavaBlast(world, getLava(), x + 0.5, y + rand.nextInt(15) + 1.5, z + 0.5, 7);
@@ -148,7 +148,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Two magma explosions at random positions around the core, one at normal and one at half range. */
-    private void blastMagmaChamber(ServerLevel world, double size) {
+    protected void blastMagmaChamber(ServerLevel world, double size) {
         RandomSource rand = world.getRandom();
         for (int i = 0; i < 2; i++) {
             double dist = size / (double) (i + 1);
@@ -159,7 +159,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Randomly selects surface blocks and converts them into lava if solid or air if not solid. */
-    private void meltSurface(ServerLevel world, int count, double radius, double depth) {
+    protected void meltSurface(ServerLevel world, int count, double radius, double depth) {
         RandomSource rand = world.getRandom();
         float obsidian = Blocks.OBSIDIAN.getExplosionResistance();
         for (int i = 0; i < count; i++) {
@@ -176,7 +176,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Increases the magma level in a small radius around the core. */
-    private void raiseMagma(ServerLevel world) {
+    protected void raiseMagma(ServerLevel world) {
         RandomSource rand = world.getRandom();
         BlockPos at = new BlockPos(worldPosition.getX() - 10 + rand.nextInt(21),
                 worldPosition.getY() + rand.nextInt(11), worldPosition.getZ() - 10 + rand.nextInt(21));
@@ -187,7 +187,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Creates a 3x3x3 lava sphere around the core. */
-    private void surroundLava(ServerLevel world) {
+    protected void surroundLava(ServerLevel world) {
         BlockState lava = getLava().defaultBlockState();
         for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
             if ((i != 0 || j != 0 || k != 0) && Protection.mayAlter(world, worldPosition.offset(i, j, k), Protection.Source.NONE, Protection.Cause.TERRAFORM)) {
@@ -197,7 +197,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** Spews specially tagged shrapnels which create volcanic lava and monoxide clouds. */
-    private void spawnBlobs(ServerLevel world) {
+    protected void spawnBlobs(ServerLevel world) {
         RandomSource rand = world.getRandom();
         for (int i = 0; i < 3; i++) {
             EntityShrapnel frag = new EntityShrapnel(world, worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5);
@@ -208,7 +208,7 @@ public class TileEntityVolcanoCore extends CompatBlockEntity {
     }
 
     /** I SEE SMOKE, AND WHERE THERE'S SMOKE THERE'S FIRE! (1.7: scale-100 vanilla smoke, 200-250 ticks, rising 2.5-3.5/t) */
-    private void spawnSmoke(ServerLevel world) {
+    protected void spawnSmoke(ServerLevel world) {
         CompoundTag data = new CompoundTag();
         data.putFloat("lift", 3F);
         data.putFloat("base", 7.5F);

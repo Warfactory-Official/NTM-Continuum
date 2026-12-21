@@ -17,7 +17,7 @@ import java.util.Optional;
 public class GUIMachineCyclotron extends CompatContainerScreen<ContainerMachineCyclotron>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_cyclotron.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_cyclotron.png");
 
     public GUIMachineCyclotron(ContainerMachineCyclotron menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 190, 215);

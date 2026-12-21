@@ -29,8 +29,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretHoward extends TileEntityTurretRadarCommandBase {
 
-    private static final Identifier GUI = turretGui("howard");
-    private static @Nullable List<BulletConfig> configs;
+    protected static final Identifier GUI = turretGui("howard");
+    protected static @Nullable List<BulletConfig> configs;
 
     public float spin;
     public float lastSpin;
@@ -182,7 +182,7 @@ public class TileEntityTurretHoward extends TileEntityTurretRadarCommandBase {
     }
 
     /** 1.7 declares motion (0, 0, -0.1) and then sets (0.4, 0, 0) with range (0.02, 0.03) on every read. */
-    private static final CasingEjector EJECTOR = new CasingEjector().setMotion(0.4, 0, 0).setAngleRange(0.02F, 0.03F);
+    protected static final CasingEjector EJECTOR = new CasingEjector().setMotion(0.4, 0, 0).setAngleRange(0.02F, 0.03F);
 
     @Override
     protected CasingEjector getEjector() {

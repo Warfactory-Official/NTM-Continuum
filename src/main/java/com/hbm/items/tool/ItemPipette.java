@@ -35,7 +35,7 @@ public class ItemPipette extends CompatItem implements IFillableItem, ModelState
         super(properties);
     }
 
-    private boolean isLaboratory() {
+    protected boolean isLaboratory() {
         return this == ModUtilityToolItems.pipette_laboratory.get();
     }
 
@@ -44,7 +44,7 @@ public class ItemPipette extends CompatItem implements IFillableItem, ModelState
         else return 1_000;
     }
 
-    private CompoundTag tag(ItemStack stack) {
+    protected CompoundTag tag(ItemStack stack) {
         CompoundTag tag = ModUtilityToolItems.PIPETTE.getOr(stack, null);
         if (tag == null) {
             tag = new CompoundTag();
@@ -72,7 +72,7 @@ public class ItemPipette extends CompatItem implements IFillableItem, ModelState
         ModelData.setColor(stack, color < 0 ? 0xFFFFFF : color);
     }
 
-    private void setCapacity(ItemStack stack, short capacity) {
+    protected void setCapacity(ItemStack stack, short capacity) {
         CompoundTag tag = tag(stack).copy();
         tag.putInt("capacity", capacity);
         ModUtilityToolItems.PIPETTE.set(stack, tag);

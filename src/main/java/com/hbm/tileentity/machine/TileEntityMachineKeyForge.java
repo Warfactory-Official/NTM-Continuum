@@ -30,9 +30,9 @@ public class TileEntityMachineKeyForge extends TileEntityMachineBase implements 
     public static final int SLOT_RANDOM = 2;
     public static final int SLOT_COUNT = 3;
 
-    private static final int[] SLOTS_TOP = {SLOT_SOURCE};
-    private static final int[] SLOTS_BOTTOM = {SLOT_COPY};
-    private static final int[] SLOTS_SIDE = {SLOT_RANDOM};
+    protected static final int[] SLOTS_TOP = {SLOT_SOURCE};
+    protected static final int[] SLOTS_BOTTOM = {SLOT_COPY};
+    protected static final int[] SLOTS_SIDE = {SLOT_RANDOM};
 
     public TileEntityMachineKeyForge(BlockPos pos, BlockState state) {
         super(ModSecurityBlockEntities.MACHINE_KEYFORGE.get(), pos, state, SLOT_COUNT);

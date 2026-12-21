@@ -70,7 +70,7 @@ public class EntityCreeperTainted extends EntityCreeperBase implements IRadiatio
         }
     }
 
-    private void scatter(ServerLevel level, int count, int spread, int offset, int ageBase, int ageSpread) {
+    protected void scatter(ServerLevel level, int count, int spread, int offset, int ageBase, int ageSpread) {
         Protection.Gate gate = Protection.gate(level, Protection.Source.NONE, Protection.Cause.FLUID);
         for (int i = 0; i < count; i++) {
             BlockPos pos = new BlockPos(

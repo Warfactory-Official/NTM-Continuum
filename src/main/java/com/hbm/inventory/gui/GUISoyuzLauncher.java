@@ -26,14 +26,14 @@ import java.util.Optional;
  */
 public class GUISoyuzLauncher extends CompatContainerScreen<ContainerSoyuzLauncher> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/machine/gui_soyuz.png");
 
     public GUISoyuzLauncher(ContainerSoyuzLauncher menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 194, 244);
     }
 
-    private void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+    protected void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
         GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, (float) u, (float) v, w, h, 256, 256);
     }
 
@@ -73,7 +73,7 @@ public class GUISoyuzLauncher extends CompatContainerScreen<ContainerSoyuzLaunch
     }
 
     /** Repeats the 16x16 fluid texture, matching the old GL_REPEAT tank quad. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
         int max = tank.getMaxFill();
         int filled = max <= 0 ? 0 : (int) ((long) tank.getFill() * height / max);
         if (filled <= 0) return;
@@ -155,13 +155,13 @@ public class GUISoyuzLauncher extends CompatContainerScreen<ContainerSoyuzLaunch
     }
 
     /** 1.7 {@code I18nUtil.resolveKeyArray}: one translation split on {@code $}. */
-    private static List<Component> lines(String key) {
+    protected static List<Component> lines(String key) {
         List<Component> lines = new ArrayList<>();
         for (String line : I18n.get(key).split("\\$")) lines.add(Component.literal(line));
         return lines;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, text, Optional.empty(), mouseX, mouseY);
     }
 }

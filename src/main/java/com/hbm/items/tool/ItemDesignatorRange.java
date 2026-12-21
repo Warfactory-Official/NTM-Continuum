@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 public class ItemDesignatorRange extends CompatItem implements IDesignatorItem {
 
     /** Upstream's reach. Anything past the loaded chunks misses. */
-    private static final double RANGE = 300D;
+    protected static final double RANGE = 300D;
 
     public ItemDesignatorRange(Properties properties) {
         super(properties.stacksTo(1));

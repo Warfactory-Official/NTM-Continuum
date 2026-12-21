@@ -35,7 +35,7 @@ import net.minecraft.world.phys.HitResult;
  */
 public class ItemDesignatorArtyRange extends CompatItem {
 
-    private static final double REACH = 500D;
+    protected static final double REACH = 500D;
 
     public ItemDesignatorArtyRange(Properties properties) {
         super(properties.stacksTo(1));

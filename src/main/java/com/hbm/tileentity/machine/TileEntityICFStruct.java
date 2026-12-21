@@ -31,13 +31,13 @@ import java.util.function.Supplier;
  */
 public class TileEntityICFStruct extends TileEntityStructBase {
 
-    private static final EnumMap<Direction, StructPattern> PATTERNS = new EnumMap<>(Direction.class);
+    protected static final EnumMap<Direction, StructPattern> PATTERNS = new EnumMap<>(Direction.class);
 
     public TileEntityICFStruct(BlockPos pos, BlockState state) {
         super(ModIcfBlockEntities.ICF_STRUCT.get(), pos, state);
     }
 
-    private Direction facing() {
+    protected Direction facing() {
         BlockState state = getBlockState();
         return state.hasProperty(BlockICFStruct.FACING) ? state.getValue(BlockICFStruct.FACING) : Direction.NORTH;
     }
@@ -51,7 +51,7 @@ public class TileEntityICFStruct extends TileEntityStructBase {
         return PATTERNS.computeIfAbsent(facing, TileEntityICFStruct::build);
     }
 
-    private static StructPattern build(Direction facing) {
+    protected static StructPattern build(Direction facing) {
         ForgeDirection dir = ForgeDirection.getOrientation(facing);
         StructPattern.Builder b = StructPattern.builder();
         for (int i = -8; i <= 8; i++) {
@@ -71,7 +71,7 @@ public class TileEntityICFStruct extends TileEntityStructBase {
     }
 
     /** 1.7 {@code cbarp}: "check block at relative position", here "add". */
-    private static void cbarp(StructPattern.Builder b, ForgeDirection dir, int meta, int widthwiseOffset, int y,
+    protected static void cbarp(StructPattern.Builder b, ForgeDirection dir, int meta, int widthwiseOffset, int y,
                               int lengthwiseOffset) {
         ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
         int ix = rot.offsetX * lengthwiseOffset + dir.offsetX * widthwiseOffset;
@@ -79,7 +79,7 @@ public class TileEntityICFStruct extends TileEntityStructBase {
         b.add(ix, y, iz, component(meta), texture(meta));
     }
 
-    private static Supplier<Block> component(int meta) {
+    protected static Supplier<Block> component(int meta) {
         return switch (meta) {
             case 0 -> () -> ModIcfBlocks.icf_component.get();
             case 2 -> () -> ModIcfBlocks.icf_component_vessel_welded.get();
@@ -87,7 +87,7 @@ public class TileEntityICFStruct extends TileEntityStructBase {
         };
     }
 
-    private static String texture(int meta) {
+    protected static String texture(int meta) {
         return switch (meta) {
             case 0 -> "icf_component";
             case 2 -> "icf_component.vessel_welded";

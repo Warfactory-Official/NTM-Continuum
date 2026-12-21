@@ -18,8 +18,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 /** 1.7 {@code RenderDropship}: the cargo pod and its four landing struts, folded up 150 degrees in flight. */
 public class RenderDropship extends CompatEntityRenderer<EntitySatellitePod, RenderDropship.State> {
 
-    private static final WavefrontObj MODEL = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/dropship.obj"));
-    private static final RenderType TYPE = CompatRenderTypes.entityCutoutCull(Ids.of(Constants.MOD_ID, "textures/entity/dropship.png"));
+    protected static final WavefrontObj MODEL = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/dropship.obj"));
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutoutCull(Ids.of(Constants.MOD_ID, "textures/entity/dropship.png"));
 
     public RenderDropship(EntityRendererProvider.Context context) {
         super(context);

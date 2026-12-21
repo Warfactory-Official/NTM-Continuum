@@ -106,7 +106,7 @@ public class EntityGlyphidBrenda extends EntityGlyphid {
         if (random.nextInt(3) == 0) spawnAtLocation(level, glandStack(Fluids.PHEROMONE), 1F); // 1.7 entityDropItem(stack, 1)
     }
 
-    private static ItemStack glandStack(FluidType fluid) {
+    protected static ItemStack glandStack(FluidType fluid) {
         ItemDisperser gland = ModEntityItems.glyphid_gland.get();
         return gland.make(fluid, gland.capacity);
     }

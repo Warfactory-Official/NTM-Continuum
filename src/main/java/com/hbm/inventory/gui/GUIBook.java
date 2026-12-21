@@ -14,8 +14,8 @@ import net.minecraft.world.entity.player.Inventory;
 public class GUIBook extends CompatContainerScreen<ContainerBook> {
 
     public static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_book.png");
-    private static final int X_SIZE = 176;
-    private static final int Y_SIZE = 166;
+    protected static final int X_SIZE = 176;
+    protected static final int Y_SIZE = 166;
 
     public GUIBook(ContainerBook menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, X_SIZE, Y_SIZE);

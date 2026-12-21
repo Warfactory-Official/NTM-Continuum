@@ -54,7 +54,7 @@ public class WeaponSpecial extends CompatSwordItem {
         MEMESPOON, STOPSIGN, SOPSIGN, CHERNOBYLSIGN, WRENCH_FLIPPED, BOTTLE_OPENER
     }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public WeaponSpecial(Properties properties, ToolTier tier, Kind kind) {
         super(properties, tier, 4.0F + tier.attackDamageBonus(), Tools.SWORD_SPEED, movement(kind), false);
@@ -62,7 +62,7 @@ public class WeaponSpecial extends CompatSwordItem {
     }
 
     /** 1.7 {@code getItemAttributeModifiers}: the hammer, the shimmers and the flipped wrench slow the wielder. */
-    private static double movement(Kind kind) {
+    protected static double movement(Kind kind) {
         return switch (kind) {
             case SCHRABIDIUM_HAMMER -> -0.5;
             case SHIMMER_SLEDGE, SHIMMER_AXE -> -0.2;
@@ -75,7 +75,7 @@ public class WeaponSpecial extends CompatSwordItem {
         return kind;
     }
 
-    private static void playAt(Level level, LivingEntity entity, SoundEvent sound, float volume, float pitch) {
+    protected static void playAt(Level level, LivingEntity entity, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
     }
 
@@ -129,7 +129,7 @@ public class WeaponSpecial extends CompatSwordItem {
     }
 
     /** The Market Gardener: crits (a flat 50) while falling, a VNT blast when falling far in survival. */
-    private static void memespoon(ServerLevel world, LivingEntity entity, LivingEntity attacker) {
+    protected static void memespoon(ServerLevel world, LivingEntity entity, LivingEntity attacker) {
         if (!(attacker instanceof Player player)) return;
 
         if (attacker.fallDistance >= 2) {
@@ -191,7 +191,7 @@ public class WeaponSpecial extends CompatSwordItem {
         return super.useOn(context);
     }
 
-    private static void timber(Level world, BlockPos pos, Protection.Source source) {
+    protected static void timber(Level world, BlockPos pos, Protection.Source source) {
         BlockState state = world.getBlockState(pos);
         if (!state.isAir() && state.getBlock().getExplosionResistance() < 6000
                 && Protection.mayAlter(world, pos, source, Protection.Cause.TERRAFORM)) {

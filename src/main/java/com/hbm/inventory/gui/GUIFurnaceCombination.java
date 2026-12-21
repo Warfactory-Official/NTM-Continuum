@@ -17,7 +17,7 @@ import java.util.Optional;
 /** Screen for the combination furnace, preserving the 176x186 legacy layout. */
 public class GUIFurnaceCombination extends CompatContainerScreen<ContainerFurnaceCombination> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_combination.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_furnace_combination.png");
 
     public GUIFurnaceCombination(ContainerFurnaceCombination menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);
@@ -64,7 +64,7 @@ public class GUIFurnaceCombination extends CompatContainerScreen<ContainerFurnac
     }
 
     /** The 1.7 GUI hit test ({@code drawCustomInfoStat}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
+    protected boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
         int mx = mouseX - leftPos, my = mouseY - topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

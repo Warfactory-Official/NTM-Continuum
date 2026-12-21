@@ -107,7 +107,7 @@ public class ItemRebarPlacer extends CompatItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static void chat(Player player, String message, ChatFormatting color) {
+    protected static void chat(Player player, String message, ChatFormatting color) {
         player.sendSystemMessage(Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("item.hbm.rebar_placer").withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA))
@@ -125,7 +125,7 @@ public class ItemRebarPlacer extends CompatItem {
         return count;
     }
 
-    private static void consumeRebar(Player player, int amount) {
+    protected static void consumeRebar(Player player, int amount) {
         Inventory inv = player.getInventory();
         for (int i = 0; i < 36 && amount > 0; i++) {
             ItemStack s = inv.getItem(i);

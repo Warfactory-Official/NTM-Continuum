@@ -23,9 +23,9 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUICoreEmitter extends GUIDFCBase<ContainerCoreEmitter> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_emitter.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_emitter.png");
 
-    private EditBox field;
+    protected EditBox field;
 
     public GUICoreEmitter(ContainerCoreEmitter menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -130,7 +130,7 @@ public class GUICoreEmitter extends GUIDFCBase<ContainerCoreEmitter> {
         return false;
     }
 
-    private void send(TileEntityCoreEmitter emitter, CompoundTag data) {
+    protected void send(TileEntityCoreEmitter emitter, CompoundTag data) {
         GolemNetwork.sendToServer(ControlEventPayload.CODEC,
                 new ControlEventPayload(emitter.getBlockPos(), data));
         GuiUtil.playClickSound();

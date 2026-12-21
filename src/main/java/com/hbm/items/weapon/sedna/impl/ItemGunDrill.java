@@ -32,12 +32,12 @@ public class ItemGunDrill extends ItemGunBaseNT implements IFillableItem, IBatte
         return true;
     }
 
-    private MagazineLiquidEngine engine(ItemStack stack) {
+    protected MagazineLiquidEngine engine(ItemStack stack) {
         IMagazine mag = this.getConfig(stack, 0).getReceivers(stack)[0].getMagazine(stack);
         return mag instanceof MagazineLiquidEngine e ? e : null;
     }
 
-    private MagazineElectricEngine electricEngine(ItemStack stack) {
+    protected MagazineElectricEngine electricEngine(ItemStack stack) {
         IMagazine mag = this.getConfig(stack, 0).getReceivers(stack)[0].getMagazine(stack);
         return mag instanceof MagazineElectricEngine e ? e : null;
     }

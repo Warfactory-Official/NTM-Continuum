@@ -50,12 +50,12 @@ public class TileEntityMachineCyclotron extends TileEntityMachineBase
     public static final int BASE_CONSUMPTION = 1_000_000;
     public static final int PROCESSING_TIME = 690;
 
-    private static final int[] OUTPUT_SLOTS = {6, 7, 8};
+    protected static final int[] OUTPUT_SLOTS = {6, 7, 8};
 
     public long power;
     public int progress;
     public boolean isProgressing;
-    private byte plugs;
+    protected byte plugs;
 
     public final FluidTankNTM[] tanks = {
             new FluidTankNTM(Fluids.WATER, 32_000),
@@ -117,14 +117,14 @@ public class TileEntityMachineCyclotron extends TileEntityMachineBase
         return false;
     }
 
-    private boolean canFitOutput(int slot, ItemStack output) {
+    protected boolean canFitOutput(int slot, ItemStack output) {
         ItemStack existing = inventory.getStackInSlot(slot);
         return existing.isEmpty()
                 || (ItemStacks.sameItemAndData(existing, output)
                 && existing.getCount() < output.getMaxStackSize());
     }
 
-    private void process() {
+    protected void process() {
         for (int i = 0; i < 3; i++) {
             CyclotronRecipe recipe = CyclotronRecipes.getRecipe(inventory.getStackInSlot(i), inventory.getStackInSlot(i + 3));
             if (recipe == null) continue;
@@ -210,7 +210,7 @@ public class TileEntityMachineCyclotron extends TileEntityMachineBase
         return OUTPUT_SLOTS;
     }
 
-    private static boolean matches(int x, int z, int expectedX, int expectedZ) {
+    protected static boolean matches(int x, int z, int expectedX, int expectedZ) {
         return x == expectedX && z == expectedZ;
     }
 
@@ -256,7 +256,7 @@ public class TileEntityMachineCyclotron extends TileEntityMachineBase
                 .getOptional(Ids.of("hbm", PLUG_IDS[index])).orElse(null);
     }
 
-    private static final String[] PLUG_IDS = {"powder_balefire", "book_of_", "diamond_gavel", "coin_maskman"};
+    protected static final String[] PLUG_IDS = {"powder_balefire", "book_of_", "diamond_gavel", "coin_maskman"};
 
     @Override public FluidTankNTM[] getSendingTanks() { return new FluidTankNTM[]{tanks[1], tanks[2]}; }
     @Override public FluidTankNTM[] getReceivingTanks() { return new FluidTankNTM[]{tanks[0]}; }

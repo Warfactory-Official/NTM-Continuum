@@ -31,7 +31,7 @@ public class GUIForceField extends CompatContainerScreen<ContainerForceField> {
     }
 
     /** 1.7's info rectangles: inclusive at the bottom edge, exclusive at the top. */
-    private boolean in(double mouseX, double mouseY, int x, int y, int w, int h) {
+    protected boolean in(double mouseX, double mouseY, int x, int y, int w, int h) {
         return leftPos + x <= mouseX && leftPos + x + w > mouseX && topPos + y < mouseY && topPos + y + h >= mouseY;
     }
 

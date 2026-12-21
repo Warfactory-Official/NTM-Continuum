@@ -20,10 +20,10 @@ import dev.golem.core.data.DataOut;
 public abstract class EntityRailCarCargo extends EntityRailCarBase implements Container, MenuProvider {
 
     // 1.7 dataWatcher id 10
-    private static final EntityDataAccessor<Integer> OCCUPIED =
+    protected static final EntityDataAccessor<Integer> OCCUPIED =
             SynchedEntityData.defineId(EntityRailCarCargo.class, EntityDataSerializers.INT);
 
-    private NonNullList<ItemStack> slots;
+    protected NonNullList<ItemStack> slots;
 
     public EntityRailCarCargo(EntityType<? extends EntityRailCarCargo> type, Level level) {
         super(type, level);

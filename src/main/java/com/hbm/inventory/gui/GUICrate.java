@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUICrate extends CompatContainerScreen<ContainerCrate> {
 
-    private final CrateType type;
+    protected final CrateType type;
 
     public GUICrate(ContainerCrate menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, menu.getCrateType().guiWidth, menu.getCrateType().guiHeight);

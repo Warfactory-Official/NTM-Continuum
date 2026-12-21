@@ -102,11 +102,11 @@ public class EntityGlyphid extends CompatMonster implements IResistanceProvider 
     public static final byte TYPE_INFECTED = 1;
     public static final byte TYPE_RADIOACTIVE = 2;
 
-    private static final EntityDataAccessor<Boolean> DW_WALL =
+    protected static final EntityDataAccessor<Boolean> DW_WALL =
             SynchedEntityData.defineId(EntityGlyphid.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Byte> DW_ARMOR =
+    protected static final EntityDataAccessor<Byte> DW_ARMOR =
             SynchedEntityData.defineId(EntityGlyphid.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> DW_SUBTYPE =
+    protected static final EntityDataAccessor<Byte> DW_SUBTYPE =
             SynchedEntityData.defineId(EntityGlyphid.class, EntityDataSerializers.BYTE);
 
     public boolean hasHome = false;
@@ -115,7 +115,7 @@ public class EntityGlyphid extends CompatMonster implements IResistanceProvider 
     public int homeZ;
     protected int currentTask = TASK_IDLE;
     // 1.7 isSwingInProgress as the AI saw it, before MeleeAttackGoal swings ahead of doHurtTarget
-    private boolean swingBusy;
+    protected boolean swingBusy;
 
     protected int previousTask;
     protected @Nullable EntityWaypoint previousWaypoint;
@@ -313,7 +313,7 @@ public class EntityGlyphid extends CompatMonster implements IResistanceProvider 
         }
     }
 
-    private void pathToTask() {
+    protected void pathToTask() {
         int maxDist = (int) (Math.sqrt(distanceToSqr(taskX, taskY, taskZ)) * 1.2D);
         Path path = getNavigation().createPath(new BlockPos(taskX, taskY, taskZ), 1, maxDist);
         if (path != null) Navigations.navigateTo(getNavigation(), path, 1.0D);
@@ -351,7 +351,7 @@ public class EntityGlyphid extends CompatMonster implements IResistanceProvider 
      * 1 in 20)", so a bug with a target still wanders 19 ticks in 20; and it needs {@code entityAge < 100}, a player
      * within 32 blocks recently, which is the same counter as modern {@code noActionTime}.
      */
-    private void tickFleeing() {
+    protected void tickFleeing() {
         if (fleeingTick <= 0) return;
         fleeingTick--;
         if (fleeingTick <= 0 || getCurrentTask() != TASK_IDLE || getNoActionTime() >= 100) return;

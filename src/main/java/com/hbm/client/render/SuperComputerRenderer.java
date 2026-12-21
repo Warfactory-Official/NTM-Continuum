@@ -20,9 +20,9 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 {@code RenderSuperComputer}: the cabinets, and the scanning lights, full-bright and black while idle. */
 public class SuperComputerRenderer extends GemBER<TileEntityMachineSuperComputer, SuperComputerRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/supercomputer.obj"));
-    private final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/supercomputer.png");
-    private final RenderType lights = CompatRenderTypes.flatCutout(Ids.of(Constants.MOD_ID, "textures/models/machines/supercomputer_scan.png"));
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/supercomputer.obj"));
+    protected final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/supercomputer.png");
+    protected final RenderType lights = CompatRenderTypes.flatCutout(Ids.of(Constants.MOD_ID, "textures/models/machines/supercomputer_scan.png"));
 
     @Override
     protected void setup(Gem.Model<SuperComputerRenderState> declaration) {

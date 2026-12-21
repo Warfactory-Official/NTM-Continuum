@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class RailStandardSwitch extends BlockRailWaypointSystem {
 
-    private static final int[][] SIDE_TRACK = {
+    protected static final int[][] SIDE_TRACK = {
             {2, 2}, {3, 2}, {4, 2}, {5, 2},
             {4, 3}, {5, 3},
             {5, 4},
@@ -77,7 +77,7 @@ public class RailStandardSwitch extends BlockRailWaypointSystem {
         return TrackGauge.STANDARD;
     }
 
-    private static final int[] DIMENSIONS = {0, 0, 7, 7, 1, 0};
+    protected static final int[] DIMENSIONS = {0, 0, 7, 7, 1, 0};
 
     @Override
     public int[] getDimensions() {

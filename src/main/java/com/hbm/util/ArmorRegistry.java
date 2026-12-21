@@ -54,14 +54,14 @@ public class ArmorRegistry {
     /** Asked per class after the slot's own piece fails to grant it; any true answer grants. */
     public static final Hook<ExtraProtection> EXTRA_PROTECTION = Hook.notifying();
 
-    private static boolean extraGrants(LivingEntity entity, EquipmentSlot slot, HazardClass clazz) {
+    protected static boolean extraGrants(LivingEntity entity, EquipmentSlot slot, HazardClass clazz) {
         for (ExtraProtection listener : EXTRA_PROTECTION) {
             if (listener.grants(entity, slot, clazz)) return true;
         }
         return false;
     }
 
-    private static List<HazardClass> own(LivingEntity entity, EquipmentSlot slot) {
+    protected static List<HazardClass> own(LivingEntity entity, EquipmentSlot slot) {
         return ArmorUtil.checkArmorNull(entity, slot) ? List.of() : getProtectionFromItem(entity.getItemBySlot(slot));
     }
 
@@ -114,7 +114,7 @@ public class ArmorRegistry {
         return both;
     }
 
-    private static boolean hasClasses(Item item) {
+    protected static boolean hasClasses(Item item) {
         return ArmorDataMaps.PROTECTION_CLASSES.get(item) != null || hazardClasses.containsKey(item);
     }
 

@@ -32,16 +32,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class CrucibleRenderer extends GemBER<TileEntityCrucible, CrucibleRenderState> {
 
-    private static final Geometry POOL = Quads.named(Constants.MOD_ID + ":crucible_pool")
+    protected static final Geometry POOL = Quads.named(Constants.MOD_ID + ":crucible_pool")
             .normal(0F, 1F, 0F)
             .vertex(-1F, 0F, -1F, 0F, 0F).vertex(-1F, 0F, 1F, 0F, 1F)
             .vertex(1F, 0F, 1F, 1F, 1F).vertex(1F, 0F, -1F, 1F, 0F)
             .build();
 
-    private final WavefrontObj model;
-    private final Surface basin;
-    private final Surface lava;
-    private final RenderType streamType;
+    protected final WavefrontObj model;
+    protected final Surface basin;
+    protected final Surface lava;
+    protected final RenderType streamType;
 
     public CrucibleRenderer() {
         Identifier obj = Ids.of(Constants.MOD_ID, "models/machines/crucible.obj");
@@ -118,7 +118,7 @@ public class CrucibleRenderer extends GemBER<TileEntityCrucible, CrucibleRenderS
         ps.popPose();
     }
 
-    private void submitStream(SubmitSink col, PoseStack ps, ForgeDirection dir, float len, int rgb) {
+    protected void submitStream(SubmitSink col, PoseStack ps, ForgeDirection dir, float len, int rgb) {
         ps.pushPose();
         ps.translate(dir.offsetX * 1.875F, 0F, dir.offsetZ * 1.875F);
         col.submitCustomGeometry(ps, streamType,

@@ -26,8 +26,8 @@ public class BlockEntityRBMKDisplay extends TileEntityLoadedBase implements IRBM
     }
 
 
-    private int targetX, targetY, targetZ;
-    private byte rotation;
+    protected int targetX, targetY, targetZ;
+    protected byte rotation;
     public final RBMKColumn[] columns = new RBMKColumn[7 * 7];
 
     public BlockEntityRBMKDisplay(BlockPos pos, BlockState state) {
@@ -54,7 +54,7 @@ public class BlockEntityRBMKDisplay extends TileEntityLoadedBase implements IRBM
 
     public byte rotation() { return rotation; }
 
-    private void rescan() {
+    protected void rescan() {
         for (int index = 0; index < columns.length; index++) {
             BlockEntity te = level.getBlockEntity(new BlockPos(targetX + getXFromIndex(index), targetY, targetZ + getZFromIndex(index)));
             columns[index] = te instanceof BlockEntityRBMKBase rbmk ? rbmk.getConsoleData() : null;

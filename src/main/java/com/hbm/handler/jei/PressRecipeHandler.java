@@ -28,10 +28,10 @@ import java.util.Map;
  */
 public class PressRecipeHandler extends HbmRecipeCategory<PressRecipes.PressRecipe> {
 
-    private final Drawable progress;
+    protected final Drawable progress;
 
     /** Every registered stamp item per StampType (built once from ModStampItems). */
-    private static Map<StampType, List<ItemStack>> stampsByType;
+    protected static Map<StampType, List<ItemStack>> stampsByType;
 
     public PressRecipeHandler(ViewerType<PressRecipes.PressRecipe> type, Component title, ItemStack icon) {
         super(type, title, icon, "gui_nei_press.png");
@@ -39,7 +39,7 @@ public class PressRecipeHandler extends HbmRecipeCategory<PressRecipes.PressReci
         this.progress = Drawable.animated(progressStatic, 20, Drawable.Direction.TOP, false);
     }
 
-    private static Map<StampType, List<ItemStack>> stampsByType() {
+    protected static Map<StampType, List<ItemStack>> stampsByType() {
         if (stampsByType == null) {
             Map<StampType, List<ItemStack>> map = new EnumMap<>(StampType.class);
             for (RegistryObject<Item> ro : ModStampItems.ALL) {

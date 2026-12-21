@@ -90,7 +90,7 @@ public class ItemBlueprints extends CompatItem implements ModelState {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean consumePaper(Player player) {
+    protected static boolean consumePaper(Player player) {
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
             if (stack.is(Items.PAPER)) {

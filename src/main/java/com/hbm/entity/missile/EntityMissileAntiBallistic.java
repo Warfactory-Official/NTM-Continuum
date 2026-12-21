@@ -42,23 +42,23 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
             SynchedEntityData.defineId(EntityMissileAntiBallistic.class,
                     EntityDataSerializers.FLOAT);
 
-    private float pitchO;
-    private float pitchNow;
+    protected float pitchO;
+    protected float pitchNow;
 
     /** The base step length. {@code velocity} scales it, ramping from 0 to 6 at 0.1 per tick. */
-    private static final double BASE_SPEED = 1.5D;
+    protected static final double BASE_SPEED = 1.5D;
     /** Ticks of straight climb before it steers or can be stopped by a block: about 123 blocks. */
-    private static final int ACTIVATION_TICKS = 40;
+    protected static final int ACTIVATION_TICKS = 40;
 
     public @Nullable Entity tracking;
     public double velocity;
-    private int activationTimer;
+    protected int activationTimer;
 
     public @Nullable LivingEntity thrower;
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityMissileAntiBallistic(EntityType<?> type, Level world) {
         super(type, world);
@@ -140,7 +140,7 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
     }
 
     /** 1.7 never updates {@code dist} in the loop, so the last missile under 1000 blocks wins, not the nearest. */
-    private void targetMissile() {
+    protected void targetMissile() {
         Entity closest = null;
         double dist = 1_000;
 
@@ -157,7 +157,7 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
     }
 
     /** Lead the target by its last-tick displacement over the closing time. */
-    private void aimAtTarget() {
+    protected void aimAtTarget() {
         Entity target = this.tracking;
         if (target == null) return;
 
@@ -179,7 +179,7 @@ public class EntityMissileAntiBallistic extends CompatEntity implements IChunkLo
     }
 
     /** Same swept step as a ballistic missile: no gravity, no drag, blocks end the flight. */
-    private void move() {
+    protected void move() {
         Vec3 from = position();
         Vec3 to = from.add(getDeltaMovement().scale(velocity));
 

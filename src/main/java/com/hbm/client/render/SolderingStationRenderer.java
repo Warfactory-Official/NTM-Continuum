@@ -35,11 +35,11 @@ import java.util.Set;
  */
 public class SolderingStationRenderer extends GemBER<TileEntityMachineSolderingStation, SolderingRenderState> {
 
-    private static final float BASE_YAW = 90F;
+    protected static final float BASE_YAW = 90F;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/soldering_station.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/soldering_station.png");
 
     /** The trailing shift is the asymmetric-footprint offset, as in the generic-renderer registration. */

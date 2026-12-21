@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 public class EntityGlyphidBlaster extends EntityGlyphidBombardier {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityGlyphidBlaster>> TYPE =
             REG.entity("entity_glyphid_blaster", key -> Entities.build(

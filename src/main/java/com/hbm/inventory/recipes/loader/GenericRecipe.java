@@ -38,7 +38,7 @@ public class GenericRecipe {
 
     public final String name;
     /** The datapack entry that supplied this row; synthesized rules have no entry. */
-    private ResourceKey<Recipe<?>> recipeId;
+    protected ResourceKey<Recipe<?>> recipeId;
     public AStack[] inputItem;
     public ItemStack[] outputItem;
     public FluidStack[] inputFluid;
@@ -57,10 +57,10 @@ public class GenericRecipe {
      */
     public TagKey<Item>[] outputTags;
     /** The counts of the tag outputs, index-aligned with {@link #outputTags} (their stacks are empty while a tag is). */
-    private int[] outputTagCounts;
+    protected int[] outputTagCounts;
     /** Mutually exclusive weighted outputs for one result slot, matching ChanceOutputMulti. */
     public OutputChoice[] outputChoices;
-    private OutputSelector outputSelector;
+    protected OutputSelector outputSelector;
     public int duration;
     public long power;
     public String autoSwitchGroup = null;
@@ -79,10 +79,10 @@ public class GenericRecipe {
      */
     public String[] requires = null;
     /** The normal inputs and pools, kept once a mode's variants were first swapped in. */
-    private AStack[] inputItemNormal;
-    private FluidStack[] inputFluidNormal;
-    private String[] blueprintPoolsNormal;
-    private boolean normalKept;
+    protected AStack[] inputItemNormal;
+    protected FluidStack[] inputFluidNormal;
+    protected String[] blueprintPoolsNormal;
+    protected boolean normalKept;
     /** Translation key wrapping the icon's name for display, e.g. {@code purex.recycle} = "Reprocessing of %s". */
     public String nameWrapper = null;
     /**
@@ -90,7 +90,7 @@ public class GenericRecipe {
      * internal name ({@code ass.nitra} = "Nitra to Ammunition"), instead of its icon's.
      */
     public boolean customLocalization = false;
-    private ItemStack icon = ItemStack.EMPTY;
+    protected ItemStack icon = ItemStack.EMPTY;
     /** Display order in a machine's recipe list (ntm-next's {@code order}); ties sort by recipe id. */
     public int order = Integer.MAX_VALUE;
 
@@ -98,7 +98,7 @@ public class GenericRecipe {
         this.name = name;
     }
 
-    private static final ResourceKey<Registry<Recipe<?>>> RECIPE_REGISTRY =
+    protected static final ResourceKey<Registry<Recipe<?>>> RECIPE_REGISTRY =
             ResourceKey.createRegistryKey(Ids.minecraft("recipe"));
 
     public void bindRecipeId(String id) {
@@ -191,7 +191,7 @@ public class GenericRecipe {
         return outputItem[index].getCount();
     }
 
-    private static ItemStack firstOf(TagKey<Item> tag, int count) {
+    protected static ItemStack firstOf(TagKey<Item> tag, int count) {
         for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) return new ItemStack(item.value(), count);
         return ItemStack.EMPTY;
     }
@@ -260,7 +260,7 @@ public class GenericRecipe {
         return this;
     }
 
-    private void keepNormal() {
+    protected void keepNormal() {
         if (normalKept) return;
         inputItemNormal = inputItem;
         inputFluidNormal = inputFluid;
@@ -350,12 +350,12 @@ public class GenericRecipe {
                 && slot.getCount() + made.getCount() <= Math.min(limit, slot.getMaxStackSize()));
     }
 
-    private interface OutputSelector {
+    protected interface OutputSelector {
         ItemStack pick(RandomSource random);
     }
 
     /** Retains the existing module protocol and floating-point distribution. */
-    private static final class FloatOutputs implements OutputSelector {
+    protected static final class FloatOutputs implements OutputSelector {
         private final OutputChoice[] choices;
         private final float total;
 
@@ -377,7 +377,7 @@ public class GenericRecipe {
     }
 
     /** Integer weighted builders retain their exact weights and bounded-integer draw. */
-    private static final class IntegerOutputs implements OutputSelector {
+    protected static final class IntegerOutputs implements OutputSelector {
         private final ItemStack[] choices;
         private final int[] cumulative;
         private final int total;
@@ -583,11 +583,11 @@ public class GenericRecipe {
     }
 
     /** 1.7 cuts the percentage to one decimal: {@code (int) (chance * 1000) / 10F}. */
-    private static float percent(float chance) {
+    protected static float percent(float chance) {
         return (int) (chance * 1000F) / 10F;
     }
 
-    private static Component fluidLine(FluidStack fluid) {
+    protected static Component fluidLine(FluidStack fluid) {
         MutableComponent line = Component.literal("  " + fluid.fill + "mB " + fluid.type.getDisplayNameString())
                 .withStyle(ChatFormatting.BLUE);
         if (fluid.pressure != 0) {
@@ -616,7 +616,7 @@ public class GenericRecipe {
         return names;
     }
 
-    private static boolean contains(String name, String substring) {
+    protected static boolean contains(String name, String substring) {
         return TextSearch.contains(name.toLowerCase(Locale.US), substring.toLowerCase(Locale.US));
     }
 }

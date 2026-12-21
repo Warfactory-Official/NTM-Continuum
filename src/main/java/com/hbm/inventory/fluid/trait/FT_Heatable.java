@@ -13,8 +13,8 @@ import java.util.Map;
 /** Thermal conversion data; steps are stored in ascending heat order. */
 public class FT_Heatable {
 
-    private final List<HeatingStep> steps = new ArrayList<>();
-    private final Map<HeatingType, Double> efficiency = new EnumMap<>(HeatingType.class);
+    protected final List<HeatingStep> steps = new ArrayList<>();
+    protected final Map<HeatingType, Double> efficiency = new EnumMap<>(HeatingType.class);
 
     public FT_Heatable addStep(int heat, int req, FluidType type, int prod) {
         steps.add(new HeatingStep(req, heat, type, prod));

@@ -41,7 +41,7 @@ public abstract class GenericRecipes {
         if (recipe.autoSwitchGroup != null) addToGroup(recipe.autoSwitchGroup, recipe);
     }
 
-    private void put(GenericRecipe recipe) {
+    protected void put(GenericRecipe recipe) {
         if (recipeNameMap.containsKey(recipe.getInternalName())) {
             throw new IllegalStateException("Recipe " + recipe.getInternalName()
                     + " has been registered with a duplicate ID!");
@@ -81,7 +81,7 @@ public abstract class GenericRecipes {
         }
     }
 
-    private static void leavePools(GenericRecipe recipe, String[] pools) {
+    protected static void leavePools(GenericRecipe recipe, String[] pools) {
         if (pools == null) return;
         for (String pool : pools) {
             List<String> names = blueprintPools.get(pool);

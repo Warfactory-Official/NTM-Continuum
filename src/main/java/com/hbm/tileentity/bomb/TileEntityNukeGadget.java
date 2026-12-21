@@ -38,7 +38,7 @@ public class TileEntityNukeGadget extends TileEntityNukeBomb {
     public boolean exp3() { return isLens(3); }
     public boolean exp4() { return isLens(4); }
 
-    private boolean isLens(int slot) {
+    protected boolean isLens(int slot) {
         return inventory.getStackInSlot(slot).getItem() == ModBombItems.early_explosive_lenses.get();
     }
 

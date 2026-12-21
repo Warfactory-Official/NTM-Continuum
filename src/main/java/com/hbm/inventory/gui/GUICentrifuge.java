@@ -21,7 +21,7 @@ import java.util.Optional;
 public class GUICentrifuge extends CompatContainerScreen<ContainerCentrifuge>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_centrifuge.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_centrifuge.png");
 
     public GUICentrifuge(ContainerCentrifuge menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 182, 189);

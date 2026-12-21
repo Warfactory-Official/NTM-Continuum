@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class GUIMachineGasFlare extends CompatContainerScreen<ContainerMachineGasFlare> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_flare_stack.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_flare_stack.png");
 
     public GUIMachineGasFlare(ContainerMachineGasFlare menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 203);

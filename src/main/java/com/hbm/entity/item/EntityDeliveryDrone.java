@@ -40,14 +40,14 @@ public class EntityDeliveryDrone extends EntityDroneBase implements Container {
 
     public static final int SLOT_COUNT = 18;
     // 1.7 dataWatcher id 11
-    private static final EntityDataAccessor<Boolean> EXPRESS =
+    protected static final EntityDataAccessor<Boolean> EXPRESS =
             SynchedEntityData.defineId(EntityDeliveryDrone.class, EntityDataSerializers.BOOLEAN);
 
-    private final NonNullList<ItemStack> slots = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
+    protected final NonNullList<ItemStack> slots = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     public @Nullable FluidStack fluid;
 
-    private boolean chunkLoading;
-    private final LongOpenHashSet forcedChunks = new LongOpenHashSet();
+    protected boolean chunkLoading;
+    protected final LongOpenHashSet forcedChunks = new LongOpenHashSet();
 
     public EntityDeliveryDrone(EntityType<? extends EntityDeliveryDrone> type, Level level) {
         super(type, level);
@@ -94,7 +94,7 @@ public class EntityDeliveryDrone extends EntityDroneBase implements Container {
     }
 
     /** 1.7 encoded express and chunkloading as the low two bits of the drone item's metadata. */
-    private EnumDroneType droneType() {
+    protected EnumDroneType droneType() {
         if (isExpress()) {
             return this.chunkLoading ? EnumDroneType.PATROL_EXPRESS_CHUNKLOADING : EnumDroneType.PATROL_EXPRESS;
         }

@@ -8,10 +8,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CasingEjector implements Cloneable {
 
-    private Vec3 posOffset = Vec3.ZERO;
-    private Vec3 initialMotion = Vec3.ZERO;
-    private float randomYaw;
-    private float randomPitch;
+    protected Vec3 posOffset = Vec3.ZERO;
+    protected Vec3 initialMotion = Vec3.ZERO;
+    protected float randomYaw;
+    protected float randomPitch;
 
     public CasingEjector setOffset(double x, double y, double z) {
         this.posOffset = new Vec3(x, y, z);

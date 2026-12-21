@@ -19,11 +19,11 @@ import com.hbm.tileentity.bomb.TileEntityBombMulti;
 /** 1.7 {@code ContainerBombMulti}: six bomb slots in two rows of three, then the player inventory. */
 public class ContainerBombMulti extends AbstractContainerMenu {
 
-    private static final int BOMB_SLOTS = 6;
+    protected static final int BOMB_SLOTS = 6;
 
-    private final Container bomb;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityBombMulti tile;
+    protected final Container bomb;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityBombMulti tile;
 
     /** Client-side constructor: receives the {@link BlockPos} sent by the server. */
     public ContainerBombMulti(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -36,7 +36,7 @@ public class ContainerBombMulti extends AbstractContainerMenu {
         this(containerId, playerInventory, tile, ContainerLevelAccess.create(tile.getLevel(), tile.getBlockPos()));
     }
 
-    private ContainerBombMulti(int containerId, Inventory playerInventory, @Nullable TileEntityBombMulti tile,
+    protected ContainerBombMulti(int containerId, Inventory playerInventory, @Nullable TileEntityBombMulti tile,
                                ContainerLevelAccess access) {
         super(ModExplosivesMenus.BOMB_MULTI.get(), containerId);
         this.tile = tile;
@@ -53,7 +53,7 @@ public class ContainerBombMulti extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityBombMulti resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityBombMulti resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityBombMulti bomb ? bomb : null;
     }

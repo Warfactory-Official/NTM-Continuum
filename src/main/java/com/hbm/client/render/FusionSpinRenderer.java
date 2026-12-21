@@ -26,21 +26,21 @@ import java.util.function.BiFunction;
  */
 public class FusionSpinRenderer<T extends BlockEntity> extends GemBER<T, FusionSpinRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final String bodyPart;
-    private final String spinPart;
-    private final float pivotY;
-    private final float offsetX;
-    private final float baseYaw;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final String bodyPart;
+    protected final String spinPart;
+    protected final float pivotY;
+    protected final float offsetX;
+    protected final float baseYaw;
     /** (blockEntity, partialTicks) -> the interpolated angle of the spinning part. */
-    private final BiFunction<T, Float, Float> angle;
+    protected final BiFunction<T, Float, Float> angle;
     /**
      * Wraps the angle before drawing, or 0 for a freely spinning part. The MHD turbine's coils are a
      * partial arc that upstream confines to a 15-degree wobble; let them spin the whole
      * way round and they swing out of their housing and present their unpainted inner faces.
      */
-    private final float angleModulus;
+    protected final float angleModulus;
 
     public FusionSpinRenderer(String obj, String texture, String bodyPart, String spinPart,
                               float pivotY, float offsetX, float baseYaw, BiFunction<T, Float, Float> angle) {

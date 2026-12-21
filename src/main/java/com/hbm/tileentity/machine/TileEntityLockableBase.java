@@ -64,7 +64,7 @@ public abstract class TileEntityLockableBase extends TileEntityLoadedBase {
     public static Predicate<ItemStack> LOCK_TOOLS = stack -> false;
 
     protected int lock;
-    private boolean isLocked = false;
+    protected boolean isLocked = false;
     protected double lockMod = 0.1D;
     /** Whether a counterfeit lock can be made out of it */
     public boolean cheesable = true;
@@ -154,11 +154,11 @@ public abstract class TileEntityLockableBase extends TileEntityLoadedBase {
         }
     }
 
-    private void playAtPlayer(Player player, SoundEvent sound, float volume, float pitch) {
+    protected void playAtPlayer(Player player, SoundEvent sound, float volume, float pitch) {
         if (level != null) level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.BLOCKS, volume, pitch);
     }
 
-    private boolean tryPick(Player player) {
+    protected boolean tryPick(Player player) {
 
         boolean canPick = false;
         ItemStack stack = player.getMainHandItem();
@@ -206,7 +206,7 @@ public abstract class TileEntityLockableBase extends TileEntityLoadedBase {
     }
 
     /** 1.7 {@code inventory.hasItem}: the main inventory, and the offhand, which 1.7 did not have. */
-    private static @Nullable ItemStack carried(Player player, Item item) {
+    protected static @Nullable ItemStack carried(Player player, Item item) {
         NonNullList<ItemStack> main = Inventories.main(player.getInventory());
         for (ItemStack stack : main) if (!stack.isEmpty() && stack.getItem() == item) return stack;
         ItemStack offhand = player.getOffhandItem();

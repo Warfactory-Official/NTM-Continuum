@@ -25,8 +25,8 @@ import net.minecraft.util.Mth;
  */
 public class RenderTrainCargoTram<T extends EntityRailCarBase> extends CompatEntityRenderer<T, RenderTrainCargoTram.State> {
 
-    private final WavefrontObj mesh;
-    private final RenderType type;
+    protected final WavefrontObj mesh;
+    protected final RenderType type;
 
     public RenderTrainCargoTram(EntityRendererProvider.Context context) {
         this(context, NtmEntityModels.TRAIN_CARGO_TRAM, ResourceManager.train_tram_tex);

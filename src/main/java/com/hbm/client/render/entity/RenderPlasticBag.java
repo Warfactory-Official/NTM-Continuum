@@ -19,7 +19,7 @@ import net.minecraft.util.Mth;
  */
 public class RenderPlasticBag extends CompatEntityRenderer<EntityPlasticBag, RenderPlasticBag.State> {
 
-    private final RenderType type = CompatRenderTypes.entityTranslucent(ResourceManager.plasticbag_tex);
+    protected final RenderType type = CompatRenderTypes.entityTranslucent(ResourceManager.plasticbag_tex);
 
     public RenderPlasticBag(EntityRendererProvider.Context context) {
         super(context);

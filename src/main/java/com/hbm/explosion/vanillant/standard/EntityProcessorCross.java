@@ -161,7 +161,7 @@ public class EntityProcessorCross implements IEntityProcessor {
     }
 
     /** Box-aware distance, normalised so 1.0 is the edge of the blast. */
-    private static double scaledDistance(Entity entity, double x, double y, double z, float size) {
+    protected static double scaledDistance(Entity entity, double x, double y, double z, float size) {
         AABB box = entity.getBoundingBox();
         double xDist = (box.minX <= x && box.maxX >= x) ? 0 : Math.min(Math.abs(box.minX - x), Math.abs(box.maxX - x));
         double yDist = (box.minY <= y && box.maxY >= y) ? 0 : Math.min(Math.abs(box.minY - y), Math.abs(box.maxY - y));

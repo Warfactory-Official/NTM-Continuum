@@ -54,7 +54,7 @@ public abstract class TileEntityPylonBase extends TileEntityLoadedBase implement
     protected final List<BlockPos> connected = new ArrayList<>();
     public int color;
     /** The cells this pylon minted, kept because the footprint is unreadable once the block is gone. */
-    private long[] cells = new long[0];
+    protected long[] cells = new long[0];
 
     protected TileEntityPylonBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

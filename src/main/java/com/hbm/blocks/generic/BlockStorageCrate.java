@@ -49,7 +49,7 @@ public class BlockStorageCrate extends CarriedBlock implements TickingBlock, IRa
 
     public enum Kind { TUNGSTEN, SAFE }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public BlockStorageCrate(Properties properties, Kind kind) {
         super(properties);

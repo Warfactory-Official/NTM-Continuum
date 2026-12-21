@@ -62,7 +62,7 @@ public class TileEntityMachineChemicalPlant extends TileEntityMachineBase
         implements MenuProvider, IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider, IRORValueProvider, IRORInteractive, ModuleMachineBase.Holder {
 
     /** Slots a hopper/pipe may touch: the 3 item inputs + the 3 item outputs. */
-    private static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9};
+    protected static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9};
 
     public long power;
     public long maxPower = 100_000;

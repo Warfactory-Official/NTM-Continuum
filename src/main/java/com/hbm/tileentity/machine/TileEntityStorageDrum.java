@@ -40,12 +40,12 @@ import com.hbm.tileentity.TilePortShapes;
 public class TileEntityStorageDrum extends TileEntityMachineBase implements IFluidStandardSenderMK2,
         WorldlyContainer, MenuProvider {
 
-    private static final int[] SLOTS = {
+    protected static final int[] SLOTS = {
             0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
             12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
     };
     public static final int SLOT_COUNT = SLOTS.length;
-    private static final float DECAY_RATE = 0.9965402628F;
+    protected static final float DECAY_RATE = 0.9965402628F;
 
     public final FluidTankNTM liquid = new FluidTankNTM(Fluids.WASTEFLUID, 16_000);
     public final FluidTankNTM gas = new FluidTankNTM(Fluids.WASTEGAS, 16_000);
@@ -129,7 +129,7 @@ public class TileEntityStorageDrum extends TileEntityMachineBase implements IFlu
         }
     }
 
-    private static void radiate(Level level, BlockPos pos, float rads) {
+    protected static void radiate(Level level, BlockPos pos, float rads) {
         Vec3 drum = SubLevels.toWorld(level, pos);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(drum, drum).inflate(32D))) {
             Vec3 eye = SubLevels.toWorld(level, e.getX(), e.getY() + e.getEyeHeight(), e.getZ());

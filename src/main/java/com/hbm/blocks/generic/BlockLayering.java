@@ -18,7 +18,7 @@ import java.util.List;
 
 /** The original foam layer stacks like snow but never melts from light. */
 public class BlockLayering extends SnowLayerBlock {
-    private final boolean alwaysReplaceable;
+    protected final boolean alwaysReplaceable;
 
     public BlockLayering(Properties properties) {
         this(properties, false);

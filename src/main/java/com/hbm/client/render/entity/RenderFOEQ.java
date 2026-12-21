@@ -23,8 +23,8 @@ import net.minecraft.util.Mth;
 public class RenderFOEQ extends CompatEntityRenderer<EntityBurningFOEQ, RenderFOEQ.State> {
 
     // 1.7:28 enables GL_CULL_FACE for the hull alone; :33 drops it again for the shells
-    private static final RenderType BODY = CompatRenderTypes.entityCutoutCull(ResourceManager.sat_foeq_burning_tex);
-    private static final int[] FLAME = {
+    protected static final RenderType BODY = CompatRenderTypes.entityCutoutCull(ResourceManager.sat_foeq_burning_tex);
+    protected static final int[] FLAME = {
             CloudRenderTypes.rgb(1F, 0.75F, 0.25F), CloudRenderTypes.rgb(1F, 0.5F, 0F),
             CloudRenderTypes.rgb(1F, 0.25F, 0F), CloudRenderTypes.rgb(1F, 0.15F, 0F)};
 

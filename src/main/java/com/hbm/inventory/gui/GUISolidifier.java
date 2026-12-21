@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUISolidifier extends CompatContainerScreen<ContainerSolidifier> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_solidifier.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_solidifier.png");
 
     public GUISolidifier(ContainerSolidifier menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

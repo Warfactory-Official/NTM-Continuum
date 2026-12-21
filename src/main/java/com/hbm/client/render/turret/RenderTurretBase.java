@@ -29,13 +29,13 @@ public abstract class RenderTurretBase<T extends TileEntityTurretBaseNT>
         extends GemBER<T, TurretRenderState<T>> {
 
     /** More slots than any turret emits: eight plugs, a pad, a carriage, a gun and a full rocket pod. */
-    private static final int MAX_PARTS = 24;
+    protected static final int MAX_PARTS = 24;
 
-    private static final Matrix4fc REST = new Matrix4f();
+    protected static final Matrix4fc REST = new Matrix4f();
 
     /** 1.12.2 {@code RenderTurretBase}: (rotation, z offset) per plug cell, in the mask's bit order. */
-    private static final float[] PLUG_ROT = {0F, 0F, 90F, 90F, 180F, 180F, 270F, 270F};
-    private static final float[] PLUG_OZ = {0F, -1F, -1F, 0F, -1F, 0F, -1F, 0F};
+    protected static final float[] PLUG_ROT = {0F, 0F, 90F, 90F, 180F, 180F, 270F, 270F};
+    protected static final float[] PLUG_OZ = {0F, -1F, -1F, 0F, -1F, 0F, -1F, 0F};
 
     protected static void connectors(TurretFrame frame, int mask) {
         for (int i = 0; i < 8; i++) {
@@ -99,7 +99,7 @@ public abstract class RenderTurretBase<T extends TileEntityTurretBaseNT>
         }
     }
 
-    private static TurretFrame.@Nullable Part emitted(TurretRenderState<?> state, int slot) {
+    protected static TurretFrame.@Nullable Part emitted(TurretRenderState<?> state, int slot) {
         TurretFrame frame = state.turret.frame;
         if (slot >= frame.size()) return null;
         TurretFrame.Part part = frame.get(slot);

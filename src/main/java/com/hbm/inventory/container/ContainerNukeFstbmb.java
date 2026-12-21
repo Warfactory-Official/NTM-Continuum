@@ -14,7 +14,7 @@ import com.hbm.tileentity.bomb.TileEntityNukeBalefire;
 /** The Balefire Bomb menu: egg at (17,36), battery at (53,36); player inventory at y = 140. */
 public class ContainerNukeFstbmb extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {{17, 36}, {53, 36}};
+    protected static final int[][] POSITIONS = {{17, 36}, {53, 36}};
 
     public ContainerNukeFstbmb(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), pos);
@@ -24,7 +24,7 @@ public class ContainerNukeFstbmb extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeFstbmb(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
+    protected ContainerNukeFstbmb(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
         super(ModBombs2Menus.NUKE_FSTBMB.get(), containerId, playerInventory, bomb, pos,
                 ModBombs2Blocks.nuke_fstbmb.get(), 2, POSITIONS, 140);
     }

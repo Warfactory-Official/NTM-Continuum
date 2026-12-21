@@ -121,7 +121,7 @@ public class TileEntityCoreEmitter extends TileEntityMachineBase
     }
 
     /** Walks the beam outward, then burns everything standing in the length it reached. */
-    private void fire(Level level, BlockPos pos) {
+    protected void fire(Level level, BlockPos pos) {
         long out = joules * 95 / 100;
         ForgeDirection dir = facing();
 

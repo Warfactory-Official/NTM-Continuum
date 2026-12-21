@@ -57,8 +57,8 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
     public static final int SLOT_FLUID_ID = 18;
     public static final int SLOT_COUNT = 19;
 
-    private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
-    private static final FluidTankNTM[] NONE = new FluidTankNTM[0];
+    protected static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+    protected static final FluidTankNTM[] NONE = new FluidTankNTM[0];
 
     public final FluidTankNTM tank = new FluidTankNTM(Fluids.NONE, 64_000);
 
@@ -193,7 +193,7 @@ public class TileEntityDroneCrate extends TileEntityMachineBase
         }
     }
 
-    private void playUnpack(ServerLevel server) {
+    protected void playUnpack(ServerLevel server) {
         server.playSound(null, worldPosition, ModSounds.ITEM_UNPACK.get(), SoundSource.BLOCKS, 0.5F, 0.75F);
     }
 

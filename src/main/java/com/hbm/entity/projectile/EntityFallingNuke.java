@@ -28,7 +28,7 @@ public class EntityFallingNuke extends CompatThrowableProjectile implements Owne
 
     // 1.7: dataWatcher id 20 - block metadata of the spawning NukeCustom block; the spawner writes it before
     // spawnEntityInWorld and RenderFallingNuke switches on it to pick the model
-    private static final EntityDataAccessor<Byte> NUKE_META =
+    protected static final EntityDataAccessor<Byte> NUKE_META =
             SynchedEntityData.defineId(EntityFallingNuke.class, EntityDataSerializers.BYTE);
 
     float tnt;
@@ -38,7 +38,7 @@ public class EntityFallingNuke extends CompatThrowableProjectile implements Owne
     float dirty;
     float schrab;
     float euph;
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     @Override
     public @Nullable UUID protectionOwner() {

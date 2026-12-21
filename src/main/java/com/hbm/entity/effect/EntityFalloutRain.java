@@ -84,19 +84,19 @@ import org.jspecify.annotations.Nullable;
  */
 public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
 
-    private static final int MAX_SOLID_DEPTH = 3;
-    private static final int MIN_ANGLE_STEPS = 18;
-    private static final int SPOKE_STEP_BLOCKS = 8;
-    private static final int MAX_CLAIM_WINDOW_PER_WORKER = 256;
-    private static final int MAX_SCAN_FAILURE_RETRIES = 3;
+    protected static final int MAX_SOLID_DEPTH = 3;
+    protected static final int MIN_ANGLE_STEPS = 18;
+    protected static final int SPOKE_STEP_BLOCKS = 8;
+    protected static final int MAX_CLAIM_WINDOW_PER_WORKER = 256;
+    protected static final int MAX_SCAN_FAILURE_RETRIES = 3;
 
-    private int scale = 1;
-    private @Nullable UUID owner;
-    private Protection.@Nullable Gate claimGate;
+    protected int scale = 1;
+    protected @Nullable UUID owner;
+    protected Protection.@Nullable Gate claimGate;
     /** Lays this block in place of {@code hbm:fallout}; set before the rain is added, saved with it. */
-    private @Nullable Block layer;
+    protected @Nullable Block layer;
     /** 1.7 {@code tickDelay}, initialised from {@code BombConfig.fDelay} and not saved (1.7 did not save it either). */
-    private final TickDelay tickDelay = new TickDelay(BombConfig.fDelay);
+    protected final TickDelay tickDelay = new TickDelay(BombConfig.fDelay);
 
     /** 1.7 {@code EntityFalloutRain.onUpdate}'s {@code tickDelay} counter, alone so the GameTests can drive it. */
     public static final class TickDelay {
@@ -116,15 +116,15 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
     /** Radius 0, as upstream's {@code EntityExplosionChunkloading}: the sweep keeps its own chunk up so
      * it can keep resolving the rest of the disc even with no player nearby. */
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 0);
 
     /** Chunks fully inside the disc, then the boundary ring (whose columns are clamped to the radius). */
-    private LongArrayList chunksToProcess = new LongArrayList();
-    private LongArrayList outerChunksToProcess = new LongArrayList();
-    private boolean gathered = false;
+    protected LongArrayList chunksToProcess = new LongArrayList();
+    protected LongArrayList outerChunksToProcess = new LongArrayList();
+    protected boolean gathered = false;
 
     /** Chunks claimed by this sweep (requested or scanning), so they are handed out only once. */
-    private final LongOpenHashSet inFlight = new LongOpenHashSet();
+    protected final LongOpenHashSet inFlight = new LongOpenHashSet();
     /**
      * Chunks asked for but not in memory yet (server thread only).
      *
@@ -133,56 +133,56 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * that whole cost on the server thread, one stall per chunk. These are requested instead and
      * collected when they arrive, so the generation runs on the chunk system's own workers.
      */
-    private final LongOpenHashSet claimedChunks =
+    protected final LongOpenHashSet claimedChunks =
             new LongOpenHashSet();
     /**
      * How many chunks currently need each claim, so a chunk wanted by two neighbours is held once and
      * released once.
      */
-    private final Long2IntOpenHashMap claimRefs =
+    protected final Long2IntOpenHashMap claimRefs =
             new Long2IntOpenHashMap();
     /** Chunks this sweep is holding, so they can all be dropped if it is removed mid-run. */
-    private final LongOpenHashSet heldChunks =
+    protected final LongOpenHashSet heldChunks =
             new LongOpenHashSet();
     /** Scans handed to the pool and not yet applied. Bounds pool width; requests are counted separately. */
-    private int activeScans;
+    protected int activeScans;
     /** Scan results awaiting application, produced by pool workers. */
-    private final ConcurrentLinkedQueue<ChunkScan> completedScans = new ConcurrentLinkedQueue<>();
+    protected final ConcurrentLinkedQueue<ChunkScan> completedScans = new ConcurrentLinkedQueue<>();
     /** Server-thread retry counts; a permanently failing chunk must abort the sweep, not vanish. */
-    private final Long2IntOpenHashMap scanFailures =
+    protected final Long2IntOpenHashMap scanFailures =
             new Long2IntOpenHashMap();
-    private boolean failed;
+    protected boolean failed;
     /** The scan currently being applied (may span ticks if the budget runs out mid-chunk). */
-    private ChunkScan applying;
+    protected ChunkScan applying;
 
     // Instrumentation: where the sweep's wall-clock goes
-    private final long createdAt = System.currentTimeMillis();
-    private long chunkResolveMs;
-    private long applyMs;
-    private int chunksResolved;
-    private int chunksRequested;
-    private int writesApplied;
-    private int writesFallout, writesFire, writesOther, writesFalling, cellsNotified;
-    private int fallingMarkersApplied, duplicateStateWritesRemoved, duplicateFallingMarkersRemoved;
-    private long msFallout, msFire, msOther, msFalling, msNotify;
-    private long msPlace, msNeighbours, msShapes;
-    private int borderCells, borderCellsMissingNeighbour;
-    private int chunkWaitPolls, centreApplyParks, neighbourhoodParks;
+    protected final long createdAt = System.currentTimeMillis();
+    protected long chunkResolveMs;
+    protected long applyMs;
+    protected int chunksResolved;
+    protected int chunksRequested;
+    protected int writesApplied;
+    protected int writesFallout, writesFire, writesOther, writesFalling, cellsNotified;
+    protected int fallingMarkersApplied, duplicateStateWritesRemoved, duplicateFallingMarkersRemoved;
+    protected long msFallout, msFire, msOther, msFalling, msNotify;
+    protected long msPlace, msNeighbours, msShapes;
+    protected int borderCells, borderCellsMissingNeighbour;
+    protected int chunkWaitPolls, centreApplyParks, neighbourhoodParks;
     /** Set by applyWrites when it stepped aside for a neighbourhood rather than running out of budget. */
-    private boolean lastApplyParked;
+    protected boolean lastApplyParked;
     /** Peak simultaneous loading-only claims. */
-    private int peakClaims;
-    private int peakUnresolvedRequests;
-    private final int scanParallelism = Math.max(1, ForkJoinPool.commonPool().getParallelism());
-    private final int claimWindowPerWorker = Math.max(1,
+    protected int peakClaims;
+    protected int peakUnresolvedRequests;
+    protected final int scanParallelism = Math.max(1, ForkJoinPool.commonPool().getParallelism());
+    protected final int claimWindowPerWorker = Math.max(1,
             Math.min(MAX_CLAIM_WINDOW_PER_WORKER, BombConfig.falloutClaimWindow));
-    private final int maxUnresolvedRequests = scanParallelism * claimWindowPerWorker;
+    protected final int maxUnresolvedRequests = scanParallelism * claimWindowPerWorker;
     /** Wall clock between consecutive sweep ticks: how long the REST of the server tick took. */
-    private long lastTickAt, maxTickGapMs, sumTickGapMs;
-    private int tickGaps;
-    private long msBorderMissing;
-    private int sweepTicks;
-    private boolean logged;
+    protected long lastTickAt, maxTickGapMs, sumTickGapMs;
+    protected int tickGaps;
+    protected long msBorderMissing;
+    protected int sweepTicks;
+    protected boolean logged;
 
     public EntityFalloutRain(EntityType<?> type, Level level) {
         super(type, level);
@@ -199,7 +199,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
         return this;
     }
 
-    private Block layer() {
+    protected Block layer() {
         return layer != null ? layer : ModFalloutBlocks.fallout.get();
     }
 
@@ -335,7 +335,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * and waits like {@code getChunk}, about 19 ms per generated chunk. {@code ntm-next}'s {@code ChunkUtil}
      * says the same: <i>"Ticket only; never getChunkFuture - blocks server thread"</i>.
      */
-    private void dispatchScans(ServerLevel server) {
+    protected void dispatchScans(ServerLevel server) {
         int maxInFlight = scanParallelism;
         int maxClaimed = maxUnresolvedRequests;
 
@@ -399,19 +399,19 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * nobody has it. Claiming only the chunk being worked on would let any border cell trigger a
      * full chunk generation inside what looks like a block update.
      */
-    private void claimWithNeighbours(int chunkX, int chunkZ) {
+    protected void claimWithNeighbours(int chunkX, int chunkZ) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) claimOne(ChunkPos.pack(chunkX + dx, chunkZ + dz));
         }
     }
 
-    private void releaseWithNeighbours(int chunkX, int chunkZ) {
+    protected void releaseWithNeighbours(int chunkX, int chunkZ) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) releaseOne(ChunkPos.pack(chunkX + dx, chunkZ + dz));
         }
     }
 
-    private void claimOne(long packed) {
+    protected void claimOne(long packed) {
         if (claimRefs.addTo(packed, 1) == 0) {
             heldChunks.add(packed);
             Chunks.claimForLoading((ServerLevel) level(),
@@ -420,7 +420,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
         }
     }
 
-    private void releaseOne(long packed) {
+    protected void releaseOne(long packed) {
         if (claimRefs.addTo(packed, -1) - 1 <= 0) {
             claimRefs.remove(packed);
             if (heldChunks.remove(packed)) {
@@ -431,12 +431,12 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Drops the claim on one chunk and its neighbours once the sweep is finished with it. */
-    private void dropClaim(long packed) {
+    protected void dropClaim(long packed) {
         releaseWithNeighbours(ChunkPos.getX(packed), ChunkPos.getZ(packed));
     }
 
     /** Hands one resolved chunk to the pool. Server thread only. */
-    private void submitScan(long packed, LevelChunk chunk, boolean clamp) {
+    protected void submitScan(long packed, LevelChunk chunk, boolean clamp) {
         inFlight.add(packed);
         activeScans++;
         double ex = getX(), ez = getZ();
@@ -464,7 +464,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Last-to-first like the old removeLong(size-1) processing order, skipping in-flight chunks. */
-    private long nextUndispatched(LongArrayList list) {
+    protected long nextUndispatched(LongArrayList list) {
         for (int i = list.size() - 1; i >= 0; i--) {
             long packed = list.getLong(i);
             if (!inFlight.contains(packed)) return packed;
@@ -473,7 +473,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Applies completed scans' block writes on the server thread within the old mk5 ms budget. */
-    private void applyScans(ServerLevel server) {
+    protected void applyScans(ServerLevel server) {
         long applyStart = System.currentTimeMillis();
         try {
             applyScansTimed(server);
@@ -486,7 +486,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * One line per sweep with the phase split. Same reasoning as the crater's: without it, "the fallout
      * is slow" cannot be told apart from "the chunk loading behind the fallout is slow".
      */
-    private void logSummary() {
+    protected void logSummary() {
         if (logged || !GeneralConfig.logDiagnostics()) return;
         logged = true;
         long total = System.currentTimeMillis() - createdAt;
@@ -525,7 +525,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
                 tickGaps > 0 ? sumTickGapMs / tickGaps : 0, maxTickGapMs, tickGaps, applyMs + chunkResolveMs);
     }
 
-    private void applyScansTimed(ServerLevel server) {
+    protected void applyScansTimed(ServerLevel server) {
         long deadline = System.nanoTime() + BombConfig.mk5 * 1_000_000L;
         // A chunk that parks waiting for its neighbourhood steps aside for the next one rather than
         // ending the tick. If every queued chunk is parked there is nothing else to do, so the number
@@ -587,7 +587,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * only then is each changed cell's neighbourhood notified. That ordering matters: the notify pass
      * runs {@code updateNeighbourShapes}, and the shapes it should see are the finished ones.
      */
-    private static final class ChunkScan {
+    protected static final class ChunkScan {
         final long chunkPos;
         final List<BlockWrite> stateWrites = new ArrayList<>();
         final List<FallingWrite> fallingWrites = new ArrayList<>();
@@ -648,11 +648,11 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
         }
     }
 
-    private record BlockWrite(long pos, BlockState state) {}
+    protected record BlockWrite(long pos, BlockState state) {}
 
-    private record FallingWrite(long pos, BlockState state) {}
+    protected record FallingWrite(long pos, BlockState state) {}
 
-    private record BiomeWrite(int x, int z, double distancePercent, int scale) {}
+    protected record BiomeWrite(int x, int z, double distancePercent, int scale) {}
 
     /**
      * Applies one chunk's writes, <b>through its sections</b>, and repairs the chunk once at the end.
@@ -674,7 +674,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * section write would orphan it and leave its POI record behind) and the falling-block markers, which
      * are entity spawns rather than writes.
      */
-    private boolean applyWrites(ServerLevel server, ChunkScan scan, long deadline) {
+    protected boolean applyWrites(ServerLevel server, ChunkScan scan, long deadline) {
         int cx = ChunkPos.getX(scan.chunkPos);
         int cz = ChunkPos.getZ(scan.chunkPos);
         LevelChunk chunk = server.getChunkSource().getChunkNow(cx, cz);
@@ -713,7 +713,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Removes writes the claim provider denies, once per chunk before its first write. */
-    private void dropClaimed(ServerLevel server, ChunkScan scan, int cx, int cz) {
+    protected void dropClaimed(ServerLevel server, ChunkScan scan, int cx, int cz) {
         if (claimGate == null) {
             claimGate = Protection.gate(server, Protection.Source.ofPlayer(owner), Protection.Cause.RADIATION_BLOCK_CONVERSION);
         }
@@ -733,7 +733,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** True when all eight neighbours of a chunk are in memory, so a border read cannot generate one. */
-    private boolean neighbourhoodResident(ServerLevel server, int chunkX, int chunkZ) {
+    protected boolean neighbourhoodResident(ServerLevel server, int chunkX, int chunkZ) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 if (dx == 0 && dz == 0) continue;
@@ -744,7 +744,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Pass one: the section writes. Records what changed so pass two can notify it. */
-    private boolean writePass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
+    protected boolean writePass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
                               BlockPos.MutableBlockPos pos, long deadline) {
         List<BlockWrite> writes = scan.stateWrites;
         LevelChunkSection[] sections = chunk.getSections();
@@ -797,7 +797,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Reference ordering: all state writes and their notifications complete before falling entries. */
-    private boolean fallingPass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
+    protected boolean fallingPass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
                                 BlockPos.MutableBlockPos pos, long deadline) {
         float stonebrickRes = Blocks.STONE_BRICKS.getExplosionResistance();
         for (int i = scan.fallingAppliedUpTo; i < scan.fallingWrites.size(); i++) {
@@ -838,7 +838,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * have run it. {@link com.hbm.blocks.generic.BlockFallout} does not need it (1.7's ash has no tick),
      * but other placed blocks keep their vanilla placement behaviour.
      */
-    private boolean notifyPass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
+    protected boolean notifyPass(ServerLevel server, LevelChunk chunk, ChunkScan scan,
                                BlockPos.MutableBlockPos pos, long deadline, int cx, int cz) {
         for (int i = scan.notifiedUpTo; i < scan.changedPos.size(); i++) {
             if ((i & 63) == 0 && System.nanoTime() >= deadline) {
@@ -910,7 +910,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * The old {@code gatherChunks}: the boundary ring is sampled at {@code max(18, 20·scale/32)}
      * angles; the interior along the same spokes every 8 blocks. Dedup'd into inner/outer lists.
      */
-    private void gatherChunks() {
+    protected void gatherChunks() {
         int radius = getScale();
         int angleSteps = Math.max(MIN_ANGLE_STEPS, 20 * radius / 32);
 
@@ -950,7 +950,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * Sorts a chunk list <b>furthest first</b>, because {@link #nextUndispatched} hands work out from the
      * end of the list, so the sweep converts nearest-first and the fallout spreads outwards.
      */
-    private static void sortByDistance(LongArrayList chunks, double centreX, double centreZ) {
+    protected static void sortByDistance(LongArrayList chunks, double centreX, double centreZ) {
         long[] raw = chunks.toLongArray();
         int cx = ((int) Math.floor(centreX)) >> 4;
         int cz = ((int) Math.floor(centreZ)) >> 4;
@@ -976,7 +976,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * queries), never {@code Level}/{@code ServerLevel}, whose chunk access is main-thread-guarded.
      * Biome decisions are deferred because biome containers are not worker-safe.
      */
-    private void scanChunk(ChunkScan scan, LevelChunk chunk, boolean clampToRadius, double ex, double ez, int scale) {
+    protected void scanChunk(ChunkScan scan, LevelChunk chunk, boolean clampToRadius, double ex, double ez, int scale) {
         int minX = chunk.getPos().getMinBlockX();
         int minZ = chunk.getPos().getMinBlockZ();
         RandomSource rand = RandomSource.create();
@@ -993,7 +993,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
     }
 
     /** Resolves original biome holders and mutates biome containers only from the server-thread apply phase. */
-    private static boolean applyBiomeWrites(ServerLevel server, LevelChunk chunk, List<BiomeWrite> writes) {
+    protected static boolean applyBiomeWrites(ServerLevel server, LevelChunk chunk, List<BiomeWrite> writes) {
         if (writes.isEmpty()) return false;
         List<Biomes.Change> changes = new ArrayList<>(writes.size());
         for (BiomeWrite write : writes) {
@@ -1012,7 +1012,7 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
      * {@link #MAX_SOLID_DEPTH} solid blocks, depositing the fallout layer / fire on the way.
      * Emits writes instead of applying them.
      */
-    private static void stompColumn(ChunkScan scan, LevelChunk chunk, int x, int z, double distPercent,
+    protected static void stompColumn(ChunkScan scan, LevelChunk chunk, int x, int z, double distPercent,
                                       RandomSource rand, Block layer) {
         int solidDepth = 0;
         int bottomY = chunk.getMinY();
@@ -1182,13 +1182,13 @@ public class EntityFalloutRain extends CompatEntity implements Owners.Carrier {
         Owners.save(output, owner);
     }
 
-    private static LongArrayList fromPairs(int[] data) {
+    protected static LongArrayList fromPairs(int[] data) {
         LongArrayList list = new LongArrayList(data.length / 2);
         for (int i = 0; i + 1 < data.length; i += 2) list.add(ChunkPos.pack(data[i], data[i + 1]));
         return list;
     }
 
-    private static int[] toPairs(LongArrayList coords) {
+    protected static int[] toPairs(LongArrayList coords) {
         int[] data = new int[coords.size() * 2];
         int i = 0;
         for (LongIterator it = coords.iterator(); it.hasNext(); ) {

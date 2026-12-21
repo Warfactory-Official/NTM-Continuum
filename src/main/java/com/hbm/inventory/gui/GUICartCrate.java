@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** The crate minecart's screen: {@link GUICrate}'s drawing over the cart's {@link MenuCrate}. */
 public class GUICartCrate extends CompatContainerScreen<MenuCrate> {
 
-    private final CrateType type;
+    protected final CrateType type;
 
     public GUICartCrate(MenuCrate menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, menu.getCrateType().guiWidth, menu.getCrateType().guiHeight);

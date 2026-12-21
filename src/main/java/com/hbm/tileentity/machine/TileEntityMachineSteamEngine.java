@@ -57,9 +57,9 @@ public class TileEntityMachineSteamEngine extends TileEntityMachineBase
     public float rotor;
     public float lastRotor;
 
-    private float syncRotor;
-    private int turnProgress;
-    private float acceleration;
+    protected float syncRotor;
+    protected int turnProgress;
+    protected float acceleration;
 
     public TileEntityMachineSteamEngine(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_STEAM_ENGINE.get(), pos, state, 0);

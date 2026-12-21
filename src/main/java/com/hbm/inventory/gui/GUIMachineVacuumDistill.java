@@ -19,8 +19,8 @@ import java.util.Optional;
  * 176×238 panel on a 256×256 texture). Power bar at x=26, 5 tank bars at x=44/80/98/116/134 (bottom y=70). */
 public class GUIMachineVacuumDistill extends CompatContainerScreen<ContainerMachineVacuumDistill> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_vacuum_distill.png");
-    private static final int[] TANK_X = {44, 80, 98, 116, 134};
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_vacuum_distill.png");
+    protected static final int[] TANK_X = {44, 80, 98, 116, 134};
 
     public GUIMachineVacuumDistill(ContainerMachineVacuumDistill menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 238);
@@ -54,7 +54,7 @@ public class GUIMachineVacuumDistill extends CompatContainerScreen<ContainerMach
         for (int i = 0; i < 5; i++) drawTank(graphics, te.tanks[i], TANK_X[i], 18, 16, 52);
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop, int w, int h) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop, int w, int h) {
         int maxF = tank.getMaxFill();
         int fh = maxF <= 0 ? 0 : (int) ((long) tank.getFill() * h / maxF);
         if (fh <= 0) return;

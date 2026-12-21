@@ -421,7 +421,7 @@ public class TileEntityMachineExcavator extends TileEntityMachineBase
         }
     }
 
-    private BlockPos outputPos(ForgeDirection dir) {
+    protected BlockPos outputPos(ForgeDirection dir) {
         return new BlockPos(worldPosition.getX() + dir.offsetX * 4, worldPosition.getY() - 3, worldPosition.getZ() + dir.offsetZ * 4);
     }
 
@@ -484,8 +484,8 @@ public class TileEntityMachineExcavator extends TileEntityMachineBase
         return blockItem.getItem().builtInRegistryHolder().tags().anyMatch(tag -> tag.location().getNamespace().equals("c") && tag.location().getPath().startsWith("ores"));
     }
 
-    private final Set<BlockPos> recursionBrake = new HashSet<>();
-    private int minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
+    protected final Set<BlockPos> recursionBrake = new HashSet<>();
+    protected int minX = 0, minY = 0, minZ = 0, maxX = 0, maxY = 0, maxZ = 0;
 
     protected void breakRecursively(BlockPos p, int depth) {
 

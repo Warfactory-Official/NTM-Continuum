@@ -30,9 +30,9 @@ public class ContainerMachineChemicalPlant extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 22;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineChemicalPlant chemplant;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineChemicalPlant chemplant;
 
     /** Client-side: resolve the BlockEntity by position. */
     public ContainerMachineChemicalPlant(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -44,7 +44,7 @@ public class ContainerMachineChemicalPlant extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerMachineChemicalPlant(int containerId, Inventory playerInventory, @Nullable TileEntityMachineChemicalPlant machine, ContainerLevelAccess access) {
+    protected ContainerMachineChemicalPlant(int containerId, Inventory playerInventory, @Nullable TileEntityMachineChemicalPlant machine, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_CHEMICAL_PLANT.get(), containerId);
         this.chemplant = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -65,19 +65,19 @@ public class ContainerMachineChemicalPlant extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 174);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineChemicalPlant.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineChemicalPlant resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineChemicalPlant resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineChemicalPlant machine ? machine : null;
     }

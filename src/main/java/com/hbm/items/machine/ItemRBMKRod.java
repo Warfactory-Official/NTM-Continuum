@@ -136,7 +136,7 @@ public class ItemRBMKRod extends CompatItem {
     public double reactivityModByEnrichment(double e) { return stats().depletion().apply(e); }
     public double xenonGenFunc(double flux) { return flux * stats().xenonGen(); }
     public double xenonBurnFunc(double flux) { return flux * flux / stats().xenonBurn(); }
-    private static double rectify(double value) { return value > 1_000_000D ? 1_000_000D : value < 20D || Double.isNaN(value) ? 20D : value; }
+    protected static double rectify(double value) { return value > 1_000_000D ? 1_000_000D : value < 20D || Double.isNaN(value) ? 20D : value; }
     @Override public boolean isBarVisible(ItemStack s) { return getEnrichment(s) < 1D; }
     @Override public int getBarWidth(ItemStack s) { return (int) Math.round(13D * Mth.clamp(getEnrichment(s), 0D, 1D)); }
     @Override public int getBarColor(ItemStack s) { return 0x33FF33; }

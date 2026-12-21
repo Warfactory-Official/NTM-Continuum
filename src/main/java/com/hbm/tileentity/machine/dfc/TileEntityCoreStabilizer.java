@@ -95,16 +95,16 @@ public class TileEntityCoreStabilizer extends TileEntityMachineBase
         networkPackNT();
     }
 
-    private ItemStack lens() {
+    protected ItemStack lens() {
         return inventory.getStackInSlot(0);
     }
 
-    private boolean hasWorkingLens() {
+    protected boolean hasWorkingLens() {
         ItemStack stack = lens();
         return stack.getItem() instanceof ItemLens lens && ItemLens.getLensDamage(stack) < lens.maxDamage;
     }
 
-    private void wearLens() {
+    protected void wearLens() {
         ItemStack stack = lens();
         if (!(stack.getItem() instanceof ItemLens lens)) return;
         long damage = ItemLens.getLensDamage(stack) + watts;

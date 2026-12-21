@@ -55,15 +55,15 @@ public abstract class EntityWormBaseNT extends CompatPathfinderMob {
     protected float dragInAir;
     protected float dragInGround;
 
-    private int headID;
+    protected int headID;
     /**
      * The head's UUID: what is saved. 1.7 saved {@code wormID} = the head's runtime entity id, which the next load
      * hands out to some other entity, so a reloaded worm fell apart. The int stays as the
      * session-only comparison key and is re-resolved from the UUID after a load.
      */
-    private java.util.@Nullable UUID headUUID;
-    private static final int UNRESOLVED = Integer.MIN_VALUE;
-    private int partNum;
+    protected java.util.@Nullable UUID headUUID;
+    protected static final int UNRESOLVED = Integer.MIN_VALUE;
+    protected int partNum;
 
     protected EntityWormBaseNT(EntityType<? extends EntityWormBaseNT> type, Level level) {
         super(type, level);

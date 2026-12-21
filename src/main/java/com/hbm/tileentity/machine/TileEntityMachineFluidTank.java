@@ -90,8 +90,8 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
 
     public final FluidTankNTM tank = new FluidTankNTM(Fluids.NONE, CAPACITY);
 
-    private boolean climbRegistered = false;
-    private AABB ladderAABB;
+    protected boolean climbRegistered = false;
+    protected AABB ladderAABB;
 
     public TileEntityMachineFluidTank(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FLUID_TANK.get(), pos, state, SLOT_COUNT);
@@ -145,12 +145,12 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     }
 
     /** 1.7 {@code isAntimatter}: the {@code FT_Amat} carriers (AMAT, ASCHRAB, STELLAR_FLUX). */
-    private static boolean isAntimatter(FluidType type) {
+    protected static boolean isAntimatter(FluidType type) {
         return type.isAntimatter();
     }
 
     /** 1.7 {@code new ExplosionVNT(world, x + 0.5, y + 1.5, z + 0.5, 5F).makeAmat().setBlockAllocator(null).setBlockProcessor(null).explode()}. */
-    private static void amatBlast(Level level, BlockPos pos) {
+    protected static void amatBlast(Level level, BlockPos pos) {
         new ExplosionVNT(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 5F)
                 .makeAmat().setBlockAllocator(null).setBlockProcessor(null).explode();
     }
@@ -237,7 +237,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
         return this.hasExploded;
     }
 
-    private final List<RecipesCommon.AStack> repair = new ArrayList<>();
+    protected final List<RecipesCommon.AStack> repair = new ArrayList<>();
 
     /** 1.7 {@code getRepairMaterials}: six steel plates. */
     public List<RecipesCommon.AStack> getRepairMaterials() {
@@ -312,7 +312,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
 
     // IClimbable: a functional ladder up one side (ported from the 1.12.2 tank)
 
-    private void ensureClimbRegistered() {
+    protected void ensureClimbRegistered() {
         if (!climbRegistered) {
             registerClimbable();
             climbRegistered = true;
@@ -320,7 +320,7 @@ public class TileEntityMachineFluidTank extends TileEntityMachineBase implements
     }
 
     /** The ladder box: a 1×3×1 column hugging one side of the tank, on the back-left relative to facing. */
-    private AABB getLadderAABB() {
+    protected AABB getLadderAABB() {
         if (ladderAABB == null) {
             ForgeDirection dir = MachineCore.facing(getBlockState());
             ForgeDirection rot = dir.getRotation(ForgeDirection.UP);

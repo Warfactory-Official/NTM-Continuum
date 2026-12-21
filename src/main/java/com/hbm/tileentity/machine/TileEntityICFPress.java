@@ -144,11 +144,11 @@ public class TileEntityICFPress extends TileEntityMachineBase
         return fluid != null ? fluid : itemFuel(slot);
     }
 
-    private static @Nullable EnumICFFuel fluidFuel(FluidTankNTM tank) {
+    protected static @Nullable EnumICFFuel fluidFuel(FluidTankNTM tank) {
         return tank.getFill() >= 1000 ? MachineDataMaps.ICF_FUEL_FLUID.get(Fluids.toVanilla(tank.getTankType())) : null;
     }
 
-    private static @Nullable EnumICFFuel itemFuel(ItemStack slot) {
+    protected static @Nullable EnumICFFuel itemFuel(ItemStack slot) {
         if (slot.isEmpty()) return null;
         List<MaterialStack> mats = Mats.getMaterialsFromItem(slot);
         if (mats == null || mats.size() != 1) return null;

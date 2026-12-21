@@ -19,9 +19,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public class RenderParachuteCrate extends CompatEntityRenderer<EntityParachuteCrate, RenderParachuteCrate.State> {
 
     // 1.7: swing pivot 7 blocks up the chute
-    private static final int PIVOT_HEIGHT = 7;
-    private final RenderType crate = CompatRenderTypes.entityCutoutCull(ResourceManager.supply_crate_tex);
-    private final RenderType chute = CompatRenderTypes.entityCutoutCull(ResourceManager.soyuz_chute_tex);
+    protected static final int PIVOT_HEIGHT = 7;
+    protected final RenderType crate = CompatRenderTypes.entityCutoutCull(ResourceManager.supply_crate_tex);
+    protected final RenderType chute = CompatRenderTypes.entityCutoutCull(ResourceManager.soyuz_chute_tex);
 
     public RenderParachuteCrate(EntityRendererProvider.Context context) {
         super(context);

@@ -46,14 +46,14 @@ public class BlockMetalFence extends CompatBlock implements SimpleWaterloggedBlo
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
 
-    private static final VoxelShape POST = Block.box(6, 0, 6, 10, 16, 10);
-    private static final VoxelShape ARM_NORTH = Block.box(6, 0, 0, 10, 16, 6);
-    private static final VoxelShape ARM_SOUTH = Block.box(6, 0, 10, 10, 16, 16);
-    private static final VoxelShape ARM_WEST = Block.box(0, 0, 6, 6, 16, 10);
-    private static final VoxelShape ARM_EAST = Block.box(10, 0, 6, 16, 16, 10);
+    protected static final VoxelShape POST = Block.box(6, 0, 6, 10, 16, 10);
+    protected static final VoxelShape ARM_NORTH = Block.box(6, 0, 0, 10, 16, 6);
+    protected static final VoxelShape ARM_SOUTH = Block.box(6, 0, 10, 10, 16, 16);
+    protected static final VoxelShape ARM_WEST = Block.box(0, 0, 6, 6, 16, 10);
+    protected static final VoxelShape ARM_EAST = Block.box(10, 0, 6, 16, 16, 10);
 
     /** Whether this is the {@code fence_metal_post} variant (old metadata 1). */
-    private final boolean forcePost;
+    protected final boolean forcePost;
 
     public BlockMetalFence(Properties properties, boolean forcePost) {
         super(properties);
@@ -101,7 +101,7 @@ public class BlockMetalFence extends CompatBlock implements SimpleWaterloggedBlo
                 && Compat.isSolidRender(state);
     }
 
-    private BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
+    protected BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
         return state
                 .setValue(NORTH, canConnectFenceTo(level, pos.north(), Direction.NORTH))
                 .setValue(EAST, canConnectFenceTo(level, pos.east(), Direction.EAST))
@@ -130,7 +130,7 @@ public class BlockMetalFence extends CompatBlock implements SimpleWaterloggedBlo
         return state;
     }
 
-    private VoxelShape shapeFor(BlockState state) {
+    protected VoxelShape shapeFor(BlockState state) {
         VoxelShape shape = POST;
         if (state.getValue(NORTH)) shape = Shapes.or(shape, ARM_NORTH);
         if (state.getValue(SOUTH)) shape = Shapes.or(shape, ARM_SOUTH);

@@ -13,10 +13,10 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUINukeSolinium}: overlays drawn from the texture's bottom strip (v = 222 / 236), plus the ready lamp. */
 public class GUINukeSolinium extends CompatContainerScreen<ContainerNukeSolinium> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/soliniumschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/soliniumschematic.png");
 
     /** Per slot: destination x, y, source u, v, width, height. */
-    private static final int[][] OVERLAYS = {
+    protected static final int[][] OVERLAYS = {
             {24, 84, 0, 222, 22, 14},
             {46, 84, 22, 222, 18, 14},
             {76, 84, 52, 222, 18, 14},

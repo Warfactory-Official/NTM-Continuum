@@ -63,7 +63,7 @@ import com.hbm.tileentity.TilePort.PortDef;
 public class TileEntityCustomMachine extends TileEntityMachineBase
         implements IFluidStandardTransceiverMK2, IEnergyProviderMK2, IEnergyReceiverMK2, MenuProvider, WorldlyContainer {
 
-    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
+    protected static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
     public @Nullable String machineType;
     public @Nullable MachineConfiguration config;
@@ -137,7 +137,7 @@ public class TileEntityCustomMachine extends TileEntityMachineBase
         te.updateServer(level);
     }
 
-    private void updateServer(Level level) {
+    protected void updateServer(Level level) {
 
         if (config == null) {
             level.destroyBlock(worldPosition, false);
@@ -474,13 +474,13 @@ public class TileEntityCustomMachine extends TileEntityMachineBase
         return ok;
     }
 
-    private static boolean samePositions(PortDef[] a, PortDef[] b) {
+    protected static boolean samePositions(PortDef[] a, PortDef[] b) {
         if (a.length != b.length) return false;
         for (int i = 0; i < a.length; i++) if (!java.util.Arrays.equals(a[i].portPositions, b[i].portPositions)) return false;
         return true;
     }
 
-    private boolean scanStructure() {
+    protected boolean scanStructure() {
 
         // 1.7 never cleared these two, so they grew by six entries per receiver on every check; the
         // duplicates changed nothing (a repeated heat pull finds no difference left), so they are reset here.

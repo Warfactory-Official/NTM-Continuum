@@ -33,10 +33,10 @@ import java.util.List;
  */
 public class AnvilConstructionRecipeHandler extends HbmRecipeCategory<AnvilConstructionRecipe> {
 
-    private final Drawable area72;     // input/output area panel, 4-wide
-    private final Drawable area108;    // input/output area panel, 6-wide
-    private final Drawable smallSlot;  // single-slot highlight
-    private final Drawable opNone, opSmith, opCon, opRecycle; // 18x36 operation pills
+    protected final Drawable area72;     // input/output area panel, 4-wide
+    protected final Drawable area108;    // input/output area panel, 6-wide
+    protected final Drawable smallSlot;  // single-slot highlight
+    protected final Drawable opNone, opSmith, opCon, opRecycle; // 18x36 operation pills
 
     public AnvilConstructionRecipeHandler(ViewerType<AnvilConstructionRecipe> type, Component title, ItemStack icon) {
         super(type, title, icon, "gui_nei_anvil.png");
@@ -55,7 +55,7 @@ public class AnvilConstructionRecipeHandler extends HbmRecipeCategory<AnvilConst
     }
 
     /** Every anvil whose tier can run this recipe (the old {@code getAnvilsFromTier}). */
-    private static List<ItemStack> anvilsFor(AnvilConstructionRecipe recipe) {
+    protected static List<ItemStack> anvilsFor(AnvilConstructionRecipe recipe) {
         List<ItemStack> list = new ArrayList<>();
         for (RegistryObject<NTMAnvil> anvil : ModAnvilBlocks.ANVILS) {
             if (recipe.isTierValid(anvil.get().tier)) list.add(new ItemStack(anvil.get()));
