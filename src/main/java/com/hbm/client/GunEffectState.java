@@ -38,7 +38,8 @@ import java.util.function.Consumer;
 public final class GunEffectState {
     /** Each observed entity's last flash per hand, by {@link InteractionHand} ordinal. */
     private static final Map<LivingEntity, long[]> FLASHES = new HashMap<>();
-    // Each configuration's last cue on the local player's gun and its client tick: the server's clock is not synced.
+    // The local player's held gun: each configuration's last animation cue and the client tick it arrived. The
+    // server's animation clock is not synced (GunTimers), so client effects time themselves from the cues.
     private static final GunAnimation[] CUES = new GunAnimation[8];
     private static final long[] CUE_TICKS = new long[8];
     private static @Nullable Player heldPlayer;
@@ -92,6 +93,7 @@ public final class GunEffectState {
         return flashes[(entity.getOffhandItem() == stack ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND).ordinal()];
     }
 
+    /** A change of local player, main-hand item or selected slot re-equips every configuration as of this tick. */
     private static void updateHeldItem(Player player) {
         Item item = player.getMainHandItem().getItem();
         int slot = Compat.selectedSlot(player);
@@ -106,7 +108,6 @@ public final class GunEffectState {
     /** The server cued {@code cue} on the main-hand gun's configuration {@code config}, whether or not it animates. */
     public static void recordCue(Player player, GunAnimation cue, int config) {
         updateHeldItem(player);
-        if (config >= CUES.length) return;
         CUES[config] = cue;
         CUE_TICKS[config] = player.level().getGameTime();
     }
@@ -124,8 +125,6 @@ public final class GunEffectState {
         FLASHES.clear();
         LOOPS.values().forEach(GunLoopSound::stopLoop);
         LOOPS.clear();
-        heldPlayer = null;
-        heldItem = null;
     }
 
     private static void tick() {

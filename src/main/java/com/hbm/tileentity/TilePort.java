@@ -1,5 +1,6 @@
 package com.hbm.tileentity;
 
+import dev.golem.core.world.Capabilities;
 import com.hbm.blocks.network.BlockFluidDuct;
 import com.hbm.config.ServerConfig;
 import com.hbm.inventory.fluid.Fluids;
@@ -14,7 +15,6 @@ import com.hbm.uninos.PortNode;
 import com.hbm.uninos.PortNodes;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.networkproviders.FluidNetProvider;
-import dev.golem.core.world.Capabilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;

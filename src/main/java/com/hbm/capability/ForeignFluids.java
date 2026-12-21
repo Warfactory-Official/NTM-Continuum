@@ -122,7 +122,10 @@ public final class ForeignFluids {
         return null;
     }
 
-    /** A duct's routes to a machine, without the fluid: endpoint registry, block entity, a port facing this cell, folded cell. */
+    /**
+     * The routes a duct reaches a machine by, without the fluid: endpoint registry, block entity, a machine port whose
+     * connection is the cell the foreign pipe stands in, folded connector cell.
+     */
     private static @Nullable BlockEntity candidate(ServerLevel level, BlockPos pos, @Nullable Direction side) {
         BlockEntity declared = EndpointRegistry.of(level).resolve(level, pos.asLong(), side, FLUID);
         if (isUser(declared)) return declared;
@@ -147,7 +150,10 @@ public final class ForeignFluids {
         return false;
     }
 
-    /** One face of one HBM machine, read live. It serves only while its position and side still lead to its owner. */
+    /**
+     * One face of one HBM machine. Everything is read live; nothing is cached but the owner, and the face serves only
+     * while its position and side still lead to that owner (a reassembled or retired machine refuses held faces).
+     */
     private static final class Face implements FluidMachine {
 
         private final ServerLevel level;
@@ -201,7 +207,12 @@ public final class ForeignFluids {
             return tanks == null || index < 0 || index >= tanks.length ? null : tanks[index];
         }
 
-        /** Faces of one machine's ports share one staging, so each is not promised the whole demand. */
+        /**
+         * The user whose tanks this face reaches, the machine a fronting port stands for, or the staging owner the user
+         * names: two ports of one machine (PWR members, a custom machine's ports, ports that are users of their own)
+         * share one staging and are not each promised the whole demand. Golem stages each tank through one face, so
+         * when two such ports stage the same tank in one transaction, both crossings commit through the last one.
+         */
         @Override public Object owner() {
             Object staging = user.fluidStagingOwner();
             return staging != null ? staging : PortNodes.owner(user);
@@ -292,7 +303,10 @@ public final class ForeignFluids {
             return Math.max(0L, given);
         }
 
-        /** Also dirties the block entities its tanks are saved with (a port's commit moves its owner's tanks). */
+        /**
+         * Dirties this face's block entity and the ones its tanks are saved with: a fronting port's commit moves its
+         * owner's tanks, and one call covers every face of the shared staging.
+         */
         @Override
         public void changed() {
             be.setChanged();

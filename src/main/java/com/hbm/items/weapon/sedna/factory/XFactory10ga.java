@@ -143,7 +143,7 @@ public final class XFactory10ga {
         LivingEntity entity = ctx.entity;
         Level level = entity.level();
         ItemGunBaseNT.playAnimation(ctx.getPlayer(), stack, GunAnimation.CYCLE, ctx.configIndex);
-        // observers time the flash from this edge; the gun's timer is not synced (GunTimers)
+        // observers time the renderer's flash from this edge (1.12 read the synced delay, which no longer syncs)
         HbmPackets.sendMuzzleFlash(entity, ctx.hand);
         IMagazine<BulletConfig> mag = ctx.config.getReceivers(stack)[0].getMagazine(stack);
         BulletConfig config = mag.getType(stack, ctx.inventory);

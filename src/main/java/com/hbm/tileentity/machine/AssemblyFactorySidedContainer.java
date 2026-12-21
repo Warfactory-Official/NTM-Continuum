@@ -1,12 +1,11 @@
 package com.hbm.tileentity.machine;
 
+import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.WorldlyContainer;
-
-import java.util.Arrays;
 
 /**
  * Carries the old proxy-relative inventory access rule into the vanilla

@@ -32,6 +32,14 @@ public class ModulePortManFluidAdaptive {
         if (outPorts != null) for (TilePort port : outPorts) if (port != null) port.release(owner.getLevel(), owner);
     }
 
+    //movblock: DO NOT CHANGE - ASK ME FIRST
+    /** Drops the port nodes of an owner that stays (a broken structure); the next {@link #update} restores them. */
+    public void disableIfPresent() {
+        Level world = owner.getLevel();
+        if (inPorts != null) for (TilePort port : inPorts) if (port != null) port.disableIfPresent(world);
+        if (outPorts != null) for (TilePort port : outPorts) if (port != null) port.disableIfPresent(world);
+    }
+
     public ModulePortManFluidAdaptive setInputTanks(FluidTankNTM... tanks) {
         inPorts = new TilePort[tanks.length];
         inTanks = tanks;

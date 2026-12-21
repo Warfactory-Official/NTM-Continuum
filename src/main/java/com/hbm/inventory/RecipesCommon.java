@@ -63,7 +63,10 @@ public class RecipesCommon {
         private static final long CYCLE_MS = 1000L;
     }
 
-    /** Matches one exact {@link Item}, optionally with its data; a bare item refuses hot spent fuel (1.7 metadata 1). */
+    /**
+     * Matches one exact {@link Item}, optionally including its component/NBT data. A bare item is 1.7's metadata 0, so
+     * it refuses hot spent fuel, whose 1.7 metadata 1 is the {@code fuel_waste_hot} component here.
+     */
     public static class ComparableStack extends AStack {
         public final Item item;
         private final ItemStack matchStack;

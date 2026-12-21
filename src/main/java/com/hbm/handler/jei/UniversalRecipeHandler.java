@@ -149,7 +149,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     public static List<Row> grenade() {
         List<Row> rows = new ArrayList<>();
         for (EnumGrenadeShell shell : EnumGrenadeShell.values()) {
-            for (GrenadeFillingDefinition filling : GrenadeFillings.REGISTRY.values()) {
+            for (GrenadeFillingDefinition filling : GrenadeFillings.values()) {
                 if (!filling.compatible(shell)) continue;
                 for (EnumGrenadeFuze fuze : EnumGrenadeFuze.values()) {
                     rows.add(grenade(shell, filling, fuze, null));

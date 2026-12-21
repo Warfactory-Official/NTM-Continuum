@@ -174,7 +174,10 @@ public final class HbmPackets {
         GunSoundPayload.send(level, legacy, sound, source, x, y, z, volume, pitch, seed);
     }
 
-    /** Sends observers the muzzle flash of the gun in {@code hand}; the shooter's animation packet handles theirs. */
+    /**
+     * Sends the observer muzzle edge of the gun in {@code hand}; the firing player's own animation packet handles the
+     * local gun.
+     */
     public static void sendMuzzleFlash(LivingEntity entity, InteractionHand hand) {
         if (entity.level() instanceof ServerLevel level) {
             MuzzleFlashPayload payload = new MuzzleFlashPayload(entity.getId(), hand);
@@ -273,8 +276,11 @@ public final class HbmPackets {
     }
 
     /**
-     * Holds a payload in {@link PendingBlockEntitySync} while the client has no tile of its type there. A malformed
-     * buffer only warns, so it never tears down the netty pipeline.
+     * Applies a received {@link BlockEntitySyncPayload}: resolves the tile in the given (client) level
+     * and replays the byte blob into its {@link IBufPacketReceiver#deserialize}, or holds it while the client has
+     * no tile of the payload's type there ({@link PendingBlockEntitySync}). Must run on the main client thread (each
+     * loader's receiver is responsible for that). Failures are swallowed with a warning: a
+     * malformed/underflowing buffer must never tear down the netty pipeline.
      */
     public static void handleSync(Level level, BlockEntitySyncPayload payload) {
         if (level == null) return;
@@ -284,6 +290,7 @@ public final class HbmPackets {
         else if (be instanceof IBufPacketReceiver receiver) applySync(level, payload.pos(), receiver, payload.data());
     }
 
+    /** Replays one sync payload into {@code receiver}, warning instead of throwing on a malformed buffer. */
     public static void applySync(Level level, BlockPos pos, IBufPacketReceiver receiver, byte[] data) {
         var buf = GolemBuffers.wrap(Unpooled.wrappedBuffer(data), level);
         try {

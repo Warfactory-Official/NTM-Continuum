@@ -1,5 +1,7 @@
 package com.hbm.gametest;
 
+import com.hbm.lib.ForgeDirection;
+import com.hbm.tileentity.TilePort;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hbm.Constants;
@@ -35,8 +37,6 @@ import com.hbm.items.weapon.grenade.ItemGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell;
 import com.hbm.items.weapon.sedna.BulletConfigs;
 import com.hbm.items.weapon.sedna.factory.XFactoryCatapult;
-import com.hbm.lib.ForgeDirection;
-import com.hbm.tileentity.TilePort;
 import com.hbm.tileentity.machine.TileEntityBlockPWR;
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import com.hbm.tileentity.machine.TileEntityPWRController;

@@ -181,7 +181,10 @@ public final class FlowingFluidGameTests {
         helper.succeed();
     }
 
-    /** Seeds the level random so no corium flow melts the bedrock floor (1.7 {@code canDisplace}) and loses quanta. */
+    /**
+     * Seeds the level random so none of {@code flows} flows melts the bedrock floor, which 1.7 {@code canDisplace} lets
+     * corium do one roll in {@code (int) (3 * sqrt(resistance))}, taking quanta below the counted layer.
+     */
     private static void holdFloor(ServerLevel level, int flows) {
         int odds = (int) (Math.sqrt(Blocks.BEDROCK.getExplosionResistance()) * 3);
         RandomSource random = level.getRandom();
