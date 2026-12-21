@@ -157,6 +157,12 @@ public final class RadioAutocalScreen extends CompatContainerScreen<RadioAutocal
             }
             CompoundTag data = new CompoundTag();
             data.putString("payload", new String(Files.readAllBytes(script), StandardCharsets.UTF_8));
+            // port: 1.7 crashes the client on a program over the packet limit
+            if (!ControlEventPayload.fits(data)) {
+                Minecraft.getInstance().player.sendSystemMessage(
+                        Component.literal("Program too large to upload").withStyle(ChatFormatting.RED));
+                return null;
+            }
             return data;
         } catch (Throwable ignored) {
             return null;

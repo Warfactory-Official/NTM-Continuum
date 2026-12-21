@@ -396,12 +396,12 @@ public final class HbmPackets {
     }
 
     public static void handleControl(ServerPlayer player, BlockPos pos, CompoundTag data) {
-        if (player == null || pos == null || data == null || data.sizeInBytes() > 16 * 1024
-                || containsNestedCompound(data)) return;
+        if (player == null || pos == null || data == null || containsNestedCompound(data)) return;
         if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 24D * 24D) return;
         Level level = player.level();
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof IControlReceiver receiver && receiver.hasPermission(player)) {
+        if (be instanceof IControlReceiver receiver && data.sizeInBytes() <= receiver.maxControlBytes()
+                && receiver.hasPermission(player)) {
             // a protected area that cancels right-clicking the block also refuses its menu's controls
             if (!Interactions.allowsUse(player, pos)) return;
             try {

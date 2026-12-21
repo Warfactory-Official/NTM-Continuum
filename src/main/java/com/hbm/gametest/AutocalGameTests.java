@@ -2,6 +2,8 @@ package com.hbm.gametest;
 
 import com.hbm.Constants;
 import com.hbm.module.IParse;
+import com.hbm.packet.ControlEventPayload;
+import com.hbm.packet.HbmPackets;
 import com.hbm.module.ParseMSES1Ext1;
 import com.hbm.tileentity.network.RTTYSystem;
 import com.hbm.tileentity.network.TileEntityRadioAUTOCAL;
@@ -13,6 +15,8 @@ import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.hbm.blocks.machine.ModMachineBlocks;
 
@@ -32,6 +36,8 @@ public final class AutocalGameTests {
             "autocal_skip_errors_reboot", 40, () -> AutocalGameTests::skipErrorsAndReboot);
     public static final GameTests.Function PERSISTENCE = TESTS.function(
             "autocal_persistence_sync", 20, () -> AutocalGameTests::persistenceAndSync);
+    public static final GameTests.Function LARGE_UPLOAD = TESTS.function(
+            "autocal_large_program_upload", 20, () -> AutocalGameTests::largeProgramUpload);
 
     public static void init() {}
 
@@ -155,6 +161,35 @@ public final class AutocalGameTests {
         buffer.release();
         helper.assertTrue(synced.isOn && synced.ignoreError && "history".equals(synced.history[5]),
                 "AUTOCAL display state did not round-trip through block-entity sync");
+        helper.succeed();
+    }
+
+    private static void largeProgramUpload(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        TileEntityRadioAUTOCAL autocal = place(helper, pos);
+        StringBuilder program = new StringBuilder();
+        for (int i = 0; i < 5000; i++) program.append("buffer ").append(i).append('\n');
+        CompoundTag data = new CompoundTag();
+        data.putString("payload", program.toString());
+
+        FriendlyByteBuf wire = new FriendlyByteBuf(Unpooled.buffer());
+        try (GameTestHelpers.MockServerPlayer fixture = GameTestHelpers.mockServerPlayer(helper)) {
+            ServerPlayer player = fixture.player();
+            player.setPos(helper.absolutePos(pos).getCenter());
+            ControlEventPayload.CODEC.encode(new ControlEventPayload(autocal.getBlockPos(), data), wire);
+            helper.assertTrue(program.length() > 32767 && ControlEventPayload.fits(data) && wire.readableBytes() < 32767,
+                    "a program over the packet limit must fit once compressed, as in 1.7");
+            ControlEventPayload sent = ControlEventPayload.CODEC.decode(wire);
+            HbmPackets.handleControl(player, sent.pos(), sent.data());
+        } finally {
+            wire.release();
+        }
+        helper.assertTrue(autocal.script.length == 5000, "the uploaded program did not reach the AUTOCAL");
+        data.putString("payload", program.toString().repeat(2));
+        helper.assertTrue(!ControlEventPayload.fits(data), "a program past the NBT string limit must be refused on the client");
+        autocal.isOn = true;
+        autocal.serverTick();
+        helper.assertTrue(autocal.isOn && autocal.ctx.current == 1, "a large program must run, not terminate");
         helper.succeed();
     }
 

@@ -12,6 +12,7 @@ import com.hbm.tileentity.TileEntityLoadedBase;
 import com.hbm.util.TickPhase;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.data.NbtFiles;
 import dev.golem.core.data.Tags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -185,6 +186,12 @@ public class TileEntityRadioAUTOCAL extends TileEntityLoadedBase
     public boolean hasPermission(Player player) {
         return player.distanceToSqr(worldPosition.getX() + 0.5D, worldPosition.getY() + 1D,
                 worldPosition.getZ() + 0.5D) <= 15D * 15D;
+    }
+
+    /** 1.7 reads any program its packet carries; that read is capped at 2 MiB. */
+    @Override
+    public long maxControlBytes() {
+        return NbtFiles.DEFAULT_QUOTA;
     }
 
     @Override
