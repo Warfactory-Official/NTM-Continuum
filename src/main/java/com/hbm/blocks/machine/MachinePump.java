@@ -7,8 +7,6 @@ import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
 import com.hbm.blocks.multiblock.BlockMultiblockMachine;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.interfaces.ILookOverlay;
-import com.hbm.inventory.fluid.FluidType;
-import com.hbm.inventory.fluid.Fluids;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.GroundwaterPumps;
 import com.hbm.tileentity.machine.TileEntityMachinePumpElectric;
@@ -112,13 +110,6 @@ public class MachinePump extends BlockMultiblockMachine implements IEnergyConnec
         visitor.passiveCell(core.west(), MASK_ALL, domains);
         visitor.passiveCell(core.south(), MASK_ALL, domains);
         visitor.passiveCell(core.north(), MASK_ALL, domains);
-    }
-
-    /** The steam pump runs its own working fluid through the ports the electric one uses for water alone. */
-    @Override
-    public boolean acceptsFluid(FluidType type) {
-        if (steam) return type == Fluids.STEAM || type == Fluids.SPENTSTEAM || type == Fluids.WATER;
-        return type == Fluids.WATER;
     }
 
     @Override

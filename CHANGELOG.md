@@ -78,6 +78,8 @@ Follows 1.7 X5911 (was X5896). Server owners should update: this release fixes e
 - The server froze when a demon lamp stood on a Sable ship (GitHub issue 290). Radiation, storage drums, tesla coils, crashed
   bombs, force fields, nuke knockback, several projectiles and other machines also mixed up ship and world positions.
 - Overlapping black holes erased each other, and the digamma quasar flickered at the side of the screen (GitHub issue 304).
+- With NTM: Space, ducts of a planet's own groundwater (Alkyl Bromide, CCL, mercury) did not look connected to the
+  groundwater pumps, though the fluid flowed (GitHub issue 305).
 - AUTOCAL programs over 16 KiB were dropped without a message, so the unit stopped at once. They upload as in 1.7, and one
   that is too large is refused in chat (Discord report).
 - Trains of coupled rail cars never moved.

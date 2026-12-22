@@ -463,6 +463,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("steam_pump_conversion", 40, 8, () -> PumpGameTests::steamConversion);
     public static final GameTests.Function STEAM_PUMP_RECIPE =
             TESTS.function("steam_pump_recipe", 40, () -> PumpGameTests::steamRecipe);
+    public static final GameTests.Function GH305_PUMP_CONNECTS_ANY_FLUID =
+            TESTS.function("gh305_pump_connects_any_fluid", 40, 8, () -> PumpGameTests::anyFluidConnects);
     public static final GameTests.Function STEAM_PUMP_NETWORK_REACH =
             TESTS.function("steam_pump_network_reach", 40, 8,
                     () -> PumpGameTests::steamNetworkReach);
