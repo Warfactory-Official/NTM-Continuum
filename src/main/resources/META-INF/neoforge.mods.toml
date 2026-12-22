@@ -41,8 +41,8 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "gemrender"
 type = "incompatible"
-reason = "GemRender before 0.1.22 is not supported; install 0.1.22 or later."
-versionRange = "(,0.1.22)"
+reason = "GemRender before 0.2.1 is not supported; install 0.2.1 or later."
+versionRange = "(,0.2.1)"
 ordering = "NONE"
 side = "CLIENT"
 

@@ -52,6 +52,6 @@
         "java": ">=${java_version}"
     },
     "breaks": {
-        "gemrender": "<0.1.22"
+        "gemrender": "<0.2.1"
     }
 }

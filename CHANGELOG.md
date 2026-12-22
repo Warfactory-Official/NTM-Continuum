@@ -3,6 +3,104 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.9
+
+Requires Golem Core 1.0.9. Use GemRender 0.2.1; older versions are refused, as 0.2.0 can crash at startup on 1.20.1 Forge
+next to other mods that change entity rendering. Fabric needs Fabric Loader 0.20.1, and on 1.20.1 Fabric the
+client needs Indium (with Sodium).
+
+Follows 1.7 X5911 (was X5896). Server owners should update: this release fixes exploits (below).
+
+### Highlights
+- The modular jetpack is craftable, with swappable parts, its own HUD and five gun and bomb wings.
+- Supply crates draw from configurable loot pools.
+- An AUTOCAL can be switched, paused and resumed over Redstone-over-Radio.
+- RoR receivers answer `ping` with `pong`.
+- Only tanks in buffer mode pass fluid on to the pipes behind them.
+- Recipe search in machines finds what a recipe makes and shows recipes that need a blueprint.
+- Radiation and blasts work on Create Aeronautics ships without freezing the server.
+- Trains of coupled rail cars move.
+- Support for Tessellate, which ticks world regions in parallel.
+- Black holes close together bend each other's image.
+- Addons can extend almost every HBM class.
+
+### Security
+- A crafted settings tool could write real items into machine slots through a filter paste, or crash the server with a
+  negative index. Both are refused (the first is X5911's fix).
+- Using a jetpack part while the jetpack was fitted to a chestplate paid out the installed part without removing it.
+- The Insulator could be duplicated: it shredded into more polymer than it costs. It and 14 other plates that 1.7 keeps
+  out of its ore dictionary are no longer in the `c:plates` tags and shred to scrap (Discord report).
+
+### Added
+- From 1.7 X5911:
+  - The modular jetpack in survival: 14 part recipes, fuel tanks, thrusters, a stabilizer and glider wings, also with light
+    or heavy machine guns, laser rifles, homing rockets or bomb racks. Right-click equips it, a part used while wearing it
+    installs, and sneak-right-click takes it apart. New keys accelerate and decelerate; `JETPACK_HUD_*` client
+    settings place the HUD.
+  - AUTOCAL commands over RoR: `enable`, `disable`, `suspend` and `resume`. Its log is orange while suspended.
+  - RoR `ping`, with the server setting `ROR_ALLOW_PING`.
+  - The server setting `ARMOR_PASSIVE_DRAIN` turns off powered armour's idle drain.
+- Machine recipe selectors also search by output, and list matches that need a blueprint last, greyed out. Recipe viewers
+  mark them "Needs blueprint" (GitHub issue 293).
+- `hbm.cfg` `1.95_tanksAlwaysJoinPipes` (off by default) restores the newest 1.7's tank behaviour, below.
+- Support for Tessellate's parallel region ticking: networks, radiation, blasts and saved data stay safe across regions.
+  The final version is untested under Tessellate itself.
+- For addons:
+  - `GrenadeFillings`: universal grenade fillings from other mods.
+  - `VanishedEntities.vanish` hides an entity from the world for a while.
+  - Machine nodes in duct graphs (`LevelNodeGraph.attachMachine`), a shared fluid staging owner
+    (`IFluidUserMK2.fluidStagingOwner`) and a `PortNet` attachment slot.
+  - `IControlReceiver.maxControlBytes` for screens that upload more than 16 KiB, a machine loop's `rebootAudio`,
+    multiblock `playerPlacement`, and optional creative tab positions.
+
+### Changed
+- Private fields and methods of HBM's extendable classes are protected, so addons can subclass and override them.
+- Tanks and barrels join the pipes on their ports into one network only in buffer mode. In input mode they keep what
+  they receive, as in 1.7 X5808; the newest 1.7 joins them in every mode (GitHub issue 297).
+- From 1.7 X5911:
+  - Supply crates use the `pool_crate_*` item pools. Red crates give three random items instead of all of them; jungle and
+    starmetal ammo crates have new contents.
+  - DFC cores are made in the plasma forge at costs closer to their tier; their crafting recipes are gone.
+  - A new ZIRNOX screen, and clouds of hot fluids from the disperser last one second and hurt more often.
+  - Jetpack parts take 1.7's new names.
+- Screwdrivers, hand drills and laboratory glassware stay in the grid of any recipe, one use more worn, and a filled fluid
+  tank used in crafting gives back the empty one, as in 1.7.
+- A recipe that asks for spent fuel refuses it while it is hot, as in 1.7.
+- Walking on trinitite gives radiation, as in 1.7.
+- The storage drum radiates by 1.7's formula, in the right place.
+- The ZIRNOX's slots and shift-click follow 1.7's order.
+- Tesla arcs, turret beams and other wavy beams start and end where they should; 1.7 drew their ends off target.
+- Tom's impact aftermath stops under `/tick freeze`.
+- Other mods' fluid and energy connections are refreshed when a multiblock forms, breaks or moves its ports, and serve only
+  the ports that lead to the machine.
+
+### Fixed
+- The server froze when a demon lamp stood on a Sable ship (GitHub issue 290). Radiation, storage drums, tesla coils, crashed
+  bombs, force fields, nuke knockback, several projectiles and other machines also mixed up ship and world positions.
+- Overlapping black holes erased each other, and the digamma quasar flickered at the side of the screen (GitHub issue 304).
+- AUTOCAL programs over 16 KiB were dropped without a message, so the unit stopped at once. They upload as in 1.7, and one
+  that is too large is refused in chat (Discord report).
+- Trains of coupled rail cars never moved.
+- A game that crashed or was killed left cable, duct and tube connections behind where no block stood, and cables that
+  carried nothing. The next start repairs them as their chunks load.
+- With TerraFirmaCraft, a click in an HBM screen with an empty hand reopened the screen and did nothing (GitHub issue 291).
+- The electrolyser's fluid identifier could not be taken out with JEI installed; the mixer, rotary furnace and particle
+  accelerator source had recipe areas over slots too (GitHub issue 298).
+- JEI on Fabric 26.1 missed 222 recipes (GitHub issue 293).
+- Filter slots of pneumatic tubes, storage, the drone requester, the autocrafter and others show one item, not the stack's
+  count (GitHub issue 301).
+- The oil derrick and pumpjack stopped drilling at y 5 instead of near the world's floor.
+- Guns: the Bolter's, Double Barrel's and MAS-36's reload animations (GitHub issue 294), and the tesla cannon's capacitors
+  count down (GitHub issue 295).
+- The drain shows its stream (GitHub issue 299), the strand caster's billet sits in place in its metal's colour (GitHub issue
+  300), and the fracking tower shows its pipe ports (GitHub issue 302).
+- The derrick, firebox, iron furnace and strand caster had wrong or missing sounds.
+- An open radiation-proof door kept sealing radiation.
+- Any flung RBMK debris broke blocks; only a lid flung upward does, as in 1.7.
+- The rod of discord did nothing when aimed at open air.
+- From 1.7 X5911: the primary tracking radar ran without power, shift-click in the satellite cargo dock, the gauges'
+  overlays, the drone crate's fluid mode and the chicago pile's manual page.
+
 ## 1.0.8
 
 Requires Golem Core 1.0.8. Built and tested with GemRender 0.2.0 (0.1.22 also works). Fabric needs Fabric Loader 0.20.1,
