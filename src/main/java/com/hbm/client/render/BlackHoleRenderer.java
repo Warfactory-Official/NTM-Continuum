@@ -6,7 +6,6 @@ import com.hbm.entity.effect.EntityBlackHole;
 import com.hbm.entity.effect.EntityQuasar;
 import com.hbm.entity.effect.EntityRagingVortex;
 import com.hbm.entity.effect.EntityVortex;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -25,6 +24,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 
 /** Renders the legacy sphere, swirl/disc and axial jets of the black-hole fields. */
@@ -106,10 +106,10 @@ public final class BlackHoleRenderer extends GemEntityRenderer<EntityBlackHole, 
     }
 
     /**
-     * Port-only gravitational lensing (1.7 has none). One camera-parallel impostor quad in the hole's plane, whose
-     * shader ({@code shaders/core/black_hole_lens.fsh}) follows each pixel's light path through the Schwarzschild
-     * geometry: a path that falls in is the shadow (radius {@code size}, the 1.7 sphere's, which is hidden); each
-     * crossing of the field's plane shows the 1.7 disc or swirl at that point, so the primary image, the arcs over
+     * Port-only gravitational lensing (1.7 has none). One impostor quad through the hole, square to the line of
+     * sight to it, whose shader ({@code shaders/core/black_hole_lens.fsh}) follows each pixel's light path through the
+     * Schwarzschild geometry: a path that falls in is the shadow (radius {@code size}, the 1.7 sphere's, which is
+     * hidden); each crossing of the field's plane shows the 1.7 disc or swirl at that point, so the primary image, the arcs over
      * and under the shadow and the thin higher-order rings come from the paths themselves; a path that escapes
      * shows the copied scene where it lands, with the background assumed {@link #LENS_BACKGROUND} blocks behind.
      * The jets are traced too, so the shadow and the disc hide what lies behind them. Seen through water or glass,
@@ -142,16 +142,16 @@ public final class BlackHoleRenderer extends GemEntityRenderer<EntityBlackHole, 
         }
 
         /**
-         * The impostor. Its parameters travel in the vertex (see {@code black_hole_lens.vsh}): the corner's offset
-         * in blocks along the view's right/up axes (the model-view rows the shader also reads, so both agree on
-         * every node), the field's 1.7 frame, type, size, the world-bending range and the clock. The offset is
-         * exact floats: the shader rebuilds the hole's centre from it per vertex, and anything quantized in that
-         * sum (the fixed-point size) put the quad's two triangles' centres apart, a seam along its diagonal.
+         * The impostor. Its parameters travel in the vertex (see {@code black_hole_lens.vsh}): the direction to the
+         * hole, the field's 1.7 frame, type, size, the world-bending range and the clock. The quad does not turn
+         * with the view, or it would fall behind the camera while the field is still at the screen's side. The
+         * direction is the same exact floats in every corner: the shader rebuilds the hole's centre from it, and
+         * centres that differ between the quad's two triangles show as a seam along its diagonal.
          */
         private void submitField(EntityBlackHole entity, PoseStack pose, float partial) {
-            Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix());
-            Vector3f right = new Vector3f(modelView.m00(), modelView.m10(), modelView.m20()).normalize();
-            Vector3f up = new Vector3f(modelView.m01(), modelView.m11(), modelView.m21()).normalize();
+            Vector3f right = new Vector3f().orthogonalizeUnit(axis);
+            Vector3f up = new Vector3f(right).cross(axis);
+            Vector2f direction = octahedral(axis);
             // the world's Einstein radius (E = (D_LS / D_S) * D_L / b_c) and the field's projected reach
             float strength = LENS_BACKGROUND / (distance + LENS_BACKGROUND) * distance / shadow;
             // the world's bending fades out by LENS_RANGE (half of 4 Einstein radii plus 2 shadow radii, by request)
@@ -188,10 +188,18 @@ public final class BlackHoleRenderer extends GemEntityRenderer<EntityBlackHole, 
             WorldEffects.submit(pose, SceneWarp.renderType(texture), 0, (last, buffer) -> {
                 for (int i = 0; i < 4; i++) {
                     SceneWarp.vertex(buffer, last, corners[i].x(), corners[i].y(), corners[i].z(), colour,
-                            signs[i][0] * edge * shadow, signs[i][1] * edge * shadow, size, range, clockLow, clockHigh,
+                            direction.x(), direction.y(), size, range, clockLow, clockHigh,
                             normal.x(), normal.y(), normal.z());
                 }
             });
+        }
+
+        /** The unit vector as two floats in -1..1, unfolded from the octahedron |x| + |y| + |z| = 1. */
+        private static Vector2f octahedral(Vector3f v) {
+            float sum = Math.abs(v.x()) + Math.abs(v.y()) + Math.abs(v.z());
+            float x = v.x() / sum, y = v.y() / sum;
+            if (v.z() >= 0F) return new Vector2f(x, y);
+            return new Vector2f(Math.copySign(1F - Math.abs(y), x), Math.copySign(1F - Math.abs(x), y));
         }
 
         private static int unit(float component) {

@@ -7,7 +7,6 @@ uniform sampler2D Sampler4;   // the world depth including that layer
 uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 in vec3 rayPos;
-in vec2 lensPos;
 flat in vec3 holeCentre;
 flat in vec3 discNormal;
 flat in vec3 discTangent;
@@ -102,10 +101,10 @@ vec3 field(vec3 dst, float rho, float theta) {
 
 // The background at a point behind the hole. Where water or glass lies in front of the hole there, that surface is
 // not behind it: the scene under the translucent layer is the background, and main() lays the layer over the result.
-// (The impostor faces the camera, so its own depth is the hole's.)
+// A point behind the camera has no pixel: the screen's edge towards it stands in.
 vec3 sceneAt(vec3 point) {
     vec4 clip = ProjMat * ModelViewMat * vec4(point, 1.0);
-    vec2 uv = clip.w <= 0.05 ? vec2(0.5) : clamp(clip.xy / clip.w * 0.5 + 0.5, 0.0, 1.0);
+    vec2 uv = clamp(clip.xy / max(clip.w, 0.05) * 0.5 + 0.5, 0.0, 1.0);
     if (texture(Sampler4, uv).r < gl_FragCoord.z) return texture(Sampler2, uv).rgb;
     return texture(Sampler0, uv).rgb;
 }
@@ -125,7 +124,7 @@ vec4 blackHole() {
     if (toward > 0.0) c = 3.14159265 - c;
 
     // the bending fades out by lensRange, so the lensed world has no seam against the unbent one
-    float edge = length(lensPos);
+    float edge = length(rayPos - holeCentre) / holeSize;
     float fade = 1.0 - smoothstep(0.6 * lensRange, lensRange, edge);
 
     float alpha;                                    // total deflection
