@@ -553,7 +553,12 @@ dependencies {
 }
 
 // javac stops reporting after 100 errors by default, which hides the tail while porting a new node.
-tasks.compileJava { options.compilerArgs.addAll(listOf("-Xmaxerrs", "2000")) }
+tasks.compileJava {
+    options.isFork = true
+    // 1.21.1 NeoForge runs javac out of memory at the default heap on CI.
+    options.forkOptions.memoryMaximumSize = "6g"
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "2000"))
+}
 
 // The id constants recipe declarations are written against. Generated from the live registry by
 // `runGenerateIds` and committed, because the plain-JVM build step the declarations run in cannot
