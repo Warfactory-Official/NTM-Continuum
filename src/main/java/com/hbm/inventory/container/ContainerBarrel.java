@@ -25,9 +25,9 @@ public class ContainerBarrel extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 6;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityBarrel barrel;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityBarrel barrel;
 
     public ContainerBarrel(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -37,7 +37,7 @@ public class ContainerBarrel extends AbstractContainerMenu {
         this(containerId, playerInventory, barrel, ContainerLevelAccess.create(barrel.getLevel(), barrel.getBlockPos()));
     }
 
-    private ContainerBarrel(int containerId, Inventory playerInventory, @Nullable TileEntityBarrel barrel, ContainerLevelAccess access) {
+    protected ContainerBarrel(int containerId, Inventory playerInventory, @Nullable TileEntityBarrel barrel, ContainerLevelAccess access) {
         super(ModFluidNetMenus.BARREL.get(), containerId);
         this.barrel = barrel;
         this.machine = barrel != null ? barrel : new SimpleContainer(MACHINE_SLOTS);
@@ -54,7 +54,7 @@ public class ContainerBarrel extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityBarrel resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityBarrel resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityBarrel barrel ? barrel : null;
     }
@@ -101,7 +101,7 @@ public class ContainerBarrel extends AbstractContainerMenu {
     }
 
     /** 1.7 {@code SlotNonRetarded}: a slot that asks the barrel what it accepts. */
-    private static class MachineSlot extends Slot {
+    protected static class MachineSlot extends Slot {
         MachineSlot(Container container, int index, int x, int y) { super(container, index, x, y); }
         @Override public boolean mayPlace(ItemStack stack) { return this.container.canPlaceItem(this.getContainerSlot(), stack); }
     }

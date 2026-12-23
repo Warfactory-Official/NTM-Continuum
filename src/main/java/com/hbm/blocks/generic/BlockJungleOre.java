@@ -19,7 +19,7 @@ public class BlockJungleOre extends CompatBlock {
 
     public enum Kind { OOZE, MYSTIC }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public BlockJungleOre(Properties properties, Kind kind) {
         super(properties);

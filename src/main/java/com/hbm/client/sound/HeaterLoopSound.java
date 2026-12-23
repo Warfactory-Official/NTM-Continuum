@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundSource;
  */
 public class HeaterLoopSound extends AbstractTickableSoundInstance {
 
-    private final TileEntityHeaterElectric te;
+    protected final TileEntityHeaterElectric te;
 
     public HeaterLoopSound(TileEntityHeaterElectric te) {
         super(ModSounds.ELECTRIC_HUM.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());

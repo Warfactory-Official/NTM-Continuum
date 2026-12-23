@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.SoundType;
  */
 public class ModSoundType extends SoundType {
 
-    private final Random random = new Random();
-    private final Envelope pitchEnvelope;
-    private SubType probableSubType = SubType.PLACE;
+    protected final Random random = new Random();
+    protected final Envelope pitchEnvelope;
+    protected SubType probableSubType = SubType.PLACE;
 
     public ModSoundType(float volume, float pitch, SoundEvent breakSound, SoundEvent stepSound, SoundEvent placeSound,
                         SoundEvent hitSound, SoundEvent fallSound, Envelope pitchEnvelope) {

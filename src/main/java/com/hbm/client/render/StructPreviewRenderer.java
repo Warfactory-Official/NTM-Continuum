@@ -28,9 +28,9 @@ import java.util.Map;
 public class StructPreviewRenderer<T extends TileEntityStructBase> implements CompatBER<T, StructPreviewRenderState> {
 
     /** Ghosts ignore world light: a half-built reactor pit is dark and the preview has to be readable. */
-    private static final int FULL_BRIGHT = 0xF000F0;
+    protected static final int FULL_BRIGHT = 0xF000F0;
     /** Upstream's ghost alpha (its {@code GlStateManager.color(1, 1, 1, 0.75F)}). */
-    private static final float ALPHA = 0.75F;
+    protected static final float ALPHA = 0.75F;
 
     @Override
     public StructPreviewRenderState createRenderState() {

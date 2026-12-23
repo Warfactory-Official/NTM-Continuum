@@ -62,8 +62,8 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase
     /** Stops no-fluid recipes from running while the tank holds fluid. */
     public boolean collisionPrevention;
 
-    private static final int SLOTS = 11;
-    private static final int[] IO_SLOTS = {0, 1, 2, 3, 4, 5, 6};
+    protected static final int SLOTS = 11;
+    protected static final int[] IO_SLOTS = {0, 1, 2, 3, 4, 5, 6};
 
     public long power;
     public long maxPower = 2_000;
@@ -71,7 +71,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase
     public int progress;
     public int processTime = 1;
     public final FluidTankNTM tank = new FluidTankNTM(Fluids.NONE, 8_000);
-    private SolderingRecipe recipe;
+    protected SolderingRecipe recipe;
     /** The matched recipe's output, synced to the client for the floating-item render (like the 1.12.2 tile). */
     public ItemStack display = ItemStack.EMPTY;
 
@@ -169,14 +169,14 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase
         return true;
     }
 
-    private void consumeItems(SolderingRecipe recipe) {
+    protected void consumeItems(SolderingRecipe recipe) {
         consumeGroup(recipe.toppings, 0, 3);
         consumeGroup(recipe.pcb, 3, 5);
         consumeGroup(recipe.solder, 5, 6);
         if (recipe.fluid != null) this.tank.setFill(tank.getFill() - recipe.fluid.fill);
     }
 
-    private void consumeGroup(AStack[] group, int from, int to) {
+    protected void consumeGroup(AStack[] group, int from, int to) {
         for (AStack aStack : group) {
             for (int i = from; i < to; i++) {
                 ItemStack stack = inventory.getStackInSlot(i);
@@ -205,7 +205,7 @@ public class TileEntityMachineSolderingStation extends TileEntityMachineBase
     }
 
     /** Valid if some group ingredient matches AND no other slot in the group already holds the same item. */
-    private boolean validForGroup(int slot, int from, int to, Set<AStack> group, ItemStack stack) {
+    protected boolean validForGroup(int slot, int from, int to, Set<AStack> group, ItemStack stack) {
         for (int i = from; i < to; i++) {
             if (i != slot && !inventory.getStackInSlot(i).isEmpty()
                     && ItemStacks.sameItemAndData(inventory.getStackInSlot(i), stack)) return false;

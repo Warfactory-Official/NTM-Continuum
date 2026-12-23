@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineGasFlare extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 6;
-    private final Container machine;
-    private final @Nullable TileEntityMachineGasFlare flare;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineGasFlare flare;
 
     public ContainerMachineGasFlare(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -47,19 +47,19 @@ public class ContainerMachineGasFlare extends AbstractContainerMenu {
         // rows 121/139/157, hotbar 179 (old offset 37)
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineGasFlare.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineGasFlare resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineGasFlare resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineGasFlare f ? f : null;
     }

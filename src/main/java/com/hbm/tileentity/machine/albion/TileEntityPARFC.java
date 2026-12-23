@@ -47,7 +47,7 @@ public class TileEntityPARFC extends TileEntityCooledBase implements MenuProvide
         return "container.paRFC";
     }
 
-    private ForgeDirection getBeamDir() {
+    protected ForgeDirection getBeamDir() {
         return MachineCore.facing(getBlockState())
                 .getRotation(ForgeDirection.DOWN);
     }

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1.7 {@code GUIScreenBobble}: the Fallout 3 popup sound and a 300x150 translucent dark-green panel naming the
@@ -21,10 +22,10 @@ import java.util.List;
  */
 public class GUIScreenBobble extends CompatScreen {
 
-    private final String name;
-    private final @org.jspecify.annotations.Nullable String contribution;
-    private final @org.jspecify.annotations.Nullable String inscription;
-    private final boolean mellow;
+    protected final String name;
+    protected final @Nullable String contribution;
+    protected final @Nullable String inscription;
+    protected final boolean mellow;
 
     public GUIScreenBobble(TileEntityBobble bobble) {
         this(bobble.type().name, bobble.type().contribution, bobble.type().inscription, bobble.type() == BobbleType.MELLOW);
@@ -34,13 +35,13 @@ public class GUIScreenBobble extends CompatScreen {
      * The same panel for an addon's bobblehead (ADDON-API-INVENTORY C-24): its name, contribution and inscription ('$' a
      * line break, null for none).
      */
-    public GUIScreenBobble(String name, @org.jspecify.annotations.Nullable String contribution,
-                           @org.jspecify.annotations.Nullable String inscription) {
+    public GUIScreenBobble(String name, @Nullable String contribution,
+                           @Nullable String inscription) {
         this(name, contribution, inscription, false);
     }
 
-    private GUIScreenBobble(String name, @org.jspecify.annotations.Nullable String contribution,
-                            @org.jspecify.annotations.Nullable String inscription, boolean mellow) {
+    protected GUIScreenBobble(String name, @Nullable String contribution,
+                            @Nullable String inscription, boolean mellow) {
         super(Component.literal("Bobblehead"));
         this.name = name;
         this.contribution = contribution;
@@ -92,7 +93,7 @@ public class GUIScreenBobble extends CompatScreen {
         }
     }
 
-    private void centered(GuiGraphicsExtractor graphics, String text, int left, int sizeX, int y, int color) {
+    protected void centered(GuiGraphicsExtractor graphics, String text, int left, int sizeX, int y, int color) {
         GuiDraw.text(graphics, font, text, left + sizeX / 2 - font.width(text) / 2, y, 0xFF000000 | color, true);
     }
 
@@ -112,7 +113,7 @@ public class GUIScreenBobble extends CompatScreen {
     }
 
     /** Animates the letters (from -> to) back and forth over 1.5 seconds. */
-    private static String anagramIt(String from, String to) {
+    protected static String anagramIt(String from, String to) {
         double t = Math.sin((double) System.currentTimeMillis() / 1500.0) * 0.75 + 0.5;
 
         char[] lettersFrom = from.toCharArray();
@@ -146,7 +147,7 @@ public class GUIScreenBobble extends CompatScreen {
         return anagrammedText.toString();
     }
 
-    private static double lerp(double a, double b, double t) {
+    protected static double lerp(double a, double b, double t) {
         t = Math.max(Math.min(t, 1), 0);
         return a * (1 - t) + b * t;
     }

@@ -88,7 +88,7 @@ public class ItemAmmoHIMARS extends ItemEnumMulti {
         }
     }
 
-    private static void line(List<Component> tooltip, String desc, int index, ChatFormatting color) {
+    protected static void line(List<Component> tooltip, String desc, int index, ChatFormatting color) {
         tooltip.add(Component.translatable(desc + index).withStyle(color));
     }
 
@@ -216,17 +216,17 @@ public class ItemAmmoHIMARS extends ItemEnumMulti {
         public void onUpdate(EntityArtilleryRocket rocket) {}
     }
 
-    private static final Supplier<BlockState> SLAG_CRACKED =
+    protected static final Supplier<BlockState> SLAG_CRACKED =
             () -> ModBlocks.block_slag.get().defaultBlockState().setValue(BlockSlag.CRACKED, true);
 
-    private static final Supplier<BlockState> VOLCANIC_LAVA = () -> ModFluidNetBlocks.volcanic_lava_block.get().defaultBlockState();
+    protected static final Supplier<BlockState> VOLCANIC_LAVA = () -> ModFluidNetBlocks.volcanic_lava_block.get().defaultBlockState();
 
     public static HIMARSRocketType byIndex(int index) {
         HIMARSRocketType[] values = HIMARSRocketType.values();
         return index >= 0 && index < values.length ? values[index] : values[0];
     }
 
-    private static void playBoom(EntityArtilleryRocket rocket) {
+    protected static void playBoom(EntityArtilleryRocket rocket) {
         rocket.level().playSound(null, rocket.getX(), rocket.getY(), rocket.getZ(),
                 ModSounds.EXPLOSION_MEDIUM.get(), SoundSource.BLOCKS, 20.0F,
                 0.9F + rocket.level().getRandom().nextFloat() * 0.2F);
@@ -241,7 +241,7 @@ public class ItemAmmoHIMARS extends ItemEnumMulti {
         return hit instanceof BlockHitResult block ? Vec3.atCenterOf(block.getBlockPos()) : hit.getLocation();
     }
 
-    private static Vec3 behindImpact(EntityArtilleryRocket rocket, HitResult hit) {
+    protected static Vec3 behindImpact(EntityArtilleryRocket rocket, HitResult hit) {
         Vec3 motion = rocket.getDeltaMovement();
         return hit.getLocation().subtract(motion.lengthSqr() < 1.0E-8D ? Vec3.ZERO : motion.normalize());
     }

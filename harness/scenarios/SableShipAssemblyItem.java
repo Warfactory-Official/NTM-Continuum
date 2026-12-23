@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -10,8 +11,9 @@ import dev.golem.harness.api.Scenario;
  * plot, far from where the machine is seen: the item never showed on a ship. Screenshots before and after assembly
  * must both show the recipe output (asbestos cloth) over the machine.
  *
- * <p>1.21.1 with Sable: {@code ${env:ORG_GRADLE_PROJECT_sable.run}="true"} and {@code up --rebuild}.
+ * <p>1.21.1 with Sable: {@code up --with sable}.
  */
+@Runs(on = "1.21.1", with = "sable")
 public class SableShipAssemblyItem implements Scenario {
 
     private static final int X = 0;
@@ -23,7 +25,7 @@ public class SableShipAssemblyItem implements Scenario {
         c.key("escape");
         c.waitTicks(2);
         c.cmd("sable paused false");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         // marked after the cleanup: removing an earlier run's ship makes Sable's client log an ERROR for movement
         // packets still in flight for it

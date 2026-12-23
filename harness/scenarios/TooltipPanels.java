@@ -37,7 +37,7 @@ public final class TooltipPanels implements Scenario {
         // the hover is read on rendered frames, which a fresh client draws slowly
         c.waitTicks(20);
         c.screenshot("00-turret-ammo-panel");
-        close(c);
+        c.closeScreen();
     }
 
     private void hydrotreater(Client c) {
@@ -47,7 +47,7 @@ public final class TooltipPanels implements Scenario {
         c.mouseMove(catalyst.get("center_x").getAsDouble(), catalyst.get("center_y").getAsDouble());
         c.waitTicks(20);
         c.screenshot("01-hydrotreater-converter-panel");
-        close(c);
+        c.closeScreen();
     }
 
     private static void open(Client c, String block, int x, int z, String screen) {
@@ -58,12 +58,6 @@ public final class TooltipPanels implements Scenario {
         Fixtures.interact(c, x, L, z);
         c.waitScreen(screen, 5_000L);
         c.waitTicks(3);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     /** The first block within two blocks of (x, L, z) whose block entity type names {@code kind}. */

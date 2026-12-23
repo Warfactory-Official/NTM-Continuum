@@ -20,13 +20,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretChekhov extends TileEntityTurretBaseNT {
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
     public float spin;
     public float lastSpin;
     protected int timer;
-    private float accel;
-    private boolean manual;
+    protected float accel;
+    protected boolean manual;
 
     public TileEntityTurretChekhov(BlockPos pos, BlockState state) {
         this(ModBlockEntities.TURRET_CHEKHOV.get(), pos, state);
@@ -102,7 +102,7 @@ public class TileEntityTurretChekhov extends TileEntityTurretBaseNT {
         return getTurretPos().add(alongBarrel(-1.125, 0.125, 0.25));
     }
 
-    private static final CasingEjector EJECTOR = new CasingEjector().setMotion(-0.8, 0.8, 0).setAngleRange(0.1F, 0.1F);
+    protected static final CasingEjector EJECTOR = new CasingEjector().setMotion(-0.8, 0.8, 0).setAngleRange(0.1F, 0.1F);
 
     @Override
     protected CasingEjector getEjector() {

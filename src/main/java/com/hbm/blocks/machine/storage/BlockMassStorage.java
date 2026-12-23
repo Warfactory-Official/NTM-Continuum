@@ -47,9 +47,9 @@ public class BlockMassStorage extends CarriedBlock implements TickingBlock, ILoo
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final MassStorageType storageType;
-    private final Supplier<? extends BlockEntityType<TileEntityMassStorage>> blockEntityType;
-    private final Supplier<MenuType<ContainerMassStorage>> menuType;
+    protected final MassStorageType storageType;
+    protected final Supplier<? extends BlockEntityType<TileEntityMassStorage>> blockEntityType;
+    protected final Supplier<MenuType<ContainerMassStorage>> menuType;
 
     public BlockMassStorage(Properties properties, MassStorageType storageType) {
         this(properties, storageType, storageType::blockEntityType, storageType::menuType);

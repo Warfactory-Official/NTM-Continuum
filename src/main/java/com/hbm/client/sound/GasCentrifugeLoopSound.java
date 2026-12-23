@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 /** Looped gas centrifuge sound with the legacy audio-duration pitch ramp. */
 public class GasCentrifugeLoopSound extends AbstractTickableSoundInstance {
 
-    private final TileEntityMachineGasCent gasCent;
+    protected final TileEntityMachineGasCent gasCent;
 
     public GasCentrifugeLoopSound(TileEntityMachineGasCent gasCent) {
         super(ModSounds.CENTRIFUGE_OPERATE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -35,7 +35,7 @@ public class GasCentrifugeLoopSound extends AbstractTickableSoundInstance {
 
     public void shutdown() { stop(); }
 
-    private void updateProperties() {
+    protected void updateProperties() {
         this.volume = gasCent.getVolume(1F);
         this.pitch = (gasCent.audioDuration - 10) / 100F + 0.5F;
     }

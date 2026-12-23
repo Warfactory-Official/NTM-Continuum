@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public class GUIICF extends CompatContainerScreen<ContainerICF> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_icf.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/reactors/gui_icf.png");
 
     public GUIICF(ContainerICF menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 248, 222);
@@ -77,12 +77,12 @@ public class GUIICF extends CompatContainerScreen<ContainerICF> {
     }
 
     /** 1.7 {@code renderTankInfo}/{@code drawCustomInfoStat}: open lower bound, closed upper bound on Y. */
-    private boolean hover(int x, int y, int width, int height, int mouseX, int mouseY) {
+    protected boolean hover(int x, int y, int width, int height, int mouseX, int mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY > topPos + y && mouseY <= topPos + y + height;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, lines, Optional.empty(), mouseX, mouseY);
     }
 }

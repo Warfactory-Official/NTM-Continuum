@@ -21,7 +21,8 @@ import com.hbm.items.special.BedrockOreSet;
 import com.hbm.items.special.BedrockOreType;
 import com.hbm.items.special.ItemBedrockOreBase;
 import com.hbm.items.weapon.grenade.ItemGrenadeExtra.EnumGrenadeExtra;
-import com.hbm.items.weapon.grenade.ItemGrenadeFilling.EnumGrenadeFilling;
+import com.hbm.items.weapon.grenade.GrenadeFillingDefinition;
+import com.hbm.items.weapon.grenade.GrenadeFillings;
 import com.hbm.items.weapon.grenade.ItemGrenadeFuze.EnumGrenadeFuze;
 import com.hbm.items.weapon.grenade.ItemGrenadeShell.EnumGrenadeShell;
 import com.hbm.items.weapon.grenade.ItemGrenadeUniversal;
@@ -99,7 +100,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     }
 
     /** 1.7 hides {@code item_secret} from every universal tab. */
-    private static boolean secret(ItemStack stack) {
+    protected static boolean secret(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("item_secret");
     }
 
@@ -148,8 +149,8 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     public static List<Row> grenade() {
         List<Row> rows = new ArrayList<>();
         for (EnumGrenadeShell shell : EnumGrenadeShell.values()) {
-            for (EnumGrenadeFilling filling : EnumGrenadeFilling.values()) {
-                if (!filling.compatibleShells.contains(shell)) continue;
+            for (GrenadeFillingDefinition filling : GrenadeFillings.values()) {
+                if (!filling.compatible(shell)) continue;
                 for (EnumGrenadeFuze fuze : EnumGrenadeFuze.values()) {
                     rows.add(grenade(shell, filling, fuze, null));
                     for (EnumGrenadeExtra extra : EnumGrenadeExtra.values()) rows.add(grenade(shell, filling, fuze, extra));
@@ -159,10 +160,10 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
         return rows;
     }
 
-    private static Row grenade(EnumGrenadeShell shell, EnumGrenadeFilling filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
+    protected static Row grenade(EnumGrenadeShell shell, GrenadeFillingDefinition filling, EnumGrenadeFuze fuze, EnumGrenadeExtra extra) {
         List<List<ItemStack>> in = new ArrayList<>();
         in.add(List.of(ModEntityItems.grenade_shell.stack(shell)));
-        in.add(List.of(ModEntityItems.grenade_filling.stack(filling)));
+        in.add(List.of(new ItemStack(filling.item())));
         in.add(List.of(ModEntityItems.grenade_fuze.stack(fuze)));
         if (extra != null) in.add(List.of(ModEntityItems.grenade_extra.stack(extra)));
         return new Row(in, List.of(List.of(ItemGrenadeUniversal.make(shell, filling, fuze, extra))), List.of(), null);
@@ -183,7 +184,7 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
         return pairs(ReactorDataMaps.WATZ_PELLET.byId(), ReactorDataMaps.WatzPellet::depleted);
     }
 
-    private static <V> List<Row> pairs(Map<String, V> map, Function<V, String> result) {
+    protected static <V> List<Row> pairs(Map<String, V> map, Function<V, String> result) {
         List<Row> rows = new ArrayList<>();
         for (Map.Entry<String, V> entry : map.entrySet()) {
             ItemStack in = new ItemStack(ReactorDataMaps.itemOf(entry.getKey()));
@@ -210,14 +211,14 @@ public class UniversalRecipeHandler extends JEIUniversalHandler<UniversalRecipeH
     }
 
     /** 1.7 {@code ComparableStackHeat.toStack}: yield at {@code 1 - enrichment / 5}, at most 99%, poison 50. */
-    private static ItemStack rod(ItemRBMKRod rod, int enrichment, boolean poison) {
+    protected static ItemStack rod(ItemRBMKRod rod, int enrichment, boolean poison) {
         ItemStack stack = new ItemStack(rod);
         ItemRBMKRod.setYield(stack, Math.min(1 - enrichment / 5D, 0.99) * rod.stats().yield());
         if (poison) ItemRBMKRod.setPoison(stack, 50);
         return stack;
     }
 
-    private static ItemStack pellets(ItemRBMKPellet pellet, int meta) {
+    protected static ItemStack pellets(ItemRBMKPellet pellet, int meta) {
         ItemStack stack = pellet.of(meta);
         stack.setCount(8);
         return stack;

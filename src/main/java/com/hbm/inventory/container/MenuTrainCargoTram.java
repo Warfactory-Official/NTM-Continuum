@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 
 public class MenuTrainCargoTram extends AbstractContainerMenu {
 
-    private final Container container;
-    private final ContainerData data;
+    protected final Container container;
+    protected final ContainerData data;
 
     /** Client side: the tram itself is not reachable from the open packet, only its slot count and charge are. */
     public MenuTrainCargoTram(int containerId, Inventory playerInv) {
@@ -33,7 +33,7 @@ public class MenuTrainCargoTram extends AbstractContainerMenu {
         });
     }
 
-    private MenuTrainCargoTram(int containerId, Inventory playerInv, Container container, ContainerData data) {
+    protected MenuTrainCargoTram(int containerId, Inventory playerInv, Container container, ContainerData data) {
         super(ModMenus.TRAIN_CARGO_TRAM.get(), containerId);
         checkContainerSize(container, TrainCargoTram.SLOT_COUNT);
         this.container = container;

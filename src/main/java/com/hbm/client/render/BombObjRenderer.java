@@ -19,15 +19,15 @@ import org.jspecify.annotations.Nullable;
  */
 public class BombObjRenderer<T extends BlockEntity> extends GemBER<T, MachineRenderState> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final float scale;
-    private final IntegerProperty facingProperty;
-    private final float preTranslateX;
-    private final float preTranslateY;
-    private final float preTranslateZ;
-    private final float[] yawsByFacing;
-    private final boolean doubleSided;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final float scale;
+    protected final IntegerProperty facingProperty;
+    protected final float preTranslateX;
+    protected final float preTranslateY;
+    protected final float preTranslateZ;
+    protected final float[] yawsByFacing;
+    protected final boolean doubleSided;
 
     public BombObjRenderer(Identifier obj, Identifier texture, float scale) {
         this(obj, texture, scale, false, NukeMan.FACING, 0F, 0F, 0F, 270F, 90F, 0F, 180F);
@@ -41,7 +41,7 @@ public class BombObjRenderer<T extends BlockEntity> extends GemBER<T, MachineRen
         this(obj, texture, scale, true, facingProperty, preTranslateX, preTranslateY, preTranslateZ, yawsByFacing);
     }
 
-    private BombObjRenderer(Identifier obj, Identifier texture, float scale, boolean doubleSided,
+    protected BombObjRenderer(Identifier obj, Identifier texture, float scale, boolean doubleSided,
                            IntegerProperty facingProperty, float preTranslateX, float preTranslateY,
                            float preTranslateZ, float... yawsByFacing) {
         this.model = WavefrontObj.load(obj);

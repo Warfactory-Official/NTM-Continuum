@@ -20,13 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class BlockHazardFalling extends CompatFallingBlock {
 
-    private float rad = -1F;
+    protected float rad = -1F;
 
     public BlockHazardFalling(Properties properties) {
         super(properties, BlockHazardFalling::new);
     }
 
-    private float rad() {
+    protected float rad() {
         if (rad < 0F) rad = (float) HazardSystem.getHazardLevelFromStack(new ItemStack(this), HazardRegistry.RADIATION) * 0.1F;
         return rad;
     }

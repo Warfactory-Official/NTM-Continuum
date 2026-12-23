@@ -64,7 +64,7 @@ public class BulletConfig {
     public Predicate<ItemStack> ammoTest;
     /** Spent casing item and the number of shots represented by one casing drop. */
     public ItemStack casingItem;
-    private Supplier<ItemStack> casingSupplier;
+    protected Supplier<ItemStack> casingSupplier;
     public int casingAmount;
     /** 1.7's shell casing renderer data; retained even while its world entity is deferred. */
     public CasingProfile casingProfile;

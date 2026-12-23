@@ -2,6 +2,7 @@ package com.hbm.inventory.container;
 
 import com.hbm.entity.cart.EntityMinecartDestroyer;
 import com.hbm.inventory.ModMenus;
+import com.hbm.inventory.SlotPattern;
 import dev.golem.core.gui.CompatContainerMenu;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class MenuCartDestroyer extends CompatContainerMenu {
 
-    private final Container container;
+    protected final Container container;
 
     public MenuCartDestroyer(int containerId, Inventory playerInv) {
         this(containerId, playerInv, new SimpleContainer(EntityMinecartDestroyer.FILTER_SLOTS));
@@ -58,23 +59,6 @@ public class MenuCartDestroyer extends CompatContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return container.stillValid(player);
-    }
-
-    /** 1.7 SlotPattern: a filter slot that never takes or gives items (ntm-next {@code inventory/slot/SlotPattern}). */
-    public static class SlotPattern extends Slot {
-        public SlotPattern(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return false;
-        }
-
-        @Override
-        public boolean mayPickup(Player player) {
-            return false;
-        }
     }
 
     // 1.7 transferStackInSlot: no shift-move at all

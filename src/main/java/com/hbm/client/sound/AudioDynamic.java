@@ -63,7 +63,7 @@ public class AudioDynamic extends AbstractTickableSoundInstance {
         }
     }
 
-    private float distanceTo(LocalPlayer player) {
+    protected float distanceTo(LocalPlayer player) {
         double dx = x - player.getX();
         double dy = y - player.getY();
         double dz = z - player.getZ();

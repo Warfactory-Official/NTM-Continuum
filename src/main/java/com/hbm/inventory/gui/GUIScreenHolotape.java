@@ -63,7 +63,7 @@ public class GUIScreenHolotape extends CompatScreen {
     }
 
     /** 1.7 {@code I18nUtil.autoBreak}. */
-    private List<String> autoBreak(String text, int width) {
+    protected List<String> autoBreak(String text, int width) {
         List<String> lines = new ArrayList<>();
         String[] words = text.split(" ");
         lines.add(words[0]);

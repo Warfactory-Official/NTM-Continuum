@@ -30,7 +30,7 @@ import com.hbm.blocks.ModBlocks;
  */
 public class EntityMinecartCrate extends EntityMinecartContainerBase {
 
-    private static final CrateType CRATE = CrateType.STEEL;
+    protected static final CrateType CRATE = CrateType.STEEL;
 
     public EntityMinecartCrate(EntityType<? extends EntityMinecartCrate> type, Level level) {
         super(type, level);

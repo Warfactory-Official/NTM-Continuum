@@ -47,7 +47,7 @@ public final class Fix1ASelfDrops implements Scenario {
             c.waitTicks(5);
             c.teleport(x + 0.5, Y + 1, z + 0.5); // walk onto the drop so survival pickup collects it
             c.waitTicks(30);
-            int held = count(c, id);
+            int held = c.count(id);
             int loose = 0;
             for (JsonElement e : c.entities(12)) {
                 JsonObject o = e.getAsJsonObject();
@@ -61,14 +61,5 @@ public final class Fix1ASelfDrops implements Scenario {
         }
         c.cmd("gamemode creative");
         Expect.logCleanSinceMark(c, "/(ERROR|FATAL)[]]");
-    }
-
-    private static int count(Client c, String itemId) {
-        int count = 0;
-        for (var e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 }

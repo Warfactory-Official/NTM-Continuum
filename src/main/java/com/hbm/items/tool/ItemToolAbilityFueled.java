@@ -52,7 +52,7 @@ public class ItemToolAbilityFueled extends ItemToolAbility implements IFillableI
      * through {@link #damageTool} alone. Keeping the uses would change the damage component on each hit and
      * re-equip the held chainsaw.
      */
-    private static ToolTier withoutWear(ToolTier material) {
+    protected static ToolTier withoutWear(ToolTier material) {
         return ToolTier.of(material.level(), 0, material.speed(), material.attackDamageBonus(),
                 material.enchantability(), material::repairItems);
     }

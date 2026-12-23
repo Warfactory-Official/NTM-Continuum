@@ -28,7 +28,7 @@ public final class FluidMetadata {
     }
 
     public int getColor() { return properties.color(); }
-    public int getTint() { return properties.tint() != null ? properties.tint() : getColor(); }
+    public int getTint() { return properties.tint() != null ? properties.tint() : FluidType.DEFAULT_TINT; }
     public int getTemperature() { return properties.temperature(); }
     public FluidHazard getHazard() { return properties.hazard(); }
     public boolean hasTrait(Class<?> type) { return traits.containsKey(type); }

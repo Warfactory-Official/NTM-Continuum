@@ -48,8 +48,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ArmorUtil {
 
-    private static final List<Item[]> hazmatSets = new ArrayList<>();
-    private static final List<Item[]> hazmat2Sets = new ArrayList<>();
+    protected static final List<Item[]> hazmatSets = new ArrayList<>();
+    protected static final List<Item[]> hazmat2Sets = new ArrayList<>();
 
     /** Registers a full 4-piece set (helmet, chest, legs, boots) as basic hazmat. */
     public static void registerHazmatSet(Item helmet, Item chest, Item legs, Item boots) {
@@ -85,7 +85,7 @@ public class ArmorUtil {
                 entity.getItemBySlot(EquipmentSlot.HEAD).getItem() == helm;
     }
 
-    private static boolean checkAnySet(LivingEntity entity, List<Item[]> sets) {
+    protected static boolean checkAnySet(LivingEntity entity, List<Item[]> sets) {
         for (Item[] set : sets) {
             if (checkArmor(entity, set[0], set[1], set[2], set[3])) return true;
         }
@@ -105,7 +105,7 @@ public class ArmorUtil {
                 && piece(entity, EquipmentSlot.FEET, set.boots()) ? set : null;
     }
 
-    private static boolean piece(LivingEntity entity, EquipmentSlot slot, Optional<String> id) {
+    protected static boolean piece(LivingEntity entity, EquipmentSlot slot, Optional<String> id) {
         ItemStack worn = entity.getItemBySlot(slot);
         if (id.isEmpty()) return worn.isEmpty();
         return !worn.isEmpty() && BuiltInRegistries.ITEM.getKey(worn.getItem()).toString().equals(id.get());
@@ -159,7 +159,7 @@ public class ArmorUtil {
         }
     }
 
-    private static final Map<String, EffectHazmat> effectHazmat = new LinkedHashMap<>();
+    protected static final Map<String, EffectHazmat> effectHazmat = new LinkedHashMap<>();
 
     /** Declares an effect's hazmat grant without resolving its deferred registry handle early. */
     public static void registerHazmatEffect(String id,
@@ -296,7 +296,7 @@ public class ArmorUtil {
     /** Worn respirators outside the head slot: empty-filter query and filter wear. */
     public static final Hook<ExtraRespirator> EXTRA_RESPIRATOR = Hook.notifying();
 
-    private static boolean isWearingEmptyHelmetMask(LivingEntity entity) {
+    protected static boolean isWearingEmptyHelmetMask(LivingEntity entity) {
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.isEmpty()) return false;
         if (helmet.getItem() instanceof IGasMask mask) return mask.getFilter(helmet).isEmpty();
@@ -312,7 +312,7 @@ public class ArmorUtil {
         }
     }
 
-    private static void damageHelmetMaskFilter(LivingEntity entity, int damage) {
+    protected static void damageHelmetMaskFilter(LivingEntity entity, int damage) {
         ItemStack helmet = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (helmet.getItem() instanceof IGasMask mask) {
             mask.damageFilter(helmet, damage);

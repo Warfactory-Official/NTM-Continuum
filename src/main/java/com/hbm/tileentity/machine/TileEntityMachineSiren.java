@@ -27,7 +27,7 @@ import com.hbm.tileentity.ModPowerGenBlockEntities;
  */
 public class TileEntityMachineSiren extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
-    private static final int[] SLOT = {0};
+    protected static final int[] SLOT = {0};
 
     public boolean lock = false;
 

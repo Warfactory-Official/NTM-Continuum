@@ -21,9 +21,9 @@ public class ContainerCore extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 3;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityCore machineCore;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityCore machineCore;
 
     public ContainerCore(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -35,7 +35,7 @@ public class ContainerCore extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCore(int containerId, Inventory playerInventory, @Nullable TileEntityCore tile,
+    protected ContainerCore(int containerId, Inventory playerInventory, @Nullable TileEntityCore tile,
                   ContainerLevelAccess access) {
         super(ModMenus.DFC_CORE.get(), containerId);
         this.machineCore = tile;
@@ -47,7 +47,7 @@ public class ContainerCore extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -56,7 +56,7 @@ public class ContainerCore extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityCore resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCore resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCore tile ? tile : null;
     }

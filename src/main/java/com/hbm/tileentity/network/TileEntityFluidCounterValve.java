@@ -24,9 +24,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityFluidCounterValve extends TileEntityFluidSwitch implements IRORValueProvider, IRORInteractive {
 
-    private long counter;
+    protected long counter;
     /** The game time the counter last took its net's tracker, so a tick is never counted twice. */
-    private long lastCounterUpdate = -1;
+    protected long lastCounterUpdate = -1;
 
     public TileEntityFluidCounterValve(BlockPos pos, BlockState state) {
         super(ModFluidNetBlockEntities.COUNTER_VALVE.get(), pos, state);
@@ -50,7 +50,7 @@ public class TileEntityFluidCounterValve extends TileEntityFluidSwitch implement
         if (level.getGameTime() % 25 == 0) level.sendBlockUpdated(pos, state, state, 3);
     }
 
-    private void updateCounter() {
+    protected void updateCounter() {
         NodeNetwork<DuctData> net = pendingNet();
         if (net == null) return;
         counter += net.tracker;
@@ -58,13 +58,13 @@ public class TileEntityFluidCounterValve extends TileEntityFluidSwitch implement
         if (net.tracker != 0) setChanged();
     }
 
-    private long getCurrentCounter() {
+    protected long getCurrentCounter() {
         NodeNetwork<DuctData> net = pendingNet();
         return net == null ? counter : counter + net.tracker;
     }
 
     /** The open valve's net while this tick's transfer is not yet counted, else null. */
-    private @Nullable NodeNetwork<DuctData> pendingNet() {
+    protected @Nullable NodeNetwork<DuctData> pendingNet() {
         if (!(level instanceof ServerLevel server) || getFluidType() == Fluids.NONE || lastCounterUpdate == level.getGameTime()) return null;
         return FluidGraph.get(server).networkAt(getBlockPos().asLong());
     }

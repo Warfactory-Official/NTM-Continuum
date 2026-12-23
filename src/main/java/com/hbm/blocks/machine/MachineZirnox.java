@@ -56,7 +56,7 @@ public class MachineZirnox extends BlockMultiblockMachine implements IFluidConne
     
 
     /** The three passes that carry the boiler's drum above the base box. */
-    private static final int[][] DRUM = {
+    protected static final int[][] DRUM = {
             {4, -2, 1, 1, 1, 1},
             {4, -2, 0, 0, 2, -2},
             {4, -2, 0, 0, -2, 2}};

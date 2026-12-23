@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.util.OverheadMarkers;
 import dev.golem.core.gui.Menus;
@@ -47,7 +49,7 @@ import com.hbm.tileentity.machine.TileEntityPWRController;
 public class MachinePWRController extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final int MAX_SIZE = 4096;
+    protected static final int MAX_SIZE = 4096;
 
     public MachinePWRController(Properties properties) {
         super(properties);
@@ -92,7 +94,7 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
         return activate(state, level, pos, player);
     }
 
-    private InteractionResult activate(BlockState state, Level level, BlockPos pos, Player player) {
+    protected InteractionResult activate(BlockState state, Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!(level.getBlockEntity(pos) instanceof TileEntityPWRController controller)) return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -112,10 +114,10 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
 
     // --- the structure scan ---
 
-    private final Map<BlockPos, Block> assembly = new HashMap<>();
-    private final Map<BlockPos, Block> fuelRods = new HashMap<>();
-    private final Map<BlockPos, Block> sources = new HashMap<>();
-    private boolean errored;
+    protected final Map<BlockPos, Block> assembly = new HashMap<>();
+    protected final Map<BlockPos, Block> fuelRods = new HashMap<>();
+    protected final Map<BlockPos, Block> sources = new HashMap<>();
+    protected boolean errored;
 
     public void assemble(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
         assembly.clear();
@@ -138,6 +140,7 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
         }
 
         TileEntityPWRController controller = (TileEntityPWRController) level.getBlockEntity(pos);
+        PortDef[] before = controller.ports;
 
         if (!errored) {
             Block shell = ModPwrBlocks.PWR_BLOCK.get();
@@ -161,13 +164,17 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
         }
         controller.assembled = !errored;
         controller.setChanged();
+        if (level instanceof ServerLevel server) {
+            PortDef.invalidate(server, before);
+            PortDef.invalidate(server, controller.ports);
+        }
 
         assembly.clear();
         fuelRods.clear();
         sources.clear();
     }
 
-    private void floodFill(Level level, BlockPos pos, @Nullable Player player) {
+    protected void floodFill(Level level, BlockPos pos, @Nullable Player player) {
         if (assembly.containsKey(pos)) return;
         if (assembly.size() >= MAX_SIZE) {
             errored = true;

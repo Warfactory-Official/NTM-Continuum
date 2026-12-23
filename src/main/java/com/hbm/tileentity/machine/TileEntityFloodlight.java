@@ -72,11 +72,11 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
         networkPackMK2();
     }
 
-    private int meta() {
+    protected int meta() {
         return Floodlight.meta(getBlockState());
     }
 
-    private void castLight(int index) {
+    protected void castLight(int index) {
         Level level = getLevel();
         BlockPos newPos = this.getRayEndpoint(index);
         BlockPos oldPos = this.lightPos[index];
@@ -138,11 +138,11 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
         return null;
     }
 
-    private void castLights() {
+    protected void castLights() {
         for (int i = 0; i < this.lightPos.length; i++) this.castLight(i);
     }
 
-    private void destroyLight(int index) {
+    protected void destroyLight(int index) {
         BlockPos pos = lightPos[index];
         if (pos != null && getLevel().getBlockState(pos).is(ModDecoContent.floodlight_beam.get())) {
             getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
@@ -153,7 +153,7 @@ public class TileEntityFloodlight extends TileEntityLoadedBase implements IEnerg
         for (int i = 0; i < this.lightPos.length; i++) destroyLight(i);
     }
 
-    private float[] getVariation(int index) {
+    protected float[] getVariation(int index) {
         return new float[]{
                 (((index / 3) - 2) * 7.5F) / 180F * (float) Math.PI,
                 (((index % 3) - 1) * 15F) / 180F * (float) Math.PI

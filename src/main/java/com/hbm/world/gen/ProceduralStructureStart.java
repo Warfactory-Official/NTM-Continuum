@@ -26,8 +26,8 @@ public class ProceduralStructureStart {
     /** List of the component weights for this particular structure; weights are removed as components are 'used up.' */
     protected List<Weight> componentWeightList; //Make sure to initialize the array list to the weight array size, since might as well
 
-    private final int chunkX;
-    private final int chunkZ;
+    protected final int chunkX;
+    protected final int chunkZ;
 
     public ProceduralStructureStart(int chunkX, int chunkZ) {
         this.chunkX = chunkX;

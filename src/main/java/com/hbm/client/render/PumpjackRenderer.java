@@ -34,12 +34,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class PumpjackRenderer extends GemBER<TileEntityMachinePumpjack, PumpjackRenderState> {
 
-    private static final float BASE_YAW = 90F;
-    private static final int FULLBRIGHT = 0xF000F0; // packed skylight/blocklight 15/15 (see FoundryRenderHelper)
+    protected static final float BASE_YAW = 90F;
+    protected static final int FULLBRIGHT = 0xF000F0; // packed skylight/blocklight 15/15 (see FoundryRenderHelper)
 
-    private final WavefrontObj model;
-    private final Surface surface;
-    private final RenderType colorType;
+    protected final WavefrontObj model;
+    protected final Surface surface;
+    protected final RenderType colorType;
 
     public PumpjackRenderer() {
         this.model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/pumpjack.obj"));
@@ -99,7 +99,7 @@ public class PumpjackRenderer extends GemBER<TileEntityMachinePumpjack, Pumpjack
     }
 
     /** The old immediate-mode POSITION_COLOR pass, using the same math (RenderPumpjack L68-162). */
-    private static void drawColorGeometry(PoseStack.Pose pose, VertexConsumer buf, float rotation) {
+    protected static void drawColorGeometry(PoseStack.Pose pose, VertexConsumer buf, float rotation) {
         // rotateAroundX helper (old Vec3.rotateAroundX, angle in radians)
         // back position of the pitman arms on the rotor crank
         double[] backPos = rotateX(0, 0, -2, -(float) Math.sin(Math.toRadians(rotation)) * 0.25F);
@@ -189,7 +189,7 @@ public class PumpjackRenderer extends GemBER<TileEntityMachinePumpjack, Pumpjack
     }
 
     /** Emits a quad twice (both windings), the modern stand-in for the old {@code disableCull}. */
-    private static void quad(PoseStack.Pose pose, VertexConsumer buf, float r, float g, float b, float a,
+    protected static void quad(PoseStack.Pose pose, VertexConsumer buf, float r, float g, float b, float a,
                              double x1, double y1, double z1, double x2, double y2, double z2,
                              double x3, double y3, double z3, double x4, double y4, double z4) {
         vertex(pose, buf, r, g, b, a, x1, y1, z1);
@@ -203,7 +203,7 @@ public class PumpjackRenderer extends GemBER<TileEntityMachinePumpjack, Pumpjack
         vertex(pose, buf, r, g, b, a, x1, y1, z1);
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer buf, float r, float g, float b, float a,
+    protected static void vertex(PoseStack.Pose pose, VertexConsumer buf, float r, float g, float b, float a,
                                double x, double y, double z) {
         Vertexes.vertex(buf, pose, (float) x, (float) y, (float) z, r, g, b, a, 0.5F, 0.5F,
                 OverlayTexture.NO_OVERLAY, FULLBRIGHT, 0F, 1F, 0F);
@@ -217,7 +217,7 @@ public class PumpjackRenderer extends GemBER<TileEntityMachinePumpjack, Pumpjack
      * same angles would spin the crank/pitman geometry backwards relative to the rotor.
      * Must match {@code Vec3.rotateAroundX} exactly.
      */
-    private static double[] rotateX(double x, double y, double z, float angle) {
+    protected static double[] rotateX(double x, double y, double z, float angle) {
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
         return new double[]{x, y * cos + z * sin, z * cos - y * sin};

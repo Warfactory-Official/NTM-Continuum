@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class GUIMachineEPress extends CompatContainerScreen<ContainerMachineEPress> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electric_press.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_electric_press.png");
 
     public GUIMachineEPress(ContainerMachineEPress menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);

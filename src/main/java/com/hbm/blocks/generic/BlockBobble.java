@@ -27,7 +27,7 @@ public class BlockBobble extends BlockTrinket {
     /** Client hook: opens {@code GUIScreenBobble}. Installed by the client registrations. */
     public static Consumer<TileEntityBobble> OPEN_SCREEN = bobble -> {};
 
-    private static final VoxelShape SHAPE = Block.box(5.5D, 0.0D, 5.5D, 10.5D, 10.0D, 10.5D);
+    protected static final VoxelShape SHAPE = Block.box(5.5D, 0.0D, 5.5D, 10.5D, 10.0D, 10.5D);
 
     public BlockBobble(Properties properties) {
         super(properties);

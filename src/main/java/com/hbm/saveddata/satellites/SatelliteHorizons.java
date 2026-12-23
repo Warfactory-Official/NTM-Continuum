@@ -8,6 +8,7 @@ import com.hbm.saveddata.SatelliteSavedData;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.golem.core.world.Regions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -42,7 +43,7 @@ public class SatelliteHorizons extends Satellite {
         this(false);
     }
 
-    private SatelliteHorizons(boolean used) {
+    protected SatelliteHorizons(boolean used) {
         this.used = used;
     }
 
@@ -98,6 +99,10 @@ public class SatelliteHorizons extends Satellite {
     }
 
     public void theHorizons(ServerLevel level, int x, int z) {
+        Regions.onMain(level, new BlockPos(x, 0, z), () -> fireHorizons(level, x, z));
+    }
+
+    protected void fireHorizons(ServerLevel level, int x, int z) {
         if (used) return;
 
         used = true;

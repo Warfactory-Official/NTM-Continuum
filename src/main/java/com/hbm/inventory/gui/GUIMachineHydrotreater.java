@@ -21,8 +21,8 @@ import net.minecraft.world.item.ItemStack;
  * texture). Power bar at x=17; 4 tank bars at x=35/53/125/143 (bottom y=70). */
 public class GUIMachineHydrotreater extends CompatContainerScreen<ContainerMachineHydrotreater> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_hydrotreater.png");
-    private static final int[] TANK_X = {35, 53, 125, 143};
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_hydrotreater.png");
+    protected static final int[] TANK_X = {35, 53, 125, 143};
 
     public GUIMachineHydrotreater(ContainerMachineHydrotreater menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 238);
@@ -56,7 +56,7 @@ public class GUIMachineHydrotreater extends CompatContainerScreen<ContainerMachi
         for (int i = 0; i < 4; i++) drawTank(graphics, te.tanks[i], TANK_X[i], 18, 16, 52);
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop, int w, int h) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int barX, int barTop, int w, int h) {
         int maxF = tank.getMaxFill();
         int fh = maxF <= 0 ? 0 : (int) ((long) tank.getFill() * h / maxF);
         if (fh <= 0) return;

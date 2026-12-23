@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class FluidContainerStack extends RecipesCommon.AStack {
 
-    private final String fluid;
-    private final int amount;
+    protected final String fluid;
+    protected final int amount;
 
     public FluidContainerStack(String fluid, int amount) {
         this.fluid = fluid;

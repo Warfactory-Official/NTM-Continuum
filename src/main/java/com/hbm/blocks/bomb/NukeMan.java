@@ -119,7 +119,7 @@ public class NukeMan extends CompatBlock implements TickingBlock, IBomb {
         return BombReturnCode.ERROR_MISSING_COMPONENT;
     }
 
-    private void ignite(Level level, @Nullable UUID detonatorId, BlockPos pos, @Nullable UUID placer) {
+    protected void ignite(Level level, @Nullable UUID detonatorId, BlockPos pos, @Nullable UUID placer) {
         detonate(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 detonatorId != null ? detonatorId : placer);
     }

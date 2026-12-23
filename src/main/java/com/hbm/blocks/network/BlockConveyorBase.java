@@ -38,7 +38,7 @@ public abstract class BlockConveyorBase extends CompatBlock implements IConveyor
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final VoxelShape SLAB = Shapes.box(0D, 0D, 0D, 1D, 0.25D, 1D);
+    protected static final VoxelShape SLAB = Shapes.box(0D, 0D, 0D, 1D, 0.25D, 1D);
 
     protected BlockConveyorBase(Properties properties) {
         super(properties);

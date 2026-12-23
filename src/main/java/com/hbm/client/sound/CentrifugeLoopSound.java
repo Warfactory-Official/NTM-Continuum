@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 /** Looped centrifuge sound with the original audio-duration pitch ramp. */
 public class CentrifugeLoopSound extends AbstractTickableSoundInstance {
 
-    private final TileEntityMachineCentrifuge te;
+    protected final TileEntityMachineCentrifuge te;
 
     public CentrifugeLoopSound(TileEntityMachineCentrifuge te) {
         super(ModSounds.CENTRIFUGE_OPERATE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -37,7 +37,7 @@ public class CentrifugeLoopSound extends AbstractTickableSoundInstance {
         stop();
     }
 
-    private void updateProperties() {
+    protected void updateProperties() {
         this.volume = te.getVolume(1F);
         this.pitch = (te.audioDuration - 10) / 100F + 0.5F;
     }

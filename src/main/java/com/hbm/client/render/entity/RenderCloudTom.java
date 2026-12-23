@@ -22,19 +22,19 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RenderCloudTom extends CompatEntityRenderer<EntityCloudTom, RenderCloudTom.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityTranslucentEmissive(ResourceManager.tomblast_tex);
-    private static final int SEGMENTS = 16;
-    private static final int HEIGHT = 20;
-    private static final int DEPTH = 20;
-    private static final int SOLID = 0xFFFFFFFF;
-    private static final int CLEAR = 0x00FFFFFF;
+    protected static final RenderType TYPE = CompatRenderTypes.entityTranslucentEmissive(ResourceManager.tomblast_tex);
+    protected static final int SEGMENTS = 16;
+    protected static final int HEIGHT = 20;
+    protected static final int DEPTH = 20;
+    protected static final int SOLID = 0xFFFFFFFF;
+    protected static final int CLEAR = 0x00FFFFFF;
 
     public RenderCloudTom(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0F;
     }
 
-    private static void curtain(VertexConsumer buffer, PoseStack.Pose pose, double scale, float scroll) {
+    protected static void curtain(VertexConsumer buffer, PoseStack.Pose pose, double scale, float scroll) {
         float angle = (float) Math.toRadians(360D / SEGMENTS);
 
         for (int i = 0; i < SEGMENTS; i++) {
@@ -58,7 +58,7 @@ public class RenderCloudTom extends CompatEntityRenderer<EntityCloudTom, RenderC
         }
     }
 
-    private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z,
+    protected static void vertex(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z,
                                float u, float v, int color) {
         Vertexes.vertex(buffer, pose, (float) x, (float) y, (float) z, color, u, v, OverlayTexture.NO_OVERLAY,
                 CloudRenderTypes.FULL_BRIGHT, 0F, 1F, 0F);

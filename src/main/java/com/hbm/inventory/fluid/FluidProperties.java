@@ -217,8 +217,8 @@ public final class FluidProperties {
 
     /**
      * One {@code fluid_property} file as values: what {@link #read} makes of it and {@link #write(Properties)} writes.
-     * {@code color} is null when the file has none (the fluid keeps its own), {@code tint} when it has none (the
-     * colour); {@code traits} are the phases, flags and parameterised traits in file order.
+     * {@code color} is null when the file has none (the fluid keeps its own), {@code tint} when it has none
+     * ({@link FluidType#DEFAULT_TINT}); {@code traits} are the phases, flags and parameterised traits in file order.
      */
     public record Properties(@org.jspecify.annotations.Nullable Integer color, @org.jspecify.annotations.Nullable Integer tint,
                              int temperature, FluidHazard hazard, List<Object> traits, List<TagKey<Fluid>> shares) {
@@ -234,9 +234,9 @@ public final class FluidProperties {
             this(color, tint, temperature, hazard, traits, List.of());
         }
 
-        /** {@code fluid}'s current properties ({@code tint} null when it is the colour). */
+        /** {@code fluid}'s current properties ({@code tint} null when it is the default). */
         public static Properties of(FluidType fluid) {
-            return new Properties(fluid.getColor(), fluid.getTint() != fluid.getColor() ? fluid.getTint() : null,
+            return new Properties(fluid.getColor(), fluid.getTint() != FluidType.DEFAULT_TINT ? fluid.getTint() : null,
                     fluid.getTemperature(), fluid.getHazard(), List.copyOf(fluid.traits()), fluid.getSharedTags());
         }
     }
@@ -283,7 +283,7 @@ public final class FluidProperties {
         rememberForeign(fluid);
         Properties properties = read(json);
         int color = properties.color() != null ? properties.color() : fluid.getColor();
-        int tint = properties.tint() != null ? properties.tint() : color;
+        int tint = properties.tint() != null ? properties.tint() : FluidType.DEFAULT_TINT;
         fluid.applyProperties(color, tint, properties.temperature(), properties.hazard(), properties.traits(), properties.shares());
     }
 
@@ -453,8 +453,8 @@ public final class FluidProperties {
 
         void restore(FluidType fluid) {
             var color = properties.color();
-            fluid.applyProperties(color, properties.tint() != null ? properties.tint() : color, properties.temperature(),
-                    properties.hazard(), properties.traits(), properties.shares(), defined);
+            fluid.applyProperties(color, properties.tint() != null ? properties.tint() : FluidType.DEFAULT_TINT,
+                    properties.temperature(), properties.hazard(), properties.traits(), properties.shares(), defined);
         }
     }
 

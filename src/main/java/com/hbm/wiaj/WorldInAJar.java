@@ -40,9 +40,9 @@ import org.jspecify.annotations.Nullable;
 public class WorldInAJar {
 
     /** Plains grass, foliage and water, the colours 1.7 took from {@code BiomeGenBase.plains}. */
-    private static final int PLAINS_GRASS = 0xFF91BD59;
-    private static final int PLAINS_FOLIAGE = 0xFF77AB2F;
-    private static final int PLAINS_WATER = 0xFF3F76E4;
+    protected static final int PLAINS_GRASS = 0xFF91BD59;
+    protected static final int PLAINS_FOLIAGE = 0xFF77AB2F;
+    protected static final int PLAINS_WATER = 0xFF3F76E4;
 
     public final int sizeX;
     public final int sizeY;
@@ -50,9 +50,9 @@ public class WorldInAJar {
 
     public int lightlevel = 15;
 
-    private dev.golem.core.render.WorldInAJar blocks;
-    private Object[] tiles;
-    private final Map<Integer, BlockEntity> standIns = new HashMap<>();
+    protected dev.golem.core.render.WorldInAJar blocks;
+    protected Object[] tiles;
+    protected final Map<Integer, BlockEntity> standIns = new HashMap<>();
 
     public WorldInAJar(int x, int y, int z) {
         this.sizeX = x;
@@ -132,24 +132,24 @@ public class WorldInAJar {
         void visit(int x, int y, int z, Object tile);
     }
 
-    private boolean outside(int x, int y, int z) {
+    protected boolean outside(int x, int y, int z) {
         return x < 0 || x >= sizeX || y < 0 || y >= sizeY || z < 0 || z >= sizeZ;
     }
 
-    private int index(int x, int y, int z) {
+    protected int index(int x, int y, int z) {
         return (x * sizeY + y) * sizeZ + z;
     }
 
     /// CONNECTIONS ///
 
-    private void refreshAround(int x, int y, int z) {
+    protected void refreshAround(int x, int y, int z) {
         refresh(x, y, z);
         for (Direction dir : Direction.values()) {
             refresh(x + dir.getStepX(), y + dir.getStepY(), z + dir.getStepZ());
         }
     }
 
-    private void refresh(int x, int y, int z) {
+    protected void refresh(int x, int y, int z) {
         if (outside(x, y, z)) return;
         BlockState state = blocks.getBlockState(x, y, z);
         BlockState connected = state;
@@ -195,7 +195,7 @@ public class WorldInAJar {
      * Whether {@code tile} would accept a connection. {@code fluid} is the pipe's type when asking for a
      * fluid connection: a dummy accepts anything, another pipe only the fluid it carries.
      */
-    private static boolean isConnector(@Nullable Object tile, @Nullable FluidType fluid) {
+    protected static boolean isConnector(@Nullable Object tile, @Nullable FluidType fluid) {
         if (tile instanceof Dummies.JarDummyConnector) return true;
         if (fluid != null && tile instanceof TileEntityFluidDuctNT duct) return duct.getFluidType() == fluid;
         return false;

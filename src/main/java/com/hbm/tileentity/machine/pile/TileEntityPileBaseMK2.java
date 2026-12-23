@@ -34,9 +34,9 @@ public class TileEntityPileBaseMK2 extends TileEntityLoadedBase implements IRelo
      * works while the world floor is y=0; here a legitimate core can sit at any negative y, so the
      * sentinel has to be a value no block position can take.
      */
-    private static final int NO_CORE = Integer.MIN_VALUE;
+    protected static final int NO_CORE = Integer.MIN_VALUE;
 
-    private TileEntityPileCore cachedCore;
+    protected TileEntityPileCore cachedCore;
     public int coreX;
     public int coreY = NO_CORE;
     public int coreZ;

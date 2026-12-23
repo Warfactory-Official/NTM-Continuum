@@ -227,7 +227,7 @@ public final class WeaponEffects {
 
     private static long shot(WeaponPose state, int index) {
         LivingEntity living = state.owner;
-        if (living != null && living != Minecraft.getInstance().player) return GunEffectState.flashAt(living);
+        if (living != null && living != Minecraft.getInstance().player) return GunEffectState.flashAt(living, state.stack);
         return index >= 0 && index < state.lastShot.length ? state.lastShot[index] : -1L;
     }
 

@@ -31,7 +31,7 @@ import com.hbm.handler.ExplosivesEntityHooks;
  */
 public class ItemModDefuser extends ItemArmorMod {
 
-    private static final Set<Creeper> DEFUSED = Collections.newSetFromMap(new WeakHashMap<>());
+    protected static final Set<Creeper> DEFUSED = Collections.newSetFromMap(new WeakHashMap<>());
 
     public ItemModDefuser(Properties properties) {
         super(ArmorModHandler.extra, true, true, true, true, properties);

@@ -83,7 +83,7 @@ public class TileEntityMachineHydrotreater extends TileEntityMachineBase
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.refinery(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private void reform() {
+    protected void reform() {
         HydrotreatingRecipes.HydrotreatingRecipe out = HydrotreatingRecipes.getOutput(tanks[0].getTankType());
         if (out == null) {
             tanks[2].setTankType(Fluids.NONE);

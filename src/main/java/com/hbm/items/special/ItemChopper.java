@@ -37,10 +37,10 @@ import java.util.function.Supplier;
 // use flow with a deferred type and omits only 1.7's spawner-block arm.
 public class ItemChopper extends CompatItem {
 
-    private final Supplier<EntityType<? extends Mob>> type;
-    private final int launch;
-    private final Consumer<Mob> spawned;
-    private final String[] tooltip;
+    protected final Supplier<EntityType<? extends Mob>> type;
+    protected final int launch;
+    protected final Consumer<Mob> spawned;
+    protected final String[] tooltip;
 
     public ItemChopper(Properties properties, Supplier<EntityType<? extends Mob>> type) {
         this(properties, type, 0, mob -> {
@@ -96,7 +96,7 @@ public class ItemChopper extends CompatItem {
         return result;
     }
 
-    private InteractionResult spawn(EntityType<? extends Mob> type, ServerLevel level, ItemStack stack,
+    protected InteractionResult spawn(EntityType<? extends Mob> type, ServerLevel level, ItemStack stack,
                                     Player player, BlockPos pos,
                                     boolean tryMoveDown, boolean movedUp) {
 

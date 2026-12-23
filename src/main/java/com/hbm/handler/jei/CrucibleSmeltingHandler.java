@@ -33,7 +33,7 @@ public class CrucibleSmeltingHandler extends HbmRecipeCategory<CrucibleSmeltingH
 
     public record Smelting(List<ItemStack> input, List<ItemStack> outputs) {}
 
-    private final ItemStack crucible;
+    protected final ItemStack crucible;
 
     public CrucibleSmeltingHandler(ViewerType<Smelting> type, Component title, ItemStack crucible) {
         super(type, title, crucible, "gui_nei_crucible_smelting.png");
@@ -72,7 +72,7 @@ public class CrucibleSmeltingHandler extends HbmRecipeCategory<CrucibleSmeltingH
         return stacks;
     }
 
-    private static List<ItemStack> scraps(List<Mats.MaterialStack> stacks) {
+    protected static List<ItemStack> scraps(List<Mats.MaterialStack> stacks) {
         List<ItemStack> scraps = new ArrayList<>();
         for (Mats.MaterialStack stack : stacks) scraps.add(ItemScraps.create(stack, true));
         return scraps;

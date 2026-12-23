@@ -16,7 +16,7 @@ import java.util.List;
  */
 public class ItemForceFieldUpgrade extends ItemMachineUpgrade {
 
-    private final boolean radius;
+    protected final boolean radius;
 
     public ItemForceFieldUpgrade(boolean radius, Item.Properties properties) {
         super(UpgradeType.SPECIAL, 0, properties);

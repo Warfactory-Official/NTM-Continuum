@@ -83,8 +83,8 @@ public class BlockFluidDuct extends CompatBlock implements TickingBlock, SimpleW
             Direction.DOWN, DOWN, Direction.UP, UP, Direction.NORTH, NORTH,
             Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.EAST, EAST);
 
-    private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
-    private static final Map<Direction, VoxelShape> ARM = Map.of(
+    protected static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
+    protected static final Map<Direction, VoxelShape> ARM = Map.of(
             Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11),
             Direction.UP, Block.box(5, 11, 5, 11, 16, 11),
             Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5),
@@ -123,14 +123,14 @@ public class BlockFluidDuct extends CompatBlock implements TickingBlock, SimpleW
      * (NONE) ducts still connect to each other (you can lay a line, then type it), a typed duct links only
      * to same-type ducts, and either connects to a machine port (which accepts any type).
      */
-    private static boolean canConnectTo(BlockGetter level, BlockPos pos, Direction dir) {
+    protected static boolean canConnectTo(BlockGetter level, BlockPos pos, Direction dir) {
         BlockPos neighbour = pos.relative(dir);
         ForgeDirection ductSide = ForgeDirection.getOrientation(dir);
         return Library.canConnectFluid(level, neighbour, ductSide, ductType(level, pos))
                 || ForeignFluidReceiver.exposes(level, neighbour, dir.getOpposite());
     }
 
-    private static FluidType ductType(BlockGetter level, BlockPos pos) {
+    protected static FluidType ductType(BlockGetter level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof TileEntityFluidDuctNT duct ? duct.getFluidType() : Fluids.NONE;
     }
 
@@ -169,7 +169,7 @@ public class BlockFluidDuct extends CompatBlock implements TickingBlock, SimpleW
     }
 
     /** Recomputes all six connection flags from the duct's current type (after the type changes). */
-    private static BlockState recomputeConnections(BlockState state, BlockGetter level, BlockPos pos) {
+    protected static BlockState recomputeConnections(BlockState state, BlockGetter level, BlockPos pos) {
         for (Map.Entry<Direction, BooleanProperty> e : PROPERTY_BY_DIRECTION.entrySet()) {
             state = state.setValue(e.getValue(), canConnectTo(level, pos, e.getKey()));
         }
@@ -197,7 +197,7 @@ public class BlockFluidDuct extends CompatBlock implements TickingBlock, SimpleW
         }
     }
 
-    private static void retype(Level level, BlockPos pos, FluidType hand, FluidType pipe, int remaining, List<BlockPos> retyped) {
+    protected static void retype(Level level, BlockPos pos, FluidType hand, FluidType pipe, int remaining, List<BlockPos> retyped) {
         if (remaining <= 0) return;
 
         BlockEntity entity = level.getBlockEntity(pos);

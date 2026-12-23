@@ -21,9 +21,9 @@ public class ContainerDiFurnace extends CompatContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityDiFurnace furnace;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityDiFurnace furnace;
 
     public ContainerDiFurnace(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos),
@@ -34,7 +34,7 @@ public class ContainerDiFurnace extends CompatContainerMenu {
         this(id, playerInventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerDiFurnace(int id, Inventory playerInventory, @Nullable TileEntityDiFurnace furnace,
+    protected ContainerDiFurnace(int id, Inventory playerInventory, @Nullable TileEntityDiFurnace furnace,
                                ContainerLevelAccess access) {
         super(ModMenus.MACHINE_DIFURNACE.get(), id);
         this.furnace = furnace;
@@ -48,7 +48,7 @@ public class ContainerDiFurnace extends CompatContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -57,13 +57,13 @@ public class ContainerDiFurnace extends CompatContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityDiFurnace resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityDiFurnace resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityDiFurnace furnace ? furnace : null;
     }

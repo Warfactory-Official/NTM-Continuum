@@ -25,20 +25,20 @@ import java.util.Map;
  */
 public class DecoModelRenderer extends GemBER<TileEntityDecoModel, DecoModelRenderState> {
 
-    private record Skin(WavefrontObj model, Surface surface) {}
+    protected record Skin(WavefrontObj model, Surface surface) {}
 
-    private Skin satellite;
-    private final Map<Block, Skin> variants = new HashMap<>();
-    private Geometry crtMonitor, crtScreen;
+    protected Skin satellite;
+    protected final Map<Block, Skin> variants = new HashMap<>();
+    protected Geometry crtMonitor, crtScreen;
     /** {@code crt_blinking.png} is an animated strip; 1.7 drew its atlas sprite, so each frame is its own mesh. */
-    private TextureStrip blinking;
-    private Geometry[] blinkingMonitor, blinkingScreen;
+    protected TextureStrip blinking;
+    protected Geometry[] blinkingMonitor, blinkingScreen;
 
-    private static Skin skin(String obj, String texture) {
+    protected static Skin skin(String obj, String texture) {
         return new Skin(WavefrontObj.load(Ids.of(Constants.MOD_ID, obj)), Surface.cutoutNoCull(Constants.MOD_ID + ":" + texture));
     }
 
-    private void build() {
+    protected void build() {
         satellite = skin("models/deco/pole_satellite_receiver.obj", "textures/models/deco/polesatellitereceiver.png");
         Skin crtSkin = skin("models/blocks/crt.obj", "textures/blocks/crt_clean.png");
         crtMonitor = crtSkin.model().part("Monitor");
@@ -58,7 +58,7 @@ public class DecoModelRenderer extends GemBER<TileEntityDecoModel, DecoModelRend
         variants.put(ModDecoContent.deco_crt_bsod.get(), skin("models/blocks/crt.obj", "textures/blocks/crt_bsod.png"));
     }
 
-    private static boolean is(DecoModelRenderState state, DecoModelBlock.Kind kind) {
+    protected static boolean is(DecoModelRenderState state, DecoModelBlock.Kind kind) {
         return state.block instanceof DecoModelBlock model && model.kind == kind;
     }
 

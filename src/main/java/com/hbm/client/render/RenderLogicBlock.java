@@ -28,8 +28,8 @@ public class RenderLogicBlock implements CompatBER<TileEntityLogicBlock, RenderL
         boolean disguised;
     }
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/blocks/logic_block.png");
-    private static final Geometry CUBE = TubeBoxes.box("logic_block_cube", 0, 0, 0, 1, 1, 1, TubeBoxes.ALL, 0);
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/blocks/logic_block.png");
+    protected static final Geometry CUBE = TubeBoxes.box("logic_block_cube", 0, 0, 0, 1, 1, 1, TubeBoxes.ALL, 0);
 
     @Override
     public State createRenderState() {

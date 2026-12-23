@@ -252,9 +252,9 @@ public abstract class Component extends StructurePiece {
     public abstract boolean addComponentParts(WorldGenLevel world, RandomSource rand, BoundingBox box);
 
     /** The box and placed positions of the build running on this thread. */
-    private static final ThreadLocal<Build> BUILD = new ThreadLocal<>();
+    protected static final ThreadLocal<Build> BUILD = new ThreadLocal<>();
 
-    private static final class Build {
+    protected static final class Build {
         final BoundingBox box;
         final int coordBaseMode;
         final List<BlockPos> placed = new ArrayList<>();
@@ -266,7 +266,7 @@ public abstract class Component extends StructurePiece {
     }
 
     /** Blocks every builder places with metadata written for coordBaseMode 0; their placed state turns with the piece. */
-    private static final Set<String> TURNED = Set.of("barbed_wire", "cable_detector", "cable_switch", "crate", "crate_ammo",
+    protected static final Set<String> TURNED = Set.of("barbed_wire", "cable_detector", "cable_switch", "crate", "crate_ammo",
             "crate_can", "crate_iron", "crate_lead", "crate_metal", "crate_steel", "crate_weapon", "hev_battery",
             "machine_boiler_off", "machine_condenser", "machine_shredder", "machine_transformer", "pwr_channel", "pwr_control",
             "pwr_fuel", "radio_torch_receiver", "radio_torch_sender", "steel_beam", "steel_roof", "turret_sentry_damaged");
@@ -481,10 +481,10 @@ public abstract class Component extends StructurePiece {
     }
 
     /** 1.7 {@code net.minecraft.util.Direction.rotateOpposite}. */
-    private static final int[] ROTATE_OPPOSITE = {2, 3, 0, 1};
+    protected static final int[] ROTATE_OPPOSITE = {2, 3, 0, 1};
 
     /** 1.7 {@code instanceof BlockDirectional}: beds, gates, pumpkins, repeaters, comparators, cocoa, end portal frames. */
-    private static boolean isDirectional(LegacyBlock block) {
+    protected static boolean isDirectional(LegacyBlock block) {
         return block == Vanilla.bed || block == Vanilla.fence_gate || block == Vanilla.pumpkin || block == Vanilla.lit_pumpkin
                 || block == Vanilla.unpowered_repeater || block == Vanilla.powered_repeater || block == Vanilla.unpowered_comparator
                 || block == Vanilla.powered_comparator || block == Vanilla.cocoa || block == Vanilla.end_portal_frame;
@@ -571,7 +571,7 @@ public abstract class Component extends StructurePiece {
     }
 
     /** 1.7 {@code Block.isNormalCube}: a full opaque cube that does not conduct... i.e. a redstone conductor. */
-    private static boolean isNormalCube(WorldGenLevel world, int x, int y, int z) {
+    protected static boolean isNormalCube(WorldGenLevel world, int x, int y, int z) {
         BlockPos pos = new BlockPos(x, y, z);
         return world.getBlockState(pos).isRedstoneConductor(world, pos);
     }

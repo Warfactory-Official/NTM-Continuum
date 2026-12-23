@@ -54,7 +54,7 @@ public class SatelliteRelay extends Satellite {
     }
 
     // port: dimensions have no numbers; 1.7's 0, -1 and 1 still name the vanilla three, anything else is an id
-    private static @Nullable ServerLevel dimension(ServerLevel level, String name) {
+    protected static @Nullable ServerLevel dimension(ServerLevel level, String name) {
         ResourceKey<Level> key = switch (name) {
             case "0" -> Level.OVERWORLD;
             case "-1" -> Level.NETHER;

@@ -40,7 +40,7 @@ public class BookRecipeHandler extends HbmRecipeCategory<MagicRecipes.MagicRecip
         builder.addSlot(Role.OUTPUT, 119, 24).addItemStack(recipe.getResult());
     }
 
-    private static List<ItemStack> stacks(MagicRecipes.Input input) {
+    protected static List<ItemStack> stacks(MagicRecipes.Input input) {
         if (input.isTag()) return CrucibleSmeltingHandler.tagged(TagKey.create(Registries.ITEM, Ids.parse(input.id())));
         return List.of(new ItemStack(BuiltInRegistries.ITEM.getValue(Ids.parse(input.id()))));
     }

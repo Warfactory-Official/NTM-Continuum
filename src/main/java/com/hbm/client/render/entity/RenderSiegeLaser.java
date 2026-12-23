@@ -25,7 +25,7 @@ public class RenderSiegeLaser extends CompatEntityRenderer<EntitySiegeLaser, Ren
         this.shadowRadius = 0F;
     }
 
-    private static void dart(VertexConsumer buffer, PoseStack.Pose pose, int color) {
+    protected static void dart(VertexConsumer buffer, PoseStack.Pose pose, int color) {
         int solid = color | 0xFF000000;
         int clear = color & 0x00FFFFFF;
 
@@ -44,7 +44,7 @@ public class RenderSiegeLaser extends CompatEntityRenderer<EntitySiegeLaser, Ren
         }
     }
 
-    private static void tri(VertexConsumer buffer, PoseStack.Pose pose,
+    protected static void tri(VertexConsumer buffer, PoseStack.Pose pose,
                             float ax, float ay, float az, int ac,
                             float bx, float by, float bz, int bc,
                             float cx, float cy, float cz, int cc) {
@@ -54,7 +54,7 @@ public class RenderSiegeLaser extends CompatEntityRenderer<EntitySiegeLaser, Ren
         Vertexes.color(buffer, pose, cx, cy, cz, cc);
     }
 
-    private static void quad(VertexConsumer buffer, PoseStack.Pose pose,
+    protected static void quad(VertexConsumer buffer, PoseStack.Pose pose,
                              float ax, float ay, float az, float bx, float by, float bz,
                              float cx, float cy, float cz, float dx, float dy, float dz,
                              int near, int far) {

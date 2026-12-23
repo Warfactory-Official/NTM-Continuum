@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundSource;
  */
 public class ChemPlantLoopSound extends AudioDynamic {
 
-    private final TileEntityMachineChemicalPlant te;
+    protected final TileEntityMachineChemicalPlant te;
 
     public ChemPlantLoopSound(TileEntityMachineChemicalPlant te) {
         super(ModSounds.CHEMICAL_PLANT.get(), SoundSource.BLOCKS);

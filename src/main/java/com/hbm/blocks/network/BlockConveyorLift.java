@@ -32,7 +32,7 @@ public class BlockConveyorLift extends BlockConveyorBase implements IToolable {
 
     public static final EnumProperty<ConveyorLiftPart> PART = EnumProperty.create("part", ConveyorLiftPart.class);
 
-    private static final VoxelShape HEAD = Shapes.box(0D, 0D, 0D, 1D, 0.5D, 1D);
+    protected static final VoxelShape HEAD = Shapes.box(0D, 0D, 0D, 1D, 0.5D, 1D);
 
     public BlockConveyorLift(Properties properties) {
         super(properties);

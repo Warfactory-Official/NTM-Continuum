@@ -40,9 +40,9 @@ import java.util.function.Predicate;
 
 public class EntityPigeon extends CompatPathfinderMob implements IFlyingCreature {
 
-    private static final EntityDataAccessor<Byte> FLYING_STATE =
+    protected static final EntityDataAccessor<Byte> FLYING_STATE =
             SynchedEntityData.defineId(EntityPigeon.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Byte> FAT =
+    protected static final EntityDataAccessor<Byte> FAT =
             SynchedEntityData.defineId(EntityPigeon.class, EntityDataSerializers.BYTE);
 
     public float fallTime;

@@ -86,7 +86,7 @@ public abstract class PneumaticScreenBase<T extends AbstractContainerMenu> exten
     }
 
     /** Supersample factor: the needle is rasterised at SS times and the pose scaled by 1/SS. */
-    private static final int SS = 8;
+    protected static final int SS = 8;
 
     /**
      * 1.7 {@code GUIElements.drawSmoothGauge}: a needle turned by {@code -progress * 270 - 45} degrees, an outer
@@ -106,7 +106,7 @@ public abstract class PneumaticScreenBase<T extends AbstractContainerMenu> exten
         GuiDraw.popMatrix(graphics);
     }
 
-    private static void fillNeedle(GuiGraphicsExtractor g, double mult, double tipLength, double backLength,
+    protected static void fillNeedle(GuiGraphicsExtractor g, double mult, double tipLength, double backLength,
                                    double backSide, int color) {
         double tipLen = tipLength * mult * SS, backLen = backLength * mult * SS, side = backSide * mult * SS;
         double total = tipLen + backLen;

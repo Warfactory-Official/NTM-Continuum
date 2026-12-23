@@ -26,10 +26,10 @@ public class RenderRebarFill implements CompatBER<TileEntityRebar, RenderRebarFi
         int progress;
     }
 
-    private static final Identifier CONCRETE = Ids.of("hbm", "textures/blocks/concrete_liquid.png");
-    private static final Geometry[] BOXES = new Geometry[1001];
+    protected static final Identifier CONCRETE = Ids.of("hbm", "textures/blocks/concrete_liquid.png");
+    protected static final Geometry[] BOXES = new Geometry[1001];
 
-    private static Geometry box(int progress) {
+    protected static Geometry box(int progress) {
         Geometry geometry = BOXES[progress];
         if (geometry == null) {
             geometry = TubeBoxes.box("rebar_fill_" + progress, 0, 0, 0, 1, progress / 1000D, 1, TubeBoxes.ALL, 0);

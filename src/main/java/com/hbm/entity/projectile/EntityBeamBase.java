@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class EntityBeamBase extends CompatEntity {
 
-    private static final EntityDataAccessor<String> OWNER_NAME =
+    protected static final EntityDataAccessor<String> OWNER_NAME =
             SynchedEntityData.defineId(EntityBeamBase.class, EntityDataSerializers.STRING);
 
     public EntityBeamBase(EntityType<? extends EntityBeamBase> type, Level level) {

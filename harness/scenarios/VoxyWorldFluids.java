@@ -1,14 +1,16 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
 
 /**
  * Voxy bakes every world fluid as level-of-detail terrain without a model error (it fails on a fluid block that is
- * not a LiquidBlock). 26.1 Fabric only, with ORG_GRADLE_PROJECT_voxy.run=true and `up --rebuild`.
+ * not a LiquidBlock). 26.1 Fabric only, with `up --with voxy`.
  */
+@Runs(on = "26.1-fabric", with = "voxy")
 public final class VoxyWorldFluids implements Scenario {
 
     private static final int X = 2600;
@@ -22,7 +24,7 @@ public final class VoxyWorldFluids implements Scenario {
     @Override
     public void run(Client c) throws Exception {
         c.waitInWorld(120_000L);
-        Expect.that(!c.log(4000, "(?i)\\bvoxy\\b").isEmpty(), "Voxy is not in this run (set ORG_GRADLE_PROJECT_voxy.run=true, up --rebuild)");
+        Expect.that(!c.log(4000, "(?i)\\bvoxy\\b").isEmpty(), "Voxy is not in this run (start it with --with voxy)");
         c.markLog();
         String renderDistance = c.setOption("render_distance", "4");
         String hideGui = c.setOption("hide_gui", "true");

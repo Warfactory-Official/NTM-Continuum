@@ -47,7 +47,7 @@ public class MachineFan extends CompatBlock implements TickingBlock, IToolable, 
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    private final Supplier<? extends BlockEntityType<TileEntityFan>> type;
+    protected final Supplier<? extends BlockEntityType<TileEntityFan>> type;
 
     public MachineFan(Properties properties, Supplier<? extends BlockEntityType<TileEntityFan>> type) {
         super(properties.noOcclusion());

@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class EntityBoxcar extends CompatEntity {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityBoxcar(EntityType<? extends EntityBoxcar> type, Level level) {
         super(type, level);

@@ -21,9 +21,9 @@ public class ContainerCoreEmitter extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 0;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityCoreEmitter machineEmitter;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityCoreEmitter machineEmitter;
 
     public ContainerCoreEmitter(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -35,7 +35,7 @@ public class ContainerCoreEmitter extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCoreEmitter(int containerId, Inventory playerInventory, @Nullable TileEntityCoreEmitter tile,
+    protected ContainerCoreEmitter(int containerId, Inventory playerInventory, @Nullable TileEntityCoreEmitter tile,
                   ContainerLevelAccess access) {
         super(ModMenus.DFC_EMITTER.get(), containerId);
         this.machineEmitter = tile;
@@ -45,7 +45,7 @@ public class ContainerCoreEmitter extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityCoreEmitter resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCoreEmitter resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCoreEmitter tile ? tile : null;
     }

@@ -91,7 +91,7 @@ public class MachineArcFurnaceLarge extends BlockMultiblockMachine implements IE
     }
 
     /** 1.7: the electrode gantry reaching out past getDimensions. */
-    private static final int[] GANTRY = {4, 0, 3, -2, 1, 1};
+    protected static final int[] GANTRY = {4, 0, 3, -2, 1, 1};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

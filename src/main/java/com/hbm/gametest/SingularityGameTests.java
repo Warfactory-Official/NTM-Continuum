@@ -16,6 +16,7 @@ import com.hbm.items.ModArmorItems;
 import com.hbm.items.ModBombItems;
 import com.hbm.api.fluidmk2.IFillableItem;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.recipes.PlasmaForgeRecipes;
 import com.hbm.items.ModelState;
 import com.hbm.items.special.CellVariants;
 import com.hbm.tileentity.machine.TileEntityMachineCyclotron;
@@ -92,10 +93,14 @@ public final class SingularityGameTests {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(Ids.of(Constants.MOD_ID, id)),
                     "missing singularity dependency item " + id);
         }
-        for (String id : new String[] {"pellet_antimatter", "dns_plate", "ams_core_sing", "missile_bhole"}) {
+        for (String id : new String[] {"pellet_antimatter", "dns_plate", "missile_bhole"}) {
             helper.assertTrue(Recipes.hasRecipe(helper.getLevel(), Constants.MOD_ID, id),
                     "missing production recipe " + id);
         }
+        // 1.7 makes the singularity core in the plasma forge, not on a crafting grid
+        helper.assertTrue(!Recipes.hasRecipe(helper.getLevel(), Constants.MOD_ID, "ams_core_sing")
+                        && PlasmaForgeRecipes.INSTANCE.getRecipe("plsm.dfccoresing") != null,
+                "ams_core_sing must come from the plasma forge (plsm.dfccoresing), not a crafting grid");
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.of(Constants.MOD_ID, "entity_black_hole"))
                         && BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.of(Constants.MOD_ID, "entity_vortex"))
                         && BuiltInRegistries.ENTITY_TYPE.containsKey(Ids.of(Constants.MOD_ID, "entity_raging_vortex"))

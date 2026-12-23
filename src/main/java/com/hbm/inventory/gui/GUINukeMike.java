@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** Ivy Mike's 176x217 legacy assembly schematic and installed-component overlays. */
 public class GUINukeMike extends CompatContainerScreen<ContainerNukeMike> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/weapon/ivymikeschematic.png");
 
     public GUINukeMike(ContainerNukeMike menu, Inventory playerInventory, Component title) {

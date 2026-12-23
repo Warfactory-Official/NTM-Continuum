@@ -34,11 +34,11 @@ public abstract class DoorDecl {
         NONE, VAULT, FIRE, SLIDING_BLAST, SEAL, SECURE, AIRLOCK, SLIDING, CONTAINMENT, WATER, VEHICLE, CARGO
     }
 
-    private static Identifier tex(String path) {
+    protected static Identifier tex(String path) {
         return Ids.of(Constants.MOD_ID, "textures/models/" + path + ".png");
     }
 
-    private static Identifier obj(String path) {
+    protected static Identifier obj(String path) {
         return Ids.of(Constants.MOD_ID, "models/" + path + ".obj");
     }
 
@@ -105,10 +105,10 @@ public abstract class DoorDecl {
     public static final Identifier PHEO_CARGO_DOOR_TEX = tex("pheodoors/cargo_door");
     public static final Identifier PHEO_CARGO_DOOR_OBJ = obj("pheodoors/cargo_door");
 
-    private static final AABB EMPTY = new AABB(0, 0, 0, 0, 0, 0);
-    private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
+    protected static final AABB EMPTY = new AABB(0, 0, 0, 0, 0, 0);
+    protected static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
-    private static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
+    protected static AABB box(double x0, double y0, double z0, double x1, double y1, double z1) {
         return new AABB(x0, y0, z0, x1, y1, z1);
     }
 
@@ -696,7 +696,7 @@ public abstract class DoorDecl {
     public void getOrigin(String partName, float[] orig) { set(orig, 0, 0, 0); }
     public boolean doesRender(String partName, boolean child) { return true; }
 
-    private static final String[] NOTHING = new String[] {};
+    protected static final String[] NOTHING = new String[] {};
 
     public String[] getChildren(String partName) { return NOTHING; }
     /** Clip planes as {@code a, b, c, d} rows in model space, applied by the generic OBJ path. */

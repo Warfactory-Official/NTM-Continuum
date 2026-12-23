@@ -18,10 +18,10 @@ import org.jspecify.annotations.Nullable;
 /** The shared four-slot menu for the UF6 and PuF6 tanks. */
 public class ContainerMachineF6Tank extends AbstractContainerMenu {
 
-    private static final int MACHINE_SLOTS = 4;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineF6Tank tank;
+    protected static final int MACHINE_SLOTS = 4;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineF6Tank tank;
 
     public ContainerMachineF6Tank(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -32,7 +32,7 @@ public class ContainerMachineF6Tank extends AbstractContainerMenu {
         this(containerId, playerInventory, tank, ContainerLevelAccess.create(tank.getLevel(), tank.getBlockPos()));
     }
 
-    private ContainerMachineF6Tank(int containerId, Inventory playerInventory,
+    protected ContainerMachineF6Tank(int containerId, Inventory playerInventory,
                                    @Nullable TileEntityMachineF6Tank tank, ContainerLevelAccess access) {
         super(ModMenus.F6_TANK.get(), containerId);
         this.tank = tank;
@@ -46,7 +46,7 @@ public class ContainerMachineF6Tank extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerMachineF6Tank.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -54,13 +54,13 @@ public class ContainerMachineF6Tank extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineF6Tank resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineF6Tank resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMachineF6Tank tank ? tank : null;
     }

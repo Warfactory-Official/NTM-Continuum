@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
  */
 public class ItemRepairKit extends CompatItem {
 
-    private final Supplier<SoundEvent> sound;
+    protected final Supplier<SoundEvent> sound;
 
     public ItemRepairKit(Properties properties, Supplier<SoundEvent> sound) {
         super(properties);

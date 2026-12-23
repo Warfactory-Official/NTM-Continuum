@@ -79,7 +79,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase
     public int delay;
     public int upgrade;
     public float lid;
-    private AudioWrapper audioLid;
+    protected AudioWrapper audioLid;
     public float prevLid;
     public int approachNum;
     public float syncLid;
@@ -89,8 +89,8 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase
     /** Synced stream state; the server timer is not persisted. */
     public int pourColor = -1;
     public float pourLen;
-    private int pourTimer;
-    private static final int STREAM_LIFETIME = 15;
+    protected int pourTimer;
+    protected static final int STREAM_LIFETIME = 15;
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
@@ -387,7 +387,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase
         return req == is.getCount() ? ItemStack.EMPTY : ItemStacks.copyWithCount(is, is.getCount() - req);
     }
 
-    private int take(int slot, ItemStack is, int req, boolean modulate) {
+    protected int take(int slot, ItemStack is, int req, boolean modulate) {
         ItemStack stack = inventory.getStackInSlot(slot);
         if (stack.isEmpty() || !ItemStacks.sameItemAndData(is, stack)) return req;
         int taken = Math.min(req, stack.getCount());
@@ -464,7 +464,7 @@ public class TileEntityMachineArcFurnaceLarge extends TileEntityMachineBase
         return cachedPorts;
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 

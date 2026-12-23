@@ -122,7 +122,7 @@ public class BlockWandLogic extends CompatBlock implements TickingBlock, ILookOv
         return true;
     }
 
-    private static @Nullable String step(List<String> names, @Nullable String current, Player player) {
+    protected static @Nullable String step(List<String> names, @Nullable String current, Player player) {
         if (names.isEmpty()) return current;
         int index = names.indexOf(current);
         index += player.isShiftKeyDown() ? -1 : 1;
@@ -157,7 +157,7 @@ public class BlockWandLogic extends CompatBlock implements TickingBlock, ILookOv
 
     public static class TileEntityWandLogic extends TileEntityLoadedBase implements INBTTileEntityTransformable, ICopiable, ILegacyStructureTile {
 
-        private boolean triggerReplace;
+        protected boolean triggerReplace;
 
         public int placedRotation;
 
@@ -180,7 +180,7 @@ public class BlockWandLogic extends CompatBlock implements TickingBlock, ILookOv
             }
         }
 
-        private void replace() {
+        protected void replace() {
             Level world = level;
             BlockPos pos = worldPosition;
             if (world == null || world.isClientSide()) return;

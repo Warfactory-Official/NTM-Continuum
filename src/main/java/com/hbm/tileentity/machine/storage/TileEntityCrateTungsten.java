@@ -33,7 +33,7 @@ import java.util.Optional;
  */
 public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILaserable {
 
-    private int heatTimer;
+    protected int heatTimer;
 
     public TileEntityCrateTungsten(BlockPos pos, BlockState state) {
         super(ModDecoCrateBlockEntities.CRATE_TUNGSTEN.get(), pos, state, 27);
@@ -66,7 +66,7 @@ public class TileEntityCrateTungsten extends TileEntityCrateBase implements ILas
         flameAndSmoke(level, x + rand.nextDouble(), y + rand.nextDouble(), z + 1.1);
     }
 
-    private static void flameAndSmoke(Level level, double x, double y, double z) {
+    protected static void flameAndSmoke(Level level, double x, double y, double z) {
         level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.0, 0.0);
         level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
     }

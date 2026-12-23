@@ -25,8 +25,8 @@ public class ContainerMachineHydrotreater extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 11;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineHydrotreater te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineHydrotreater te;
 
     public ContainerMachineHydrotreater(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -54,27 +54,27 @@ public class ContainerMachineHydrotreater extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInv, i, 8 + i * 18, 214));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineHydrotreater.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
     /** 1.7 {@code SlotDeprecated}: holds legacy items, otherwise uninteractable and invisible. */
-    private Slot deprecated(int index, int x, int y) {
+    protected Slot deprecated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean isActive() { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineHydrotreater resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachineHydrotreater resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineHydrotreater t ? t : null;
     }

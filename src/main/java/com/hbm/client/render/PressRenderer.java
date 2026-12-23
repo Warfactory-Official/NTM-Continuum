@@ -35,23 +35,23 @@ import java.util.function.ToIntFunction;
  */
 public class PressRenderer<T extends BlockEntity> extends GemBER<T, PressRenderState> {
 
-    private final WavefrontObj body;
-    private final WavefrontObj head;
-    private final Surface bodySurface;
-    private final Surface headSurface;
-    private final float baseYaw;
-    private final boolean applyFacing;
-    private final float headBaseOffset;
-    private final float headScaleXZ;
-    private final boolean headTurnsWithBody;
-    private final int maxProgress;
-    private final ToIntFunction<T> progress;
-    private final ToIntFunction<T> lastProgress;
+    protected final WavefrontObj body;
+    protected final WavefrontObj head;
+    protected final Surface bodySurface;
+    protected final Surface headSurface;
+    protected final float baseYaw;
+    protected final boolean applyFacing;
+    protected final float headBaseOffset;
+    protected final float headScaleXZ;
+    protected final boolean headTurnsWithBody;
+    protected final int maxProgress;
+    protected final ToIntFunction<T> progress;
+    protected final ToIntFunction<T> lastProgress;
     /** Where the anvil is along the machine's own X, measured from the block centre. */
-    private final float itemOffsetX;
+    protected final float itemOffsetX;
     /** The ingredient's own yaw within the machine's frame, before it is laid flat. */
-    private final float itemYaw;
-    private final Function<T, ItemStack> pressed;
+    protected final float itemYaw;
+    protected final Function<T, ItemStack> pressed;
 
     public PressRenderer(Identifier bodyObj, Identifier bodyTex, Identifier headObj, Identifier headTex,
                          float baseYaw, boolean applyFacing, float headBaseOffset, float headScaleXZ,

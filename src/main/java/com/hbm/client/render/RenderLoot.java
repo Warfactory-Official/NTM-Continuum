@@ -46,25 +46,25 @@ public class RenderLoot implements CompatBER<TileEntityLoot, RenderLoot.State> {
         final List<Entry> entries = new ArrayList<>();
     }
 
-    private static final Identifier NCR_HELMET = Ids.of("hbm", "textures/armor/ncrpa_helmet.png");
-    private static final Identifier NCR_CHEST = Ids.of("hbm", "textures/armor/ncrpa_chest.png");
-    private static final Identifier NCR_ARM = Ids.of("hbm", "textures/armor/ncrpa_arm.png");
-    private static final Identifier NCR_LEG = Ids.of("hbm", "textures/armor/ncrpa_leg.png");
-    private static final Identifier MINI_NUKE = Ids.of("hbm", "textures/models/projectiles/mini_nuke.png");
-    private static final Identifier MARESLEG = Ids.of("hbm", "textures/models/weapons/maresleg.png");
+    protected static final Identifier NCR_HELMET = Ids.of("hbm", "textures/armor/ncrpa_helmet.png");
+    protected static final Identifier NCR_CHEST = Ids.of("hbm", "textures/armor/ncrpa_chest.png");
+    protected static final Identifier NCR_ARM = Ids.of("hbm", "textures/armor/ncrpa_arm.png");
+    protected static final Identifier NCR_LEG = Ids.of("hbm", "textures/armor/ncrpa_leg.png");
+    protected static final Identifier MINI_NUKE = Ids.of("hbm", "textures/models/projectiles/mini_nuke.png");
+    protected static final Identifier MARESLEG = Ids.of("hbm", "textures/models/weapons/maresleg.png");
     // 1.7 ItemGunBaseNT's constructor: every Sedna gun's IIcon is gun_darter; only gun_pa_ranged renames it
-    private static final Identifier GUN_ICON = Ids.of("hbm", "textures/items/gun_darter.png");
-    private static final Identifier PA_RANGED_ICON = Ids.of("hbm", "textures/items/gun_pa_ranged.png");
-    private static final Geometry ICON_2D = itemIn2D("hbm:loot_icon_2d", 16, 16, 0.0625F);
+    protected static final Identifier GUN_ICON = Ids.of("hbm", "textures/items/gun_darter.png");
+    protected static final Identifier PA_RANGED_ICON = Ids.of("hbm", "textures/items/gun_pa_ranged.png");
+    protected static final Geometry ICON_2D = itemIn2D("hbm:loot_icon_2d", 16, 16, 0.0625F);
 
-    private WavefrontObj ncr;
-    private WavefrontObj trenchmaster;
-    private static final Identifier TRENCH_HELMET = Ids.of("hbm", "textures/armor/trenchmaster_helmet.png");
-    private static final Identifier TRENCH_CHEST = Ids.of("hbm", "textures/armor/trenchmaster_chest.png");
-    private static final Identifier TRENCH_ARM = Ids.of("hbm", "textures/armor/trenchmaster_arm.png");
-    private static final Identifier TRENCH_LEG = Ids.of("hbm", "textures/armor/trenchmaster_leg.png");
-    private WavefrontObj projectiles;
-    private WavefrontObj maresleg;
+    protected WavefrontObj ncr;
+    protected WavefrontObj trenchmaster;
+    protected static final Identifier TRENCH_HELMET = Ids.of("hbm", "textures/armor/trenchmaster_helmet.png");
+    protected static final Identifier TRENCH_CHEST = Ids.of("hbm", "textures/armor/trenchmaster_chest.png");
+    protected static final Identifier TRENCH_ARM = Ids.of("hbm", "textures/armor/trenchmaster_arm.png");
+    protected static final Identifier TRENCH_LEG = Ids.of("hbm", "textures/armor/trenchmaster_leg.png");
+    protected WavefrontObj projectiles;
+    protected WavefrontObj maresleg;
 
     @Override
     public State createRenderState() {
@@ -77,7 +77,7 @@ public class RenderLoot implements CompatBER<TileEntityLoot, RenderLoot.State> {
         return true;
     }
 
-    private static Kind kind(ItemStack stack) {
+    protected static Kind kind(ItemStack stack) {
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         if (id.startsWith("ammo_standard_nuke_")) return Kind.NUKE;
         if (stack.is(ModGunItems.gun_maresleg.get())) return Kind.SHOTGUN;
@@ -99,7 +99,7 @@ public class RenderLoot implements CompatBER<TileEntityLoot, RenderLoot.State> {
         }
     }
 
-    private static void draw(SubmitSink sink, PoseStack pose, Identifier texture, Geometry geometry, int light) {
+    protected static void draw(SubmitSink sink, PoseStack pose, Identifier texture, Geometry geometry, int light) {
         sink.submitCustomGeometry(pose, CompatRenderTypes.entityCutoutNoCull(texture),
                 (p, buffer) -> geometry.draw(p, buffer, light, OverlayTexture.NO_OVERLAY, -1));
     }
@@ -205,7 +205,7 @@ public class RenderLoot implements CompatBER<TileEntityLoot, RenderLoot.State> {
     }
 
     /** 1.7 {@code renderTrenchmaster}: the same standing 1/16-scale suit as the NCR one. */
-    private void renderTrenchmaster(SubmitSink sink, PoseStack pose, Item item, int light) {
+    protected void renderTrenchmaster(SubmitSink sink, PoseStack pose, Item item, int light) {
         pose.pushPose();
         pose.translate(0.5, 1.5, 0.5);
         pose.scale(0.0625F, 0.0625F, 0.0625F);
@@ -242,7 +242,7 @@ public class RenderLoot implements CompatBER<TileEntityLoot, RenderLoot.State> {
         pose.popPose();
     }
 
-    private void renderNCR(SubmitSink sink, PoseStack pose, Item item, int light) {
+    protected void renderNCR(SubmitSink sink, PoseStack pose, Item item, int light) {
         pose.pushPose();
         pose.translate(0.5, 1.5, 0.5);
         pose.scale(0.0625F, 0.0625F, 0.0625F);

@@ -157,7 +157,7 @@ public class GunStateDecider {
         idle(stack, gunIndex);
     }
 
-    private static void idle(ItemStack stack, int gunIndex) {
+    protected static void idle(ItemStack stack, int gunIndex) {
         ItemGunBaseNT.setState(stack, gunIndex, GunState.IDLE);
         ItemGunBaseNT.setTimer(stack, gunIndex, 0);
     }

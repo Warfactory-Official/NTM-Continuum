@@ -81,6 +81,10 @@ final class MachineEnergyStaging {
 
     long pendingInsertedHe() { return insertedHe; }
 
+    /**
+     * Applies the pending amounts, or refuses them all; either way they are gone afterwards. They are the owner's, not
+     * a face's, and the peer's transaction is final here, so a face that retired after staging does not stop them.
+     */
     boolean commit() {
         if (!hasPending()) return false;
         if (relay) {
@@ -96,15 +100,16 @@ final class MachineEnergyStaging {
             }
             return true;
         }
-        checkBuffer();
-        var held = machine.getPower();
-        if (insertedHe > machine.getMaxPower() - held || extractedHe > held)
-            throw new IllegalStateException("Owned HE buffer changed outside its reserved transaction");
         var incoming = insertedHe;
         var outgoing = extractedHe;
+        // a refused commit drops its reservation too, so the next transaction starts from the buffer alone
+        insertedHe = extractedHe = 0;
+        checkBuffer();
+        var held = machine.getPower();
+        if (incoming > machine.getMaxPower() - held || outgoing > held)
+            throw new IllegalStateException("Owned energy storage changed during transaction");
         tickInHe += incoming;
         tickOutHe += outgoing;
-        insertedHe = extractedHe = 0;
         if (incoming > 0 && machine.transferPower(incoming, false) != 0)
             throw new IllegalStateException("Owned HE buffer refused reserved input");
         // no read-back: the REDD reports at most half its BigInteger store, so its getPower need not move

@@ -32,9 +32,9 @@ public class ContainerAnvil extends AbstractContainerMenu {
     public static final int MACHINE_SLOTS = 3;
 
     public final int tier;
-    private final SimpleContainer input = new SimpleContainer(2);
-    private final ResultContainer output = new ResultContainer();
-    private final ContainerLevelAccess access;
+    protected final SimpleContainer input = new SimpleContainer(2);
+    protected final ResultContainer output = new ResultContainer();
+    protected final ContainerLevelAccess access;
 
     public ContainerAnvil(int containerId, Inventory playerInventory, BlockPos pos) {
         super(ModMenus.ANVIL.get(), containerId);
@@ -76,7 +76,7 @@ public class ContainerAnvil extends AbstractContainerMenu {
         updateSmithing();
     }
 
-    private class SmithingSlot extends Slot {
+    protected class SmithingSlot extends Slot {
 
         SmithingSlot(SimpleContainer container, int index, int x, int y) {
             super(container, index, x, y);
@@ -95,7 +95,7 @@ public class ContainerAnvil extends AbstractContainerMenu {
         }
     }
 
-    private void updateSmithing() {
+    protected void updateSmithing() {
 
         ItemStack left = this.input.getItem(0);
         ItemStack right = this.input.getItem(1);

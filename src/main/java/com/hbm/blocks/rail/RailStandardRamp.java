@@ -11,9 +11,9 @@ import org.jspecify.annotations.Nullable;
 
 public class RailStandardRamp extends BlockRailNTM {
 
-    private static final int[] DIMENSIONS = {0, 0, 2, 2, 1, 0};
+    protected static final int[] DIMENSIONS = {0, 0, 2, 2, 1, 0};
     // 1.7 ctor bounding: five 1-long steps 0.1 -> 0.9 along the run; the run is lz in the SOUTH frame and rises toward -lz
-    private static final double[] STEP_HEIGHTS = {0.9D, 0.7D, 0.5D, 0.3D, 0.1D};
+    protected static final double[] STEP_HEIGHTS = {0.9D, 0.7D, 0.5D, 0.3D, 0.1D};
 
     public RailStandardRamp(Properties props) {
         super(props);

@@ -24,11 +24,15 @@ import com.hbm.saveddata.satellites.SatelliteDetector;
 import com.hbm.sound.ModSounds;
 import com.hbm.lib.ModDamageSources.DamageClass;
 import dev.golem.core.world.Fires;
+import com.hbm.Constants;
+import com.hbm.items.ModEntityItems;
+import dev.golem.core.Ids;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,6 +45,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 1.7 ItemGrenadeFilling.
@@ -52,9 +57,9 @@ public class ItemGrenadeFilling extends Item {
     public static BulletConfig pellets_heavy;
     public static BulletConfig laser;
 
-    public final EnumGrenadeFilling type;
+    public final GrenadeFillingDefinition type;
 
-    public ItemGrenadeFilling(Item.Properties properties, EnumGrenadeFilling type) {
+    public ItemGrenadeFilling(Item.Properties properties, GrenadeFillingDefinition type) {
         super(properties);
         this.type = type;
         // 1.7 built these in the ctor; BulletConfig is a wire-synched index. One set for the whole family.
@@ -78,25 +83,7 @@ public class ItemGrenadeFilling extends Item {
                 .setOnBeamImpact(XFactoryEnergy.LAMBDA_STANDARD_BEAM_HIT));
     }
 
-    public static void explode(EntityGrenadeUniversal grenade) {
-        switch (grenade.getFilling()) {
-            case POWDER -> standardExplode(grenade, 5F, 10F, 5F, 0F);
-            case HE -> standardExplode(grenade, 7.5F, 25F, 10F, 0.1F);
-            case DEMO -> explodeDemo(grenade);
-            case INC -> explodeIncendiary(grenade);
-            case WP -> explodeWhitePhosphorus(grenade);
-            case CLUSTER -> explodeCluster(grenade);
-            case EMP -> explodeEmp(grenade);
-            case PLASMA -> explodeStandardEnergy(grenade, 50F, 5F, DamageClass.PLASMA, 0.5F, 1F, 0.5F, 4F);
-            case LASER -> explodeLaser(grenade);
-            case CLUSTER_HEAVY -> explodeClusterHeavy(grenade);
-            case NUCLEAR -> explodeNuclear(grenade);
-            case NUCLEAR_DEMO -> explodeNuclearDemo(grenade);
-            case SCHRAB -> explodeSchrabidium(grenade);
-        }
-    }
-
-    private static void explodeDemo(EntityGrenadeUniversal grenade) {
+    protected static void explodeDemo(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 5F,
                 grenade.getThrower());
         vnt.setSource(Protection.Source.of(grenade));
@@ -108,7 +95,7 @@ public class ItemGrenadeFilling extends Item {
         vnt.explode();
     }
 
-    private static void explodeCluster(EntityGrenadeUniversal grenade) {
+    protected static void explodeCluster(EntityGrenadeUniversal grenade) {
         standardExplode(grenade, 7.5F, 15F, 10F, 0.1F);
         int frags = 30;
         if (grenade.getShell() == ItemGrenadeShell.EnumGrenadeShell.FRAG)
@@ -123,7 +110,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeClusterHeavy(EntityGrenadeUniversal grenade) {
+    protected static void explodeClusterHeavy(EntityGrenadeUniversal grenade) {
         standardExplode(grenade, 7.5F, 15F, 10F, 0.1F);
         for (int i = 0; i < 15; i++) {
             EntityBulletBaseMK4 bullet = new EntityBulletBaseMK4(grenade.level(), pellets_heavy, 30F, 0F,
@@ -135,7 +122,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeIncendiary(EntityGrenadeUniversal grenade) {
+    protected static void explodeIncendiary(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         standardExplode(grenade, 3F, 10F, 0F, 0F);
         EntityFireLingering fire = new EntityFireLingering(level).setArea(6, 2)
@@ -146,7 +133,7 @@ public class ItemGrenadeFilling extends Item {
         igniteAround(grenade, 2);
     }
 
-    private static void explodeWhitePhosphorus(EntityGrenadeUniversal grenade) {
+    protected static void explodeWhitePhosphorus(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         standardExplode(grenade, 3F, 10F, 0F, 0F);
         EntityFireLingering fire = new EntityFireLingering(level).setArea(6, 2)
@@ -165,7 +152,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void igniteAround(EntityGrenadeUniversal grenade, int radius) {
+    protected static void igniteAround(EntityGrenadeUniversal grenade, int radius) {
         if (!(grenade.level() instanceof ServerLevel server)) return;
         BlockPos origin = BlockPos.containing(grenade.getX(), grenade.getY(), grenade.getZ());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -186,13 +173,13 @@ public class ItemGrenadeFilling extends Item {
                 }
     }
 
-    private static void explodeEmp(EntityGrenadeUniversal grenade) {
+    protected static void explodeEmp(EntityGrenadeUniversal grenade) {
         explodeStandardEnergy(grenade, 15F, 3F, DamageClass.ELECTRIC, 0.5F, 0.5F, 1F, 3F);
         ExplosionNukeGeneric.empBlast(grenade.level(), Protection.Source.of(grenade),
                 BlockPos.containing(grenade.getX(), grenade.getY(), grenade.getZ()), 5);
     }
 
-    private static void explodeLaser(EntityGrenadeUniversal grenade) {
+    protected static void explodeLaser(EntityGrenadeUniversal grenade) {
         tinyExplode(grenade, 2F, 5F);
 
         double x = grenade.getX();
@@ -218,7 +205,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    private static void explodeNuclear(EntityGrenadeUniversal grenade) {
+    protected static void explodeNuclear(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 10F);
         vnt.setSource(Protection.Source.of(grenade));
         vnt.setEntityProcessor(new EntityProcessorCrossSmooth(2, 100).withRangeMod(1.5F));
@@ -228,7 +215,7 @@ public class ItemGrenadeFilling extends Item {
         spawnMush(grenade);
     }
 
-    private static void explodeNuclearDemo(EntityGrenadeUniversal grenade) {
+    protected static void explodeNuclearDemo(EntityGrenadeUniversal grenade) {
         ExplosionVNT vnt = new ExplosionVNT(grenade.level(), grenade.getX(), grenade.getY(), grenade.getZ(), 10F);
         vnt.setSource(Protection.Source.of(grenade));
         vnt.setBlockAllocator(new BlockAllocatorStandard(64));
@@ -240,7 +227,7 @@ public class ItemGrenadeFilling extends Item {
         spawnMush(grenade);
     }
 
-    private static void explodeSchrabidium(EntityGrenadeUniversal grenade) {
+    protected static void explodeSchrabidium(EntityGrenadeUniversal grenade) {
         Level level = grenade.level();
         EntityNukeExplosionMK3 ex = EntityNukeExplosionMK3.statFacFleija(
                 level, grenade.getX(), grenade.getY(), grenade.getZ(), 20);
@@ -322,7 +309,7 @@ public class ItemGrenadeFilling extends Item {
         }
     }
 
-    public enum EnumGrenadeFilling {
+    public enum EnumGrenadeFilling implements GrenadeFillingDefinition {
         // 1.7 EnumGrenadeFilling: colours and the shells each filling fits (getSubItems lists only those).
         POWDER(0x424242, 0x939176, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK), HE(0x595533, 0xA49D62, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK),
         DEMO(0x595533, 0xDD4029, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK), INC(0x5A5A5A, 0xFF5F21, EnumGrenadeShell.FRAG, EnumGrenadeShell.STICK),
@@ -335,20 +322,58 @@ public class ItemGrenadeFilling extends Item {
         private final int bodyColor;
         private final int labelColor;
         public final Set<EnumGrenadeShell> compatibleShells;
+        private final Identifier id;
 
         EnumGrenadeFilling(int bodyColor, int labelColor, EnumGrenadeShell... compatibleShells) {
             this.bodyColor = bodyColor;
             this.labelColor = labelColor;
             this.compatibleShells = Collections.unmodifiableSet(
                     EnumSet.copyOf(Arrays.asList(compatibleShells)));
+            this.id = Ids.of(Constants.MOD_ID, name().toLowerCase(Locale.ROOT));
         }
 
+        @Override
+        public Identifier id() {
+            return id;
+        }
+
+        @Override
         public int bodyColor() {
             return bodyColor;
         }
 
+        @Override
         public int labelColor() {
             return labelColor;
+        }
+
+        @Override
+        public ItemGrenadeFilling item() {
+            return ModEntityItems.grenade_filling.get(this);
+        }
+
+        @Override
+        public boolean compatible(EnumGrenadeShell shell) {
+            return compatibleShells.contains(shell);
+        }
+
+        @Override
+        public void explode(EntityGrenadeUniversal grenade) {
+            switch (this) {
+                case POWDER -> standardExplode(grenade, 5F, 10F, 5F, 0F);
+                case HE -> standardExplode(grenade, 7.5F, 25F, 10F, 0.1F);
+                case DEMO -> explodeDemo(grenade);
+                case INC -> explodeIncendiary(grenade);
+                case WP -> explodeWhitePhosphorus(grenade);
+                case CLUSTER -> explodeCluster(grenade);
+                case EMP -> explodeEmp(grenade);
+                case PLASMA -> explodeStandardEnergy(grenade, 50F, 5F, DamageClass.PLASMA, 0.5F, 1F, 0.5F, 4F);
+                case LASER -> explodeLaser(grenade);
+                case CLUSTER_HEAVY -> explodeClusterHeavy(grenade);
+                case NUCLEAR -> explodeNuclear(grenade);
+                case NUCLEAR_DEMO -> explodeNuclearDemo(grenade);
+                case SCHRAB -> explodeSchrabidium(grenade);
+            }
         }
     }
 }

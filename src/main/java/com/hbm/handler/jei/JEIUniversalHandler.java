@@ -123,7 +123,7 @@ public abstract class JEIUniversalHandler<T> extends HbmRecipeCategory<T> {
         };
     }
 
-    private static int[][] grid(int count) {
+    protected static int[][] grid(int count) {
         int[][] slots = new int[count][2];
         for (int i = 0; i < count; i++) slots[i] = new int[]{i % 4 * 18, i / 4 * 18};
         return slots;

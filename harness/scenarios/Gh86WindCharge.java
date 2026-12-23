@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.ArrayList;
@@ -12,13 +13,13 @@ import java.util.List;
  * block of an assembly machine must survive wind charges fired at its top and sides, while a vanilla door they hit opens.
  * Wind charges exist from 1.21.
  */
+@Runs(on = {"26.1", "1.21.1"})
 public final class Gh86WindCharge implements Scenario {
 
     private static final int X = 0, Y = 100, Z = 0;
 
     @Override
     public void run(Client c) throws Exception {
-        if (c.node().startsWith("1.20.")) return;
         c.useFlatWorld();
         c.waitInWorld(120_000L);
         Fixtures.platform(c, X, Y, Z, 8);

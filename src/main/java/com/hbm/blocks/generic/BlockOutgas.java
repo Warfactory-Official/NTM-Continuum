@@ -22,10 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** The old multi-source outgassing block: twelve registrations and four emission triggers. */
 public class BlockOutgas extends CompatBlock {
-    private final boolean randomTick;
-    private final int rate;
-    private final boolean onBreak;
-    private final boolean onNeighbour;
+    protected final boolean randomTick;
+    protected final int rate;
+    protected final boolean onBreak;
+    protected final boolean onNeighbour;
 
     public BlockOutgas(Properties properties) {
         this(properties, false, 20, false, false);

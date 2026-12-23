@@ -39,7 +39,7 @@ import org.slf4j.Logger;
  */
 public class EntityFallingBlockNT extends CompatFallingEntity {
 
-    private static final Logger LOGGER = LogUtils.getLogger();
+    protected static final Logger LOGGER = LogUtils.getLogger();
 
     public EntityFallingBlockNT(EntityType<? extends EntityFallingBlockNT> type, Level level) {
         super(type, level);

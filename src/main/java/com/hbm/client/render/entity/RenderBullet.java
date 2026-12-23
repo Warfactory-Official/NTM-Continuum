@@ -19,9 +19,9 @@ import net.minecraft.util.Mth;
  */
 public class RenderBullet extends CompatEntityRenderer<EntityBullet, RenderBullet.State> {
 
-    private static final RenderType PLAIN = CompatRenderTypes.entityCutout(ResourceManager.bullet_tex);
-    private static final RenderType CHOPPER = CompatRenderTypes.entityCutout(ResourceManager.bullet_chopper_tex);
-    private static final RenderType CRITICAL = CompatRenderTypes.entityCutout(ResourceManager.bullet_critical_tex);
+    protected static final RenderType PLAIN = CompatRenderTypes.entityCutout(ResourceManager.bullet_tex);
+    protected static final RenderType CHOPPER = CompatRenderTypes.entityCutout(ResourceManager.bullet_chopper_tex);
+    protected static final RenderType CRITICAL = CompatRenderTypes.entityCutout(ResourceManager.bullet_critical_tex);
 
     public RenderBullet(EntityRendererProvider.Context context) {
         super(context);

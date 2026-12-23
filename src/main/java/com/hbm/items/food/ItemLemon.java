@@ -23,7 +23,7 @@ public class ItemLemon extends CompatItem {
     /** Runs after ipecac or PTSD medication is consumed on the server. */
     public static final Hook<Consumer<Player>> EMETIC_USED = Hook.notifying();
 
-    private final String id;
+    protected final String id;
 
     public ItemLemon(Item.Properties properties, String id) {
         super(properties);

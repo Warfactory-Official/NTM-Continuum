@@ -22,9 +22,9 @@ public abstract class ContainerNukeBomb extends AbstractContainerMenu {
 
     protected final Container machine;
     protected final @Nullable TileEntityNukeBomb bomb;
-    private final ContainerLevelAccess access;
-    private final Block block;
-    private final int machineSlots;
+    protected final ContainerLevelAccess access;
+    protected final Block block;
+    protected final int machineSlots;
 
     protected ContainerNukeBomb(MenuType<?> type, int containerId, Inventory playerInventory,
                                 @Nullable TileEntityNukeBomb bomb, BlockPos pos, Block block,
@@ -81,7 +81,7 @@ public abstract class ContainerNukeBomb extends AbstractContainerMenu {
         return result;
     }
 
-    private static final class ValidatedSlot extends Slot {
+    protected static final class ValidatedSlot extends Slot {
         private ValidatedSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }

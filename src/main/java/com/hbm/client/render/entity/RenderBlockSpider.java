@@ -21,17 +21,17 @@ import net.minecraft.util.Mth;
  */
 public class RenderBlockSpider extends CompatEntityRenderer<EntityBlockSpider, RenderBlockSpider.State> {
 
-    private static final String[] ODD = {"Leg1", "Leg3", "Leg5", "Leg7"};
-    private static final String[] EVEN = {"Leg2", "Leg4", "Leg6", "Leg8"};
+    protected static final String[] ODD = {"Leg1", "Leg3", "Leg5", "Leg7"};
+    protected static final String[] EVEN = {"Leg2", "Leg4", "Leg6", "Leg8"};
 
-    private final RenderType type = CompatRenderTypes.entityCutoutNoCull(ResourceManager.blockspider_tex);
+    protected final RenderType type = CompatRenderTypes.entityCutoutNoCull(ResourceManager.blockspider_tex);
 
     public RenderBlockSpider(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 1.0F;
     }
 
-    private void legPart(PoseStack poseStack, SubmitSink sink, int light, int overlay, String part) {
+    protected void legPart(PoseStack poseStack, SubmitSink sink, int light, int overlay, String part) {
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) ->
                 NtmEntityModels.BLOCK_SPIDER.renderPart(part, pose, buffer, light, overlay));
     }

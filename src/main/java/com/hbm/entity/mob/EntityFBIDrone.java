@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  */
 public class EntityFBIDrone extends EntityUFOBase {
 
-    private int attackCooldown;
+    protected int attackCooldown;
 
     public EntityFBIDrone(EntityType<? extends EntityFBIDrone> type, Level level) {
         super(type, level);

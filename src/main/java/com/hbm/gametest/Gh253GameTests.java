@@ -47,22 +47,23 @@ public final class Gh253GameTests {
     }
 
     private static void recipe(GameTestHelper helper) {
-        ItemStack plate = stack("plate_euphemium");
-        ItemStack singularity = stack("singularity_standard");
+        ItemStack quartz = stack("glass_quartz");
+        ItemStack cmb = stack("ingot_combine_steel");
+        ItemStack sbd = stack("ingot_schrabidate");
         ItemStack full = ItemCell.getFullCell(Fluids.ASCHRAB);
-        List<ItemStack> grid = List.of(plate, full, plate, full, singularity, full, plate, full, plate);
+        List<ItemStack> grid = List.of(quartz, cmb, quartz, sbd, full, sbd, quartz, cmb, quartz);
         List<Recipes.CraftingMatch> matches = Recipes.craftingMatches(helper.getLevel(), 3, 3, grid);
-        helper.assertTrue(matches.size() == 1 && matches.get(0).id().equals("hbm:ams_core_sing"),
-                "anti-schrabidium cells must craft the singularity core, matched " + matches.size());
-        ComponentIngredient cells = ((ComponentShapedRecipe) matches.get(0).recipe()).key().get("A");
+        helper.assertTrue(matches.size() == 1 && matches.get(0).id().equals("hbm:laser_crystal_cmb"),
+                "an anti-schrabidium cell must craft the CMB laser crystal, matched " + matches.size());
+        ComponentIngredient cells = ((ComponentShapedRecipe) matches.get(0).recipe()).key().get("S");
         List<ItemStack> shown = cells.displayStacks();
         helper.assertTrue(shown.size() == 1 && ItemCell.isFullCell(shown.get(0), Fluids.ASCHRAB),
                 "a viewer must show the anti-schrabidium cell, shows " + shown);
 
         ItemStack empty = new ItemStack(ModSingularityItems.cell.get());
-        List<ItemStack> emptyGrid = List.of(plate, empty, plate, empty, singularity, empty, plate, empty, plate);
+        List<ItemStack> emptyGrid = List.of(quartz, cmb, quartz, sbd, empty, sbd, quartz, cmb, quartz);
         helper.assertTrue(Recipes.craftingMatches(helper.getLevel(), 3, 3, emptyGrid).isEmpty(),
-                "empty cells must not craft the singularity core");
+                "an empty cell must not craft the CMB laser crystal");
         helper.succeed();
     }
 

@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** N² schematic screen, ported from 1.7 {@code GUINukeN2}: twelve slots and the stacked charge-fill indicator. */
 public class GUINukeN2 extends CompatContainerScreen<ContainerNukeN2> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/n2schematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/n2schematic.png");
 
     public GUINukeN2(ContainerNukeN2 menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);

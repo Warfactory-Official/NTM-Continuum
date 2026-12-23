@@ -1,5 +1,4 @@
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
@@ -79,7 +78,7 @@ public final class RcMelee implements Scenario {
         ip.addProperty("type", "minecraft:item");
         ip.addProperty("server", true);
         System.out.println("[RcMelee] " + c.node() + " items on the ground: " + c.query("entities", ip));
-        int nitra = count(c, "hbm:nitra_small") + groundNitra(c);
+        int nitra = c.count("hbm:nitra_small") + groundNitra(c);
         System.out.println("[RcMelee] " + c.node() + " chainsaw kill dropped nitra_small " + nitra + " (1.7: 10)");
         if (nitra != 10) bad.append("chainsaw nitra ").append(nitra).append("; ");
         c.cmd("kill @e[type=!player]");
@@ -127,14 +126,5 @@ public final class RcMelee implements Scenario {
             if (m.find()) sum += Integer.parseInt(m.group(1));
         }
         return sum;
-    }
-
-    private static int count(Client c, String item) {
-        int n = 0;
-        for (JsonElement e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (item.equals(s.get("id").getAsString())) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

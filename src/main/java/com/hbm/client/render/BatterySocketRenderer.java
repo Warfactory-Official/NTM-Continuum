@@ -36,20 +36,20 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class BatterySocketRenderer extends GemBER<TileEntityBatterySocket, BatterySocketRenderState> {
 
-    private static final Surface EMPTY = Surface.cutout("hbm:textures/models/machines/battery_socket.png");
+    protected static final Surface EMPTY = Surface.cutout("hbm:textures/models/machines/battery_socket.png");
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of("hbm", "models/battery_socket.obj"));
-    private final List<String> bodyParts = List.copyOf(model.partNames());
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of("hbm", "models/battery_socket.obj"));
+    protected final List<String> bodyParts = List.copyOf(model.partNames());
     /** 1.7's {@code battery.obj} "Supports" part, split into its own file so the pack icons need not exclude it. */
-    private final WavefrontObj supports = WavefrontObj.load(Ids.of("hbm", "models/battery_socket_supports.obj"));
-    private final WavefrontObj chuddie = WavefrontObj.load(Ids.of("hbm", "models/mobs/chuddie.obj"));
-    private static final Identifier CHUDDIE = Ids.of("hbm", "textures/models/chuddie.png");
-    private static final String ENERGY_BALL = "hbm:energy_ball";
-    private static final Identifier NOISE = Ids.of("hbm", "textures/misc/noise_2.png");
+    protected final WavefrontObj supports = WavefrontObj.load(Ids.of("hbm", "models/battery_socket_supports.obj"));
+    protected final WavefrontObj chuddie = WavefrontObj.load(Ids.of("hbm", "models/mobs/chuddie.obj"));
+    protected static final Identifier CHUDDIE = Ids.of("hbm", "textures/models/chuddie.png");
+    protected static final String ENERGY_BALL = "hbm:energy_ball";
+    protected static final Identifier NOISE = Ids.of("hbm", "textures/misc/noise_2.png");
     /** The ball's centre between chuddie's hands, in model units, and its radius in blocks (below 1, see the shader). */
-    private static final float BALL_X = 0.64F, BALL_Y = 1.13F, BALL_RADIUS = 0.24F;
+    protected static final float BALL_X = 0.64F, BALL_Y = 1.13F, BALL_RADIUS = 0.24F;
     // read by GemRender's instancing workers as well as the render thread
-    private final Map<Identifier, Surface> skins = new ConcurrentHashMap<>();
+    protected final Map<Identifier, Surface> skins = new ConcurrentHashMap<>();
 
     /** Match the 1.12.2 RenderBatterySocket placement: centre, facing-rotate, then its model offset. */
     @Override
@@ -67,14 +67,14 @@ public class BatterySocketRenderer extends GemBER<TileEntityBatterySocket, Batte
         pack(socket, "Capacitor");
     }
 
-    private void pack(Gem.Part<BatterySocketRenderState> socket, String part) {
+    protected void pack(Gem.Part<BatterySocketRenderState> socket, String part) {
         int selected = bodyParts.indexOf(part);
         socket.child(model.part(part), EMPTY)
               .visibleIf(state -> selected == state.bodyPart)
                 .skin(this::skinOf);
     }
 
-    private Surface skinOf(BatterySocketRenderState state) {
+    protected Surface skinOf(BatterySocketRenderState state) {
         Identifier texture = state.batteryTexture;
         return texture == null ? EMPTY : skins.computeIfAbsent(texture, id -> Surface.cutout(id.toString()));
     }

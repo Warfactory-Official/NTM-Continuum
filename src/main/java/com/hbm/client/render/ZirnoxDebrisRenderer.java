@@ -21,9 +21,9 @@ import org.joml.Quaternionf;
 /** Renders the six physical debris variants ejected by a ZIRNOX meltdown. */
 public class ZirnoxDebrisRenderer extends GemEntityRenderer<EntityZirnoxDebris, ZirnoxDebrisRenderState> {
 
-    private static final float DIAGONAL_AXIS = 0.57735026F;
-    private final Geometry[] meshes = new Geometry[DebrisType.values().length];
-    private final Surface[] skins = new Surface[DebrisType.values().length];
+    protected static final float DIAGONAL_AXIS = 0.57735026F;
+    protected final Geometry[] meshes = new Geometry[DebrisType.values().length];
+    protected final Surface[] skins = new Surface[DebrisType.values().length];
 
     public ZirnoxDebrisRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -35,7 +35,7 @@ public class ZirnoxDebrisRenderer extends GemEntityRenderer<EntityZirnoxDebris, 
         register(DebrisType.EXCHANGER, "zirnox/deb_exchanger.obj", "models/machines/zirnox.png");
     }
 
-    private void register(DebrisType type, String model, String texture) {
+    protected void register(DebrisType type, String model, String texture) {
         meshes[type.ordinal()] = WavefrontObj.load(
                 Ids.of(Constants.MOD_ID, "models/" + model)).all(true);
         skins[type.ordinal()] = Surface.cutout(Constants.MOD_ID + ":textures/" + texture);

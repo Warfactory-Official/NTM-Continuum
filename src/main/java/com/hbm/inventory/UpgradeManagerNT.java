@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public class UpgradeManagerNT {
 
     public final BlockEntity owner;
-    private ItemStack[] cachedSlots;
-    private final HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
+    protected ItemStack[] cachedSlots;
+    protected final HashMap<UpgradeType, Integer> upgrades = new HashMap<>();
 
     public UpgradeManagerNT(BlockEntity owner) {
         this.owner = owner;
@@ -51,7 +51,7 @@ public class UpgradeManagerNT {
         }
     }
 
-    private boolean slotsUnchanged(ItemStack[] slots) {
+    protected boolean slotsUnchanged(ItemStack[] slots) {
         if (cachedSlots.length != slots.length) return false;
         for (int i = 0; i < slots.length; i++) {
             if (!ItemStack.matches(cachedSlots[i], slots[i])) return false;

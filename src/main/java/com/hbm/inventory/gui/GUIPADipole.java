@@ -31,11 +31,11 @@ import java.util.List;
  */
 public class GUIPADipole extends GUIPABase<ContainerPADipole> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/particleaccelerator/gui_dipole.png");
 
-    private EditBox threshold;
-    private boolean suppressResponder;
+    protected EditBox threshold;
+    protected boolean suppressResponder;
 
     public GUIPADipole(ContainerPADipole menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -104,12 +104,12 @@ public class GUIPADipole extends GUIPABase<ContainerPADipole> {
     }
 
     /** The player-facing reference needle and the configured-direction needle, both six pixels long. */
-    private void dial(GuiGraphicsExtractor graphics, int x, int y, float playerYaw, int dir) {
+    protected void dial(GuiGraphicsExtractor graphics, int x, int y, float playerYaw, int dir) {
         needle(graphics, x, y, 180F, 0xFF8080FF);
         needle(graphics, x, y, playerYaw - dir * 90F, 0xFFFF0000);
     }
 
-    private void needle(GuiGraphicsExtractor graphics, int x, int y, float yawDegrees, int color) {
+    protected void needle(GuiGraphicsExtractor graphics, int x, int y, float yawDegrees, int color) {
         GuiDraw.pushMatrix(graphics);
         GuiDraw.translate(graphics, x, y);
         GuiDraw.rotate(graphics, (float) Math.toRadians(yawDegrees));
@@ -140,7 +140,7 @@ public class GUIPADipole extends GUIPABase<ContainerPADipole> {
         }
     }
 
-    private static List<Component> dialTooltip(int dir) {
+    protected static List<Component> dialTooltip(int dir) {
         return List.of(
                 Component.literal("Player orientation").withStyle(ChatFormatting.BLUE),
                 Component.literal("Output orientation:").withStyle(ChatFormatting.RED),
@@ -163,7 +163,7 @@ public class GUIPADipole extends GUIPABase<ContainerPADipole> {
         return false;
     }
 
-    private boolean cycle(TileEntityPADipole dipole, String key) {
+    protected boolean cycle(TileEntityPADipole dipole, String key) {
         GuiUtil.playClickSound();
         CompoundTag data = new CompoundTag();
         data.putBoolean(key, true);
@@ -182,7 +182,7 @@ public class GUIPADipole extends GUIPABase<ContainerPADipole> {
     }
 
     /** Commits on every keystroke, as upstream does, after the same leading-zero normalisation. */
-    private void commit(String text) {
+    protected void commit(String text) {
         if (suppressResponder) return;
         TileEntityPADipole dipole = menu.getMachine();
         if (dipole == null) return;

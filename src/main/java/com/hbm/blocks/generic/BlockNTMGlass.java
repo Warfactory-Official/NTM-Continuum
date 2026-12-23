@@ -23,7 +23,7 @@ import java.util.List;
  */
 public class BlockNTMGlass extends BlockRadResistant {
 
-    private final boolean radResistant;
+    protected final boolean radResistant;
 
     public BlockNTMGlass(Properties properties, boolean radResistant) {
         super(properties);

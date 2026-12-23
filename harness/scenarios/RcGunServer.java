@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import java.util.regex.Pattern;
  * the server's golem loses the 1.7 revolver damage, and the server's copy of the gun holds the spent round. State is
  * read through rcon, not from the client.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcGunServer implements Scenario {
 
     private static final String PLAYER = "RcServer";

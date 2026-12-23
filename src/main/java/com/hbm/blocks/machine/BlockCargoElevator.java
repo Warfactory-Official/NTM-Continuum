@@ -47,7 +47,7 @@ public class BlockCargoElevator extends BlockMultiblockMachine {
     /** The elevator splices its cells as it moves. */
     @Override public boolean proxiesCells() { return false; }
 
-    private static final int[] DIMENSIONS = {0, 0, 1, 1, 1, 1};
+    protected static final int[] DIMENSIONS = {0, 0, 1, 1, 1, 1};
 
     public BlockCargoElevator(Properties properties) {
         super(properties);
@@ -91,7 +91,7 @@ public class BlockCargoElevator extends BlockMultiblockMachine {
         visitCourses(core, level.getMinY() + level.getHeight() - 1 - core.getY(), visitor);
     }
 
-    private static void visitCourses(BlockPos core, int height, CellVisitor visitor) {
+    protected static void visitCourses(BlockPos core, int height, CellVisitor visitor) {
         var cell = new BlockPos.MutableBlockPos();
         for (int dy = 0; dy <= height; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
@@ -153,7 +153,7 @@ public class BlockCargoElevator extends BlockMultiblockMachine {
      * client, whose platform trails the server's while rising, and the server's platform inside it would squeeze it
      * into a crouching or swimming pose that the client's camera shows as a dip.
      */
-    private VoxelShape structureShape(BlockGetter world, BlockPos pos, CollisionContext context) {
+    protected VoxelShape structureShape(BlockGetter world, BlockPos pos, CollisionContext context) {
         BlockPos core = MultiblockSurface.coreOfAny(world, pos);
         if (core == null || !(world.getBlockEntity(core) instanceof TileEntityCargoElevator lift)) {
             return Shapes.block();
@@ -198,7 +198,7 @@ public class BlockCargoElevator extends BlockMultiblockMachine {
         return InteractionResult.SUCCESS;
     }
 
-    private void addCourse(Level level, BlockPos core, TileEntityCargoElevator lift, Player player,
+    protected void addCourse(Level level, BlockPos core, TileEntityCargoElevator lift, Player player,
                            ItemStack stack) {
         int top = core.getY() + lift.height + 1;
         if (level.isOutsideBuildHeight(top)) return;

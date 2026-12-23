@@ -34,7 +34,7 @@ public class MachineBigAssTank9000 extends MachineGiantTank {
         return 2;
     }
 
-    private static final int[][] ARMS = {{4, 0, 1, 1, 2, -2}, {4, 0, 1, 1, -2, 2}};
+    protected static final int[][] ARMS = {{4, 0, 1, 1, 2, -2}, {4, 0, 1, 1, -2, 2}};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

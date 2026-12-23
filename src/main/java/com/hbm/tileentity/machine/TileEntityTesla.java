@@ -6,6 +6,7 @@ import com.hbm.tileentity.TileEntityMachineBase;
 import com.hbm.util.TeslaZap;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -59,10 +60,13 @@ public class TileEntityTesla extends TileEntityMachineBase implements IEnergyRec
 
         if (tesla.power >= 5000) {
             tesla.power -= 5000;
-            double dx = pos.getX() + 0.5;
-            double dy = pos.getY() + offset;
-            double dz = pos.getZ() + 0.5;
-            tesla.targets = TeslaZap.zap(server, dx, dy, dz, range, null);
+            Vec3 tip = new Vec3(pos.getX() + 0.5, pos.getY() + offset, pos.getZ() + 0.5);
+            Vec3 seen = SubLevels.toWorld(level, tip);
+            tesla.targets = TeslaZap.zap(server, seen.x, seen.y, seen.z, range, null);
+            // the renderer draws the arcs in the coil's own grid
+            if (SubLevels.isOnSubLevel(level, pos)) {
+                tesla.targets.replaceAll(end -> tip.add(SubLevels.toLocalDirection(level, pos, end.subtract(seen))));
+            }
         }
 
         tesla.networkPackNT();

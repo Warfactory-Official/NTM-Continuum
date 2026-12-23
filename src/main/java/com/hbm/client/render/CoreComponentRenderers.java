@@ -36,8 +36,8 @@ public final class CoreComponentRenderers {
     /** Shared body-placement and long-range visibility; subclasses add their own beam. */
     public abstract static class Base<T extends BlockEntity> extends GemBER<T, CoreComponentRenderState> {
 
-        private final WavefrontObj model;
-        private final Surface surface;
+        protected final WavefrontObj model;
+        protected final Surface surface;
 
         protected Base(String model, String texture) {
             this.model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/" + model + ".obj"));
@@ -90,7 +90,7 @@ public final class CoreComponentRenderers {
          * the two vertical cases pushed clear of the cell before being tipped over. The declaration above
          * states the same four steps as channels, which is why they are spelled apart from it.
          */
-        private static void aim(PoseStack ps, Direction facing) {
+        protected static void aim(PoseStack ps, Direction facing) {
             ps.translate(0.5F, 0F, 0.5F);
             ps.mulPose(Axis.YP.rotationDegrees(90F));
             ps.translate(0F, aimUp(facing), aimForward(facing));
@@ -98,19 +98,19 @@ public final class CoreComponentRenderers {
             ps.mulPose(Axis.YP.rotationDegrees(aimYaw(facing)));
         }
 
-        private static float aimUp(Direction facing) {
+        protected static float aimUp(Direction facing) {
             return facing.getAxis().isVertical() ? 0.5F : 0F;
         }
 
-        private static float aimForward(Direction facing) {
+        protected static float aimForward(Direction facing) {
             return switch (facing) { case DOWN -> -0.5F; case UP -> 0.5F; default -> 0F; };
         }
 
-        private static float aimPitch(Direction facing) {
+        protected static float aimPitch(Direction facing) {
             return switch (facing) { case DOWN -> 90F; case UP -> -90F; default -> 0F; };
         }
 
-        private static float aimYaw(Direction facing) {
+        protected static float aimYaw(Direction facing) {
             return switch (facing) {
                 case NORTH -> 90F;
                 case WEST -> 180F;

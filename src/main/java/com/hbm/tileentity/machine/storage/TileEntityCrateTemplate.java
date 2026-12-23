@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 /** Ordinary 27-slot template crate support, isolated from the central three-crate registry row. */
 public class TileEntityCrateTemplate extends TileEntityMachineBase implements MenuProvider {
 
-    private final Supplier<MenuType<ContainerCrateTemplate>> menuType;
+    protected final Supplier<MenuType<ContainerCrateTemplate>> menuType;
 
     public TileEntityCrateTemplate(
             Supplier<? extends BlockEntityType<?>> blockEntityType,

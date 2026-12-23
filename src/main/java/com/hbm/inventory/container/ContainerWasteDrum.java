@@ -18,14 +18,14 @@ import org.jspecify.annotations.Nullable;
 /** Twelve drum slots in 1.7's diamond layout, plus the player inventory. */
 public class ContainerWasteDrum extends AbstractContainerMenu {
 
-    private static final int DRUM_SLOTS = 12;
-    private static final int[][] SLOT_POS = {
+    protected static final int DRUM_SLOTS = 12;
+    protected static final int[][] SLOT_POS = {
             {71, 21}, {89, 21},
             {53, 39}, {71, 39}, {89, 39}, {107, 39},
             {53, 57}, {71, 57}, {89, 57}, {107, 57},
             {71, 75}, {89, 75}};
-    private final Container drum;
-    private final ContainerLevelAccess access;
+    protected final Container drum;
+    protected final ContainerLevelAccess access;
 
     public ContainerWasteDrum(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -36,7 +36,7 @@ public class ContainerWasteDrum extends AbstractContainerMenu {
         this(containerId, playerInventory, drum, ContainerLevelAccess.create(drum.getLevel(), drum.getBlockPos()));
     }
 
-    private ContainerWasteDrum(int containerId, Inventory playerInventory, @Nullable TileEntityWasteDrum drum,
+    protected ContainerWasteDrum(int containerId, Inventory playerInventory, @Nullable TileEntityWasteDrum drum,
                                ContainerLevelAccess access) {
         super(ModMenus.MACHINE_WASTE_DRUM.get(), containerId);
         this.drum = drum != null ? drum : new SimpleContainer(DRUM_SLOTS);
@@ -56,7 +56,7 @@ public class ContainerWasteDrum extends AbstractContainerMenu {
         }
     }
 
-    private static @Nullable TileEntityWasteDrum resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityWasteDrum resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity blockEntity = playerInventory.player.level().getBlockEntity(pos);
         return blockEntity instanceof TileEntityWasteDrum drum ? drum : null;
     }

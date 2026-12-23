@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 public class RenderSiegeTunneler extends CompatEntityRenderer<EntitySiegeTunneler, RenderSiegeTunneler.State> {
 
     // port: 1.7 binds siege_drill_<tier>.png, which it never shipped; its one drill skin stands in for all tiers
-    private static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(Ids.of("hbm", "textures/entity/siege_drill.png"));
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(Ids.of("hbm", "textures/entity/siege_drill.png"));
 
     public RenderSiegeTunneler(EntityRendererProvider.Context context) {
         super(context);

@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /** Exact eight-slot Ivy Mike assembly layout. */
 public class ContainerNukeMike extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {26, 83}, {26, 101}, {44, 83}, {44, 101},
             {39, 35}, {98, 91}, {116, 91}, {134, 91}
     };
@@ -24,7 +24,7 @@ public class ContainerNukeMike extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeMike(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
+    protected ContainerNukeMike(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
                               BlockPos pos) {
         super(ModMenus.NUKE_MIKE.get(), containerId, playerInventory, bomb, pos,
                 ModBombBlocks.nuke_mike.get(), 8, POSITIONS, 135);

@@ -44,8 +44,8 @@ import org.joml.Vector3f;
 public class TorexRenderer
         extends GemEntityRenderer<EntityNukeTorex, TorexRenderState> {
 
-    private static final Identifier CLOUDLET_TEX = Ids.of(Constants.MOD_ID, "textures/particle/particle_base.png");
-    private static final Identifier FLARE_TEX = Ids.of(Constants.MOD_ID, "textures/particle/flare.png");
+    protected static final Identifier CLOUDLET_TEX = Ids.of(Constants.MOD_ID, "textures/particle/particle_base.png");
+    protected static final Identifier FLARE_TEX = Ids.of(Constants.MOD_ID, "textures/particle/flare.png");
 
     /**
      * The cloudlet layer. {@code RenderType.create} is package-private (common can't build a custom type on
@@ -65,7 +65,7 @@ public class TorexRenderer
      * {@link #submitCloudlets}), which is 1.12.2's {@code color × lightmap(br)}. An emissive type skips the lightmap,
      * and folding {@code br/255} into RGB by hand is a too-dim linear approximation of the lightmap curve.
      */
-    private static final RenderType CLOUDLET_TYPE = CompatRenderTypes.entityTranslucent(CLOUDLET_TEX);
+    protected static final RenderType CLOUDLET_TYPE = CompatRenderTypes.entityTranslucent(CLOUDLET_TEX);
 
     public TorexRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -133,7 +133,7 @@ public class TorexRenderer
 
     // Cloudlets
 
-    private void submitCloudlets(EntityNukeTorex cloud, PoseStack poseStack, SubmitSink collector,
+    protected void submitCloudlets(EntityNukeTorex cloud, PoseStack poseStack, SubmitSink collector,
                                  CameraInfo camera, float partialTicks) {
         if (cloud.cloudlets.isEmpty()) return;
 
@@ -164,7 +164,7 @@ public class TorexRenderer
         });
     }
 
-    private static void cloudletVertex(VertexConsumer buffer, PoseStack.Pose pose,
+    protected static void cloudletVertex(VertexConsumer buffer, PoseStack.Pose pose,
                                        float x, float y, float z, float u, float v, float r, float g, float b, float a, int packedLight) {
         Vertexes.vertex(buffer, pose, x, y, z, r, g, b, a, u, v,
                 OverlayTexture.NO_OVERLAY, packedLight, 0F, 1F, 0F);
@@ -172,7 +172,7 @@ public class TorexRenderer
 
     // Flare
 
-    private void submitFlare(EntityNukeTorex cloud, PoseStack poseStack, SubmitSink collector,
+    protected void submitFlare(EntityNukeTorex cloud, PoseStack poseStack, SubmitSink collector,
                              CameraInfo camera, float partialTicks) {
         Quaternionf q = camera.orientation;
         Vector3f rightBase = q.transform(new Vector3f(1F, 0F, 0F));
@@ -200,7 +200,7 @@ public class TorexRenderer
         collector.submitCustomGeometry(poseStack, type, geometry);
     }
 
-    private static void flareVertex(VertexConsumer buffer, PoseStack.Pose pose,
+    protected static void flareVertex(VertexConsumer buffer, PoseStack.Pose pose,
                                      float x, float y, float z, float u, float v,
                                      float r, float g, float b, float alpha, int packedLight) {
         // Core preserves old white/alpha/lightmap rows on 26.1 and adapts them for legacy energySwirl.

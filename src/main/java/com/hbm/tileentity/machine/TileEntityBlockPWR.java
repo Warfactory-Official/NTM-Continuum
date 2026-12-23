@@ -1,5 +1,7 @@
 package com.hbm.tileentity.machine;
 
+import net.minecraft.server.level.ServerLevel;
+import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.IRelocatable;
 import com.hbm.uninos.PortNodes;
 import dev.golem.core.data.Tags;
@@ -55,14 +57,14 @@ public class TileEntityBlockPWR extends TileEntityLoadedBase
         setChanged();
     }
 
-    private static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
+    protected static final FluidTankNTM[] NO_TANKS = new FluidTankNTM[0];
 
     public @Nullable Block block;
     public int coreX;
     public int coreY;
     public int coreZ;
 
-    private @Nullable TileEntityPWRController cachedCore;
+    protected @Nullable TileEntityPWRController cachedCore;
 
     public TileEntityBlockPWR(BlockPos pos, BlockState state) {
         super(ModPwrBlockEntities.PWR_BLOCK.get(), pos, state);
@@ -99,9 +101,11 @@ public class TileEntityBlockPWR extends TileEntityLoadedBase
         return null;
     }
 
-    private @Nullable TileEntityPWRController portCore() {
+    /** The controller this port answers for: only while it is assembled with this port among its own. */
+    protected @Nullable TileEntityPWRController portCore() {
         if (!isPort() || block == null) return null;
-        return getCore();
+        TileEntityPWRController core = getCore();
+        return core != null && core.assembled && PortDef.covers(core.ports, worldPosition) ? core : null;
     }
 
     /**
@@ -118,7 +122,10 @@ public class TileEntityBlockPWR extends TileEntityLoadedBase
         block = null; // never restore twice
         level.setBlock(pos, original.defaultBlockState(), 3);
         BlockEntity controller = level.getBlockEntity(new BlockPos(coreX, coreY, coreZ));
-        if (controller instanceof TileEntityPWRController pwr) pwr.assembled = false;
+        if (controller instanceof TileEntityPWRController pwr) {
+            pwr.assembled = false;
+            if (level instanceof ServerLevel server) PortDef.invalidate(server, pwr.ports);
+        }
     }
 
     // Persistence

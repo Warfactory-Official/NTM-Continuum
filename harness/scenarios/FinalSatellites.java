@@ -57,7 +57,7 @@ public final class FinalSatellites implements Scenario {
         // --- the ID manager: randomise, copy -------------------------------------------------------------------
         place(c, "hbm:machine_satlinker", LX, Y, LZ);
         Expect.block(c, LX, Y + 1, LZ, "hbm:machine_satlinker");
-        worldShot(c, "10-satlinker-block", LX + 2.5, Y + 2.2, LZ + 2.5, LX + 0.5, Y + 1.5, LZ + 0.5);
+        Fixtures.worldShot(c, "10-satlinker-block", LX + 2.5, Y + 2.2, LZ + 2.5, LX + 0.5, Y + 1.5, LZ + 0.5);
 
         int laserFreq = tune(c, PRECISION_LASER, "hbm:sat_designator", "11-gui-satlinker-laser");
         int resonatorFreq = tune(c, XENIUM_RESONATOR, "hbm:sat_coord", "12-gui-satlinker-resonator");
@@ -81,7 +81,7 @@ public final class FinalSatellites implements Scenario {
         c.waitTicks(10);
         int[] launcher = findCore(c, SX, Y + 1 + 4, SZ, "soyuz_launcher", 2);
         Expect.that(launcher != null, "the Soyuz launch complex formed a core above " + SX + " " + SZ);
-        worldShot(c, "20-soyuz-complex", SX + 16.5, Y + 12, SZ - 12.5, SX + 0.5, Y + 4, SZ + 0.5);
+        Fixtures.worldShot(c, "20-soyuz-complex", SX + 16.5, Y + 12, SZ - 12.5, SX + 0.5, Y + 4, SZ + 0.5);
 
         c.cmd("clear");
         c.cmd("give @s " + satellite(c, PRECISION_LASER, laserFreq) + " 1");
@@ -107,7 +107,7 @@ public final class FinalSatellites implements Scenario {
         c.screenshot("23-gui-soyuz-counting");
         String counting = c.blockEntity(launcher[0], launcher[1], launcher[2]).toString();
         close(c);
-        worldShot(c, "24-soyuz-on-pad", SX + 14.5, Y + 8, SZ - 14.5, SX + 0.5, Y + 10, SZ + 0.5);
+        Fixtures.worldShot(c, "24-soyuz-on-pad", SX + 14.5, Y + 8, SZ - 14.5, SX + 0.5, Y + 10, SZ + 0.5);
         // thirty seconds of countdown on the SERVER's clock, which may lag the client's under load
         c.waitTicks(500);
         // poll the pad: liftoff empties the rocket slot (the server's thirty seconds may run slow under load)
@@ -123,7 +123,7 @@ public final class FinalSatellites implements Scenario {
             if (lifted) break;
         }
         Expect.that(lifted, "the Soyuz left the pad: " + pad);
-        worldShot(c, "25-soyuz-liftoff", SX + 30.5, Y + 20, SZ - 30.5, SX + 0.5, Y + 40, SZ + 0.5);
+        Fixtures.worldShot(c, "25-soyuz-liftoff", SX + 30.5, Y + 20, SZ - 30.5, SX + 0.5, Y + 40, SZ + 0.5);
         for (int i = 0; i < 40 && entity(c, "hbm:entity_soyuz", 900) != null; i++) c.waitTicks(20);
         Expect.that(entity(c, "hbm:entity_soyuz", 900) == null, "the Soyuz separated its payload above y=600");
 
@@ -170,7 +170,7 @@ public final class FinalSatellites implements Scenario {
         c.waitTicks(10);
         JsonObject crater = c.block(TX, Y, TZ);
         Expect.that(crater.toString().contains("minecraft:air"), "the orbital laser blew a crater into the platform: " + crater);
-        worldShot(c, "41-orbital-laser-crater", TX + 6.5, Y + 6, TZ - 6.5, TX + 0.5, Y, TZ + 0.5);
+        Fixtures.worldShot(c, "41-orbital-laser-crater", TX + 6.5, Y + 6, TZ - 6.5, TX + 0.5, Y, TZ + 0.5);
 
         // --- satellite designator screen: the resonator teleports ---------------------------------------------
         c.cmd("clear");
@@ -260,14 +260,14 @@ public final class FinalSatellites implements Scenario {
         }
         Expect.that(lander != null, "the pad called down a miner rocket");
         c.waitTicks(160);
-        worldShot(c, "72-miner-rocket-descending", dock[0] + 10.5, Y + 12, dock[2] + 10.5, dock[0] + 0.5, Y + 30, dock[2] + 0.5);
+        Fixtures.worldShot(c, "72-miner-rocket-descending", dock[0] + 10.5, Y + 12, dock[2] + 10.5, dock[0] + 0.5, Y + 30, dock[2] + 0.5);
         boolean cargo = false;
         for (int i = 0; i < 30 && !cargo; i++) {
             c.waitTicks(10);
             String nbt = c.blockEntity(dock[0], dock[1], dock[2]).toString();
             cargo = nbt.contains("hbm:") && !nbt.replaceAll("\\s", "").matches(".*Items:\\[\\].*") && nbt.toLowerCase(java.util.Locale.ROOT).contains("count"); // 1.20.1 spells it "Count"
         }
-        worldShot(c, "73-miner-rocket-landed", dock[0] + 5.5, Y + 4, dock[2] + 5.5, dock[0] + 0.5, Y + 2, dock[2] + 0.5);
+        Fixtures.worldShot(c, "73-miner-rocket-landed", dock[0] + 5.5, Y + 4, dock[2] + 5.5, dock[0] + 0.5, Y + 2, dock[2] + 0.5);
         String dockNbt = c.blockEntity(dock[0], dock[1], dock[2]).toString();
         Expect.that(cargo, "the landed rocket unloaded cargo into the pad: " + dockNbt);
         openAt(c, dock[0] + 3.5, dock[2] + 0.5, dock[0] + 0.5, dock[2] + 0.5, "Cargo Landing Pad");
@@ -295,7 +295,7 @@ public final class FinalSatellites implements Scenario {
         c.hotbar(9);
         c.waitTicks(80);
         c.screenshot("80-satlink-overlay-connected");
-        worldShot(c, "81-satlink-dish", link[0] + 6.5, Y + 5, link[2] + 6.5, link[0] + 0.5, Y + 4, link[2] + 0.5);
+        Fixtures.worldShot(c, "81-satlink-dish", link[0] + 6.5, Y + 5, link[2] + 6.5, link[0] + 0.5, Y + 4, link[2] + 0.5);
 
         // --- the death ray, where the world is old enough for it to have charged -----------------------------
         c.markLog();
@@ -335,9 +335,9 @@ public final class FinalSatellites implements Scenario {
             c.waitTicks(20);
             JsonObject blast = entity(c, "hbm:entity_laser_blast", 300);
             Expect.that(blast != null, "the death ray dropped its blast at 200 / 200");
-            worldShot(c, "90-death-ray-beam", 170.5, Y + 30, 170.5, 200.5, blast.get("y").getAsDouble(), 200.5);
+            Fixtures.worldShot(c, "90-death-ray-beam", 170.5, Y + 30, 170.5, 200.5, blast.get("y").getAsDouble(), 200.5);
             c.waitTicks(80);
-            worldShot(c, "91-death-ray-after", 150.5, Y + 40, 150.5, 200.5, Y - 20, 200.5);
+            Fixtures.worldShot(c, "91-death-ray-after", 150.5, Y + 40, 150.5, 200.5, Y - 20, 200.5);
             c.cmd("ntmsatellites descend 424242");
         } else {
             System.out.println("[FinalSatellites] world game time " + gametime + " < 6100: the death ray is still charging (1.7 CHARGE_TIME), skipped");
@@ -594,19 +594,5 @@ public final class FinalSatellites implements Scenario {
             if (o.get("type").getAsString().equals(type)) return o;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

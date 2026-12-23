@@ -26,7 +26,7 @@ final class ItemRenderJetpackModular implements CustomItemRenderer {
             pose.translate(0F, -6F, 1F);
             pose.scale(0.375F, 0.375F, 0.375F);
         }
-        JetpackModularRenderer.renderFromItem(pose, sink, stack, true, light);
+        JetpackModularRenderer.renderFromItem(pose, sink, stack, true, light, 0D, false);
         pose.popPose();
     }
 }

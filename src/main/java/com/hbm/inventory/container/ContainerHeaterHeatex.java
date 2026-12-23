@@ -19,8 +19,8 @@ public class ContainerHeaterHeatex extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 1;
 
-    private final Container machine;
-    private final @Nullable TileEntityHeaterHeatex heater;
+    protected final Container machine;
+    protected final @Nullable TileEntityHeaterHeatex heater;
 
     public ContainerHeaterHeatex(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -37,7 +37,7 @@ public class ContainerHeaterHeatex extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private static @Nullable TileEntityHeaterHeatex resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityHeaterHeatex resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityHeaterHeatex heater ? heater : null;
     }

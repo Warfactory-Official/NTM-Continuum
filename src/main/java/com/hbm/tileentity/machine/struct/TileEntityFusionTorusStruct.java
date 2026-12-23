@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntityFusionTorusStruct extends TileEntityStructBase {
 
-    private static final StructPattern PATTERN = StructPattern.builder()
+    protected static final StructPattern PATTERN = StructPattern.builder()
             .mask(MachineFusionTorus.layout, MachineFusionTorus.HEIGHT, new StructPattern.PaletteEntry[]{
                     null, // index 0 is empty space
                     new StructPattern.PaletteEntry(ModMachineBlocks.fusion_component_bscco_welded, "fusion_component_bscco_welded"),

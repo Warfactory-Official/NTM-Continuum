@@ -93,7 +93,7 @@ public class TileEntityGeiger extends TileEntityLoadedBase implements IRORValueP
     }
 
     /** 1.7 {@code worldObj.playSoundEffect(xCoord, yCoord, zCoord, ...)}: at the block's corner, not its centre. */
-    private static void play(Level level, BlockPos pos, SoundEvent sound) {
+    protected static void play(Level level, BlockPos pos, SoundEvent sound) {
         level.playSound(null, pos.getX(), pos.getY(), pos.getZ(), sound, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 

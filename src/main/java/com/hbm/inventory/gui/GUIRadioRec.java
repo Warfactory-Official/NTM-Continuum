@@ -27,13 +27,13 @@ import java.util.Optional;
  */
 public class GUIRadioRec extends CompatScreen {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_radio.png");
-    private final TileEntityRadioRec radio;
-    private final int xSize = 220;
-    private final int ySize = 42;
-    private int guiLeft;
-    private int guiTop;
-    private EditBox frequency;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_radio.png");
+    protected final TileEntityRadioRec radio;
+    protected final int xSize = 220;
+    protected final int ySize = 42;
+    protected int guiLeft;
+    protected int guiTop;
+    protected EditBox frequency;
 
     public GUIRadioRec(TileEntityRadioRec radio) {
         super(Component.translatable("container.radiorec"));
@@ -92,11 +92,11 @@ public class GUIRadioRec extends CompatScreen {
         return false;
     }
 
-    private static void click() {
+    protected static void click() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
-    private void send(CompoundTag data) {
+    protected void send(CompoundTag data) {
         GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(radio.getBlockPos(), data));
     }
 

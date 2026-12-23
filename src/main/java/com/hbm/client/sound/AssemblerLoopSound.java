@@ -14,7 +14,7 @@ import net.minecraft.sounds.SoundSource;
  */
 public class AssemblerLoopSound extends AbstractTickableSoundInstance {
 
-    private final TileEntityMachineAssemblyMachine te;
+    protected final TileEntityMachineAssemblyMachine te;
 
     public AssemblerLoopSound(TileEntityMachineAssemblyMachine te) {
         super(ModSounds.MOTOR.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());

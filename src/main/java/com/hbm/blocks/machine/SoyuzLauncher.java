@@ -59,7 +59,7 @@ public class SoyuzLauncher extends BlockMultiblockMachine
     }
 
     /** The seven footprint boxes the complex is assembled from, in upstream's order. */
-    private static final int[][] BOXES = {
+    protected static final int[][] BOXES = {
             {0, 1, 6, 6, 6, 6},
             {-2, 4, -3, 6, -3, 6},
             {-2, 4, 6, -3, -3, 6},
@@ -109,7 +109,7 @@ public class SoyuzLauncher extends BlockMultiblockMachine
      * on the face it turns outward. The ring is square and its four sides are stated together, so the set is the
      * same whichever way the pad faces.
      */
-    private static void ring(BlockPos ground, ObjIntConsumer<BlockPos> out) {
+    protected static void ring(BlockPos ground, ObjIntConsumer<BlockPos> out) {
         for (int i = -6; i <= 6; i++) {
             int corner = i == 6 ? MASK_SOUTH : i == -6 ? MASK_NORTH : MASK_NONE;
             int end = i == 6 ? MASK_EAST : i == -6 ? MASK_WEST : MASK_NONE;
@@ -175,7 +175,7 @@ public class SoyuzLauncher extends BlockMultiblockMachine
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidIn()
             .fluidFaces(BlockEntity.class, (be, side) -> side.getAxis().isHorizontal());
 
     @Override

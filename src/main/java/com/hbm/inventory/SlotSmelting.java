@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class SlotSmelting extends Slot {
 
-    private final Player player;
-    private int countBuffer;
+    protected final Player player;
+    protected int countBuffer;
 
     public SlotSmelting(Player player, Container inventory, int index, int x, int y) {
         super(inventory, index, x, y);

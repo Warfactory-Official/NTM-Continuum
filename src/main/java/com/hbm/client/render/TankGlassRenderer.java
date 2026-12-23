@@ -18,16 +18,16 @@ import java.util.function.Function;
  */
 public class TankGlassRenderer<T extends BlockEntity> extends GemBER<T, TankGlassRenderState> {
 
-    private static final int FULLBRIGHT = 0xF000F0;
+    protected static final int FULLBRIGHT = 0xF000F0;
     /** The old pass drew the shell at rgb 0.75,1,1 and 15% alpha with lighting disabled. */
-    private static final int GLASS = 0x26BFFFFF;
-    private static final String WHITE = Constants.MOD_ID + ":textures/models/misc/white.png";
+    protected static final int GLASS = 0x26BFFFFF;
+    protected static final String WHITE = Constants.MOD_ID + ":textures/models/misc/white.png";
 
-    private final WavefrontObj model;
-    private final Surface body;
-    private final Surface fluid;
-    private final Surface glass;
-    private final Function<T, FluidTankNTM> tankGetter;
+    protected final WavefrontObj model;
+    protected final Surface body;
+    protected final Surface fluid;
+    protected final Surface glass;
+    protected final Function<T, FluidTankNTM> tankGetter;
 
     public TankGlassRenderer(String objName, String texName, Function<T, FluidTankNTM> tankGetter) {
         this.model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/" + objName + ".obj"));

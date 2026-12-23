@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
 
-    private int age;
+    protected int age;
 
     public TileEntitySoyuzStruct(BlockPos pos, BlockState state) {
         super(ModBlockEntities.STRUCT_SOYUZ_CORE.get(), pos, state);
@@ -67,7 +67,7 @@ public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
     }
 
     /** The scaffolding was the means, not the machine; it comes down once the shape is confirmed. */
-    private void clearScaffolding(Level level, BlockPos pos) {
+    protected void clearScaffolding(Level level, BlockPos pos) {
         clear(level, pos, -2, 51, 5, 2, 51, 9);
         clear(level, pos, -1, 38, -8, 1, 38, -6);
         clear(level, pos, -2, 0, 5, 2, 2, 9);
@@ -75,7 +75,7 @@ public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
         clear(level, pos, 0, 5, -7, 0, 37, -7);
     }
 
-    private void raiseLauncher(Level level, BlockPos pos) {
+    protected void raiseLauncher(Level level, BlockPos pos) {
         SoyuzLauncher launcher = ModMachineBlocks.soyuz_launcher.get();
         BlockPos core = pos.above(SoyuzLauncher.HEIGHT);
 
@@ -85,7 +85,7 @@ public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
         });
     }
 
-    private static boolean isAll(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1,
+    protected static boolean isAll(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1,
                                  Block block) {
         for (int x = x0; x <= x1; x++) {
             for (int y = y0; y <= y1; y++) {
@@ -98,7 +98,7 @@ public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
     }
 
     /** The legs take either concrete, which is what upstream allows. */
-    private static boolean isConcrete(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1) {
+    protected static boolean isConcrete(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1) {
         for (int x = x0; x <= x1; x++) {
             for (int y = y0; y <= y1; y++) {
                 for (int z = z0; z <= z1; z++) {
@@ -112,7 +112,7 @@ public class TileEntitySoyuzStruct extends TileEntityLoadedBase {
         return true;
     }
 
-    private static void clear(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1) {
+    protected static void clear(Level level, BlockPos origin, int x0, int y0, int z0, int x1, int y1, int z1) {
         for (int x = x0; x <= x1; x++) {
             for (int y = y0; y <= y1; y++) {
                 for (int z = z0; z <= z1; z++) {

@@ -16,10 +16,10 @@ import net.minecraft.world.entity.player.Inventory;
 public class GUIMachineArcWelder extends CompatContainerScreen<ContainerMachineArcWelder>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_arc_welder.png");
-    private static final int FLUID_X = 35, FLUID_TOP = 63, FLUID_W = 34, FLUID_H = 16;
-    private static final int INFO_X = 78, INFO_Y = 67;
+    protected static final int FLUID_X = 35, FLUID_TOP = 63, FLUID_W = 34, FLUID_H = 16;
+    protected static final int INFO_X = 78, INFO_Y = 67;
 
     public GUIMachineArcWelder(ContainerMachineArcWelder menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.12.2's {@code TurretSentry} is a plain block container: the one turret that occupies a single cell. */
 public class TurretSentry extends CompatBlock implements TickingBlock, ICapabilityBlock {
 
-    private static final VoxelShape SHAPE = Shapes.block();
+    protected static final VoxelShape SHAPE = Shapes.block();
 
     public TurretSentry(Properties properties) {
         super(properties);
@@ -69,7 +69,7 @@ public class TurretSentry extends CompatBlock implements TickingBlock, ICapabili
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().items()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().items()
             .faces(BlockEntity.class, (be, side) -> side == Direction.DOWN);
 
     @Override

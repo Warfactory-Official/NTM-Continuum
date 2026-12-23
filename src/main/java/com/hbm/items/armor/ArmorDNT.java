@@ -30,7 +30,7 @@ import net.minecraft.world.level.Level;
 /** DNS armor, including sprint amplification, powered jetpack and glider assist. */
 public class ArmorDNT extends ArmorFSBPowered {
 
-    private static final String SPEED_MODIFIER = "hbm:dns_speed";
+    protected static final String SPEED_MODIFIER = "hbm:dns_speed";
 
     /** Damage that the suit cancels silently; addons may identify their own environmental sources. */
     public static final Hook<Predicate<DamageSource>> SILENT_ATTACK = Hook.of(listeners -> source -> {
@@ -58,7 +58,7 @@ public class ArmorDNT extends ArmorFSBPowered {
         tooltip.add(line(ChatFormatting.AQUA, "armor.sprintBoost"));
     }
 
-    private static Component line(ChatFormatting colour, String key) {
+    protected static Component line(ChatFormatting colour, String key) {
         return Component.literal("  ").append(Component.translatable(key)).withStyle(colour);
     }
 

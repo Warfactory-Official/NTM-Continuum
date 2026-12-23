@@ -106,7 +106,7 @@ public final class Orchestras {
                     && type == GunAnimation.CYCLE && timer == 0)
                     || (muzzle == Muzzle.CYCLE_OR_ALT
                     && (type == GunAnimation.CYCLE || type == GunAnimation.ALT_CYCLE) && timer == 0))
-                HbmPackets.sendMuzzleFlash(ctx.entity);
+                HbmPackets.sendMuzzleFlash(ctx.entity, ctx.hand);
             if (casing != null) casing.accept(stack, ctx, type, timer);
             for (Cue cue : cues) {
                 if (cue.timer() != timer || !contains(cue.types(), type)) continue;

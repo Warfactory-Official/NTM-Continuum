@@ -27,7 +27,7 @@ import java.util.List;
  */
 public class EntityBuilding extends CompatEntity {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityBuilding(EntityType<? extends EntityBuilding> type, Level level) {
         super(type, level);

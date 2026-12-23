@@ -136,7 +136,7 @@ public class EntitySoyuzCapsule extends CompatThrowableProjectile implements Sto
     /**
      * One non-empty payload slot - keeps 1.7's sparse "items" list of "slot"-tagged stacks intact, gaps included.
      */
-    private record SlotEntry(byte slot, ItemStack stack) {
+    protected record SlotEntry(byte slot, ItemStack stack) {
         private static final Codec<SlotEntry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.BYTE.fieldOf("slot").forGetter(SlotEntry::slot),
                 ItemStacks.optionalCodec().fieldOf("item").forGetter(SlotEntry::stack)

@@ -989,7 +989,7 @@ public class LibraryDungeon
 		}
 		return Blocks.bookshelf;
 	}
-    private String pickMobSpawner(RandomSource p_76543_1_)
+    protected String pickMobSpawner(RandomSource p_76543_1_)
     {
         return LegacyDungeonWorld.randomDungeonMob(p_76543_1_);
     }

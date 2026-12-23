@@ -7,6 +7,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModDataComponents;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.StackRemainder;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,15 +27,21 @@ import net.minecraft.world.item.TooltipFlag;
  * level shows on the vanilla durability bar. The Forge {@code IFluidHandlerItem} capability and the
  * lead-shielded variant are not ported.
  */
-public class ItemFluidTank extends CompatItem implements IFillableItem {
+public class ItemFluidTank extends CompatItem implements IFillableItem, StackRemainder {
 
     public final int capacity;
-    private final String base; // texture/lang base, e.g. "fluid_tank" / "fluid_barrel"
+    protected final String base; // texture/lang base, e.g. "fluid_tank" / "fluid_barrel"
 
     public ItemFluidTank(Properties properties, int capacity, String base) {
         super(properties);
         this.capacity = capacity;
         this.base = base;
+    }
+
+    /** 1.7 {@code fluid_tank_full.setContainerItem(fluid_tank_empty)}: a filled container crafts back to the empty one. */
+    @Override
+    public ItemStack craftingRemainder(ItemStack consumed) {
+        return getType(consumed) == Fluids.NONE ? ItemStack.EMPTY : new ItemStack(this);
     }
 
     // Component access

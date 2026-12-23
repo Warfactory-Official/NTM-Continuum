@@ -41,7 +41,6 @@ import com.hbm.tileentity.machine.fusion.TileEntityFusionKlystronCreative;
 import com.hbm.tileentity.machine.fusion.TileEntityFusionMHDT;
 import com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticCracker;
 import com.hbm.tileentity.machine.oil.TileEntityMachineCoker;
-import com.hbm.tileentity.machine.oil.TileEntityMachineFrackingTower;
 import com.hbm.tileentity.machine.oil.TileEntityMachineFractionTower;
 import com.hbm.tileentity.machine.oil.TileEntityMachineGasFlare;
 import com.hbm.tileentity.machine.oil.TileEntityMachineHydrotreater;
@@ -320,9 +319,7 @@ public final class HbmBlockEntityRenderers {
         // Refinery: static OBJ; the old yaw map is a constant 180 for all facings (facing-independent).
         regGem(sink, ModBlockEntities.MACHINE_REFINERY.get(), RefineryRenderer::new); // + 1.7 exploded model
         // Advanced oil machines: static OBJ renders (facing-dependent animations are not ported).
-        regGem(sink, ModBlockEntities.MACHINE_FRACKING_TOWER.get(),
-                () -> new MachineObjRenderer<TileEntityMachineFrackingTower>(180F, 1F,
-                        new ModelDef(obj("machines/fracking_tower.obj"), tex("machines/fracking_tower.png"))).ignoreFacing());
+        regGem(sink, ModBlockEntities.MACHINE_FRACKING_TOWER.get(), RenderFrackingTower::new);
         regGem(sink, ModBlockEntities.MACHINE_VACUUM_DISTILL.get(),
                 () -> new MachineObjRenderer<TileEntityMachineVacuumDistill>(0F, 1F,
                         new ModelDef(obj("machines/vacuum_distill.obj"), tex("machines/vacuum_distill.png"))).ignoreFacing());

@@ -31,9 +31,9 @@ public class ContainerMachineTurbineGas extends AbstractContainerMenu {
     public static final int WATER_TANK_TOP = 62;
     public static final int STEAM_TANK_TOP = 22;
 
-    private static final int MACHINE_SLOTS = 2;
-    private final Container machine;
-    private final @Nullable TileEntityMachineTurbineGas turbine;
+    protected static final int MACHINE_SLOTS = 2;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineTurbineGas turbine;
 
     public ContainerMachineTurbineGas(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos));
@@ -48,13 +48,13 @@ public class ContainerMachineTurbineGas extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 141);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineTurbineGas resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineTurbineGas resolve(Inventory inventory, BlockPos pos) {
         BlockEntity be = inventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineTurbineGas turbine ? turbine : null;
     }

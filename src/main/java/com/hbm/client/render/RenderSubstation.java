@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 {@code RenderSubstation}: {@code substation.obj}, culled; old yaw map 4,5:0 and 2,3:90. */
 public class RenderSubstation extends RenderPylonBase<TileEntitySubstation> {
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/substation.obj"));
-    private final Surface surface = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/substation.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/substation.obj"));
+    protected final Surface surface = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/substation.png");
 
     @Override
     protected void setup(Gem.Model<PylonRenderState> declaration) {

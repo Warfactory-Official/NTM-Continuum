@@ -42,15 +42,15 @@ public class BlockDeco extends CompatBlock implements SimpleWaterloggedBlock {
     public enum Shape { FULL, WALL, CORNER, ROOF, BEAM }
 
     // Per-facing (NORTH/SOUTH/WEST/EAST) collision boxes, in 1/16 units, mirroring the 1.12.2 AABBs.
-    private static final VoxelShape WALL_WEST  = Block.box(14, 0, 0, 16, 16, 16);
-    private static final VoxelShape WALL_EAST  = Block.box(0, 0, 0, 2, 16, 16);
-    private static final VoxelShape WALL_NORTH = Block.box(0, 0, 14, 16, 16, 16);
-    private static final VoxelShape WALL_SOUTH = Block.box(0, 0, 0, 16, 16, 2);
-    private static final VoxelShape ROOF  = Block.box(0, 0, 0, 16, 1, 16);
-    private static final VoxelShape BEAM  = Block.box(7, 0, 7, 9, 16, 9);
+    protected static final VoxelShape WALL_WEST  = Block.box(14, 0, 0, 16, 16, 16);
+    protected static final VoxelShape WALL_EAST  = Block.box(0, 0, 0, 2, 16, 16);
+    protected static final VoxelShape WALL_NORTH = Block.box(0, 0, 14, 16, 16, 16);
+    protected static final VoxelShape WALL_SOUTH = Block.box(0, 0, 0, 16, 16, 2);
+    protected static final VoxelShape ROOF  = Block.box(0, 0, 0, 16, 1, 16);
+    protected static final VoxelShape BEAM  = Block.box(7, 0, 7, 9, 16, 9);
 
-    private static final Map<Direction, VoxelShape> WALL   = new EnumMap<>(Direction.class);
-    private static final Map<Direction, VoxelShape> CORNER = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> WALL   = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> CORNER = new EnumMap<>(Direction.class);
     static {
         WALL.put(Direction.WEST, WALL_WEST);
         WALL.put(Direction.EAST, WALL_EAST);
@@ -63,7 +63,7 @@ public class BlockDeco extends CompatBlock implements SimpleWaterloggedBlock {
         CORNER.put(Direction.WEST,  Shapes.or(WALL_WEST, WALL_NORTH));
     }
 
-    private final Shape shape;
+    protected final Shape shape;
 
     public BlockDeco(Properties properties, Shape shape) {
         super(properties);
@@ -71,7 +71,7 @@ public class BlockDeco extends CompatBlock implements SimpleWaterloggedBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(Waterlogging.WATERLOGGED, false));
     }
 
-    private VoxelShape shapeFor(BlockState state) {
+    protected VoxelShape shapeFor(BlockState state) {
         Direction facing = state.getValue(FACING);
         return switch (shape) {
             case WALL   -> WALL.getOrDefault(facing, Shapes.block());

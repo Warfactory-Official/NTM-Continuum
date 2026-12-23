@@ -33,13 +33,13 @@ import net.minecraft.world.phys.Vec3;
 public class EntitySiegeLaser extends EntityThrowableNT {
 
     // 1.7 dataWatcher id 12
-    private static final EntityDataAccessor<Integer> COLOR =
+    protected static final EntityDataAccessor<Integer> COLOR =
             SynchedEntityData.defineId(EntitySiegeLaser.class, EntityDataSerializers.INT);
 
-    private float damage = 2;
-    private float explosive = 0F;
-    private float breakChance = 0F;
-    private boolean incendiary = false;
+    protected float damage = 2;
+    protected float explosive = 0F;
+    protected float breakChance = 0F;
+    protected boolean incendiary = false;
 
     public EntitySiegeLaser(EntityType<? extends EntitySiegeLaser> type, Level level) {
         super(type, level);
@@ -149,7 +149,7 @@ public class EntitySiegeLaser extends EntityThrowableNT {
     }
 
     // 1.7: new EntityDamageSourceIndirect(ModDamageSource.s_laser, this, thrower) / plain DamageSource without a thrower
-    private DamageSource laserDamageSource() {
+    protected DamageSource laserDamageSource() {
         LivingEntity thrower = getThrower();
         return thrower != null ? ModDamageSources.source(level(), ModDamageSources.LASER, this, thrower)
                 : ModDamageSources.source(level(), ModDamageSources.LASER);

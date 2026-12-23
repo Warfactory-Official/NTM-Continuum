@@ -33,9 +33,9 @@ public class ContainerSILEX extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 11;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntitySILEX silex;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntitySILEX silex;
 
     public ContainerSILEX(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -47,7 +47,7 @@ public class ContainerSILEX extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerSILEX(int containerId, Inventory playerInventory, @Nullable TileEntitySILEX machine,
+    protected ContainerSILEX(int containerId, Inventory playerInventory, @Nullable TileEntitySILEX machine,
                            ContainerLevelAccess access) {
         super(ModMenus.MACHINE_SILEX.get(), containerId);
         this.silex = machine;
@@ -69,19 +69,19 @@ public class ContainerSILEX extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 140);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerSILEX.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntitySILEX resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntitySILEX resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntitySILEX machine ? machine : null;
     }

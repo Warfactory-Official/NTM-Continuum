@@ -2,12 +2,12 @@ package com.hbm.uninos.graph;
 
 import com.hbm.capability.ICapabilityBlock;
 import com.hbm.capability.MachineCaps;
+import com.hbm.uninos.NetInbox;
 import com.hbm.util.ChunkPositionIndex;
 import dev.golem.core.platform.Lifecycle;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Where a single-block machine declares that it is something a net can serve, so discovery never
@@ -36,8 +37,7 @@ public final class EndpointRegistry {
     private static final int NET_DOMAINS = MachineCaps.POWER_IN | MachineCaps.POWER_OUT
             | MachineCaps.FLUID_IN | MachineCaps.FLUID_OUT;
 
-    private static final Reference2ObjectOpenHashMap<Level, EndpointRegistry> LEVELS =
-            new Reference2ObjectOpenHashMap<>();
+    private static final ConcurrentHashMap<Level, EndpointRegistry> LEVELS = new ConcurrentHashMap<>();
 
     /**
      * A second table, for claims that are not a net probing a face. The fusion beams claim coordinates
@@ -45,8 +45,7 @@ public final class EndpointRegistry {
      * machines a duct or a cable resolves would let two unrelated claims on one coordinate overwrite
      * each other every tick. They are the same structure and want none of the same keys.
      */
-    private static final Reference2ObjectOpenHashMap<Level, EndpointRegistry> BEAMS =
-            new Reference2ObjectOpenHashMap<>();
+    private static final ConcurrentHashMap<Level, EndpointRegistry> BEAMS = new ConcurrentHashMap<>();
 
     private final Long2ObjectOpenHashMap<Endpoint> byCell = new Long2ObjectOpenHashMap<>();
     private final ChunkPositionIndex byChunk = new ChunkPositionIndex();
@@ -79,6 +78,10 @@ public final class EndpointRegistry {
      * back. Without this the table is append-only for the life of the level.
      */
     public void onChunkUnload(long chunkKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> onChunkUnload(chunkKey));
+            return;
+        }
         LongOpenHashSet cells = byChunk.take(chunkKey);
         if (cells == null) return;
         for (LongIterator it = cells.iterator(); it.hasNext(); ) byCell.remove(it.nextLong());
@@ -114,27 +117,42 @@ public final class EndpointRegistry {
      * Declares {@code cell} as exposing {@code faceMask} on behalf of {@code owner}. An unchanged
      * declaration is left alone rather than replaced: a block entity re-declares on every chunk load,
      * and a machine whose ports are its own footprint re-declares every tick, which would otherwise
-     * throw away the resolution this entry has already memoised.
+     * throw away the resolution this entry has already memoised. Not while edits are queued: {@code byCell} is
+     * stale then, and a queued withdraw or different declare for this cell would win.
      */
     public void declare(BlockPos cell, BlockPos owner, int faceMask, int domains) {
-        long cellKey = cell.asLong();
+        declare(cell.asLong(), owner.asLong(), faceMask, domains);
+    }
+
+    private void declare(long cellKey, long ownerKey, int faceMask, int domains) {
         if (faceMask == 0) {
-            byCell.remove(cellKey);
-            byChunk.remove(cellKey);
+            withdraw(cellKey);
             return;
         }
         Endpoint held = byCell.get(cellKey);
-        if (held != null && held.owner() == owner.asLong() && held.faceMask() == faceMask
-                && held.domains() == domains) {
+        if (held != null && held.owner() == ownerKey && held.faceMask() == faceMask
+                && held.domains() == domains && !NetInbox.pending()) {
             return;
         }
-        byCell.put(cellKey, new Endpoint(owner.asLong(), faceMask, domains));
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> declare(cellKey, ownerKey, faceMask, domains));
+            return;
+        }
+        byCell.put(cellKey, new Endpoint(ownerKey, faceMask, domains));
         byChunk.add(cellKey);
     }
 
     public void withdraw(BlockPos cell) {
-        byCell.remove(cell.asLong());
-        byChunk.remove(cell.asLong());
+        withdraw(cell.asLong());
+    }
+
+    private void withdraw(long cellKey) {
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> withdraw(cellKey));
+            return;
+        }
+        byCell.remove(cellKey);
+        byChunk.remove(cellKey);
     }
 
     /** The raw declaration, unvalidated, for bookkeeping. Transfer paths want {@link #resolve}. */
@@ -151,24 +169,21 @@ public final class EndpointRegistry {
         if (ep == null) return null;
         if ((ep.domains() & domains) == 0) return null;
         if (face != null && !ep.isOpen(face)) return null;
-        WeakReference<BlockEntity> memo = ep.resolved;
-        BlockEntity cached = memo == null ? null : memo.get();
-        if (cached != null && !cached.isRemoved() && stillFull(ep.resolvedChunk)) return cached;
+        Memo memo = ep.memo;
+        BlockEntity cached = memo == null ? null : memo.be.get();
+        if (cached != null && !cached.isRemoved() && stillFull(memo.chunk)) return cached;
         BlockPos owner = BlockPos.of(ep.owner());
         LevelChunk chunk = readableChunk(level, owner.getX(), owner.getZ());
         if (chunk == null) {
-            ep.resolved = null;
-            ep.resolvedChunk = null;
+            ep.memo = null;
             return null;
         }
         BlockEntity be = chunk.getBlockEntity(owner);
         if (be == null || be.isRemoved()) {
-            ep.resolved = null;
-            ep.resolvedChunk = null;
+            ep.memo = null;
             return null;
         }
-        ep.resolved = new WeakReference<>(be);
-        ep.resolvedChunk = new WeakReference<>(chunk);
+        ep.memo = new Memo(new WeakReference<>(be), new WeakReference<>(chunk));
         return be;
     }
 
@@ -180,6 +195,8 @@ public final class EndpointRegistry {
      * One declared exposure: owner, a {@code 1 << Direction.ordinal()} face mask, and the
      * {@link MachineCaps} domains.
      */
+    private record Memo(WeakReference<BlockEntity> be, WeakReference<LevelChunk> chunk) {}
+
     public static final class Endpoint {
 
         private final long owner;
@@ -189,11 +206,10 @@ public final class EndpointRegistry {
         /**
          * The last owner that resolved, weak on purpose: a strong field would pin a removed block
          * entity, and its inventories, until something resolved that cell again, which can be never.
+         * The owner's chunk rides along because a live block entity can sit in an unreadable chunk.
+         * One record: pair replaced atomically, workers resolve concurrently.
          */
-        private @Nullable WeakReference<BlockEntity> resolved;
-
-        /** The owner's chunk, memoised alongside it, because a live block entity can sit in an unreadable chunk. */
-        private @Nullable WeakReference<LevelChunk> resolvedChunk;
+        private volatile @Nullable Memo memo;
 
         public Endpoint(long owner, int faceMask, int domains) {
             this.owner = owner;

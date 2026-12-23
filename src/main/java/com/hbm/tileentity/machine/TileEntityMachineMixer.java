@@ -48,7 +48,7 @@ public class TileEntityMachineMixer extends TileEntityMachineBase implements Men
         IEnergyReceiverMK2, IFluidStandardTransceiverMK2, IControlReceiver, WorldlyContainer, IUpgradeInfoProvider {
 
     public static final long MAX_POWER = 10_000;
-    private static final int[] IO_SLOTS = {1};
+    protected static final int[] IO_SLOTS = {1};
 
     public long power;
     public int progress;
@@ -131,7 +131,7 @@ public class TileEntityMachineMixer extends TileEntityMachineBase implements Men
     }
 
     /** 1.7 keeps {@code recipeIndex} across a new output fluid and wraps it onto that fluid's rows. */
-    private void updateOutputType() {
+    protected void updateOutputType() {
         int index = recipeIndex();
         if (!tanks[2].setType(inventory, 2, 2)) return;
         MixerRecipe[] recipes = MixerRecipes.getOutput(tanks[2].getTankType());
@@ -158,7 +158,7 @@ public class TileEntityMachineMixer extends TileEntityMachineBase implements Men
         return true;
     }
 
-    private void process() {
+    protected void process() {
         MixerRecipe recipe = selectedRecipe();
         if (recipe == null) return;
         if (recipe.input1 != null) tanks[0].setFill(tanks[0].getFill() - recipe.input1.fill);
@@ -228,7 +228,7 @@ public class TileEntityMachineMixer extends TileEntityMachineBase implements Men
         }
     }
 
-    private static List<String> signatures(FluidType output) {
+    protected static List<String> signatures(FluidType output) {
         List<String> keys = new ArrayList<>();
         MixerRecipe[] recipes = MixerRecipes.getOutput(output);
         if (recipes == null) return keys;

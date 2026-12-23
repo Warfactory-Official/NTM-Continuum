@@ -38,7 +38,7 @@ public class MachineFusionKlystron extends BlockMultiblockMachine implements IEn
     @Override public int getOffset() { return 3; }
 
     /** 1.7: the waveguide arm reaching out past the body. */
-    private static final int[] WAVEGUIDE = {4, -3, 4, 3, 1, 1};
+    protected static final int[] WAVEGUIDE = {4, -3, 4, 3, 1, 1};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

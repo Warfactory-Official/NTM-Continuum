@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code FluidDuctPaintableBlockExhaust.TileEntityPipeExhaustPaintable}: the coated exhaust duct and its paint. */
 public class TileEntityPipeExhaustPaintable extends TileEntityPipeExhaust implements DuctPaint.Holder {
 
-    private final DuctPaint paint = new DuctPaint();
+    protected final DuctPaint paint = new DuctPaint();
 
     public TileEntityPipeExhaustPaintable(BlockPos pos, BlockState state) {
         super(pos, state);

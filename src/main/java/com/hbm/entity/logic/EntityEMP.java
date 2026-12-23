@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.api.energymk2.IEnergyReceiverMK2;
 import com.hbm.entity.ModEntities;
 import dev.golem.core.data.CompatEntity;
@@ -43,11 +44,11 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
         return false;
     });
 
-    private static final int RADIUS = 100;
-    private static final int LIFE = 10 * 60 * 20;
+    protected static final int RADIUS = 100;
+    protected static final int LIFE = 10 * 60 * 20;
 
-    private List<BlockPos> machines;
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected List<BlockPos> machines;
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
 
     public EntityEMP(EntityType<?> type, Level level) { super(type, level); }
 
@@ -67,16 +68,18 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
             return;
         }
         chunkLoader.tick();
-        if (machines == null) allocate();
-        else shock();
-        if (!LISTENERS.isEmpty() && level() instanceof ServerLevel server) {
-            for (Listener listener : LISTENERS) listener.area(server, getX(), getY(), getZ(), RADIUS);
-        }
-
-        if (tickCount > LIFE) discard();
+        ExclusiveWork.run(this, () -> {
+            if (machines == null) allocate();
+            else shock();
+            if (!LISTENERS.isEmpty() && level() instanceof ServerLevel server) {
+                for (Listener listener : LISTENERS) listener.area(server, getX(), getY(), getZ(), RADIUS);
+            }
+            // inside the op: a queued op of a removed owner is skipped, which would lose the last shock
+            if (tickCount > LIFE) discard();
+        });
     }
 
-    private void allocate() {
+    protected void allocate() {
         machines = new ArrayList<>();
         if (!(level() instanceof ServerLevel server)) return;
 
@@ -109,17 +112,17 @@ public class EntityEMP extends CompatEntity implements IChunkLoader {
         }
     }
 
-    private void add(BlockPos pos) {
+    protected void add(BlockPos pos) {
         if (findBlockEntity(pos) instanceof IEnergyReceiverMK2) machines.add(pos);
     }
 
-    private void shock() {
+    protected void shock() {
         for (BlockPos pos : machines) {
             if (findBlockEntity(pos) instanceof IEnergyReceiverMK2 receiver) receiver.setPower(0);
         }
     }
 
-    private BlockEntity findBlockEntity(BlockPos pos) {
+    protected BlockEntity findBlockEntity(BlockPos pos) {
         if (!(level() instanceof ServerLevel server)) return null;
         LevelChunk chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         return chunk == null ? null : chunk.getBlockEntity(pos);

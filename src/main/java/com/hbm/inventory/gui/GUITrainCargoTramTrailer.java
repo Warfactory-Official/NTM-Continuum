@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 GUITrainCargoTramTrailer (ntm-next ScreenTrainCargoTramTrailer): the trailer's cargo grid. */
 public class GUITrainCargoTramTrailer extends CompatContainerScreen<MenuTrainCargoTramTrailer> {
 
-    private static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_cargo_tram_trailer.png");
+    protected static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_cargo_tram_trailer.png");
 
     public GUITrainCargoTramTrailer(MenuTrainCargoTramTrailer menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 222);

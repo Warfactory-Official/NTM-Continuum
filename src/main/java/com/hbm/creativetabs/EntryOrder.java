@@ -15,9 +15,13 @@ public final class EntryOrder<K> {
     private final Map<K, List<K>> after = new LinkedHashMap<>();
     private final List<K> first = new ArrayList<>();
     private final Set<K> removed = new HashSet<>();
+    /** Moved entries that may contribute no value; every other moved entry must be present. */
+    private final Set<K> optional = new HashSet<>();
 
     public void insertBefore(K anchor, List<K> entries) { insert(before, anchor, entries); }
     public void insertAfter(K anchor, List<K> entries) { insert(after, anchor, entries); }
+    public void insertBeforeOptional(K anchor, List<K> entries) { insert(before, anchor, entries); optional.addAll(entries); }
+    public void insertAfterOptional(K anchor, List<K> entries) { insert(after, anchor, entries); optional.addAll(entries); }
     public void insertFirst(List<K> entries) {
         for (var entry : entries) if (!first.contains(entry)) first.add(entry);
     }
@@ -52,7 +56,7 @@ public final class EntryOrder<K> {
             if (moved == null) baseline.add(entry);
             else moved.add(entry);
         }
-        for (var selection : selected.entrySet()) if (selection.getValue().isEmpty())
+        for (var selection : selected.entrySet()) if (selection.getValue().isEmpty() && !optional.contains(selection.getKey()))
             throw new IllegalStateException("Creative tab contains no moved entry " + selection.getKey());
         if (!dropped.containsAll(removed)) {
             var missing = new HashSet<>(removed);

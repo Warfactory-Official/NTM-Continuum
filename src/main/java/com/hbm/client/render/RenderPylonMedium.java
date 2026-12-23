@@ -12,9 +12,9 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 {@code RenderPylonMedium}: {@code pylon_medium.obj}'s {@code Pylon} plus {@code Transformer} when fitted; old yaw map 2:180 4:270 3:0 5:90. */
 public class RenderPylonMedium extends RenderPylonBase<TileEntityPylonMedium> {
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/pylon_medium.obj"));
-    private final Surface wood = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/pylon_medium.png");
-    private final Surface steel = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/pylon_medium_steel.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/pylon_medium.obj"));
+    protected final Surface wood = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/pylon_medium.png");
+    protected final Surface steel = Surface.cutoutCull(Constants.MOD_ID + ":textures/models/network/pylon_medium_steel.png");
 
     @Override
     protected void setup(Gem.Model<PylonRenderState> declaration) {

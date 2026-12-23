@@ -11,6 +11,16 @@ public final class NeutronHandler {
     private static int ticks;
     private NeutronHandler() {}
     public static void init() {}
+    public static boolean due(MinecraftServer server) {
+        return !NeutronNodeWorld.streamWorlds.isEmpty();
+    }
+
+    /** The counter step of an {@link #onServerTick} that has nothing to do. */
+    public static void idle(MinecraftServer server) {
+        if (ticks >= 20) ticks = 0;
+        ticks++;
+    }
+
     public static void onServerTick(MinecraftServer server) {
         boolean clear = ticks >= 20;
         if (clear) ticks = 0;

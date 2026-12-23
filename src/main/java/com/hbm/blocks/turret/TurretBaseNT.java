@@ -40,7 +40,7 @@ public abstract class TurretBaseNT extends BlockMultiblockCore implements IEnerg
 
     static final VoxelShape SHAPE = Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
 
-    private static final int[] DIMENSIONS = {0, 0, 1, 0, 1, 0};
+    protected static final int[] DIMENSIONS = {0, 0, 1, 0, 1, 0};
 
     protected TurretBaseNT(Properties properties) {
         super(properties);
@@ -131,7 +131,7 @@ public abstract class TurretBaseNT extends BlockMultiblockCore implements IEnerg
         return !onTurret[0];
     }
 
-    private static boolean isTurretPad(BlockState state) {
+    protected static boolean isTurretPad(BlockState state) {
         return state.getBlock() instanceof TurretBaseNT || state.getBlock() instanceof BlockTurretPad;
     }
 

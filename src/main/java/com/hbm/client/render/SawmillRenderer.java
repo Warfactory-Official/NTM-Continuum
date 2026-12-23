@@ -13,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 /** Sawmill: the frame, the blade it only has when one is fitted, and the two counter-turning gears. */
 public class SawmillRenderer extends GemBER<TileEntitySawmill, SawmillRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/sawmill.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/sawmill.png");
 
     @Override

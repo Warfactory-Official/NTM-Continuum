@@ -28,7 +28,7 @@ public final class WeaponConfigCiws implements Scenario {
         c.waitInWorld(120_000L);
         c.markLog();
         Fixtures.platform(c, X, Y, Z, 30);
-        c.cmd("fill -30 " + (Y + 1) + " -30 30 " + (Y + 20) + " 30 minecraft:air");
+        Fixtures.fill(c, -30, Y + 1, -30, 30, Y + 20, 30, "minecraft:air");
         c.cmd("gamerule doMobSpawning false");
         c.cmd("kill @e[type=!player]");
         c.cmd("gamemode creative");
@@ -157,7 +157,7 @@ public final class WeaponConfigCiws implements Scenario {
                 "the radar-designated Howard fires at the player 68 blocks away: " + before[0] + "/" + before[1]
                         + " -> " + after[0] + "/" + after[1]);
 
-        worldShot(c, "howard-aim", core[0] + 6.5, Y + 6, core[2] + 6.5, core[0] + 0.5, Y + 3, core[2] + 0.5);
+        Fixtures.worldShot(c, "howard-aim", core[0] + 6.5, Y + 6, core[2] + 6.5, core[0] + 0.5, Y + 3, core[2] + 0.5);
         Fixtures.setBlock(c, PX, PY - 1, PZ, "minecraft:air");
     }
 
@@ -295,19 +295,5 @@ public final class WeaponConfigCiws implements Scenario {
             if (s.get("player_inventory").getAsBoolean() && s.has("id") && id.equals(s.get("id").getAsString())) return s;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

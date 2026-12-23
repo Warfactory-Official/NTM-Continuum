@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,6 +13,7 @@ import java.nio.file.Path;
  * burn rate are set by a real click on their sliders, then read back from the server over rcon. On 1.20.1 a menu button id
  * is one byte, so the old 1000+ ids never arrived.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class Gh195ServerSliders implements Scenario {
 
     private static final int X = 300, Y = 100, Z = 300, L = Y + 1;

@@ -20,10 +20,10 @@ import java.util.Optional;
 /** 1.7 {@code GUIPneumoTube}: the compressor's full GUI, or the endpoint's filter-only one. */
 public class GUIPneumoTube extends PneumaticScreenBase<ContainerPneumoTube> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_pipe.png");
-    private static final Identifier TEXTURE_ENDPOINT = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_endpoint.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_pipe.png");
+    protected static final Identifier TEXTURE_ENDPOINT = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_endpoint.png");
 
-    private final boolean endpointOnly;
+    protected final boolean endpointOnly;
 
     public GUIPneumoTube(ContainerPneumoTube menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 185);

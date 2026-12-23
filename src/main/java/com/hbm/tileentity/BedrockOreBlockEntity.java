@@ -21,11 +21,11 @@ import org.jspecify.annotations.Nullable;
 /** Persistent deposit state and the exact infinite-extraction gate used by the legacy excavator. */
 public class BedrockOreBlockEntity extends CompatBlockEntity {
 
-    private ItemStack resource = ItemStack.EMPTY;
-    private @Nullable FluidStack acidRequirement;
-    private int tier;
-    private int color;
-    private int shape;
+    protected ItemStack resource = ItemStack.EMPTY;
+    protected @Nullable FluidStack acidRequirement;
+    protected int tier;
+    protected int color;
+    protected int shape;
 
     public BedrockOreBlockEntity(BlockPos pos, BlockState state) {
         super(ModOreBlocks.BEDROCK_ORE_BLOCK_ENTITY.get(), pos, state);

@@ -27,7 +27,7 @@ public final class RcProcRun implements Scenario {
         c.waitInWorld(120_000L);
         c.markLog();
         Fixtures.platform(c, 0, Y, 0, 30);
-        c.cmd("fill -30 " + (Y + 1) + " -30 30 " + (Y + 14) + " 30 minecraft:air");
+        Fixtures.fill(c, -30, Y + 1, -30, 30, Y + 14, 30, "minecraft:air");
         c.waitTicks(40);
         String only = System.getenv("RC_PROC_ONLY");
         List<String> want = only == null || only.isBlank() ? null : List.of(only.split(","));
@@ -58,7 +58,6 @@ public final class RcProcRun implements Scenario {
         c.waitTicks(60);
         report(c, "mid");
 
-        c.cmd("save-all flush");
         c.waitTicks(30);
         String world = c.currentWorld();
         c.leaveWorld(60_000L);
@@ -83,7 +82,7 @@ public final class RcProcRun implements Scenario {
             c.waitTicks(1);
             c.use(2);
             c.waitTicks(4);
-            int[] core = findCore(c, cx, cz);
+            int[] core = Machines.core(c, cx, Y + 1, cz, 6, "");
             if (core == null) {
                 fail(name + ": no block entity after placing " + block);
                 return;
@@ -168,19 +167,5 @@ public final class RcProcRun implements Scenario {
     private void fail(String message) {
         System.out.println("[FAIL] " + message);
         failures.add(message);
-    }
-
-    private static int[] findCore(Client c, int cx, int cz) {
-        for (int dy = 1; dy <= 5; dy++)
-            for (int r = 0; r <= 6; r++)
-                for (int dz = -r; dz <= r; dz++)
-                    for (int dx = -r; dx <= r; dx++) {
-                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                        JsonObject be = c.blockEntity(cx + dx, Y + dy, cz + dz);
-                        if (be != null && be.has("block_entity") && !be.get("block_entity").isJsonNull()) {
-                            return new int[]{cx + dx, Y + dy, cz + dz};
-                        }
-                    }
-        return null;
     }
 }

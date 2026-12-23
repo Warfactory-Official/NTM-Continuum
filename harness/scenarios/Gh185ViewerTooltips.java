@@ -6,8 +6,8 @@ import dev.golem.harness.api.Scenario;
 /**
  * GitHub issue 185 in the viewers: opens the acidizer, liquefaction, solidification, fractioning, refinery and
  * hydrotreating tabs in each of JEI, EMI and REI the run has, hovers the first row's fluids and shoots the tooltip,
- * which must read "N mB". EMI needs {@code ORG_GRADLE_PROJECT_emi.run=true harness up --rebuild} (1.21.1 and 1.20.1; it
- * then replaces JEI), REI {@code ORG_GRADLE_PROJECT_rei.run=true} (beside JEI).
+ * which must read "N mB". EMI needs {@code harness up --with emi} (1.21.1 and 1.20.1; it
+ * then replaces JEI), REI {@code up --with rei} (beside JEI).
  */
 public final class Gh185ViewerTooltips implements Scenario {
 

@@ -62,7 +62,7 @@ public class ItemModKnife extends ItemArmorMod {
      * {@code PacketThreading}, which delivered it after that update, so the jolt won. Sending it on the next tick
      * keeps 1.7's order.
      */
-    private static final Map<ServerPlayer, CompoundTag> PENDING_JOLT =
+    protected static final Map<ServerPlayer, CompoundTag> PENDING_JOLT =
             new WeakHashMap<>();
 
     @Override

@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class BlockToxic extends FluidBlock {
 
-    private final boolean web;
+    protected final boolean web;
 
     public BlockToxic(Properties properties, WorldFluids.Handle fluid, boolean web) {
         super(properties, fluid);

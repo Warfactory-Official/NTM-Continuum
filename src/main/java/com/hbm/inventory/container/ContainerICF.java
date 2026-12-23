@@ -24,8 +24,8 @@ public class ContainerICF extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = TileEntityICF.SLOTS;
 
-    private final Container machine;
-    private final @Nullable TileEntityICF icf;
+    protected final Container machine;
+    protected final @Nullable TileEntityICF icf;
 
     public ContainerICF(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -49,7 +49,7 @@ public class ContainerICF extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 44, 140);
     }
 
-    private static @Nullable TileEntityICF resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityICF resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityICF icf ? icf : null;
     }

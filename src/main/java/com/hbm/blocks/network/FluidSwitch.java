@@ -47,7 +47,7 @@ public class FluidSwitch extends FluidValve {
         react(state, level, pos);
     }
 
-    private void react(BlockState state, Level level, BlockPos pos) {
+    protected void react(BlockState state, Level level, BlockPos pos) {
         if (level.isClientSide()) return;
         boolean on = level.hasNeighborSignal(pos);
         boolean open = state.getValue(OPEN);

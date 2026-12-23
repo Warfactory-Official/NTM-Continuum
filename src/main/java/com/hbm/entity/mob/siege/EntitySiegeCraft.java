@@ -50,19 +50,19 @@ import org.jspecify.annotations.Nullable;
 public class EntitySiegeCraft extends EntityUFOBase {
 
     // 1.7 dataWatcher 12 (tier, runtime index, saved by name), 13..15 (lock-on), 16 (beam)
-    private static final EntityDataAccessor<Integer> TIER =
+    protected static final EntityDataAccessor<Integer> TIER =
             SynchedEntityData.defineId(EntitySiegeCraft.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> LOCK_X =
+    protected static final EntityDataAccessor<Float> LOCK_X =
             SynchedEntityData.defineId(EntitySiegeCraft.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> LOCK_Y =
+    protected static final EntityDataAccessor<Float> LOCK_Y =
             SynchedEntityData.defineId(EntitySiegeCraft.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> LOCK_Z =
+    protected static final EntityDataAccessor<Float> LOCK_Z =
             SynchedEntityData.defineId(EntitySiegeCraft.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Byte> BEAM =
+    protected static final EntityDataAccessor<Byte> BEAM =
             SynchedEntityData.defineId(EntitySiegeCraft.class, EntityDataSerializers.BYTE);
 
-    private int attackCooldown;
-    private int beamCountdown;
+    protected int attackCooldown;
+    protected int beamCountdown;
 
     public EntitySiegeCraft(EntityType<? extends EntitySiegeCraft> type, Level level) {
         super(type, level);

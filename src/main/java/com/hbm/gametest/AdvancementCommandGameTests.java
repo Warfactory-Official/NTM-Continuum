@@ -153,8 +153,8 @@ public final class AdvancementCommandGameTests {
         } finally {
             MineConfig.MINE_AP_DAMAGE = before;
         }
-        // 19 ServerConfig keys plus 92 distinct GunValues keys
-        helper.assertTrue(ServerConfig.configMap.size() == 115, "1.7 ServerConfig has 115 variables, not "
+        // 21 ServerConfig keys plus the distinct GunValues keys
+        helper.assertTrue(ServerConfig.configMap.size() == 117, "1.7 ServerConfig has 117 variables, not "
                 + ServerConfig.configMap.size());
         helper.succeed();
     }

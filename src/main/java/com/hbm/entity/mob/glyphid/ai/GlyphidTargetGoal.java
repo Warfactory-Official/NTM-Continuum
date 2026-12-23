@@ -9,7 +9,7 @@ import java.util.EnumSet;
 
 public class GlyphidTargetGoal extends Goal {
 
-    private final EntityGlyphid glyphid;
+    protected final EntityGlyphid glyphid;
 
     public GlyphidTargetGoal(EntityGlyphid glyphid) {
         this.glyphid = glyphid;

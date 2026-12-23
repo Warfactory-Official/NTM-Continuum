@@ -21,8 +21,8 @@ import java.util.function.Supplier;
 /** The old 9x3 ordinary template-crate menu. */
 public class ContainerCrateTemplate extends AbstractContainerMenu {
 
-    private final Container crate;
-    private final @Nullable TileEntityCrateTemplate tile;
+    protected final Container crate;
+    protected final @Nullable TileEntityCrateTemplate tile;
 
     public ContainerCrateTemplate(int containerId, Inventory playerInventory, BlockPos pos,
                                   Supplier<MenuType<ContainerCrateTemplate>> menuType) {
@@ -34,7 +34,7 @@ public class ContainerCrateTemplate extends AbstractContainerMenu {
         this(containerId, playerInventory, tile, menuType, true);
     }
 
-    private ContainerCrateTemplate(int containerId, Inventory playerInventory, @Nullable TileEntityCrateTemplate tile,
+    protected ContainerCrateTemplate(int containerId, Inventory playerInventory, @Nullable TileEntityCrateTemplate tile,
                                    Supplier<MenuType<ContainerCrateTemplate>> menuType, boolean direct) {
         super(menuType.get(), containerId);
         this.tile = tile;
@@ -50,7 +50,7 @@ public class ContainerCrateTemplate extends AbstractContainerMenu {
                 TemplateCrateLayout.PLAYER_INVENTORY_X, TemplateCrateLayout.PLAYER_INVENTORY_Y);
     }
 
-    private static @Nullable TileEntityCrateTemplate resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCrateTemplate resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityCrateTemplate crate ? crate : null;
     }

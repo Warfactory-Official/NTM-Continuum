@@ -177,7 +177,7 @@ public class BlockTallPlant extends BlockTerrainPlant implements CompatBonemeala
     }
 
     /** The lower half's position, whichever half was asked. */
-    private static BlockPos base(BlockPos pos, BlockState state) {
+    protected static BlockPos base(BlockPos pos, BlockState state) {
         return isLower(state) ? pos : pos.below();
     }
 

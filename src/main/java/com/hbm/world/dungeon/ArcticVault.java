@@ -32,7 +32,7 @@ public class ArcticVault {
 
 	}
 
-	private void build(LegacyDungeonWorld world, int x, int y, int z) {
+	protected void build(LegacyDungeonWorld world, int x, int y, int z) {
 
 		List<MetaBlock> brick = Arrays.asList(new MetaBlock[] {new MetaBlock(Blocks.stonebrick), new MetaBlock(Blocks.stonebrick, 2)});
 		List<MetaBlock> web = Arrays.asList(new MetaBlock[] {new MetaBlock(Blocks.air), new MetaBlock(Blocks.air), new MetaBlock(Blocks.web)});

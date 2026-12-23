@@ -25,7 +25,7 @@ public class MachineElectrolyser extends BlockMultiblockMachine
         implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
     /** The seven upper/side fill volumes from the 1.12.2 implementation. */
-    private static final int[][] EXTRA_VOLUMES = {
+    protected static final int[][] EXTRA_VOLUMES = {
             {2, -1, 5, 5, 1, 1},
             {3, -3, 5, 5, 0, 0},
             {3, -1, 4, -4, -3, 3},
@@ -34,8 +34,8 @@ public class MachineElectrolyser extends BlockMultiblockMachine
             {3, -1, -2, 2, -3, 3},
             {3, -1, -4, 4, -3, 3}
     };
-    private static final int[] RING_OFFSETS = {4, 2, 0, -2, -4};
-    private static final int[] RING_VOLUME = {0, 0, 0, 0, -1, 2};
+    protected static final int[] RING_OFFSETS = {4, 2, 0, -2, -4};
+    protected static final int[] RING_VOLUME = {0, 0, 0, 0, -1, 2};
 
     public MachineElectrolyser(Properties properties) { super(properties); }
 
@@ -113,7 +113,7 @@ public class MachineElectrolyser extends BlockMultiblockMachine
         }
     }
 
-    private static BlockPos ring(BlockPos core, Direction facing, int along) {
+    protected static BlockPos ring(BlockPos core, Direction facing, int along) {
         return core.relative(facing, along).above(3);
     }
 

@@ -35,6 +35,10 @@ public final class SubLevelBlasts {
 
     /** A nuclear crater on sub-levels: every breakable block within {@code radius} of world point {@code centre}. */
     public static void crater(Level level, Vec3 centre, double radius) {
+        if (ExclusiveWork.deferred(level)) {
+            ExclusiveWork.run(() -> crater(level, centre, radius));
+            return;
+        }
         if (level.isClientSide()) return;
         double radiusSq = radius * radius;
         for (SubLevels.Local local : SubLevels.intoSubLevels(level, centre, radius)) {

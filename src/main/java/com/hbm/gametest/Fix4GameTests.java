@@ -295,6 +295,9 @@ public final class Fix4GameTests {
         }
         helper.assertTrue(root.containsKey(ItemPools.POOL_PILE_SUPPLIES) && root.get(ItemPools.POOL_PILE_SUPPLIES).size() == 7,
                 "POOL_PILE_SUPPLIES must be baked with its seven 1.7 rows");
+        helper.assertTrue(root.containsKey(ItemPools.POOL_CRATE_RED) && root.get(ItemPools.POOL_CRATE_RED).size() == 9
+                        && root.containsKey(ItemPools.POOL_CRATE_AMMO) && root.get(ItemPools.POOL_CRATE_AMMO).size() == 19,
+                "1.7 ItemPoolsCrate: the red crate pool has 9 rows and the ammo crate pool 19");
 
         Map<String, List<ItemPool.Entry>> pools = new HashMap<>();
         Function<String, List<ItemPool.Entry>> get = name -> pools.computeIfAbsent(name, n -> ItemPool.read(registries, n));

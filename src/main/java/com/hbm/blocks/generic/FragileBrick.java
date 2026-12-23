@@ -40,7 +40,7 @@ public class FragileBrick extends CompatBlock {
         if (!level.isClientSide()) notifyNeighbors(level, pos);
     }
 
-    private void notifyNeighbors(Level level, BlockPos pos) {
+    protected void notifyNeighbors(Level level, BlockPos pos) {
         for (Direction dir : Direction.values()) {
             BlockPos n = pos.relative(dir);
             if (level.getBlockState(n).getBlock() == this) {

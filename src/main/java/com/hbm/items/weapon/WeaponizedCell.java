@@ -61,7 +61,7 @@ public class WeaponizedCell extends CompatItem {
         if (randy < 100) particle(world, item, ParticleTypes.LAVA);
     }
 
-    private static void particle(ServerLevel world, ItemEntity item, ParticleOptions type) {
+    protected static void particle(ServerLevel world, ItemEntity item, ParticleOptions type) {
         RandomSource rand = world.getRandom();
         world.sendParticles(type,
                 item.getX() + rand.nextGaussian() * item.getBbWidth() / 2,

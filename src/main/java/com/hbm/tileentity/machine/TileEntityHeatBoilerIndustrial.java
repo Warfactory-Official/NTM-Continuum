@@ -55,8 +55,8 @@ public class TileEntityHeatBoilerIndustrial extends TileEntityLoadedBase impleme
     };
     public int heat;
     public boolean isOn;
-    private AudioWrapper audio;
-    private int audioTime;
+    protected AudioWrapper audio;
+    protected int audioTime;
 
     public TileEntityHeatBoilerIndustrial(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_INDUSTRIAL_BOILER.get(), pos, state);
@@ -88,7 +88,7 @@ public class TileEntityHeatBoilerIndustrial extends TileEntityLoadedBase impleme
                 SoundSource.BLOCKS, pos, te.getVolume(0.125F), 10F, 1.0F, 20);
     }
 
-    private void setupTanks() {
+    protected void setupTanks() {
         HeatRecipes.HeatStep step = HeatRecipes.getBoilerStep(tanks[0].getTankType());
         if (step != null) {
             tanks[1].setTankType(step.output());
@@ -99,7 +99,7 @@ public class TileEntityHeatBoilerIndustrial extends TileEntityLoadedBase impleme
         }
     }
 
-    private void tryConvert(Level level) {
+    protected void tryConvert(Level level) {
         HeatRecipes.HeatStep step = HeatRecipes.getBoilerStep(tanks[0].getTankType());
         if (step == null) return;
         int inputOps = tanks[0].getFill() / step.amountReq();
@@ -119,7 +119,7 @@ public class TileEntityHeatBoilerIndustrial extends TileEntityLoadedBase impleme
     }
 
     /** 1.7.10 {@code tryPullHeat}: an equal source neither feeds nor cools; no source (or a cooler one) cools. */
-    private void tryPullHeat(Level level) {
+    protected void tryPullHeat(Level level) {
         IHeatSource source = IHeatSource.at(level, worldPosition.below());
         if (source != null) {
             int diff = source.getHeatStored() - heat;

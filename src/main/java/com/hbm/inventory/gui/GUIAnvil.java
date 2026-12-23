@@ -41,17 +41,17 @@ import java.util.Optional;
  */
 public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_anvil.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_anvil.png");
 
-    private final int tier;
-    private final List<AnvilConstructionRecipe> originList = new ArrayList<>();
-    private final List<AnvilConstructionRecipe> recipes = new ArrayList<>();
-    private int index;
-    private int size;
-    private int selection = -1;
-    private int lastSize = 0;
-    private EditBox search;
-    private OverlayType state = OverlayType.NONE;
+    protected final int tier;
+    protected final List<AnvilConstructionRecipe> originList = new ArrayList<>();
+    protected final List<AnvilConstructionRecipe> recipes = new ArrayList<>();
+    protected int index;
+    protected int size;
+    protected int selection = -1;
+    protected int lastSize = 0;
+    protected EditBox search;
+    protected OverlayType state = OverlayType.NONE;
 
     public GUIAnvil(ContainerAnvil menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -88,7 +88,7 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
         this.index = Mth.clamp(pos / 2, 0, this.size);
     }
 
-    private static int indexOfRecipe(List<AnvilConstructionRecipe> list, AnvilConstructionRecipe target) {
+    protected static int indexOfRecipe(List<AnvilConstructionRecipe> list, AnvilConstructionRecipe target) {
         for (int i = 0; i < list.size(); i++) {
             AnvilConstructionRecipe recipe = list.get(i);
             if (recipe == target || !target.id.isEmpty() && recipe.id.equals(target.id)) return i;
@@ -105,11 +105,11 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
         return this.index;
     }
 
-    private boolean matchState(AnvilConstructionRecipe recipe) {
+    protected boolean matchState(AnvilConstructionRecipe recipe) {
         return this.state == OverlayType.NONE || recipe.getOverlay() == this.state;
     }
 
-    private void regenerateRecipes() {
+    protected void regenerateRecipes() {
         this.recipes.clear();
         for (AnvilConstructionRecipe recipe : this.originList) {
             if (matchState(recipe)) this.recipes.add(recipe);
@@ -118,7 +118,7 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
     }
 
     /** 1.7 filters by the overlay button only while the search box is empty. */
-    private void search(String term) {
+    protected void search(String term) {
         term = term.toLowerCase(Locale.ROOT);
         this.recipes.clear();
 
@@ -139,7 +139,7 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
         resetPaging();
     }
 
-    private void resetPaging() {
+    protected void resetPaging() {
         this.index = 0;
         this.selection = -1;
         this.size = Math.max(0, (int) Math.ceil((this.recipes.size() - 10) / 2D));
@@ -229,7 +229,7 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
      * 1.7 {@code recipeToList}: yellow headers; an input line turns red when the player's main inventory
      * (36 slots, as 1.7's {@code mainInventory}) holds fewer than the required amount.
      */
-    private List<Component> recipeToList(AnvilConstructionRecipe recipe) {
+    protected List<Component> recipeToList(AnvilConstructionRecipe recipe) {
         List<Component> list = new ArrayList<>();
         list.add(Component.translatable("info.template_in_p").withStyle(ChatFormatting.YELLOW));
         Inventory inventory = Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getInventory() : null;
@@ -259,7 +259,7 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
     }
 
     /** A flat lowercase list of all input variants + outputs, for the search filter. */
-    private List<String> recipeToSearchList(AnvilConstructionRecipe recipe) {
+    protected List<String> recipeToSearchList(AnvilConstructionRecipe recipe) {
         List<String> list = new ArrayList<>();
         for (AStack stack : recipe.input) {
             if (stack instanceof ComparableStack comp) {
@@ -351,12 +351,12 @@ public class GUIAnvil extends CompatContainerScreen<ContainerAnvil> {
         return false;
     }
 
-    private void click() {
+    protected void click() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     /** 1.7's hit test: {@code left <= x < left + w}, {@code top < y <= top + h}. */
-    private boolean isOver(int mouseX, int mouseY, int x, int y, int w, int h) {
+    protected boolean isOver(int mouseX, int mouseY, int x, int y, int w, int h) {
         return GuiUtil.hover(mouseX, mouseY, leftPos + x, topPos + y, w, h);
     }
 }

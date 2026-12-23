@@ -30,7 +30,7 @@ public class WeaponModSawedOff extends WeaponModBase {
         return base;
     }
 
-    private static BusAnimation shortAnimation(GunAnimation type) {
+    protected static BusAnimation shortAnimation(GunAnimation type) {
         return switch (type) {
             case EQUIP -> new BusAnimation().addBus("EQUIP", new BusAnimationSequence()
                     .addPos(-60, 0, 0, 0).addPos(0, 0, -3, 250, IType.SIN_DOWN));

@@ -61,7 +61,7 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase
 
     public static final long MAX_POWER = 1_000_000;
     public static final int DEMAND = 1_000;
-    private static final int[] IO_SLOTS = {0, 2, 4};
+    protected static final int[] IO_SLOTS = {0, 2, 4};
 
     public long power;
     public int progress;
@@ -76,8 +76,8 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase
     public float angle;
     public float prevAngle;
 
-    private boolean climbRegistered = false;
-    private AABB ladderAABB;
+    protected boolean climbRegistered = false;
+    protected AABB ladderAABB;
 
     public TileEntityMachineCrystallizer(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_CRYSTALLIZER.get(), pos, state, 8);
@@ -140,7 +140,7 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase
         }
     }
 
-    private boolean canProcess(CrystallizerRecipe recipe) {
+    protected boolean canProcess(CrystallizerRecipe recipe) {
         if (recipe == null) return false;
         if (inventory.getStackInSlot(0).getCount() < recipe.input.stacksize) return false;
         if (power < getPowerRequired()) return false;
@@ -152,7 +152,7 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase
         return out.getCount() + recipe.output.getCount() <= out.getMaxStackSize();
     }
 
-    private void processItem(CrystallizerRecipe recipe) {
+    protected void processItem(CrystallizerRecipe recipe) {
         ItemStack made = recipe.roll(level.getRandom());
         ItemStack out = inventory.getStackInSlot(2);
         if (out.isEmpty()) {
@@ -235,14 +235,14 @@ public class TileEntityMachineCrystallizer extends TileEntityMachineBase
 
     // IClimbable: the ladder column up the tower's side (ported from the 1.12.2 tile)
 
-    private void ensureClimbRegistered() {
+    protected void ensureClimbRegistered() {
         if (!climbRegistered) {
             registerClimbable();
             climbRegistered = true;
         }
     }
 
-    private AABB getLadderAABB() {
+    protected AABB getLadderAABB() {
         if (ladderAABB == null) {
             ForgeDirection dir = MachineCore.facing(getBlockState());
             ForgeDirection rot = dir.getRotation(ForgeDirection.UP);

@@ -24,9 +24,9 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineCentrifuge centrifuge;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineCentrifuge centrifuge;
 
     public ContainerCentrifuge(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -38,7 +38,7 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
                 ContainerLevelAccess.create(centrifuge.getLevel(), centrifuge.getBlockPos()));
     }
 
-    private ContainerCentrifuge(int containerId, Inventory playerInventory,
+    protected ContainerCentrifuge(int containerId, Inventory playerInventory,
                                 @Nullable TileEntityMachineCentrifuge centrifuge, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_CENTRIFUGE.get(), containerId);
         this.centrifuge = centrifuge;
@@ -57,7 +57,7 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 11, 107);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -66,7 +66,7 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -75,7 +75,7 @@ public class ContainerCentrifuge extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityMachineCentrifuge resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCentrifuge resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCentrifuge machine ? machine : null;
     }

@@ -14,7 +14,7 @@ import java.util.function.Function;
 /** A block item showing the lines 1.7's {@code addInformation} wrote for an energy-network block. */
 public class EnergyNetBlockItem extends CompatBlockItem {
 
-    private final Function<ItemStack, List<Component>> lines;
+    protected final Function<ItemStack, List<Component>> lines;
 
     public EnergyNetBlockItem(Block block, Properties properties, Function<ItemStack, List<Component>> lines) {
         super(block, properties);

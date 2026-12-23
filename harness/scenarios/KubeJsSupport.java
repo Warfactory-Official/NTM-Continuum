@@ -2,14 +2,14 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * KubeJS support (History §19fe-kubejs), through the scripts in {@code harness/kubejs} (copied into the run with
- * {@code kubejs.run}). Needs KubeJS in the run: start the clients with {@code ORG_GRADLE_PROJECT_kubejs.run=true} in
- * the environment and {@code up --rebuild}. Only the nodes KubeJS exists for: 26.1 NeoForge, 1.21.1 NeoForge,
+ * {@code kubejs.run}). Needs KubeJS in the run: start the clients with {@code up --with kubejs}. Only the nodes KubeJS exists for: 26.1 NeoForge, 1.21.1 NeoForge,
  * 1.20.1 Forge, 1.20.1 Fabric.
  *
  * <ul>
@@ -21,6 +21,7 @@ import java.util.List;
  *   <li>Observe-only events: an explosion and an irradiated entity reach the script.</li>
  * </ul>
  */
+@Runs(on = {"26.1-neoforge", "1.21.1-neoforge", "1.20.1"}, with = "kubejs")
 public class KubeJsSupport implements Scenario {
 
     @Override

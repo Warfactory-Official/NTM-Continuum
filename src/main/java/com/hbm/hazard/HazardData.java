@@ -57,7 +57,7 @@ public class HazardData {
     }
 
     /** The fork's one registration-time gate, kept on exactly the overloads that carried it. */
-    private static boolean gated(final IHazardType hazard) {
+    protected static boolean gated(final IHazardType hazard) {
         return hazard == HazardRegistry.CONTAMINATING && !RadiationConfig.enableContaminationOnGround;
     }
 

@@ -16,7 +16,7 @@ import java.util.Locale;
 /** Block item for a mass-storage variant, including the old filter and stockpile tooltip. */
 public class ItemBlockMassStorage extends CompatBlockItem {
 
-    private final MassStorageType storageType;
+    protected final MassStorageType storageType;
 
     public ItemBlockMassStorage(Block block, Properties properties, MassStorageType storageType) {
         super(block, properties);

@@ -29,11 +29,11 @@ import java.util.List;
  * the GUI.
  */
 public class GUIMachineTurbineGas extends CompatContainerScreen<ContainerMachineTurbineGas> {
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_turbinegas.png");
-    private boolean sliderLocked;
-    private int numberToDisplay;
-    private int digitNumber;
-    private int exponent;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_turbinegas.png");
+    protected boolean sliderLocked;
+    protected int numberToDisplay;
+    protected int digitNumber;
+    protected int exponent;
 
     public GUIMachineTurbineGas(ContainerMachineTurbineGas menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 223);
@@ -88,7 +88,7 @@ public class GUIMachineTurbineGas extends CompatContainerScreen<ContainerMachine
     }
 
     /** 1.7 {@code displayStartup}: the counting-up 8888888 lamp test (advances once per frame, as in 1.7). */
-    private void displayStartup(GuiGraphicsExtractor graphics, int counter) {
+    protected void displayStartup(GuiGraphicsExtractor graphics, int counter) {
         if (numberToDisplay < 8_888_888 && counter < 60) {
             digitNumber++;
             if (digitNumber == 9) {
@@ -101,7 +101,7 @@ public class GUIMachineTurbineGas extends CompatContainerScreen<ContainerMachine
         drawPowerMeterDisplay(graphics, numberToDisplay);
     }
 
-    private void drawPowerMeterDisplay(GuiGraphicsExtractor graphics, int number) {
+    protected void drawPowerMeterDisplay(GuiGraphicsExtractor graphics, int number) {
         int[] digits = new int[7];
         for (int i = 6; i >= 0; i--) {
             digits[i] = number % 10;
@@ -116,7 +116,7 @@ public class GUIMachineTurbineGas extends CompatContainerScreen<ContainerMachine
     }
 
     /** 1.7 {@code drawThermometer}: a 2×(64·temp/800) column at (136, 28+64−h) sampled from (176, 64−h). */
-    private void drawThermometer(GuiGraphicsExtractor graphics, int temp) {
+    protected void drawThermometer(GuiGraphicsExtractor graphics, int temp) {
         int h = 64 * temp / 800;
         if (h <= 0) return;
         GuiDraw.blit(graphics, TEXTURE, leftPos + 136, topPos + 28 + 64 - h, 176F, 64F - h, 2, h, 256, 256);
@@ -215,7 +215,7 @@ public class GUIMachineTurbineGas extends CompatContainerScreen<ContainerMachine
     }
 
     /** 1.7 {@code mouseClickMove}: only with AUTO off, online, and the mouse inside x (36,52], y (37,103]. */
-    private void dragSlider(double mouseX, double mouseY) {
+    protected void dragSlider(double mouseX, double mouseY) {
         TileEntityMachineTurbineGas turbine = menu.getTurbine();
         Minecraft minecraft = Minecraft.getInstance();
         if (turbine == null || minecraft.gameMode == null) return;

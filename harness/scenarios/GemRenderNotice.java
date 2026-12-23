@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 /**
  * The chat notice that GemRender is missing: shown on the first join of a new world only when GemRender is not
  * installed, and not again when the same world is joined a second time. Run once with GemRender and once with
- * {@code -Pgemrender.run=false}.
+ * {@code up --without gemrender}.
  */
 public final class GemRenderNotice implements Scenario {
 

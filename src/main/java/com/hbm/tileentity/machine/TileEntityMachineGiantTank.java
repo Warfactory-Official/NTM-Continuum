@@ -33,9 +33,9 @@ import com.hbm.tileentity.TilePort.PortDef;
 public abstract class TileEntityMachineGiantTank extends TileEntityMachineBase
         implements MenuProvider, IFluidStandardTransceiverMK2, WorldlyContainer {
 
-    private static final int[] SLOTS_TOP = {2};
-    private static final int[] SLOTS_BOTTOM = {3, 5};
-    private static final int[] SLOTS_SIDE = {4};
+    protected static final int[] SLOTS_TOP = {2};
+    protected static final int[] SLOTS_BOTTOM = {3, 5};
+    protected static final int[] SLOTS_SIDE = {4};
 
     /** 0 = receive, 1 = buffer, 2 = send, 3 = disabled. */
     public short mode;
@@ -49,7 +49,7 @@ public abstract class TileEntityMachineGiantTank extends TileEntityMachineBase
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityMachineGiantTank tank) {
-        tank.setupFluidPorts(tank.getPorts());
+        tank.setupStoragePorts(tank.getPorts(), tank.mode == 1);
         tank.updatePortFIFO();
 
         tank.tankNew.setType(tank.inventory, 0, 1);

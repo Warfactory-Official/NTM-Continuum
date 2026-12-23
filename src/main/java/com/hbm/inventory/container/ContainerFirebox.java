@@ -24,11 +24,11 @@ public class ContainerFirebox extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 2;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFireboxBase firebox;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFireboxBase firebox;
     /** True once this menu counted itself into the firebox's {@code playersUsing} (server side only). */
-    private boolean countedOpen = false;
+    protected boolean countedOpen = false;
 
     public ContainerFirebox(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -38,7 +38,7 @@ public class ContainerFirebox extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerFirebox(int containerId, Inventory playerInventory, @Nullable TileEntityFireboxBase machine, ContainerLevelAccess access) {
+    protected ContainerFirebox(int containerId, Inventory playerInventory, @Nullable TileEntityFireboxBase machine, ContainerLevelAccess access) {
         super(ModMenus.HEATER_FIREBOX.get(), containerId);
         this.firebox = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -65,13 +65,13 @@ public class ContainerFirebox extends AbstractContainerMenu {
         }
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerFirebox.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityFireboxBase resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityFireboxBase resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFireboxBase machine ? machine : null;
     }

@@ -43,7 +43,7 @@ public class TileEntityBombMulti extends TileEntityMachineBase implements MenuPr
         return new int[0];
     }
 
-    private boolean isTnt(int slot) {
+    protected boolean isTnt(int slot) {
         ItemStack stack = inventory.getStackInSlot(slot);
         return !stack.isEmpty() && stack.getItem() == Blocks.TNT.asItem();
     }
@@ -60,7 +60,7 @@ public class TileEntityBombMulti extends TileEntityMachineBase implements MenuPr
         return payloadType(inventory.getStackInSlot(5));
     }
 
-    private static int payloadType(ItemStack stack) {
+    protected static int payloadType(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         Item item = stack.getItem();
         if (item == Items.GUNPOWDER) return 1;

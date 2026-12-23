@@ -31,8 +31,8 @@ import java.util.Locale;
  */
 public class MachineTeleporter extends CompatBlock implements TickingBlock, ILookOverlay, ICapabilityBlock, IFluidConnectorBlockMK2 {
 
-    private static final MachineCaps POWER = MachineCaps.of(ModRadarUtilityBlockEntities.TELEPORTER).powerIn();
-    private static final MachineCaps CROSSING_FUEL = POWER.fluidIn();
+    protected static final MachineCaps POWER = MachineCaps.of(ModRadarUtilityBlockEntities.TELEPORTER).powerIn();
+    protected static final MachineCaps CROSSING_FUEL = POWER.fluidIn();
 
     @Override public MachineCaps caps() { return TileEntityMachineTeleporter.hasCrossingFuel() ? CROSSING_FUEL : POWER; }
 

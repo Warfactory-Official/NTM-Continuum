@@ -1,5 +1,6 @@
 package com.hbm.tileentity.machine;
 
+import dev.golem.core.world.SubLevels;
 import com.hbm.lib.ModDamageSources;
 import com.hbm.sound.AudioSystem;
 import com.hbm.sound.AudioWrapper;
@@ -28,7 +29,7 @@ import java.util.Random;
  */
 public class TileEntityBroadcaster extends TileEntityLoadedBase {
 
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public TileEntityBroadcaster(BlockPos pos, BlockState state) {
         super(ModDecoCrateBlockEntities.BROADCASTER.get(), pos, state);
@@ -40,7 +41,7 @@ public class TileEntityBroadcaster extends TileEntityLoadedBase {
                 new AABB(cx - 25, cy - 25, cz - 25, cx + 25, cy + 25, cz + 25));
 
         for (LivingEntity e : list) {
-            double d = Math.sqrt(Math.pow(e.getX() - cx, 2) + Math.pow(e.getY() - cy, 2) + Math.pow(e.getZ() - cz, 2));
+            double d = Math.sqrt(SubLevels.distanceSq(level, e.getX(), e.getY(), e.getZ(), cx, cy, cz));
 
             if (d <= 25) {
                 MobEffectInstance confusion = e.getEffect(MobEffects.NAUSEA);
@@ -67,7 +68,7 @@ public class TileEntityBroadcaster extends TileEntityLoadedBase {
         if (te.audio != null) te.audio.keepAlive();
     }
 
-    private @Nullable AudioWrapper createAudioLoop() {
+    protected @Nullable AudioWrapper createAudioLoop() {
         Random rand = new Random(worldPosition.getX() + worldPosition.getY() + worldPosition.getZ());
         SoundEvent sound = switch (rand.nextInt(3) + 1) {
             case 1 -> ModSounds.BROADCAST_1.get();

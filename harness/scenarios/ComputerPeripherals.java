@@ -2,12 +2,13 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * 1.7's OpenComputers components as CC: Tweaked peripherals (History §19el-computers), driven the way a player does:
  * CC computers placed by hand, opened with a right-click, Lua typed into CC's own REPL. Needs CC in the run:
- * start the clients with {@code ORG_GRADLE_PROJECT_computercraft.run=true} in the environment and {@code up --rebuild}.
+ * start the clients with {@code up --with computercraft}.
  *
  * <ul>
  *   <li>Computer A sits between a Geiger counter (east) and a microwave (west): {@code peripheral.find} by the 1.7
@@ -19,6 +20,7 @@ import dev.golem.harness.api.Scenario;
  * </ul>
  * The GameTests ({@code cc_*}) cover every peripheral; this covers CC's client, its GUI and a placed world.
  */
+@Runs(with = "computercraft")
 public class ComputerPeripherals implements Scenario {
 
     private static final int X = 0;

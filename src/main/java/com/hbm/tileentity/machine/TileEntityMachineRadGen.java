@@ -52,7 +52,7 @@ public class TileEntityMachineRadGen extends TileEntityMachineBase
     /** HE produced this tick by every channel together. */
     public int output;
 
-    private record Fuel(int production, int duration, ItemStack output) {}
+    protected record Fuel(int production, int duration, ItemStack output) {}
 
     public TileEntityMachineRadGen(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_RAD_GEN.get(), pos, state, 24);
@@ -69,7 +69,7 @@ public class TileEntityMachineRadGen extends TileEntityMachineBase
      * {@code _short_tiny} (150, 3 min), {@code _long} (500, 2 h) and {@code _long_tiny} (50, 12 min), each
      * leaving its depleted counterpart of the same class, plus scrap and gem_rad.
      */
-    private static Fuel getFuel(ItemStack stack) {
+    protected static Fuel getFuel(ItemStack stack) {
         if (stack.isEmpty()) return null;
         Item item = stack.getItem();
         if (item instanceof ItemWasteStorage waste) {
@@ -92,7 +92,7 @@ public class TileEntityMachineRadGen extends TileEntityMachineBase
         return new Fuel(fuel.production(), fuel.duration(), output);
     }
 
-    private static Fuel wasteFuel(int production, int duration, Item depleted, int variant) {
+    protected static Fuel wasteFuel(int production, int duration, Item depleted, int variant) {
         return new Fuel(production, duration, ItemWasteStorage.make(depleted, variant));
     }
 
@@ -104,7 +104,7 @@ public class TileEntityMachineRadGen extends TileEntityMachineBase
         return (int) (power * scale / MAX_POWER);
     }
 
-    private boolean canStoreOutput(int channel, Fuel fuel) {
+    protected boolean canStoreOutput(int channel, Fuel fuel) {
         if (fuel.output().isEmpty()) return true;
         ItemStack existing = inventory.getStackInSlot(channel + CHANNELS);
         if (existing.isEmpty()) return true;
@@ -281,7 +281,7 @@ public class TileEntityMachineRadGen extends TileEntityMachineBase
         }
     }
 
-    private static void copyArray(int[] source, int[] target) {
+    protected static void copyArray(int[] source, int[] target) {
         if (source.length == target.length) System.arraycopy(source, 0, target, 0, target.length);
     }
 

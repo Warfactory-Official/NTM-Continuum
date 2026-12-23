@@ -49,7 +49,7 @@ public class TileEntityFusionBreeder extends TileEntityMachineBase
     };
 
     public double neutronEnergy;
-    private double neutronEnergySync;
+    protected double neutronEnergySync;
 
     /** Last tick's neutron energy, which 1.7's OpenComputers callbacks reported. */
     public double neutronEnergySync() { return neutronEnergySync; }
@@ -118,7 +118,7 @@ public class TileEntityFusionBreeder extends TileEntityMachineBase
         return tanks[1].getFill() + output.fill <= tanks[1].getMaxFill();
     }
 
-    private void processSolid() {
+    protected void processSolid() {
         if (inventory.getStackInSlot(1).is(ModAbilityToolItems.meteorite_sword_irradiated.get())) {
             inventory.extractItem(1, 1, false);
             inventory.setStackInSlot(2, new ItemStack(ModAbilityToolItems.meteorite_sword_fused.get()));
@@ -145,7 +145,7 @@ public class TileEntityFusionBreeder extends TileEntityMachineBase
         progress = 0;
     }
 
-    private void processLiquid() {
+    protected void processLiquid() {
         GenericRecipe recipe = FluidBreederRecipes.INSTANCE.getRecipe(tanks[0].getTankType());
         if (recipe == null) return;
         tanks[0].setFill(tanks[0].getFill() - recipe.inputFluid[0].fill);
@@ -166,11 +166,11 @@ public class TileEntityFusionBreeder extends TileEntityMachineBase
         }
     }
 
-    private static FluidStack fluidOutput(GenericRecipe recipe) {
+    protected static FluidStack fluidOutput(GenericRecipe recipe) {
         return recipe.outputFluid != null && recipe.outputFluid.length != 0 ? recipe.outputFluid[0] : null;
     }
 
-    private static ItemStack itemOutput(GenericRecipe recipe) {
+    protected static ItemStack itemOutput(GenericRecipe recipe) {
         return recipe.outputItem != null && recipe.outputItem.length != 0 ? recipe.outputItem[0].copy() : ItemStack.EMPTY;
     }
 
@@ -284,7 +284,7 @@ public class TileEntityFusionBreeder extends TileEntityMachineBase
     }
 
     /** Where this machine claims its end of the torus beam, 2 blocks out the back at +2. */
-    private static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
+    protected static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
         return new BlockPos(pos.getX() + dir.offsetX * 2, pos.getY() + 2,
                 pos.getZ() + dir.offsetZ * 2);
     }

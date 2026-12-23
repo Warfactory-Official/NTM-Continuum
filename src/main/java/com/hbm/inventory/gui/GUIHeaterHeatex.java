@@ -23,11 +23,11 @@ import java.util.Optional;
 /** The legacy 176x204 Heatex screen, including live tank fills and the two control fields. */
 public class GUIHeaterHeatex extends CompatContainerScreen<ContainerHeaterHeatex> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/machine/gui_heatex.png");
 
-    private EditBox fieldCycles;
-    private EditBox fieldDelay;
+    protected EditBox fieldCycles;
+    protected EditBox fieldDelay;
 
     public GUIHeaterHeatex(ContainerHeaterHeatex menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);
@@ -49,7 +49,7 @@ public class GUIHeaterHeatex extends CompatContainerScreen<ContainerHeaterHeatex
         fieldDelay.setResponder(text -> sendInt("delay", text));
     }
 
-    private EditBox field(int x, int y, int width, String previous, String initial) {
+    protected EditBox field(int x, int y, int width, String previous, String initial) {
         EditBox field = new EditBox(this.font, x, y, width, 10, Component.empty());
         field.setTextColor(0xFF00FF00);
         field.setBordered(false);
@@ -63,7 +63,7 @@ public class GUIHeaterHeatex extends CompatContainerScreen<ContainerHeaterHeatex
         return field;
     }
 
-    private void sendInt(String key, String text) {
+    protected void sendInt(String key, String text) {
         TileEntityHeaterHeatex heater = menu.getHeater();
         if (heater == null) return;
 
@@ -91,7 +91,7 @@ public class GUIHeaterHeatex extends CompatContainerScreen<ContainerHeaterHeatex
     }
 
     /** Repeats the 16x16 fluid texture, matching the old GL_REPEAT tank quad. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
         int max = tank.getMaxFill();
         int filled = max <= 0 ? 0 : (int) ((long) tank.getFill() * height / max);
         if (filled <= 0) return;
@@ -137,19 +137,19 @@ public class GUIHeaterHeatex extends CompatContainerScreen<ContainerHeaterHeatex
     }
 
     /** The old GUI used an open lower bound and a closed upper bound for painted hover regions. */
-    private boolean legacyHover(int x, int y, int width, int height, int mouseX, int mouseY) {
+    protected boolean legacyHover(int x, int y, int width, int height, int mouseX, int mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY > topPos + y && mouseY <= topPos + y + height;
     }
 
-    private void fluidTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height,
+    protected void fluidTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height,
                                int mouseX, int mouseY) {
         if (legacyHover(x, y, width, height, mouseX, mouseY)) {
             tooltip(graphics, GuiUtil.tankTooltip(tank), mouseX, mouseY);
         }
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, lines, Optional.empty(), mouseX, mouseY);
     }
 

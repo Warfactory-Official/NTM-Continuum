@@ -200,7 +200,7 @@ public class HbmLivingProps {
     public static final int ID_GAS_HAZARD = 12;
 
     /** The red three-second lung warning 1.7 sends on every asbestos or coal dust increment. */
-    private static void informGasHazard(LivingEntity entity, String key) {
+    protected static void informGasHazard(LivingEntity entity, String key) {
         if (entity instanceof ServerPlayer player)
             GolemNetwork.sendToPlayer(player, PlayerInformPayload.CODEC, PlayerInformPayload.of(ID_GAS_HAZARD, 3000,
                     ChatFormatting.RED, new PlayerInformPayload.Translated(key)));

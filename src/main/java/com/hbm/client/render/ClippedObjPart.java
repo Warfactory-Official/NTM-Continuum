@@ -35,6 +35,12 @@ public final class ClippedObjPart {
      */
     public void draw(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, double[][] planes,
                      double offsetX, double offsetY, double offsetZ) {
+        draw(pose, buffer, -1, light, overlay, planes, offsetX, offsetY, offsetZ);
+    }
+
+    /** {@link #draw} with every vertex in {@code color} (ARGB), 1.7's {@code glColor} before {@code renderPart}. */
+    public void draw(PoseStack.Pose pose, VertexConsumer buffer, int color, int light, int overlay, double[][] planes,
+                     double offsetX, double offsetY, double offsetZ) {
         if (vertices == null) {
             vertices = geometry.vertices();
             indices = geometry.indices();
@@ -55,10 +61,10 @@ public final class ClippedObjPart {
             if (n < 3) continue;
             // Fan the polygon out as triangles, each padded to a quad the way WavefrontObj does.
             for (int i = 1; i + 1 < n; i++) {
-                emit(buffer, pose, work[0], light, overlay);
-                emit(buffer, pose, work[i], light, overlay);
-                emit(buffer, pose, work[i + 1], light, overlay);
-                emit(buffer, pose, work[i + 1], light, overlay);
+                emit(buffer, pose, work[0], color, light, overlay);
+                emit(buffer, pose, work[i], color, light, overlay);
+                emit(buffer, pose, work[i + 1], color, light, overlay);
+                emit(buffer, pose, work[i + 1], color, light, overlay);
             }
         }
     }
@@ -82,7 +88,7 @@ public final class ClippedObjPart {
         return count;
     }
 
-    private static void emit(VertexConsumer buffer, PoseStack.Pose pose, float[] v, int light, int overlay) {
-        Vertexes.vertex(buffer, pose, v[0], v[1], v[2], -1, v[3], v[4], overlay, light, v[5], v[6], v[7]);
+    private static void emit(VertexConsumer buffer, PoseStack.Pose pose, float[] v, int color, int light, int overlay) {
+        Vertexes.vertex(buffer, pose, v[0], v[1], v[2], color, v[3], v[4], overlay, light, v[5], v[6], v[7]);
     }
 }

@@ -22,8 +22,8 @@ import java.util.function.Supplier;
 public class ContainerMassStorage extends CompatContainerMenu {
 
     public static final int MACHINE_SLOTS = 3;
-    private final Container machine;
-    private final @Nullable TileEntityMassStorage storage;
+    protected final Container machine;
+    protected final @Nullable TileEntityMassStorage storage;
 
     /** Client-side constructor; the menu type is injected by the eventual central registration row. */
     public ContainerMassStorage(int containerId, Inventory playerInventory, BlockPos pos,
@@ -39,7 +39,7 @@ public class ContainerMassStorage extends CompatContainerMenu {
                 menuType, true);
     }
 
-    private ContainerMassStorage(int containerId, Inventory playerInventory, @Nullable TileEntityMassStorage storage,
+    protected ContainerMassStorage(int containerId, Inventory playerInventory, @Nullable TileEntityMassStorage storage,
                                  Supplier<MenuType<ContainerMassStorage>> menuType, boolean direct) {
         super(menuType.get(), containerId);
         this.storage = storage;
@@ -92,7 +92,7 @@ public class ContainerMassStorage extends CompatContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 139);
     }
 
-    private static @Nullable TileEntityMassStorage resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMassStorage resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMassStorage storage ? storage : null;
     }

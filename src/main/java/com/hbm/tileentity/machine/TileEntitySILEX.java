@@ -65,7 +65,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
     public int recipeIndex = 0;
 
     /** Sided access: the input plus the whole queue. Slot 4 (the staging output) is not exposed. */
-    private static final int[] IO_SLOTS = {0, 5, 6, 7, 8, 9, 10};
+    protected static final int[] IO_SLOTS = {0, 5, 6, 7, 8, 9, 10};
 
     /** Pushed in by the FEL each tick, cleared at the end of each tick. Never persists on its own. */
     public EnumWavelengths mode = EnumWavelengths.NULL;
@@ -76,7 +76,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
     public int progress;
 
     /** Wraps at 20; the item-to-solution dissolve step only fires on the tick it hits 0. */
-    private int loadDelay;
+    protected int loadDelay;
 
     public TileEntitySILEX(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_SILEX.get(), pos, state, 11);
@@ -123,7 +123,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
      * </ol>
      * A pool can only ever hold one substance: a second input is refused until the pool drains.
      */
-    private void loadFluid() {
+    protected void loadFluid() {
         FluidType tankType = tank.getTankType();
 
         // path 1: the tank's own fluid is a recipe input
@@ -175,7 +175,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
      * two steps 4, and so on. Because it is a {@code double} added into an {@code int}, the value is
      * truncated, which is invisible here only because every result is already a whole number.
      */
-    private boolean process() {
+    protected boolean process() {
         if (current == null || currentFill <= 0) return false;
 
         SILEXRecipe recipe = SILEXRecipes.getOutput(current);
@@ -212,7 +212,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
      * stack first, else the first empty slot. If the queue is full the item stays in slot 4, which
      * stalls {@link #process}, the machine's "output full" state.
      */
-    private void dequeue() {
+    protected void dequeue() {
         ItemStack out = inventory.getStackInSlot(4);
         if (out.isEmpty()) return;
 
@@ -241,7 +241,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
     }
 
     /** Whether two one-item stacks represent the same dissolvable substance (item + fluid identity). */
-    private static boolean sameSubstance(ItemStack a, ItemStack b) {
+    protected static boolean sameSubstance(ItemStack a, ItemStack b) {
         if (a.getItem() != b.getItem()) return false;
         if (a.getItem() instanceof ItemFluidIcon) {
             return ItemFluidIcon.getFluid(a) == ItemFluidIcon.getFluid(b);
@@ -357,7 +357,7 @@ public class TileEntitySILEX extends TileEntityMachineBase
         current = buf.readBoolean() ? readSubstance(buf.readUtf(), buf.readInt()) : null;
     }
 
-    private static @Nullable ItemStack readSubstance(String itemId, int fluidId) {
+    protected static @Nullable ItemStack readSubstance(String itemId, int fluidId) {
         Item item = BuiltInRegistries.ITEM.getOptional(Ids.parse(itemId)).orElse(null);
         if (item == null) return null;
         return fluidId >= 0 ? ItemFluidIcon.make(Fluids.byNetworkId(fluidId)) : new ItemStack(item);

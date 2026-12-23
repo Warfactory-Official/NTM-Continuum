@@ -1,6 +1,7 @@
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -8,6 +9,7 @@ import dev.golem.harness.api.Scenario;
  * folder in this order: 48 idle machines in view, machines running (turbofans burning kerosene, arc furnaces, blast
  * furnaces and crucibles smoking, burning RBMK debris), and a crowd of HBM mobs. Asserts nothing.
  */
+@Runs(tags = "profile", manual = "measures frame cost, checks nothing")
 public final class GeneralProfile implements Scenario {
 
     private static final int X = 1500;

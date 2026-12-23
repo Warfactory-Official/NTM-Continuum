@@ -24,7 +24,7 @@ public class ItemGunChemthrower extends ItemGunBaseNT implements IFillableItem {
     public static final int CONSUMPTION = 3;
     public static final int CAPACITY = 3_000;
     public static final int TRANSFER_SPEED = 50;
-    private static final int MAG_INDEX = 0;
+    protected static final int MAG_INDEX = 0;
 
     public ItemGunChemthrower(Properties properties, WeaponQuality quality, GunConfig... configs) {
         super(properties, quality, configs);
@@ -43,12 +43,12 @@ public class ItemGunChemthrower extends ItemGunBaseNT implements IFillableItem {
         count(stack, count(stack) - CONSUMPTION);
     };
 
-    private static FluidType type(ItemStack stack) { return MagazineFluid.getMagType(stack, MAG_INDEX); }
-    private static int count(ItemStack stack) { return MagazineFluid.getMagCount(stack, MAG_INDEX); }
-    private static void type(ItemStack stack, FluidType value) { MagazineFluid.setMagType(stack, MAG_INDEX, value); }
-    private static void count(ItemStack stack, int value) { MagazineFluid.setMagCount(stack, MAG_INDEX, value); }
+    protected static FluidType type(ItemStack stack) { return MagazineFluid.getMagType(stack, MAG_INDEX); }
+    protected static int count(ItemStack stack) { return MagazineFluid.getMagCount(stack, MAG_INDEX); }
+    protected static void type(ItemStack stack, FluidType value) { MagazineFluid.setMagType(stack, MAG_INDEX, value); }
+    protected static void count(ItemStack stack, int value) { MagazineFluid.setMagCount(stack, MAG_INDEX, value); }
 
-    private int capacity(ItemStack stack) {
+    protected int capacity(ItemStack stack) {
         return getConfig(stack, 0).getReceivers(stack)[MAG_INDEX].getMagazine(stack).getCapacity(stack);
     }
 

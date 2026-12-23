@@ -36,9 +36,9 @@ import java.util.Optional;
  */
 public abstract class GUICustomMissileLauncher<M extends ContainerCustomMissileLauncher> extends CompatContainerScreen<M> {
 
-    private final Identifier texture;
-    private @Nullable EntityMissileCustom preview;
-    private @Nullable MissileStruct previewFor;
+    protected final Identifier texture;
+    protected @Nullable EntityMissileCustom preview;
+    protected @Nullable MissileStruct previewFor;
 
     protected GUICustomMissileLauncher(M menu, Inventory playerInventory, Component title, Identifier texture) {
         super(menu, playerInventory, title, 176, 222);
@@ -88,12 +88,12 @@ public abstract class GUICustomMissileLauncher<M extends ContainerCustomMissileL
     /** The table's pad-size highlight. */
     protected void extractExtras(GuiGraphicsExtractor graphics, TileEntityCustomMissileLauncher launcher) {}
 
-    private void lamp(GuiGraphicsExtractor graphics, int x, int state) {
+    protected void lamp(GuiGraphicsExtractor graphics, int x, int state) {
         if (state == 1) GuiDraw.blit(graphics, texture, leftPos + x, topPos + 23, 176F, 0F, 6, 8, 256, 256);
         if (state == 0) GuiDraw.blit(graphics, texture, leftPos + x, topPos + 23, 182F, 0F, 6, 8, 256, 256);
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
         TankDisplay.Fill visible = TankDisplay.visibleFill(tank, x, y, width, height, true);
         if (visible == null) return;
         int x0 = leftPos + visible.x(), top = topPos + visible.top(), bottom = topPos + visible.bottom();
@@ -104,11 +104,11 @@ public abstract class GUICustomMissileLauncher<M extends ContainerCustomMissileL
                 GuiDraw.blit(graphics, fluid, x0, ty, 0F, 0F, visible.width(), 16, 16, 16, visible.tint());
             graphics.disableScissor();
         } else {
-            GuiDraw.fill(graphics, x0, top, x0 + width, bottom, visible.tint());
+            GuiDraw.fill(graphics, x0, top, x0 + width, bottom, TankDisplay.color(tank));
         }
     }
 
-    private void drawMissile(GuiGraphicsExtractor graphics, ItemStack stack) {
+    protected void drawMissile(GuiGraphicsExtractor graphics, ItemStack stack) {
         MissileStruct struct = ItemCustomMissile.getStruct(stack);
         if (struct == null || this.minecraft == null || this.minecraft.level == null) return;
         EntityMissileCustom entity = previewEntity(struct);
@@ -136,7 +136,7 @@ public abstract class GUICustomMissileLauncher<M extends ContainerCustomMissileL
         return preview;
     }
 
-    private static ItemStack stackOf(net.minecraft.world.item.@Nullable Item item) {
+    protected static ItemStack stackOf(net.minecraft.world.item.@Nullable Item item) {
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 

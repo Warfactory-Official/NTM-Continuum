@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class FoundryCastingRenderer<T extends TileEntityFoundryCastingBase> extends GemBER<T, FoundryCastingRenderer.State> {
 
-    private static final Geometry MELT = Quads.named(Constants.MOD_ID + ":foundry_casting_melt")
+    protected static final Geometry MELT = Quads.named(Constants.MOD_ID + ":foundry_casting_melt")
             .normal(0F, 1F, 0F)
             .vertex(0.125F, 0F, 0.125F, 0F, 0F).vertex(0.125F, 0F, 0.875F, 0F, 1F)
             .vertex(0.875F, 0F, 0.875F, 1F, 1F).vertex(0.875F, 0F, 0.125F, 1F, 0F)
@@ -55,12 +55,12 @@ public class FoundryCastingRenderer<T extends TileEntityFoundryCastingBase> exte
         public boolean outputIs3d;
     }
 
-    private final @Nullable WavefrontObj body;
+    protected final @Nullable WavefrontObj body;
     /** material name -> the surface it wears (multi-texture OBJ, resolved from the .mtl). */
-    private final Map<String, Surface> materials = new LinkedHashMap<>();
+    protected final Map<String, Surface> materials = new LinkedHashMap<>();
     /** Opaque and depth-writing, or the mold and cast item beneath draw over it. */
-    private final Surface melt = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
-    private final Surface meltGlare = Surface.glow(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
+    protected final Surface melt = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
+    protected final Surface meltGlare = Surface.glow(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
 
     /** @param bodyObjPath OBJ body to draw (basin), or null for JSON-modelled blocks (mold caster). */
     public FoundryCastingRenderer(@Nullable String bodyObjPath) {
@@ -128,7 +128,7 @@ public class FoundryCastingRenderer<T extends TileEntityFoundryCastingBase> exte
         state.outputIs3d = be.syncOutput.getItem() instanceof BlockItem;
     }
 
-    private static boolean extractItem(TileEntityFoundryCastingBase be, ItemStack stack, CompatItemRenderState target) {
+    protected static boolean extractItem(TileEntityFoundryCastingBase be, ItemStack stack, CompatItemRenderState target) {
         if (stack.isEmpty() || be.getLevel() == null) {
             target.clear();
             return false;
@@ -148,7 +148,7 @@ public class FoundryCastingRenderer<T extends TileEntityFoundryCastingBase> exte
         if (s.showOutput) submitFlatItem(s.outputItem, s.outputIs3d, s.outHeight, ps, col, light);
     }
 
-    private static void submitFlatItem(CompatItemRenderState item, boolean is3d, float height,
+    protected static void submitFlatItem(CompatItemRenderState item, boolean is3d, float height,
                                        PoseStack ps, SubmitSink col, int light) {
         ps.pushPose();
         ps.translate(0.5F, height, 0.5F);

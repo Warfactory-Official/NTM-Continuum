@@ -38,7 +38,7 @@ public final class Gh198SoyuzLunar implements Scenario {
         give(c, "hbm:satellite_miner_lunar", 2);
         c.cmd("data merge block " + X + " " + L + " " + CORE_Z + " {tank0:100000,tank1:100000}");
         c.waitTicks(10);
-        close(c);
+        c.closeScreen();
         c.waitTicks(840);
         Expect.that(status(c).equals("ready"), "the pad brought the rocket in and fuelled it: " + nbt(c));
 
@@ -51,7 +51,7 @@ public final class Gh198SoyuzLunar implements Scenario {
         launch(c);
         c.screenshot("02-lunar-with-lander");
         Expect.that(status(c).equals("launching"), "with the lander the countdown starts: " + nbt(c));
-        close(c);
+        c.closeScreen();
 
         c.teleport(X + 25.5, L + 20, CORE_Z + 25.5);
         c.lookAt(X + 0.5, L + 15, CORE_Z + 0.5);
@@ -88,12 +88,6 @@ public final class Gh198SoyuzLunar implements Scenario {
         Fixtures.interact(c, X, L, Z + 1);
         c.waitScreen("GUILaunchpadSoyuz", 5_000L);
         Expect.screenStaysOpen(c, "GUILaunchpadSoyuz", 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static void give(Client c, String id, int machineSlot) {

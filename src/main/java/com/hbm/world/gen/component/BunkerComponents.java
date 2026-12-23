@@ -53,11 +53,11 @@ public class BunkerComponents {
 	
 	
 	//why are we still doing this?
-	private static Component.ConcreteBricks ConcreteBricks = new Component.ConcreteBricks();
+	protected static Component.ConcreteBricks ConcreteBricks = new Component.ConcreteBricks();
 	
 	public static class StartingHub extends Component implements ProceduralComponent {
 		
-		private boolean[] paths = new boolean[3];
+		protected boolean[] paths = new boolean[3];
 		
 		public StartingHub(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_STARTING_HUB.get(), nbt);
@@ -162,8 +162,8 @@ public class BunkerComponents {
 	
 	public static class Corridor extends Component implements ProceduralComponent {
 		
-		private boolean path;
-		private int[] decorations = new int[2];
+		protected boolean path;
+		protected int[] decorations = new int[2];
 		
 		public Corridor(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_CORRIDOR.get(), nbt);
@@ -289,7 +289,7 @@ public class BunkerComponents {
 	
 	public static class BedroomL extends Component implements ProceduralComponent {
 		
-		private boolean path;
+		protected boolean path;
 		
 		public BedroomL(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_BEDROOM_L.get(), nbt);
@@ -400,7 +400,7 @@ public class BunkerComponents {
 	
 	public static class FunJunction extends Component implements ProceduralComponent {
 		
-		private boolean[] paths = new boolean[2];
+		protected boolean[] paths = new boolean[2];
 		
 		public FunJunction(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_FUN_JUNCTION.get(), nbt);
@@ -509,7 +509,7 @@ public class BunkerComponents {
 	
 	public static class BathroomL extends Component implements ProceduralComponent {
 		
-		private boolean path;
+		protected boolean path;
 		
 		public BathroomL(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_BATHROOM_L.get(), nbt);
@@ -604,7 +604,7 @@ public class BunkerComponents {
 	
 	public static class Laboratory extends Component implements ProceduralComponent {
 		
-		private boolean[] paths = new boolean[2];
+		protected boolean[] paths = new boolean[2];
 		
 		public Laboratory(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_LABORATORY.get(), nbt);
@@ -732,9 +732,9 @@ public class BunkerComponents {
 	
 	public static class PowerRoom extends Component implements ProceduralComponent {
 		
-		private boolean path;
+		protected boolean path;
 		
-		private int powerType;
+		protected int powerType;
 		
 		public PowerRoom(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTMB_POWER_ROOM.get(), nbt);

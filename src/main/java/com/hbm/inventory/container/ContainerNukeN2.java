@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /** Twelve-slot N² menu, laid out in the original three-column charge rack. */
 public class ContainerNukeN2 extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {98, 36}, {116, 36}, {134, 36},
             {98, 54}, {116, 54}, {134, 54},
             {98, 72}, {116, 72}, {134, 72},
@@ -27,7 +27,7 @@ public class ContainerNukeN2 extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeN2(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
+    protected ContainerNukeN2(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
                             BlockPos pos) {
         super(ModMenus.NUKE_N2.get(), containerId, playerInventory, bomb, pos,
                 ModBombBlocks.nuke_n2.get(), 12, POSITIONS, 140);

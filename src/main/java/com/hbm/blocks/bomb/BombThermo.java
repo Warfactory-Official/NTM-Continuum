@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class BombThermo extends CompatBlock implements IBomb {
 
-    private final boolean endothermic;
+    protected final boolean endothermic;
 
     public BombThermo(Properties properties, boolean endothermic) {
         super(properties);

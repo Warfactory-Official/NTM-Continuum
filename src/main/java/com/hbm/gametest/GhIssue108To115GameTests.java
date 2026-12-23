@@ -1,5 +1,7 @@
 package com.hbm.gametest;
 
+import com.hbm.lib.ForgeDirection;
+import com.hbm.tileentity.TilePort;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hbm.Constants;
@@ -191,6 +193,7 @@ public final class GhIssue108To115GameTests {
         TileEntityPWRController controller = (TileEntityPWRController) level.getBlockEntity(core);
         TileEntityBlockPWR cell = (TileEntityBlockPWR) level.getBlockEntity(helper.absolutePos(cellRel));
         controller.assembled = true;
+        controller.ports = new TilePort.PortDef[]{TilePort.PortDef.make(helper.absolutePos(cellRel), ForgeDirection.VALID_DIRECTIONS)};
         cell.block = ModPwrBlocks.PWR_PORT.get();
         cell.coreX = core.getX();
         cell.coreY = core.getY();

@@ -44,7 +44,7 @@ public class TileEntityBlastDoorDummy extends CompatBlockEntity implements IRelo
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
-        if (level == null || level.isClientSide() || DummyBlockBlast.safeBreak) return;
+        if (level == null || level.isClientSide() || DummyBlockBlast.safeBreak()) return;
         level.destroyBlock(target, true);
     }
 

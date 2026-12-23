@@ -29,11 +29,11 @@ import java.util.Random;
  */
 public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> {
 
-    private static final int SHELLS = 16;
-    private static final int FLARE_RAYS = 150;
+    protected static final int SHELLS = 16;
+    protected static final int FLARE_RAYS = 150;
 
-    private final WavefrontObj sphere;
-    private final WavefrontObj shell;
+    protected final WavefrontObj sphere;
+    protected final WavefrontObj shell;
 
     public CoreRenderer() {
         this.sphere = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/sphere_uv.obj"));
@@ -70,7 +70,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
     }
 
     /** The cold core: a dull ball in a faint blue halo, arcing now and then. */
-    private void standby(CoreRenderState s, PoseStack ps, SubmitSink col) {
+    protected void standby(CoreRenderState s, PoseStack ps, SubmitSink col) {
         RenderType type = CompatRenderTypes.lightning();
 
         ps.pushPose();
@@ -93,7 +93,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
     }
 
     /** The running core: nested shells breathing on the old arctangent pulse. */
-    private void orb(CoreRenderState s, PoseStack ps, SubmitSink col) {
+    protected void orb(CoreRenderState s, PoseStack ps, SubmitSink col) {
         RenderType type = CompatRenderTypes.lightning();
         int tint = dim(s.color, 0.4F);
 
@@ -117,7 +117,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
     }
 
     /** The meltdown: a hundred and fifty rays in the core's colour, pulsing and shrinking. */
-    private void flare(CoreRenderState s, PoseStack ps, SubmitSink col) {
+    protected void flare(CoreRenderState s, PoseStack ps, SubmitSink col) {
         int color = s.color;
         float spin = s.gameTime / 200.0F;
         float pulse = pulse(s.gameTime, 0.2D);
@@ -147,7 +147,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
     }
 
     /** One ray of the burst: a fan from the centre out to a triangle, fading to nothing at the tip. */
-    private static void ray(PoseStack.Pose pose, VertexConsumer buffer, int color, float length, float width) {
+    protected static void ray(PoseStack.Pose pose, VertexConsumer buffer, int color, float length, float width) {
         int centre = 0xFF000000 | (color & 0xFFFFFF);
         int edge = color & 0xFFFFFF;
 
@@ -160,7 +160,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
         triangle(pose, buffer, centre, edge, 0F, 0F, 0F, 0F, length, cz, ax, length, az);
     }
 
-    private static void triangle(PoseStack.Pose pose, VertexConsumer buffer, int centre, int edge,
+    protected static void triangle(PoseStack.Pose pose, VertexConsumer buffer, int centre, int edge,
                                  float ax, float ay, float az, float bx, float by, float bz,
                                  float cx, float cy, float cz) {
         vertex(pose, buffer, centre, ax, ay, az);
@@ -169,7 +169,7 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
     }
 
     /** A branching arc, the old {@code RenderSparks.renderSpark} drawn as thin prisms instead of lines. */
-    private static void arc(PoseStack.Pose pose, VertexConsumer buffer, int seed, float length, int color) {
+    protected static void arc(PoseStack.Pose pose, VertexConsumer buffer, int seed, float length, int color) {
         Random random = new Random(seed);
         Vec3 direction = new Vec3(random.nextDouble() - 0.5, random.nextDouble() - 0.5,
                 random.nextDouble() - 0.5).normalize();
@@ -186,14 +186,14 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
         }
     }
 
-    private static void prism(PoseStack.Pose pose, VertexConsumer buffer, int color,
+    protected static void prism(PoseStack.Pose pose, VertexConsumer buffer, int color,
                              float x0, float y0, float z0, float x1, float y1, float z1, float radius) {
         int argb = 0xFF000000 | (color & 0xFFFFFF);
         quad(pose, buffer, argb, x0 + radius, y0, z0, x0 - radius, y0, z0, x1 - radius, y1, z1, x1 + radius, y1, z1);
         quad(pose, buffer, argb, x0, y0, z0 + radius, x0, y0, z0 - radius, x1, y1, z1 - radius, x1, y1, z1 + radius);
     }
 
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int argb,
+    protected static void quad(PoseStack.Pose pose, VertexConsumer buffer, int argb,
                              float ax, float ay, float az, float bx, float by, float bz,
                              float cx, float cy, float cz, float dx, float dy, float dz) {
         vertex(pose, buffer, argb, ax, ay, az);
@@ -210,23 +210,23 @@ public class CoreRenderer implements CompatBER<TileEntityCore, CoreRenderState> 
         vertex(pose, buffer, argb, bx, by, bz);
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, int argb, float x, float y, float z) {
+    protected static void vertex(PoseStack.Pose pose, VertexConsumer buffer, int argb, float x, float y, float z) {
         Vertexes.color(buffer, pose, x, y, z, argb);
     }
 
-    private static void submitSphere(PoseStack ps, SubmitSink col, RenderType type, WavefrontObj model, int color) {
+    protected static void submitSphere(PoseStack ps, SubmitSink col, RenderType type, WavefrontObj model, int color) {
         col.submitCustomGeometry(ps, type, (pose, buffer) -> model.renderAllColor(pose, buffer, color));
     }
 
     /** Upstream's breathing curve: an arctangent sweep that lingers at the extremes. */
-    private static float pulse(long gameTime, double rate) {
+    protected static float pulse(long gameTime, double rate) {
         double angle = (gameTime * rate) % (Math.PI * 2D);
         double t = 0.8D;
         float value = (float) ((1D / t) * Math.atan((t * Math.sin(angle)) / (1D - t * Math.cos(angle))));
         return (value + 1F) / 2F;
     }
 
-    private static int dim(int color, float factor) {
+    protected static int dim(int color, float factor) {
         int r = (int) ((color >> 16 & 0xFF) * factor);
         int g = (int) ((color >> 8 & 0xFF) * factor);
         int b = (int) ((color & 0xFF) * factor);

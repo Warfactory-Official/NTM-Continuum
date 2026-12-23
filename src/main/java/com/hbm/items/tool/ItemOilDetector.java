@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 public class ItemOilDetector extends CompatItem {
 
     /** 1.7 {@code ServerProxy.ID_DETONATOR}. */
-    private static final int ID_DETONATOR = 8;
+    protected static final int ID_DETONATOR = 8;
 
     public ItemOilDetector(Properties props) {
         super(props);
@@ -53,7 +53,7 @@ public class ItemOilDetector extends CompatItem {
         return hbm$use(level, player, hand);
     }
 
-    private InteractionResult hbm$use(Level level, Player player, InteractionHand hand) {
+    protected InteractionResult hbm$use(Level level, Player player, InteractionHand hand) {
         int x = (int) player.getX();
         int y = (int) player.getY();
         int z = (int) player.getZ();
@@ -91,7 +91,7 @@ public class ItemOilDetector extends CompatItem {
     }
 
     /** Any oil from 15 above {@code y} down to, but not including, {@code bottom}. */
-    private static boolean column(Level level, MutableBlockPos pos, int x, int y, int z, int bottom) {
+    protected static boolean column(Level level, MutableBlockPos pos, int x, int y, int z, int bottom) {
         for (int ly = y + 15; ly > bottom; ly--) {
             if (isOil(level, pos.set(x, ly, z))) return true;
         }

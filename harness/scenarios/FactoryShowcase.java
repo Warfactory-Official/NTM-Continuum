@@ -3,6 +3,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,6 +36,7 @@ import java.util.regex.Pattern;
  *
  * <p>HARNESS_PACE scales the viewer pauses (0 = test speed, 1 = recording).
  */
+@Runs(manual = "a long demonstration of the harness, not a test")
 public class FactoryShowcase implements Scenario {
 
     private static final int Y = 100, L = 101;
@@ -152,12 +154,12 @@ public class FactoryShowcase implements Scenario {
         // 1.20.1 cannot read the 1.21 template's item stacks (lowercase count, DataVersion 3955): its own copy
         Fixtures.template(c, LEGACY ? "ore_depot_1201" : "ore_depot", DEPOT_OX, Y, DEPOT_OZ);
         Expect.block(c, CRATE_X, L, CRATE_Z, "hbm:crate_steel");
-        Expect.that(nbt(c, CRATE_X, L, CRATE_Z).contains("minecraft:coal_block"), "the template brought its stocked crate");
+        Expect.that(c.nbt(CRATE_X, L, CRATE_Z).contains("minecraft:coal_block"), "the template brought its stocked crate");
         Expect.block(c, DEPOT_OX, L + 2, DEPOT_OZ, "hbm:steel_beam");
         c.cmd("data modify block " + CRATE_X + " " + L + " " + CRATE_Z + " inventory.Items[{Slot:0b}]."
                 + (LEGACY ? "Count set value 12b" : "count set value 12"));
-        Expect.that(countIn(nbt(c, CRATE_X, L, CRATE_Z), "minecraft:iron_ingot") == 12, "the depot holds 12 iron; "
-                + nbt(c, CRATE_X, L, CRATE_Z));
+        Expect.that(countIn(c.nbt(CRATE_X, L, CRATE_Z), "minecraft:iron_ingot") == 12, "the depot holds 12 iron; "
+                + c.nbt(CRATE_X, L, CRATE_Z));
 
         // Power: cable bus behind the burners (one /fill) and a battery bank in buffer mode (one /fill with
         // block-entity data). The grid under the floor follows once the machines stand on it.
@@ -426,14 +428,14 @@ public class FactoryShowcase implements Scenario {
         title(c, "Fluid types", "identifiers on boilers and towers, menus for reformers");
         for (int x : new int[]{FA_X, FB_X}) {
             identify(c, OIL, x + 0.5, L + 2.5, HEAT_Z + 1.98, x + 0.5, L + 1, HEAT_Z + 4.5);   // boiler south face
-            Expect.that(nbt(c, x, L + 1, HEAT_Z).contains("water_type:\"" + OIL + "\""), "boiler at x=" + x + " takes crude oil");
+            Expect.that(c.nbt(x, L + 1, HEAT_Z).contains("water_type:\"" + OIL + "\""), "boiler at x=" + x + " takes crude oil");
         }
         identify(c, LIGHT, TL_X + 0.5, L + 0.5, TL_Z + 0.5, TL_X + 0.5, L + 1, TL_Z + 3.5);
         identify(c, NAPHTHA, TN_X + 0.5, L + 0.5, CHEM_Z + 0.5, TN_X + 0.5, L + 1, CHEM_Z + 3.5);
         identify(c, REFORMATE, TR_X + 0.5, L + 0.5, CHEM_Z + 0.5, TR_X + 0.5, L + 1, CHEM_Z + 3.5);
-        Expect.that(nbt(c, TL_X, L, TL_Z).contains("tank0_type:\"" + LIGHT + "\""), "light-oil tower typed; " + nbt(c, TL_X, L, TL_Z));
-        Expect.that(nbt(c, TN_X, L, CHEM_Z).contains("tank0_type:\"" + NAPHTHA + "\""), "naphtha tower typed");
-        Expect.that(nbt(c, TR_X, L, CHEM_Z).contains("tank0_type:\"" + REFORMATE + "\""), "reformate tower typed");
+        Expect.that(c.nbt(TL_X, L, TL_Z).contains("tank0_type:\"" + LIGHT + "\""), "light-oil tower typed; " + c.nbt(TL_X, L, TL_Z));
+        Expect.that(c.nbt(TN_X, L, CHEM_Z).contains("tank0_type:\"" + NAPHTHA + "\""), "naphtha tower typed");
+        Expect.that(c.nbt(TR_X, L, CHEM_Z).contains("tank0_type:\"" + REFORMATE + "\""), "reformate tower typed");
         // Reformers: the fluid identifier and the catalytic converter go in through the menu.
         reformer(c, RP_X, RP_Z, PETRO);
         reformer(c, RN_X, CHEM_Z, NAPHTHA);
@@ -540,7 +542,7 @@ public class FactoryShowcase implements Scenario {
         }
         Expect.slotHolds(c, 27, "hbm:blades_steel", 1);
         Expect.slotHolds(c, 28, "hbm:blades_steel", 1);
-        close(c);
+        c.closeScreen();
         // Press stamps.
         insertByClicks(c, STEEL_X, L, STEEL_Z, 0, -2.5, "GUIMachineEPress", "hbm:stamp_iron_plate", 1, 1);
         insertByClicks(c, COPPER_X, L, COPPER_Z, 0, 2.5, "GUIMachineEPress", "hbm:stamp_iron_plate", 1, 1);
@@ -557,8 +559,8 @@ public class FactoryShowcase implements Scenario {
         c.waitTicks(4);
         pause(c, 15);
         c.screenshot("30-burner-menu");
-        close(c);
-        Expect.that(nbt(c, BURNERS[1], L, BURNER_Z).contains("isOn:1b"), "the burner's power button switched it on");
+        c.closeScreen();
+        Expect.that(c.nbt(BURNERS[1], L, BURNER_Z).contains("isOn:1b"), "the burner's power button switched it on");
         for (int x : new int[]{BURNERS[0], BURNERS[2]}) c.cmd("data merge block " + x + " " + L + " " + BURNER_Z + " {isOn:1b}");
 
         commissionOil(c);
@@ -581,21 +583,21 @@ public class FactoryShowcase implements Scenario {
         long startTick = c.status().get("game_time").getAsLong();
         int maxBelt = 0;
         // Watch each chain come alive; the camera follows the stage being waited for.
-        maxBelt = Math.max(maxBelt, waitFor(c, "the burners making power", 1_200, () -> longOf(nbt(c, BURNERS[1], L, BURNER_Z), "power") > 0,
+        maxBelt = Math.max(maxBelt, waitFor(c, "the burners making power", 1_200, () -> longOf(c.nbt(BURNERS[1], L, BURNER_Z), "power") > 0,
                 -21.5, L + 4, -5.5, -21, L, -12));
         c.screenshot("40-power-plant");
-        maxBelt = Math.max(maxBelt, waitFor(c, "the pumpjacks drawing power", 1_200, () -> longOf(nbt(c, PJ_X, L, PJ1_Z), "power") > 0
-                || longOf(nbt(c, PJ_X, L, PJ1_Z), "t0") > 0, PJ_X + 3.5, L + 6, PJ1_Z - 8.5, PJ_X + 3, L, PJ1_Z + 3));
-        maxBelt = Math.max(maxBelt, waitFor(c, "powder coal from the shredder", 1_200, () -> (nbt(c, DF_X, L + 1, DF1_Z) + nbt(c, DF_X, L + 1, DF2_Z)
-                + nbt(c, SHRED_X, L, SHRED_Z)).contains("hbm:powder_coal"), SHRED_X + 0.5, L + 3, SHRED_Z + 5.5, SHRED_X, L, SHRED_Z));
-        maxBelt = Math.max(maxBelt, waitFor(c, "both blast furnaces fuelled", 1_200, () -> longOf(nbt(c, DF_X, L + 1, DF1_Z), "powerTime") > 0
-                && longOf(nbt(c, DF_X, L + 1, DF2_Z), "powerTime") > 0, DF_X + 4.5, L + 4, DF1_Z - 4.5, DF_X, L + 1, 0));
+        maxBelt = Math.max(maxBelt, waitFor(c, "the pumpjacks drawing power", 1_200, () -> longOf(c.nbt(PJ_X, L, PJ1_Z), "power") > 0
+                || longOf(c.nbt(PJ_X, L, PJ1_Z), "t0") > 0, PJ_X + 3.5, L + 6, PJ1_Z - 8.5, PJ_X + 3, L, PJ1_Z + 3));
+        maxBelt = Math.max(maxBelt, waitFor(c, "powder coal from the shredder", 1_200, () -> (c.nbt(DF_X, L + 1, DF1_Z) + c.nbt(DF_X, L + 1, DF2_Z)
+                + c.nbt(SHRED_X, L, SHRED_Z)).contains("hbm:powder_coal"), SHRED_X + 0.5, L + 3, SHRED_Z + 5.5, SHRED_X, L, SHRED_Z));
+        maxBelt = Math.max(maxBelt, waitFor(c, "both blast furnaces fuelled", 1_200, () -> longOf(c.nbt(DF_X, L + 1, DF1_Z), "powerTime") > 0
+                && longOf(c.nbt(DF_X, L + 1, DF2_Z), "powerTime") > 0, DF_X + 4.5, L + 4, DF1_Z - 4.5, DF_X, L + 1, 0));
         c.screenshot("50-blast-furnaces");
         maxBelt = Math.max(maxBelt, watchOil(c));
-        maxBelt = Math.max(maxBelt, waitFor(c, "steel from the blast furnaces", 3_000, () -> (nbt(c, DF_X, L + 1, DF1_Z) + nbt(c, DF_X, L + 1, DF2_Z)
-                + nbt(c, STEEL_X, L, STEEL_Z)).contains("hbm:ingot_steel") || nbt(c, STEEL_X, L, STEEL_Z).contains("hbm:plate_steel"),
+        maxBelt = Math.max(maxBelt, waitFor(c, "steel from the blast furnaces", 3_000, () -> (c.nbt(DF_X, L + 1, DF1_Z) + c.nbt(DF_X, L + 1, DF2_Z)
+                + c.nbt(STEEL_X, L, STEEL_Z)).contains("hbm:ingot_steel") || c.nbt(STEEL_X, L, STEEL_Z).contains("hbm:plate_steel"),
                 DF_X + 4.5, L + 4, DF1_Z - 4.5, DF_X, L + 1, 0));
-        maxBelt = Math.max(maxBelt, waitFor(c, "copper plates at the assembler", 3_000, () -> nbt(c, ASM_X, L, ASM_Z).contains("hbm:plate_copper"),
+        maxBelt = Math.max(maxBelt, waitFor(c, "copper plates at the assembler", 3_000, () -> c.nbt(ASM_X, L, ASM_Z).contains("hbm:plate_copper"),
                 COPPER_X + 0.5, L + 3, COPPER_Z + 5.5, COPPER_X + 2, L, COPPER_Z));
 
         // Tour while the steel builds up: walk the hall holding W, then a third-person shot without the HUD.
@@ -625,22 +627,22 @@ public class FactoryShowcase implements Scenario {
                 {-21.5, L + 4, -5.5, -21, L, -12},                                  // power plant
                 {STEEL_X + 0.5, L + 3, STEEL_Z - 4.5, STEEL_X + 2, L, STEEL_Z}};    // steel press
         maxBelt = Math.max(maxBelt, waitFor(c, "eight steel plates in the assembler", 6_000,
-                () -> countIn(nbt(c, ASM_X, L, ASM_Z), "hbm:plate_steel") >= 8 || nbt(c, SHIP_X, L, ASM_Z).contains("hbm:machine_shredder"),
+                () -> countIn(c.nbt(ASM_X, L, ASM_Z), "hbm:plate_steel") >= 8 || c.nbt(SHIP_X, L, ASM_Z).contains("hbm:machine_shredder"),
                 tour));
         title(c, "Assembling", "8 steel plates, 4 copper plates, 2 motors");
         open(c, ASM_X - 1, L, ASM_Z, -2.5, 0, "GUIMachineAssemblyMachine");
         pause(c, 20);
         c.screenshot("70-assembler-menu");
-        close(c);
+        c.closeScreen();
         maxBelt = Math.max(maxBelt, waitFor(c, "a shredder in the shipping crate", 1_200,
-                () -> nbt(c, SHIP_X, L, ASM_Z).contains("hbm:machine_shredder"), SHIP_X - 2.5, L + 3, ASM_Z - 4.5, SHIP_X, L, ASM_Z));
+                () -> c.nbt(SHIP_X, L, ASM_Z).contains("hbm:machine_shredder"), SHIP_X - 2.5, L + 3, ASM_Z - 4.5, SHIP_X, L, ASM_Z));
         long ticks = c.status().get("game_time").getAsLong() - startTick;
         long seconds = (System.currentTimeMillis() - started) / 1000;
         Expect.that(maxBelt > 0, "the entities query saw items riding the belts (max " + maxBelt + ")");
 
         // The power numbers behind it: nothing came from a creative battery.
         long bank = 0;
-        for (int x = -17; x <= -12; x++) bank += longOf(nbt(c, x, L, BUS_Z - 1), "power");
+        for (int x = -17; x <= -12; x++) bank += longOf(c.nbt(x, L, BUS_Z - 1), "power");
         c.chat("Harness demo: shredder built in " + ticks + " ticks (" + seconds + " s), battery bank holds " + bank + " HE");
         Expect.logMatches(c, "shredder built in", 200);
 
@@ -658,7 +660,7 @@ public class FactoryShowcase implements Scenario {
         c.screenshot("80-shipping-crate");
         c.slotClick(0, 0, "QUICK_MOVE");
         c.waitTicks(3);
-        close(c);
+        c.closeScreen();
         Expect.inventoryHolds(c, "hbm:machine_shredder", 1);
         c.hotbar(hotbarOf(c, "hbm:machine_shredder"));
         standAt(c, SHIP_X + 0.5, L, ASM_Z + 3.5);
@@ -689,7 +691,7 @@ public class FactoryShowcase implements Scenario {
                 {RN_X - 6.5, L + 6, CHEM_Z + 8.5, TR_X, L + 1, CHEM_Z}};
         statusLines = true;
         waitFor(c, "feedstock for the PVC and TNT plants", 4_000, () ->
-                longOf(nbt(c, PVC_X, L, CHEM_Z), "i0") >= 2_000 && longOf(nbt(c, TNT_X, L, CHEM_Z), "i0") >= 500, petroTour);
+                longOf(c.nbt(PVC_X, L, CHEM_Z), "i0") >= 2_000 && longOf(c.nbt(TNT_X, L, CHEM_Z), "i0") >= 500, petroTour);
         statusLines = false;
         flip(c, "reformer P power", RP_X + 3, S_RP_Z, false);
         flip(c, "reformer N power", RN_X - 1, S_RN_Z, false);
@@ -698,13 +700,13 @@ public class FactoryShowcase implements Scenario {
 
         title(c, "Missile parts", "PVC, TNT and Ti/Al plates on their way");
         waitFor(c, "titanium and aluminium plates at the missile assembler", 3_000, () -> {
-            String a = nbt(c, MA_X, L, MA_Z);
+            String a = c.nbt(MA_X, L, MA_Z);
             return countIn(a, "hbm:plate_titanium") >= 20 && countIn(a, "hbm:plate_aluminium") >= 20;
         }, missileTour);
-        waitFor(c, "TNT at the missile assembler", 6_000, () -> countIn(nbt(c, MA_X, L, MA_Z), "hbm:ball_tnt") >= 4, missileTour);
-        waitFor(c, "16 PVC bars at the missile assembler", 8_000, () -> countIn(nbt(c, MA_X, L, MA_Z), "hbm:ingot_pvc") >= 16, missileTour);
+        waitFor(c, "TNT at the missile assembler", 6_000, () -> countIn(c.nbt(MA_X, L, MA_Z), "hbm:ball_tnt") >= 4, missileTour);
+        waitFor(c, "16 PVC bars at the missile assembler", 8_000, () -> countIn(c.nbt(MA_X, L, MA_Z), "hbm:ingot_pvc") >= 16, missileTour);
         craftBolts(c);
-        waitFor(c, "a stealth missile in the hangar", 3_000, () -> nbt(c, MA_X + 5, L, MA_Z).contains("hbm:missile_stealth"),
+        waitFor(c, "a stealth missile in the hangar", 3_000, () -> c.nbt(MA_X + 5, L, MA_Z).contains("hbm:missile_stealth"),
                 new double[][]{{MA_X - 5.5, L + 5, MA_Z + 8.5, MA_X, L, MA_Z}});
         launch(c);
 
@@ -720,7 +722,7 @@ public class FactoryShowcase implements Scenario {
         Expect.block(c, SHIP_X, L, ASM_Z + 1, "hbm:machine_shredder");
         Expect.block(c, DF_X, L + 1, DF2_Z, "hbm:machine_difurnace_off");
         long bankAfter = 0;
-        for (int x = -17; x <= -12; x++) bankAfter += longOf(nbt(c, x, L, BUS_Z - 1), "power");
+        for (int x = -17; x <= -12; x++) bankAfter += longOf(c.nbt(x, L, BUS_Z - 1), "power");
         Expect.that(bankAfter > 0, "the battery bank kept its charge across the reload (" + bankAfter + " HE)");
         startFlying(c);
         overview(c, "90-finale");
@@ -839,8 +841,8 @@ public class FactoryShowcase implements Scenario {
         }
         pause(c, 15);
         c.screenshot("25-router-menu");
-        close(c);
-        String n = nbt(c, RA_X, L, RA_Z);
+        c.closeScreen();
+        String n = c.nbt(RA_X, L, RA_Z);
         Expect.that(n.contains("modes:[I;0,0,1,1,0,1]"), "router A modes set by its buttons; " + n);
         Expect.that(n.contains("minecraft:coal_block") && n.contains("minecraft:copper_ingot"), "router A filters set by clicks; " + n);
     }
@@ -889,7 +891,7 @@ public class FactoryShowcase implements Scenario {
             c.waitTicks(2);
             c.click(gl + 160, gt + 98);                        // close: sends the selection
             c.waitTicks(4);
-            if (nbt(c, coreX, L, coreZ).contains(want)) break;
+            if (c.nbt(coreX, L, coreZ).contains(want)) break;
             if (c.screenClass() == null) open(c, x, L + 1, z, dx, dz, screen);   // middle layer: clear of the cranes in front
             if (!c.screenClass().contains("RecipeSelector")) {
                 c.click(left + 16, top + 134);
@@ -900,8 +902,8 @@ public class FactoryShowcase implements Scenario {
             c.type(term);
             c.waitTicks(2);
         }
-        if (c.screenClass() != null) close(c);
-        Expect.that(nbt(c, coreX, L, coreZ).contains(want), recipe + " picked in the selector; " + nbt(c, coreX, L, coreZ));
+        if (c.screenClass() != null) c.closeScreen();
+        Expect.that(c.nbt(coreX, L, coreZ).contains(want), recipe + " picked in the selector; " + c.nbt(coreX, L, coreZ));
     }
 
     private static JsonObject editBox(Client c) {
@@ -941,9 +943,9 @@ public class FactoryShowcase implements Scenario {
         moveTo(c, "hbm:fluid_identifier", 9);
         moveTo(c, "hbm:catalytic_converter", 10);
         pause(c, 10);
-        close(c);
+        c.closeScreen();
         c.waitTicks(3);
-        Expect.that(nbt(c, x, L, z).contains("input_type:\"" + fluid + "\""), "reformer at x=" + x + " reads its identifier; " + nbt(c, x, L, z));
+        Expect.that(c.nbt(x, L, z).contains("input_type:\"" + fluid + "\""), "reformer at x=" + x + " reads its identifier; " + c.nbt(x, L, z));
     }
 
     /** Real clicks: pick the stack up from the player inventory, put it down in {@code slot}. */
@@ -1112,7 +1114,7 @@ public class FactoryShowcase implements Scenario {
         open(c, PVC_X, L + 1, CHEM_Z + 1, 0, 2.5, "GUIMachineChemicalPlant");
         pause(c, 15);
         c.screenshot("31-pvc-plant-menu");
-        close(c);
+        c.closeScreen();
         insertByClicks(c, TA_X, L, MA_Z, 0, 2.5, "GUIMachineEPress", "hbm:stamp_iron_plate", 1, 1);
         insertByClicks(c, TA_X - 3, L, MA_Z, 0, 2.5, "GUICraneExtractor", "hbm:upgrade_ejector_2", 1, 19);
         insertByClicks(c, TA_X, L, MA_Z, 0, 2.5, "GUIMachineEPress", "hbm:upgrade_speed_3", 1, 4);
@@ -1124,7 +1126,7 @@ public class FactoryShowcase implements Scenario {
         for (int z : new int[]{PJ1_Z, PJ2_Z}) {
             c.cmd("data merge block " + PJ_X + " " + L + " " + z + items(" {inventory:{Items:[{Slot:5b,id:\"hbm:upgrade_speed_3\",count:1}]}}"));
         }
-        Expect.that(nbt(c, PJ_X, L, PJ1_Z).contains("hbm:upgrade_speed_3"), "pumpjack 1 carries a speed upgrade");
+        Expect.that(c.nbt(PJ_X, L, PJ1_Z).contains("hbm:upgrade_speed_3"), "pumpjack 1 carries a speed upgrade");
         selectRecipe(c, MA_X, MA_Z + 1, 0, 2.5, "GUIMachineAssemblyMachine", "stealth", "ass.stealthmissile", MA_X, MA_Z);
         loadRtgs(c);
     }
@@ -1148,7 +1150,7 @@ public class FactoryShowcase implements Scenario {
             moveTo(c, "minecraft:coal", 0);
             pause(c, 10);
             if (x == FA_X) c.screenshot("41-firebox-menu");
-            close(c);
+            c.closeScreen();
         }
     }
 
@@ -1180,9 +1182,9 @@ public class FactoryShowcase implements Scenario {
             }
             pause(c, 10);
             if (x == RTGS[0]) c.screenshot("32-rtg-menu");
-            close(c);
+            c.closeScreen();
             // 15 pellets x 50 = 750, capped at 1.7 heatMax 600 (decaying pellets; History 19ej-8)
-            Expect.equal(600L, longOf(nbt(c, x, L, RTG_Z), "heat"), "RTG heat at x=" + x + " (15 pellets x 50, capped at heatMax 600)");
+            Expect.equal(600L, longOf(c.nbt(x, L, RTG_Z), "heat"), "RTG heat at x=" + x + " (15 pellets x 50, capped at heatMax 600)");
         }
     }
 
@@ -1202,21 +1204,21 @@ public class FactoryShowcase implements Scenario {
     private static boolean statusLines;
 
     private static void oilStatus(Client c) {
-        String r = nbt(c, REF_X, L, REF_Z);
+        String r = c.nbt(REF_X, L, REF_Z);
         c.chat("Harness demo: refinery hot oil " + longOf(r, "input") + " mB, sulfur " + longOf(r, "sulfur")
-                + "; kerosene " + longOf(nbt(c, TL_X, L, TL_Z - 2), "tank") + " mB; bank "
-                + longOf(nbt(c, -13, L, BUS_Z - 1), "power") + " HE");
+                + "; kerosene " + longOf(c.nbt(TL_X, L, TL_Z - 2), "tank") + " mB; bank "
+                + longOf(c.nbt(-13, L, BUS_Z - 1), "power") + " HE");
     }
 
     private static int watchOilStages(Client c) throws Exception {
         int most = 0;
         // The crude leaves the pumpjacks as fast as it comes up, so look for it in the boilers.
         most = Math.max(most, waitFor(c, "crude oil reaching the boilers", 1_600,
-                () -> longOf(nbt(c, FA_X, L + 1, HEAT_Z), "water") > 0 || longOf(nbt(c, FB_X, L + 1, HEAT_Z), "water") > 0,
+                () -> longOf(c.nbt(FA_X, L + 1, HEAT_Z), "water") > 0 || longOf(c.nbt(FB_X, L + 1, HEAT_Z), "water") > 0,
                 PJ_X + 3.5, L + 6, PJ1_Z - 8.5, PJ_X + 3, L, PJ1_Z + 3));
         c.screenshot("42-pumpjacks");
         most = Math.max(most, waitFor(c, "hot oil in the refinery", 1_600, () -> {
-            String r = nbt(c, REF_X, L, REF_Z);
+            String r = c.nbt(REF_X, L, REF_Z);
             return longOf(r, "input") > 0 || longOf(r, "light") > 0;
         }, REF_X - 6.5, L + 7, REF_Z - 9.5, REF_X, L + 3, REF_Z));
         c.screenshot("43-refinery");
@@ -1227,14 +1229,14 @@ public class FactoryShowcase implements Scenario {
     /** Bolts: the steel the splitter set aside, crafted by hand (2 ingots, one above the other: 16 bolts). */
     private static void craftBolts(Client c) throws Exception {
         title(c, "Steel bolts", "crafted by hand from the steel set aside");
-        waitFor(c, "four steel ingots in the bolt stock", 6_000, () -> countIn(nbt(c, STEEL_X, L, STEEL_Z + 1), "hbm:ingot_steel") >= 4,
+        waitFor(c, "four steel ingots in the bolt stock", 6_000, () -> countIn(c.nbt(STEEL_X, L, STEEL_Z + 1), "hbm:ingot_steel") >= 4,
                 new double[][]{{STEEL_X - 3.5, L + 3, STEEL_Z + 5.5, STEEL_X, L, STEEL_Z + 1}});
         clearInventory(c);
         open(c, STEEL_X, L, STEEL_Z + 1, 0, 2.5, "GUICrate");
         int s = slotOf(c, "hbm:ingot_steel", false);
         c.slotClick(s, 0, "QUICK_MOVE");
         c.waitTicks(3);
-        close(c);
+        c.closeScreen();
         Expect.inventoryHolds(c, "hbm:ingot_steel", 4);
         openAt(c, TA_X + 1, L, MA_Z + 4, TA_X + 1.5, L + 1, MA_Z + 6.5, "Crafting");
         // pick up the four ingots, drop two on the top middle cell and two on the centre cell (right-click = one)
@@ -1251,15 +1253,15 @@ public class FactoryShowcase implements Scenario {
         c.screenshot("75-crafting-bolts");
         c.slotClick(0, 0, "QUICK_MOVE");           // shift-click the result: both crafts at once
         c.waitTicks(3);
-        close(c);
+        c.closeScreen();
         Expect.inventoryHolds(c, "hbm:bolt_steel", 32);
         // into the missile assembler through its menu
         open(c, MA_X, L + 1, MA_Z + 1, 0, 2.5, "GUIMachineAssemblyMachine");
         // A real click into input slot 10: a shift-click puts the bolts into the battery slot 0 instead.
         moveTo(c, "hbm:bolt_steel", 10);
         pause(c, 10);
-        close(c);
-        Expect.that(countIn(nbt(c, MA_X, L, MA_Z), "hbm:bolt_steel") >= 32, "32 bolts in the missile assembler; " + nbt(c, MA_X, L, MA_Z));
+        c.closeScreen();
+        Expect.that(countIn(c.nbt(MA_X, L, MA_Z), "hbm:bolt_steel") >= 32, "32 bolts in the missile assembler; " + c.nbt(MA_X, L, MA_Z));
     }
 
     /** A slot of the open screen holding the item, on the machine side ({@code player == false}) or the player side. */
@@ -1283,7 +1285,7 @@ public class FactoryShowcase implements Scenario {
         c.screenshot("85-stealth-missile");
         c.slotClick(0, 0, "QUICK_MOVE");
         c.waitTicks(3);
-        close(c);
+        c.closeScreen();
         Expect.inventoryHolds(c, "hbm:missile_stealth", 1);
         fire(c);
     }
@@ -1314,8 +1316,8 @@ public class FactoryShowcase implements Scenario {
         moveTo(c, "hbm:designator_range", 1);
         pause(c, 15);
         c.screenshot("86-pad-loaded");
-        close(c);
-        String pad = nbt(c, PAD_X, L, PAD_Z);
+        c.closeScreen();
+        String pad = c.nbt(PAD_X, L, PAD_Z);
         Expect.that(pad.contains("t0_type:\"" + KERO + "\"") && pad.contains("t1_type:\"" + PEROX + "\""), "the missile typed the pad tanks; " + pad);
 
         // Now the pad accepts kerosene and peroxide. The kerosene tank goes from RECEIVE to SEND in its menu, and
@@ -1329,17 +1331,17 @@ public class FactoryShowcase implements Scenario {
             c.waitTicks(3);
             pause(c, 6);
         }
-        close(c);
-        Expect.that(nbt(c, TL_X, L, TL_Z - 2).contains("mode:2s"), "the kerosene tank sends; " + nbt(c, TL_X, L, TL_Z - 2));
+        c.closeScreen();
+        Expect.that(c.nbt(TL_X, L, TL_Z - 2).contains("mode:2s"), "the kerosene tank sends; " + c.nbt(TL_X, L, TL_Z - 2));
         pipe(c, KERO, new int[][]{{6, L + 1, 19, 6, L + 2, 19}, {6, L + 2, 17, 6, L + 2, 18}, {7, L + 2, 17, 39, L + 2, 17},
                 {39, L + 2, 12, 39, L + 2, 16}, {39, L, 12, 39, L + 1, 12}});   // down at z=12 into the pad port
         pipe(c, PEROX, new int[][]{{PEROX_X - 4, L, PEROX_Z - 1, PEROX_X - 2, L, PEROX_Z - 1},
                 {PEROX_X - 4, L, PEROX_Z - 2, PEROX_X - 4, L, PEROX_Z - 3}});
         waitFor(c, "the pad fuelled and powered", 6_000, () -> {
-            String p = nbt(c, PAD_X, L, PAD_Z);
+            String p = c.nbt(PAD_X, L, PAD_Z);
             return longOf(p, "t0") >= 8_000 && longOf(p, "t1") >= 8_000 && longOf(p, "power") >= 75_000;
         }, new double[][]{{PAD_X + 6.5, L + 4, PAD_Z + 7.5, PAD_X, L, PAD_Z}});
-        c.chat("Harness demo: pad " + nbt(c, PAD_X, L, PAD_Z).replaceAll(".*?(power:[0-9]+L).*?(t0:[0-9]+).*?(t1:[0-9]+).*", "$1 $2 $3"));
+        c.chat("Harness demo: pad " + c.nbt(PAD_X, L, PAD_Z).replaceAll(".*?(power:[0-9]+L).*?(t0:[0-9]+).*?(t1:[0-9]+).*", "$1 $2 $3"));
         c.waitTicks(110);                          // the pad counts 100 ticks of readiness before it will fire
 
         // Fire: a lever beside the pad, flipped with a real right-click.
@@ -1400,12 +1402,6 @@ public class FactoryShowcase implements Scenario {
         Expect.screenStaysOpen(c, screen, 5);
     }
 
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
-    }
-
     private static void insertByClicks(Client c, int x, int y, int z, double dx, double dz, String screen, String item, int count, int slot) {
         clearInventory(c);
         Fixtures.give(c, item, count);
@@ -1417,7 +1413,7 @@ public class FactoryShowcase implements Scenario {
         c.clickSlot(slot);
         c.waitTicks(4);
         Expect.slotHolds(c, slot, item, count);
-        close(c);
+        c.closeScreen();
     }
 
     private static void giveOnly(Client c, String item, int count) {
@@ -1451,11 +1447,6 @@ public class FactoryShowcase implements Scenario {
     }
 
     // ---- observation ------------------------------------------------------------------------
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
-    }
 
     private static long longOf(String nbt, String key) {
         Matcher m = Pattern.compile("(?<![A-Za-z0-9_])" + key + ":(-?[0-9]+)").matcher(nbt);

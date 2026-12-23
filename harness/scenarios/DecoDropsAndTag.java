@@ -1,4 +1,3 @@
-import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
@@ -28,7 +27,7 @@ public final class DecoDropsAndTag implements Scenario {
         c.cmd("clear");
         Fixtures.setBlock(c, X, Y + 1, Z, "hbm:meteor_spawner");
         loot(c, X, Y + 1, Z);
-        Expect.that(count(c, "hbm:meteor_spawner") == 0, "the assembler drops nothing");
+        Expect.that(c.count("hbm:meteor_spawner") == 0, "the assembler drops nothing");
 
         // Firework battery: Loot.selfAlways() on its Reg chain (ModBombBlocks.fireworks).
         c.cmd("clear");
@@ -52,7 +51,7 @@ public final class DecoDropsAndTag implements Scenario {
         c.waitTicks(1);
         c.use(2);
         c.waitTicks(5);
-        Expect.that(count(c, "minecraft:name_tag") == 1, "the name tag cost one item of two");
+        Expect.that(c.count("minecraft:name_tag") == 1, "the name tag cost one item of two");
         Fixtures.interact(c, X, Y + 1, Z);
         c.waitTicks(5);
         Expect.logMatches(c, "Message: HELLO PORT", 80);
@@ -79,15 +78,5 @@ public final class DecoDropsAndTag implements Scenario {
     private static void loot(Client c, int x, int y, int z) {
         c.cmd("loot give @s mine " + x + " " + y + " " + z);
         c.waitTicks(4);
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int count = 0;
-        for (var e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 }

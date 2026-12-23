@@ -51,10 +51,10 @@ public abstract class TileEntityBatteryBase extends TileEntityMachineBase
     public ConnectionPriority priority = ConnectionPriority.LOW;
 
     public byte lastRedstone = 0;
-    private short modeCache = 0;
+    protected short modeCache = 0;
 
     /** The cells this machine minted, kept because its port geometry is unreadable once its block is gone. */
-    private long[] cells = new long[0];
+    protected long[] cells = new long[0];
 
     public TileEntityBatteryBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount) {
         super(type, pos, state, slotCount);
@@ -91,7 +91,7 @@ public abstract class TileEntityBatteryBase extends TileEntityMachineBase
      * six ports are corners of a frame and touch nothing. The machine itself answers on the anchor cell
      * through the endpoint registry, because on the REDD that cell carries no block entity of its own.
      */
-    private void updateCells(ServerLevel level) {
+    protected void updateCells(ServerLevel level) {
         LevelNodeGraph<CableData> graph = PowerGraph.get(level);
         BlockPos[] ports = getPortPos();
         if (ports.length == 0) return;

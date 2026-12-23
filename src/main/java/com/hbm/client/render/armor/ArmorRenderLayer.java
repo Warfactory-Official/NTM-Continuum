@@ -29,7 +29,7 @@ public class ArmorRenderLayer extends CompatHumanoidLayer {
         ModelMan.addSkinModel(humanoidModel());
     }
 
-    private static final ArmorSlot[] SLOTS = ArmorSlot.values();
+    protected static final ArmorSlot[] SLOTS = ArmorSlot.values();
 
     @Override
     protected boolean drawsUnequipped() {
@@ -79,7 +79,7 @@ public class ArmorRenderLayer extends CompatHumanoidLayer {
         return ArmorRenderers.get(modelName);
     }
 
-    private static void submitSuits(Worn worn, PoseStack pose, SubmitSink sink, int light, HumanoidPose armorPose) {
+    protected static void submitSuits(Worn worn, PoseStack pose, SubmitSink sink, int light, HumanoidPose armorPose) {
         for (ArmorSlot slot : SLOTS) {
             ItemStack stack = worn.get(slot);
             if (stack.getItem() instanceof JetpackModular) {

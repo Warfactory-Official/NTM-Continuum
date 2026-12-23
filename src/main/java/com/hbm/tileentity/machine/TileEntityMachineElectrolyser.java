@@ -68,7 +68,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
     public static final int BASE_FLUID_DURATION = 100;
     public static final int BASE_METAL_DURATION = 600;
     public static final int MAX_MATERIAL = 16 * 72;
-    private static final int[] IO_SLOTS = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
+    protected static final int[] IO_SLOTS = {11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
 
     public long power;
     public int usageFluid = BASE_USAGE_FLUID;
@@ -86,9 +86,9 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
     public float leftPourLen;
     public int rightPourColor = -1;
     public float rightPourLen;
-    private int leftPourTimer;
-    private int rightPourTimer;
-    private static final int STREAM_LIFETIME = 15;
+    protected int leftPourTimer;
+    protected int rightPourTimer;
+    protected static final int STREAM_LIFETIME = 15;
 
     public final FluidTankNTM[] tanks = {
             new FluidTankNTM(Fluids.WATER, 16_000),
@@ -159,7 +159,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         // The legacy machine's visible animation is entirely represented by its progress bars.
     }
 
-    private boolean canProcessFluid() {
+    protected boolean canProcessFluid() {
         if (power < usageFluid) return false;
         ElectrolyserFluidRecipes.ElectrolysisRecipe recipe = ElectrolyserFluidRecipes.getRecipe(tanks[0].getTankType());
         if (recipe == null) return false;
@@ -172,7 +172,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         return canFitByproducts(recipe.byproduct, 11);
     }
 
-    private void processFluid() {
+    protected void processFluid() {
         ElectrolyserFluidRecipes.ElectrolysisRecipe recipe = ElectrolyserFluidRecipes.getRecipe(tanks[0].getTankType());
         if (recipe == null) return;
         tanks[0].setFill(tanks[0].getFill() - recipe.amount);
@@ -183,7 +183,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         addByproducts(recipe.byproduct, 11);
     }
 
-    private boolean canProcessMetal() {
+    protected boolean canProcessMetal() {
         ItemStack input = inventory.getStackInSlot(14);
         if (input.isEmpty() || power < usageMetal || tanks[3].getFill() < 100) return false;
         ElectrolyserMetalRecipes.ElectrolysisMetalRecipe recipe = ElectrolyserMetalRecipes.getRecipe(input);
@@ -192,7 +192,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         return canFitByproducts(recipe.byproduct, 15);
     }
 
-    private void processMetal() {
+    protected void processMetal() {
         ElectrolyserMetalRecipes.ElectrolysisMetalRecipe recipe = ElectrolyserMetalRecipes.getRecipe(inventory.getStackInSlot(14));
         if (recipe == null) return;
         leftStack = addMaterial(leftStack, recipe.output1);
@@ -202,7 +202,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         inventory.extractItem(14, 1, false);
     }
 
-    private void pourMaterial(Level level, boolean left, boolean right) {
+    protected void pourMaterial(Level level, boolean left, boolean right) {
         ForgeDirection facing = MachineCore.facing(getBlockState());
         ForgeDirection leftDirection = facing.getOpposite();
 
@@ -231,14 +231,14 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         }
     }
 
-    private Mats.@Nullable MaterialStack pour(Level level, Mats.MaterialStack stack, ForgeDirection direction, Vec3[] impact) {
+    protected Mats.@Nullable MaterialStack pour(Level level, Mats.MaterialStack stack, ForgeDirection direction, Vec3[] impact) {
         List<Mats.MaterialStack> stacks = new ArrayList<>(List.of(stack));
         return CrucibleUtil.pourFullStack(level, worldPosition.getX() + 0.5D + direction.offsetX * 5.875D,
                 worldPosition.getY() + 2D, worldPosition.getZ() + 0.5D + direction.offsetZ * 5.875D,
                 6D, true, stacks, getPourQuanta(), impact);
     }
 
-    private float pourLength(Vec3 impact) {
+    protected float pourLength(Vec3 impact) {
         return Math.max(1F, worldPosition.getY() - (float) (Math.ceil(impact.y) - 0.875D) + 2F);
     }
 
@@ -265,19 +265,19 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         return Math.min(1 + upgradeManager.getLevel(UpgradeType.OVERDRIVE) * 2, 7);
     }
 
-    private boolean canFitMaterial(Mats.@Nullable MaterialStack current, Mats.@Nullable MaterialStack output) {
+    protected boolean canFitMaterial(Mats.@Nullable MaterialStack current, Mats.@Nullable MaterialStack output) {
         if (output == null) return true;
         return current == null || (current.material == output.material && current.amount + output.amount <= MAX_MATERIAL);
     }
 
-    private static Mats.@Nullable MaterialStack addMaterial(Mats.@Nullable MaterialStack current, Mats.@Nullable MaterialStack output) {
+    protected static Mats.@Nullable MaterialStack addMaterial(Mats.@Nullable MaterialStack current, Mats.@Nullable MaterialStack output) {
         if (output == null) return current;
         if (current == null) return output.copy();
         current.amount += output.amount;
         return current;
     }
 
-    private boolean canFitByproducts(ItemStack[] outputs, int firstSlot) {
+    protected boolean canFitByproducts(ItemStack[] outputs, int firstSlot) {
         for (int i = 0; i < outputs.length; i++) {
             ItemStack existing = inventory.getStackInSlot(firstSlot + i);
             ItemStack output = outputs[i];
@@ -287,7 +287,7 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         return true;
     }
 
-    private void addByproducts(ItemStack[] outputs, int firstSlot) {
+    protected void addByproducts(ItemStack[] outputs, int firstSlot) {
         for (int i = 0; i < outputs.length; i++) {
             ItemStack existing = inventory.getStackInSlot(firstSlot + i);
             if (existing.isEmpty()) inventory.setStackInSlot(firstSlot + i, outputs[i].copy());
@@ -415,10 +415,10 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         leftPourColor = buf.readInt(); leftPourLen = buf.readFloat();
         rightPourColor = buf.readInt(); rightPourLen = buf.readFloat();
     }
-    private static void writeMaterial(RegistryFriendlyByteBuf buf, Mats.@Nullable MaterialStack stack) {
+    protected static void writeMaterial(RegistryFriendlyByteBuf buf, Mats.@Nullable MaterialStack stack) {
         buf.writeBoolean(stack != null); if (stack != null) { buf.writeInt(stack.material.id); buf.writeInt(stack.amount); }
     }
-    private static Mats.@Nullable MaterialStack readMaterial(RegistryFriendlyByteBuf buf) {
+    protected static Mats.@Nullable MaterialStack readMaterial(RegistryFriendlyByteBuf buf) {
         return buf.readBoolean() ? new Mats.MaterialStack(Mats.matById.get(buf.readInt()), buf.readInt()) : null;
     }
     @Override protected void saveData(DataOut output) {
@@ -433,10 +433,10 @@ public class TileEntityMachineElectrolyser extends TileEntityMachineBase
         power = input.getLongOr("power", 0L); progressFluid = input.getIntOr("progressFluid", 0); progressMetal = input.getIntOr("progressMetal", 0);
         lastSelectedGUI = input.getIntOr("lastSelectedGUI", 0); leftStack = loadMaterial(input, "left"); rightStack = loadMaterial(input, "right");
     }
-    private static void saveMaterial(DataOut out, String key, Mats.@Nullable MaterialStack stack) {
+    protected static void saveMaterial(DataOut out, String key, Mats.@Nullable MaterialStack stack) {
         if (stack != null) { Mats.write(out, key + "Type", stack.material); out.putInt(key + "Amount", stack.amount); } // by name
     }
-    private static Mats.@Nullable MaterialStack loadMaterial(DataIn in, String key) {
+    protected static Mats.@Nullable MaterialStack loadMaterial(DataIn in, String key) {
         NTMMaterial mat = Mats.read(in, key + "Type");
         return mat == null ? null : new Mats.MaterialStack(mat, in.getIntOr(key + "Amount", 0));
     }

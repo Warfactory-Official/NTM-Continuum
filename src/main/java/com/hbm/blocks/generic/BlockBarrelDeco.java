@@ -43,8 +43,8 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class BlockBarrelDeco extends BlockTNTBase implements BlockDetonatable {
 
-    private static final VoxelShape SHAPE = Shapes.box(0.125, 0, 0.125, 0.875, 1, 0.875);
-    private static final int POP_FUSE = 100;
+    protected static final VoxelShape SHAPE = Shapes.box(0.125, 0, 0.125, 0.875, 1, 0.875);
+    protected static final int POP_FUSE = 100;
 
     protected final String texture;
     protected final int kind;
@@ -84,7 +84,7 @@ public abstract class BlockBarrelDeco extends BlockTNTBase implements BlockDeton
         checkIgnite(level, pos);
     }
 
-    private void checkIgnite(Level level, BlockPos pos) {
+    protected void checkIgnite(Level level, BlockPos pos) {
         if (level.isClientSide() || !flammable) return;
         for (Direction dir : Direction.values()) {
             BlockState n = level.getBlockState(pos.relative(dir));
@@ -97,7 +97,7 @@ public abstract class BlockBarrelDeco extends BlockTNTBase implements BlockDeton
     }
 
     /** The 1.7 {@code onBlockDestroyedByExplosion}: a primed drum with a 50–150 tick fuse that pops on impact. */
-    private void pop(Level level, BlockPos pos) {
+    protected void pop(Level level, BlockPos pos) {
         EntityPrimedExplosive primed = new EntityPrimedExplosive(level,
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, null, defaultBlockState());
         primed.setFuse(level.getRandom().nextInt(POP_FUSE) + POP_FUSE / 2);

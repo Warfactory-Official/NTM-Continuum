@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUIDroneProvider}: a plain 3x3 offer bank. */
 public class GUIDroneProvider extends PneumaticScreenBase<ContainerDroneProvider> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_provider.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_provider.png");
 
     public GUIDroneProvider(ContainerDroneProvider menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 186);

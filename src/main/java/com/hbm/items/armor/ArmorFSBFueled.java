@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
  */
 public class ArmorFSBFueled extends ArmorFSB {
 
-    private final Supplier<FluidType> fuelType;
+    protected final Supplier<FluidType> fuelType;
     public final int maxFuel;
     public final int fillRate;
     public final int consumption;

@@ -51,7 +51,7 @@ public class AshpitRecipeHandler extends ConstructionRecipeHandler {
         return rows;
     }
 
-    private static ItemStack ash(EnumAshType type) {
+    protected static ItemStack ash(EnumAshType type) {
         return new ItemStack(ModIngredientItems.ash(type));
     }
 }

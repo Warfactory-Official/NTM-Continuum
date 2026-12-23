@@ -53,8 +53,8 @@ public class DetCord extends CompatBlock implements IDetConnectible, IFuckingExp
             Direction.SOUTH, SOUTH, Direction.WEST, WEST, Direction.EAST, EAST);
 
     // The cable_neo mesh spans 5/16..11/16 through the core and the arms reach the block faces.
-    private static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
-    private static final Map<Direction, VoxelShape> ARM = Map.of(
+    protected static final VoxelShape CORE = Block.box(5, 5, 5, 11, 11, 11);
+    protected static final Map<Direction, VoxelShape> ARM = Map.of(
             Direction.DOWN, Block.box(5, 0, 5, 11, 5, 11),
             Direction.UP, Block.box(5, 11, 5, 11, 16, 11),
             Direction.NORTH, Block.box(5, 5, 0, 11, 11, 5),
@@ -88,7 +88,7 @@ public class DetCord extends CompatBlock implements IDetConnectible, IFuckingExp
         return shape;
     }
 
-    private static BlockState connections(BlockState state, LevelReader level, BlockPos pos) {
+    protected static BlockState connections(BlockState state, LevelReader level, BlockPos pos) {
         for (Direction dir : Direction.values()) {
             state = state.setValue(PROPERTY_BY_DIRECTION.get(dir),
                     IDetConnectible.isConnectible(level, pos.relative(dir), dir.getOpposite()));

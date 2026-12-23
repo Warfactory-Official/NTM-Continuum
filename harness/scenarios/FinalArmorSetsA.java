@@ -89,7 +89,7 @@ public final class FinalArmorSetsA implements Scenario {
                 batch.add("hbm:" + IDS[i]);
             }
             c.waitTicks(5);
-            for (String id : batch) Expect.that(count(c, id) == 1, id + " was given and is in the inventory");
+            for (String id : batch) Expect.that(c.count(id) == 1, id + " was given and is in the inventory");
             c.key("e");
             c.waitTicks(10);
             c.screenshot("0" + page + "-inventory-page-" + page);
@@ -372,15 +372,5 @@ public final class FinalArmorSetsA implements Scenario {
             if (id.endsWith("." + name) && (amplifier < 0 || amp == amplifier)) return true;
         }
         return false;
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int n = 0;
-        for (JsonElement e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(itemId)) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

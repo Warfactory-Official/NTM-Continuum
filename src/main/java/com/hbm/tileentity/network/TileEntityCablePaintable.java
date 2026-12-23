@@ -25,7 +25,7 @@ import com.hbm.tileentity.ModEnergyNetBlockEntities;
  */
 public class TileEntityCablePaintable extends TileEntityCableClassic implements ICopiable {
 
-    private @Nullable BlockState paint;
+    protected @Nullable BlockState paint;
 
     public TileEntityCablePaintable(BlockPos pos, BlockState state) {
         super(ModEnergyNetBlockEntities.RED_CABLE_PAINTABLE.get(), pos, state);

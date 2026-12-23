@@ -110,10 +110,10 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
     public int countdown;
 
     /** The cargo drop point, from the designator or a radio launch; 1.7 never saves it. */
-    private @Nullable Integer targetX;
-    private @Nullable Integer targetZ;
+    protected @Nullable Integer targetX;
+    protected @Nullable Integer targetZ;
 
-    private final @Nullable AudioWrapper[] audios = new AudioWrapper[3];
+    protected final @Nullable AudioWrapper[] audios = new AudioWrapper[3];
 
     protected final ModulePortManFluidAdaptive moduleFluidPorts;
     protected final ModulePortManPower modulePowerPorts;
@@ -134,7 +134,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         return "container.launchpadSoyuz";
     }
 
-    private ForgeDirection dir() {
+    protected ForgeDirection dir() {
         return MachineCore.facing(getBlockState());
     }
 
@@ -168,7 +168,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         if (level instanceof ServerLevel server) pad.updateServer(server);
     }
 
-    private void updateServer(ServerLevel level) {
+    protected void updateServer(ServerLevel level) {
         moduleFluidPorts.update(getPorts());
         modulePowerPorts.update(getPorts());
 
@@ -217,7 +217,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         pad.updateClient(level);
     }
 
-    private void updateClient(Level level) {
+    protected void updateClient(Level level) {
         for (int i = 0; i < this.positions.length; i++) {
             this.prevPositions[i] = this.positions[i];
             if (this.turnProgress > 0) {
@@ -264,7 +264,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
     }
 
     /** Where the rocket stands: four blocks back and four to the side of the core. */
-    private Vec3 rocketPos() {
+    protected Vec3 rocketPos() {
         ForgeDirection dir = dir();
         ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
         return new Vec3(worldPosition.getX() + 0.5 - dir.offsetX * 4 - rot.offsetX * 4, worldPosition.getY(),
@@ -485,7 +485,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         return prevPositions[index] + (positions[index] - prevPositions[index]) * interp;
     }
 
-    private boolean confirmTarget() {
+    protected boolean confirmTarget() {
         ItemStack designator = inventory.getStackInSlot(1);
         if (designator.getItem() instanceof IDesignatorItem item) {
             Vec3 target = item.getCoords(level, designator, worldPosition);
@@ -587,7 +587,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         return true;
     }
 
-    private static final int[] ACCESS = {0, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26};
+    protected static final int[] ACCESS = {0, 2, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26};
 
     @Override
     public int[] getAccessibleSlotsFromSide(int side) {
@@ -783,7 +783,7 @@ public class TileEntityLaunchpadSoyuz extends TileEntityMachineBase
         }
     }
 
-    private void launch() {
+    protected void launch() {
         if (this.soyuzStatus == SoyuzStatus.READY && canLaunch()) {
             this.soyuzStatus = SoyuzStatus.LAUNCHING;
             this.countdown = COUNTDOWN_DURATION;

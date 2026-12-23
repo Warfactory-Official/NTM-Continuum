@@ -26,14 +26,14 @@ import java.util.Map;
  */
 public class DecoObjRenderer extends GemBER<TileEntityDeco, DecoRenderState> {
 
-    private enum Style { BOXCAR, BOAT, SAT }
+    protected enum Style { BOXCAR, BOAT, SAT }
 
-    private record Piece(Geometry mesh, Surface surface) {}
+    protected record Piece(Geometry mesh, Surface surface) {}
 
-    private record Config(List<Piece> pieces, Style style, Map<Direction, Float> yaw) {}
+    protected record Config(List<Piece> pieces, Style style, Map<Direction, Float> yaw) {}
 
-    private final Map<Block, Config> configs = new HashMap<>();
-    private Piece fallback;
+    protected final Map<Block, Config> configs = new HashMap<>();
+    protected Piece fallback;
 
     @Override
     protected void setup(Gem.Model<DecoRenderState> declaration) {
@@ -68,27 +68,27 @@ public class DecoObjRenderer extends GemBER<TileEntityDeco, DecoRenderState> {
                 .skin(state -> piece(state, 1).surface());
     }
 
-    private Gem.Part<DecoRenderState> style(Gem.Model<DecoRenderState> declaration, Style style) {
+    protected Gem.Part<DecoRenderState> style(Gem.Model<DecoRenderState> declaration, Style style) {
         return declaration.joint().visibleIf(state -> styleOf(state) == style);
     }
 
-    private Style styleOf(DecoRenderState state) {
+    protected Style styleOf(DecoRenderState state) {
         Config config = configs.get(state.block);
         return config == null ? null : config.style();
     }
 
-    private List<Piece> pieces(DecoRenderState state) {
+    protected List<Piece> pieces(DecoRenderState state) {
         Config config = configs.get(state.block);
         return config == null ? List.of() : config.pieces();
     }
 
-    private Piece piece(DecoRenderState state, int index) {
+    protected Piece piece(DecoRenderState state, int index) {
         List<Piece> pieces = pieces(state);
         return index < pieces.size() ? pieces.get(index) : fallback;
     }
 
     /** The yaw maps are copied from StaticDecoBakedModels (boxcarYaw / satelliteYaw / resonatorYaw). */
-    private void build() {
+    protected void build() {
         Map<Direction, Float> boxcarYaw = yawMap(270F, 90F, 0F, 180F);
         Map<Direction, Float> satYaw = yawMap(180F, 0F, 90F, 270F);
         Map<Direction, Float> resonatorYaw = yawMap(180F, 0F, 270F, 90F);
@@ -108,7 +108,7 @@ public class DecoObjRenderer extends GemBER<TileEntityDeco, DecoRenderState> {
         fallback = base;
     }
 
-    private static Map<Direction, Float> yawMap(float north, float south, float west, float east) {
+    protected static Map<Direction, Float> yawMap(float north, float south, float west, float east) {
         Map<Direction, Float> map = new HashMap<>();
         map.put(Direction.NORTH, north);
         map.put(Direction.SOUTH, south);
@@ -117,12 +117,12 @@ public class DecoObjRenderer extends GemBER<TileEntityDeco, DecoRenderState> {
         return map;
     }
 
-    private static Piece piece(String obj, String texture) {
+    protected static Piece piece(String obj, String texture) {
         return new Piece(WavefrontObj.load(Ids.of(Constants.MOD_ID, obj)).all(),
                 Surface.cutout(Constants.MOD_ID + ":textures/models/" + texture + ".png"));
     }
 
-    private void put(Block block, Style style, Map<Direction, Float> yaw, Piece... pieces) {
+    protected void put(Block block, Style style, Map<Direction, Float> yaw, Piece... pieces) {
         configs.put(block, new Config(List.of(pieces), style, yaw));
     }
 

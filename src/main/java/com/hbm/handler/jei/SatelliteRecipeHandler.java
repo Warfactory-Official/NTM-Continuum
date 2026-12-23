@@ -36,9 +36,9 @@ public class SatelliteRecipeHandler extends HbmRecipeCategory<SatelliteRecipeHan
 
     public record Entry(ItemStack satellite, List<ItemStack> outputs, List<Float> chances) {}
 
-    private final Drawable smallSlot;
-    private final Drawable area108;
-    private final Drawable opRecycle;
+    protected final Drawable smallSlot;
+    protected final Drawable area108;
+    protected final Drawable opRecycle;
 
     public SatelliteRecipeHandler() {
         super(TYPE, Component.literal("Satellite"), new ItemStack(ModSatelliteBlocks.sat_dock.get()),
@@ -49,7 +49,7 @@ public class SatelliteRecipeHandler extends HbmRecipeCategory<SatelliteRecipeHan
     }
 
     /** 1.7 {@code getMiningSatellites}. */
-    private static List<ItemStack> miningSatellites() {
+    protected static List<ItemStack> miningSatellites() {
         return List.of(ItemSatellite.make(EnumSatType.MINER_ASTRO), ItemSatellite.make(EnumSatType.MINER_LUNAR),
                 new ItemStack(ModSatelliteItems.sat_miner.get()), new ItemStack(ModSatelliteItems.sat_lunar_miner.get()));
     }
@@ -103,7 +103,7 @@ public class SatelliteRecipeHandler extends HbmRecipeCategory<SatelliteRecipeHan
                 .addItemStacks(List.of(new ItemStack(ModSatelliteBlocks.sat_dock.get())));
     }
 
-    private static int indexOf(List<ItemStack> stacks, ItemStack shown) {
+    protected static int indexOf(List<ItemStack> stacks, ItemStack shown) {
         for (int k = 0; k < stacks.size(); k++) {
             if (ItemStack.isSameItem(stacks.get(k), shown)) return k;
         }

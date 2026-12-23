@@ -24,17 +24,17 @@ import net.minecraft.world.level.Level;
  */
 public class ModuleBurnTime {
 
-    private static final int modLog = 0;
-    private static final int modWood = 1;
-    private static final int modCoal = 2;
-    private static final int modLignite = 3;
-    private static final int modCoke = 4;
-    private static final int modSolid = 5;
-    private static final int modRocket = 6;
-    private static final int modBalefire = 7;
+    protected static final int modLog = 0;
+    protected static final int modWood = 1;
+    protected static final int modCoal = 2;
+    protected static final int modLignite = 3;
+    protected static final int modCoke = 4;
+    protected static final int modSolid = 5;
+    protected static final int modRocket = 6;
+    protected static final int modBalefire = 7;
 
-    private final double[] modTime = new double[8];
-    private final double[] modHeat = new double[8];
+    protected final double[] modTime = new double[8];
+    protected final double[] modHeat = new double[8];
 
     public ModuleBurnTime() {
         for (int i = 0; i < modTime.length; i++) {
@@ -59,7 +59,7 @@ public class ModuleBurnTime {
         return getMod(stack, modHeat);
     }
 
-    private double getMod(ItemStack stack, double[] mod) {
+    protected double getMod(ItemStack stack, double[] mod) {
         if (stack.isEmpty()) return 0;
 
         // The hbm:fuel_category item data map names a class outright (1.7 listed the solid and rocket fuels by item);
@@ -143,7 +143,7 @@ public class ModuleBurnTime {
     /** The fuel class ids of {@code hbm:fuel_category}, in index order. */
     public static final String[] CATEGORIES = {"log", "wood", "coal", "lignite", "coke", "solid", "rocket", "balefire"};
 
-    private static final String[] CLASS_NAMES = {"Logs", "Wood", "Coal", "Lignite", "Coke", "Solid Fuel", "Rocket Fuel", "Balefire"};
+    protected static final String[] CLASS_NAMES = {"Logs", "Wood", "Coal", "Lignite", "Coke", "Solid Fuel", "Rocket Fuel", "Balefire"};
 
     public List<String> getDesc() {
         List<String> desc = new ArrayList<>();
@@ -168,11 +168,11 @@ public class ModuleBurnTime {
         return list;
     }
 
-    private static void addIf(List<String> list, String name, double mod) {
+    protected static void addIf(List<String> list, String name, double mod) {
         if (mod != 1.0D) list.add("§e- " + name + ": " + getPercent(mod));
     }
 
-    private static String getPercent(double mod) {
+    protected static String getPercent(double mod) {
         mod -= 1D;
         String num = ((int) (mod * 100)) + "%";
         return mod < 0 ? "§c" + num : "§a+" + num;

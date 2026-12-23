@@ -11,7 +11,7 @@ import java.util.ArrayDeque;
  */
 public class TimedGenerator {
 
-    private final ArrayDeque<ITimedJob> operations = new ArrayDeque<>();
+    protected final ArrayDeque<ITimedJob> operations = new ArrayDeque<>();
 
     public void addOp(ITimedJob job) {
         operations.addLast(job);

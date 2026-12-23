@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -12,6 +13,7 @@ import java.nio.file.Path;
  * Release audit, dedicated server restart with a running machine. Part A sets up an electric furnace that is smelting;
  * restart the server (rcon stop, runServer), rejoin, and run part B: the furnace must still have its input and keep progressing.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)", keepState = true)
 public final class RcServerRestartB implements Scenario {
 
     static int prop(Client c, String key) {

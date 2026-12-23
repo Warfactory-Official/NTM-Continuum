@@ -37,7 +37,7 @@ public class TileEntityPileLoader extends TileEntityPileDeviceBase implements Wo
     /** Fraction of a full stroke the ram travels per tick. */
     public static final double SPEED = 1D / 7D;
 
-    private static final int[] SLOTS = {0};
+    protected static final int[] SLOTS = {0};
 
     public double travel;
     public double lastTravel;

@@ -43,8 +43,8 @@ public class BlockBarrier extends CompatBlock {
     public static final BooleanProperty WEST = BlockStateProperties.WEST;
     public static final BooleanProperty UP = BlockStateProperties.UP;
 
-    private static final Map<Direction, VoxelShape> SLAB = new EnumMap<>(Direction.class);
-    private static final Map<Direction, BooleanProperty> SIDE = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> SLAB = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, BooleanProperty> SIDE = new EnumMap<>(Direction.class);
     static {
         SLAB.put(Direction.WEST, Block.box(0, 0, 0, 2, 16, 16));
         SLAB.put(Direction.EAST, Block.box(14, 0, 0, 16, 16, 16));
@@ -64,12 +64,12 @@ public class BlockBarrier extends CompatBlock {
     }
 
     /** 1.7.10 {@code isOpaqueCube() || isNormalCube()} on the neighbour. */
-    private static boolean solid(BlockGetter level, BlockPos pos) {
+    protected static boolean solid(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return Compat.isSolidRender(state) || state.isRedstoneConductor(level, pos);
     }
 
-    private static BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
+    protected static BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             state = state.setValue(SIDE.get(dir), facing == dir || solid(level, pos.relative(dir)));

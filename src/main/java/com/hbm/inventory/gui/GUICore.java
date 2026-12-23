@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class GUICore extends GUIDFCBase<ContainerCore> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_core.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_core.png");
 
     public GUICore(ContainerCore menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

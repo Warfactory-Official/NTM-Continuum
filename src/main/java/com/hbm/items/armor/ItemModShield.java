@@ -23,7 +23,7 @@ public class ItemModShield extends ItemArmorMod {
         this.shield = shield;
     }
 
-    private static ChatFormatting colour() {
+    protected static ChatFormatting colour() {
         return System.currentTimeMillis() % 1000 < 500 ? ChatFormatting.YELLOW : ChatFormatting.GOLD;
     }
 

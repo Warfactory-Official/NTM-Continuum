@@ -32,7 +32,7 @@ import com.hbm.tileentity.network.TileEntityCraneSplitter;
  */
 public class CraneSplitter extends BlockMultiblockMachine implements IConveyorBelt, IEnterableBlock, IToolable, ILookOverlay, ITooltipProvider {
 
-    private static final int[] DIMENSIONS = {0, 0, 0, 0, 0, 1};
+    protected static final int[] DIMENSIONS = {0, 0, 0, 0, 0, 1};
 
     public CraneSplitter(Properties properties) {
         super(properties);
@@ -58,13 +58,13 @@ public class CraneSplitter extends BlockMultiblockMachine implements IConveyorBe
         return new TileEntityCraneSplitter(pos, state);
     }
 
-    private static @Nullable BlockPos coreOf(Level level, BlockPos pos) {
+    protected static @Nullable BlockPos coreOf(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (!state.hasProperty(CELL)) return null;
         return state.getValue(CELL) ? MultiblockSurface.coreOfCell(level, pos) : pos;
     }
 
-    private static @Nullable Direction facingAt(Level level, BlockPos pos) {
+    protected static @Nullable Direction facingAt(Level level, BlockPos pos) {
         BlockPos core = coreOf(level, pos);
         if (core == null) return null;
         BlockState state = level.getBlockState(core);
@@ -103,7 +103,7 @@ public class CraneSplitter extends BlockMultiblockMachine implements IConveyorBe
         spawnMovingItem(level, core.relative(right), splits.get(1));
     }
 
-    private void spawnMovingItem(Level level, BlockPos pos, ItemStack stack) {
+    protected void spawnMovingItem(Level level, BlockPos pos, ItemStack stack) {
         if (stack.isEmpty()) return;
 
         Vec3 snap = getClosestSnappingPosition(level, pos, Vec3.atCenterOf(pos));
@@ -135,13 +135,13 @@ public class CraneSplitter extends BlockMultiblockMachine implements IConveyorBe
         return snap(pos, clamp(pos, itemPos), getTravelDirection(level, pos, itemPos));
     }
 
-    private static Vec3 snap(BlockPos pos, Vec3 clamped, Direction dir) {
+    protected static Vec3 snap(BlockPos pos, Vec3 clamped, Direction dir) {
         double posX = dir.getStepX() != 0 ? clamped.x : pos.getX() + 0.5;
         double posZ = dir.getStepZ() != 0 ? clamped.z : pos.getZ() + 0.5;
         return new Vec3(posX, pos.getY() + 0.25, posZ);
     }
 
-    private static Vec3 clamp(BlockPos pos, Vec3 itemPos) {
+    protected static Vec3 clamp(BlockPos pos, Vec3 itemPos) {
         return new Vec3(Mth.clamp(itemPos.x, pos.getX(), pos.getX() + 1D), itemPos.y,
                 Mth.clamp(itemPos.z, pos.getZ(), pos.getZ() + 1D));
     }

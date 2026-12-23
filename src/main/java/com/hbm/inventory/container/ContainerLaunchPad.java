@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerLaunchPad extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 7;
-    private final Container machine;
-    private final @Nullable TileEntityLaunchPadBase pad;
+    protected final Container machine;
+    protected final @Nullable TileEntityLaunchPadBase pad;
 
     public ContainerLaunchPad(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -60,36 +60,36 @@ public class ContainerLaunchPad extends AbstractContainerMenu {
         }
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerLaunchPad.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot designator(int index, int x, int y) {
+    protected Slot designator(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.getItem() instanceof IDesignatorItem; }
         };
     }
 
-    private Slot battery(int index, int x, int y) {
+    protected Slot battery(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return Library.isBattery(stack); }
         };
     }
 
     /** The fluid-in slots take any container; the pad decides whether it can drain it. */
-    private Slot anything(int index, int x, int y) {
+    protected Slot anything(int index, int x, int y) {
         return new Slot(this.machine, index, x, y);
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityLaunchPadBase resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityLaunchPadBase resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityLaunchPadBase p ? p : null;
     }
@@ -104,7 +104,7 @@ public class ContainerLaunchPad extends AbstractContainerMenu {
     }
 
     /** 1.7 {@code FluidContainerRegistry.getFluidContent(stack, tank type) > 0}. */
-    private static boolean holds(ItemStack stack, FluidTankNTM tank) {
+    protected static boolean holds(ItemStack stack, FluidTankNTM tank) {
         if (FluidContainerRegistry.INSTANCE.contentOf(stack, tank.getTankType()) > 0) return true;
         // port: the universal bucket, which 1.7's registry never had
         return stack.getItem() instanceof ItemFluidBucket && tank.getTankType() != Fluids.NONE

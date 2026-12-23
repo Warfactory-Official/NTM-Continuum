@@ -49,7 +49,7 @@ public class ItemGrenadeFuze extends Item {
         }
     }
 
-    private static void airburst(EntityGrenadeUniversal grenade) {
+    protected static void airburst(EntityGrenadeUniversal grenade) {
         if (grenade.getTimer() < 30) return;
         // 1.7: ignoreBlockWithoutBoundingBox=false - OUTLINE, not COLLIDER.
         HitResult trace = grenade.level().clip(new ClipContext(grenade.position(), grenade.position().add(0D, -10D, 0D),

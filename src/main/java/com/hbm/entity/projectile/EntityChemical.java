@@ -78,7 +78,7 @@ public class EntityChemical extends EntityThrowableNT {
     /** Space's fork seeds only the struck block; plain HBM retains the surrounding cube. */
     public static boolean seedSlurrySingleBlock = false;
 
-    private static final EntityDataAccessor<Integer> FLUID_TYPE =
+    protected static final EntityDataAccessor<Integer> FLUID_TYPE =
             SynchedEntityData.defineId(EntityChemical.class, EntityDataSerializers.INT);
 
     public EntityChemical(EntityType<? extends EntityChemical> type, Level level) {
@@ -340,7 +340,7 @@ public class EntityChemical extends EntityThrowableNT {
     }
 
     /** 1.7 {@code getDamage}: indirect (this spray, credited to whoever fired it) when there is a thrower. */
-    private static DamageSource damage(Splash s, ServerLevel server, ResourceKey<DamageType> key) {
+    protected static DamageSource damage(Splash s, ServerLevel server, ResourceKey<DamageType> key) {
         return s.thrower() != null ? ModDamageSources.source(server, key, s.carrier(), s.thrower())
                 : ModDamageSources.source(server, key);
     }
@@ -515,7 +515,7 @@ public class EntityChemical extends EntityThrowableNT {
         }
     }
 
-    private static boolean isExtinguishing(FluidType type) {
+    protected static boolean isExtinguishing(FluidType type) {
         return getStyleFromType(type) == ChemicalStyle.LIQUID && type.getTemperature() < 50 && !FluidCombustion.isFlammable(type);
     }
 
@@ -537,10 +537,10 @@ public class EntityChemical extends EntityThrowableNT {
         }
     }
 
-    private @Nullable Splash splash;
+    protected @Nullable Splash splash;
 
     // gas sprays affect every entity in range each tick, so the carrier view is reused until its inputs change
-    private Splash splash() {
+    protected Splash splash() {
         FluidType type = getFluid();
         if (splash == null || splash.type() != type || splash.thrower() != thrower) {
             splash = new Splash(this, thrower, type, random, this::discard);

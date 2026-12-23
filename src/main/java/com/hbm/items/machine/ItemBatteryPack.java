@@ -45,7 +45,7 @@ public class ItemBatteryPack extends CompatItem implements IBatteryItem {
         this.pack = pack;
     }
 
-    private long charge(ItemStack stack) {
+    protected long charge(ItemStack stack) {
         return ModDataComponents.batteryCharge(stack);
     }
 

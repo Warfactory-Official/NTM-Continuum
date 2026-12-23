@@ -57,12 +57,12 @@ public class ExplosionVNT extends Explosions.Context {
         return false;
     });
 
-    private @Nullable IBlockAllocator blockAllocator;
-    private @Nullable IEntityProcessor entityProcessor;
-    private @Nullable IBlockProcessor blockProcessor;
-    private @Nullable IPlayerProcessor playerProcessor;
+    protected @Nullable IBlockAllocator blockAllocator;
+    protected @Nullable IEntityProcessor entityProcessor;
+    protected @Nullable IBlockProcessor blockProcessor;
+    protected @Nullable IPlayerProcessor playerProcessor;
     /** Sound and particles are per-effect and usually stacked, so this one is an array. */
-    private IExplosionSFX @Nullable [] sfx;
+    protected IExplosionSFX @Nullable [] sfx;
 
     public final Level world;
     public final double posX;
@@ -75,7 +75,7 @@ public class ExplosionVNT extends Explosions.Context {
 
     /** Responsible player for claim checks; defaults to the exploder's. */
     public Protection.Source source;
-    private Protection.@Nullable Gate gate;
+    protected Protection.@Nullable Gate gate;
 
     public ExplosionVNT(Level world, double x, double y, double z, float size) {
         this(world, x, y, z, size, null);
@@ -173,20 +173,20 @@ public class ExplosionVNT extends Explosions.Context {
     }
 
     /** port: the block half of the blast around {@code at}, the centre as the world or one sub-level sees it. */
-    private void blastAt(Vec3 at, boolean push) {
+    protected void blastAt(Vec3 at, boolean push) {
         ObjectOpenHashSet<BlockPos> blocks = allocate(at.x, at.y, at.z);
         List<BlockPos> solid = push ? solid(blocks) : List.of();
         blockProcessor.process(this, world, at.x, at.y, at.z, blocks);
         if (push) SubLevelBlasts.push(world, at, solid);
     }
 
-    private ObjectOpenHashSet<BlockPos> allocate(double x, double y, double z) {
+    protected ObjectOpenHashSet<BlockPos> allocate(double x, double y, double z) {
         ObjectOpenHashSet<BlockPos> blocks = blockAllocator.allocate(this, world, x, y, z, size);
         gate.removeDenied(blocks);
         return blocks;
     }
 
-    private List<BlockPos> solid(ObjectOpenHashSet<BlockPos> blocks) {
+    protected List<BlockPos> solid(ObjectOpenHashSet<BlockPos> blocks) {
         return blocks.stream().filter(pos -> !world.getBlockState(pos).isAir()).map(BlockPos::immutable).toList();
     }
 

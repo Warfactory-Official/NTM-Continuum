@@ -41,7 +41,7 @@ public class ArmorNo9 extends ArmorModel implements IAttackHandler, IDamageHandl
         return tag != null && Tags.getBooleanOr(tag, "isOn", false);
     }
 
-    private static void setOn(ItemStack stack, boolean on) {
+    protected static void setOn(ItemStack stack, boolean on) {
         if (isOn(stack) == on && ModDataComponents.PERSISTENT_DATA.has(stack)) return;
         CompoundTag tag = ModDataComponents.PERSISTENT_DATA.getOr(stack, null);
         tag = tag == null ? new CompoundTag() : tag.copy();

@@ -174,10 +174,13 @@ public final class HbmPackets {
         GunSoundPayload.send(level, legacy, sound, source, x, y, z, volume, pitch, seed);
     }
 
-    /** Sends the observer muzzle edge; the firing player's own animation packet handles the local gun. */
-    public static void sendMuzzleFlash(LivingEntity entity) {
+    /**
+     * Sends the observer muzzle edge of the gun in {@code hand}; the firing player's own animation packet handles the
+     * local gun.
+     */
+    public static void sendMuzzleFlash(LivingEntity entity, InteractionHand hand) {
         if (entity.level() instanceof ServerLevel level) {
-            MuzzleFlashPayload payload = new MuzzleFlashPayload(entity.getId());
+            MuzzleFlashPayload payload = new MuzzleFlashPayload(entity.getId(), hand);
             double radiusSquared = 100D * 100D;
             for (ServerPlayer player : level.players()) {
                 if (player.distanceToSqr(entity) <= radiusSquared)
@@ -274,24 +277,26 @@ public final class HbmPackets {
 
     /**
      * Applies a received {@link BlockEntitySyncPayload}: resolves the tile in the given (client) level
-     * and replays the byte blob into its {@link IBufPacketReceiver#deserialize}. Must run on the main
-     * client thread (each loader's receiver is responsible for that). Failures are swallowed with a
-     * warning: a malformed/underflowing buffer must never tear down the netty pipeline.
+     * and replays the byte blob into its {@link IBufPacketReceiver#deserialize}, or holds it while the client has
+     * no tile of the payload's type there ({@link PendingBlockEntitySync}). Must run on the main client thread (each
+     * loader's receiver is responsible for that). Failures are swallowed with a warning: a
+     * malformed/underflowing buffer must never tear down the netty pipeline.
      */
     public static void handleSync(Level level, BlockEntitySyncPayload payload) {
-        handleSync(level, payload.pos(), payload.data());
+        if (level == null) return;
+        BlockEntity be = level.getBlockEntity(payload.pos());
+        if (be == null || be.getType() != payload.blockEntityType())
+            PendingBlockEntitySync.hold(level, payload.pos(), payload.blockEntityType(), payload.data());
+        else if (be instanceof IBufPacketReceiver receiver) applySync(level, payload.pos(), receiver, payload.data());
     }
 
-    public static void handleSync(Level level, BlockPos pos, byte[] data) {
-        if (level == null) return;
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof IBufPacketReceiver receiver) {
-            var buf = GolemBuffers.wrap(Unpooled.wrappedBuffer(data), level);
-            try {
-                receiver.deserialize(buf);
-            } catch (Exception e) {
-                Constants.LOG.warn("Failed to apply BlockEntitySyncPayload at {}: {}", pos, e.toString());
-            }
+    /** Replays one sync payload into {@code receiver}, warning instead of throwing on a malformed buffer. */
+    public static void applySync(Level level, BlockPos pos, IBufPacketReceiver receiver, byte[] data) {
+        var buf = GolemBuffers.wrap(Unpooled.wrappedBuffer(data), level);
+        try {
+            receiver.deserialize(buf);
+        } catch (Exception e) {
+            Constants.LOG.warn("Failed to apply BlockEntitySyncPayload at {}: {}", pos, e.toString());
         }
     }
 
@@ -398,12 +403,12 @@ public final class HbmPackets {
     }
 
     public static void handleControl(ServerPlayer player, BlockPos pos, CompoundTag data) {
-        if (player == null || pos == null || data == null || data.sizeInBytes() > 16 * 1024
-                || containsNestedCompound(data)) return;
+        if (player == null || pos == null || data == null || containsNestedCompound(data)) return;
         if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 24D * 24D) return;
         Level level = player.level();
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof IControlReceiver receiver && receiver.hasPermission(player)) {
+        if (be instanceof IControlReceiver receiver && data.sizeInBytes() <= receiver.maxControlBytes()
+                && receiver.hasPermission(player)) {
             // a protected area that cancels right-clicking the block also refuses its menu's controls
             if (!Interactions.allowsUse(player, pos)) return;
             try {

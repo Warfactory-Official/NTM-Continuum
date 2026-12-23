@@ -14,8 +14,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RenderConnector<T extends TileEntityConnector> extends RenderPylonBase<T> {
 
-    private final WavefrontObj model;
-    private final Surface surface;
+    protected final WavefrontObj model;
+    protected final Surface surface;
 
     public RenderConnector(boolean superConnector) {
         String name = superConnector ? "connector_super" : "connector";

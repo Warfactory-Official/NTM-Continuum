@@ -53,7 +53,7 @@ public class SkyEffectSatDebris extends SkyEffect {
         pose.popPose();
     }
 
-    private static void bar(PoseStack.Pose p, VertexConsumer b, int dark, int light) {
+    protected static void bar(PoseStack.Pose p, VertexConsumer b, int dark, int light) {
         float length = 10;
         float widthB = 0.02F;
         float widthF = 0.25F;

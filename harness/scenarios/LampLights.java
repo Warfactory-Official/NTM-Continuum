@@ -5,7 +5,7 @@ import dev.golem.harness.api.Scenario;
 
 /**
  * The mining helmet's lamp and the occult shotgun's flashlight in a closed stone room at night. With GemRender they are
- * spot lights ({@code lights_last_frame}); with {@code -Pgemrender.run=false} the 1.7 fallback writes block light at
+ * spot lights ({@code lights_last_frame}); with {@code up --without gemrender} the 1.7 fallback writes block light at
  * the wall looked at and the light engine takes it back once the lamp is off. Compare {@code helmet} and
  * {@code flashlight} with {@code dark}.
  */

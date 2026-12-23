@@ -22,7 +22,7 @@ import java.util.Optional;
  */
 public class GUIMachineKeyForge extends CompatContainerScreen<ContainerMachineKeyForge> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_keyforge.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_keyforge.png");
 
     public GUIMachineKeyForge(ContainerMachineKeyForge menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);
@@ -52,7 +52,7 @@ public class GUIMachineKeyForge extends CompatContainerScreen<ContainerMachineKe
     }
 
     /** The old {@code I18nUtil.resolveKeyArray}: one translation, split on {@code $}. */
-    private static List<Component> lines(String key) {
+    protected static List<Component> lines(String key) {
         List<Component> lines = new ArrayList<>();
         for (String line : I18n.get(key).split("\\$")) lines.add(Component.literal(line));
         return lines;

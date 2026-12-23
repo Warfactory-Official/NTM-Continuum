@@ -14,8 +14,8 @@ import net.minecraft.resources.Identifier;
 /** 1.7 {@code SkyEffectSatExplosion}: a flash and a widening shockwave in the sky, additive, for ten seconds. */
 public class SkyEffectSatExplosion extends SkyEffect {
 
-    private static final Identifier FLASH_TEX = Ids.of(Constants.MOD_ID, "textures/particle/flare.png");
-    private static final Identifier WAVE_TEX = Ids.of(Constants.MOD_ID, "textures/particle/shockwave.png");
+    protected static final Identifier FLASH_TEX = Ids.of(Constants.MOD_ID, "textures/particle/flare.png");
+    protected static final Identifier WAVE_TEX = Ids.of(Constants.MOD_ID, "textures/particle/shockwave.png");
 
     public SkyEffectSatExplosion(ClientLevel world) {
         super(world);
@@ -53,7 +53,7 @@ public class SkyEffectSatExplosion extends SkyEffect {
         pose.popPose();
     }
 
-    private static void square(PoseStack.Pose p, VertexConsumer buffer, float y, float size, float alpha) {
+    protected static void square(PoseStack.Pose p, VertexConsumer buffer, float y, float size, float alpha) {
         // 1.7 Tessellator clamps each colour channel to 0..255
         float a = Math.max(0F, Math.min(1F, alpha));
         vertex(p, buffer, -size, y, -size, 0, 0, a);
@@ -62,7 +62,7 @@ public class SkyEffectSatExplosion extends SkyEffect {
         vertex(p, buffer, -size, y, size, 0, 1, a);
     }
 
-    private static void vertex(PoseStack.Pose p, VertexConsumer buffer, float x, float y, float z, float u, float v,
+    protected static void vertex(PoseStack.Pose p, VertexConsumer buffer, float x, float y, float z, float u, float v,
                                float alpha) {
         Vertexes.vertex(buffer, p, x, y, z, 1F, 1F, 1F, alpha, u, v, OverlayTexture.NO_OVERLAY, 0x00F000F0, 0F, 1F, 0F);
     }

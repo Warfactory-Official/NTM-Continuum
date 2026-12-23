@@ -27,7 +27,7 @@ import dev.golem.core.data.DataOut;
 public abstract class EntityMinecartNTM extends CompatMinecart implements ICartChassis {
 
     // 1.7 dataWatcher id 23
-    private static final EntityDataAccessor<Integer> BASE =
+    protected static final EntityDataAccessor<Integer> BASE =
             SynchedEntityData.defineId(EntityMinecartNTM.class, EntityDataSerializers.INT);
 
     protected EntityMinecartNTM(EntityType<? extends EntityMinecartNTM> type, Level level) {

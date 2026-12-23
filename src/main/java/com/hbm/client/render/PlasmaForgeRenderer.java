@@ -29,25 +29,25 @@ import net.minecraft.world.phys.Vec3;
 /** OBJ renderer for the plasma forge, preserving the legacy machine, plasma, plume, beam and item passes. */
 public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, PlasmaForgeRenderState> {
 
-    private static final int FULLBRIGHT = 0xF000F0;
-    private static final int BLACK = 0xFF000000;
-    private static final float PLUME_SIDE = 0.125F;
-    private static final float PLUME_NEAR = 1.375F;
-    private static final float PLUME_FAR = 1.625F;
-    private static final float PLUME_NARROW = 0.01F;
-    private static final float BEAM_IN = 0.4375F;
+    protected static final int FULLBRIGHT = 0xF000F0;
+    protected static final int BLACK = 0xFF000000;
+    protected static final float PLUME_SIDE = 0.125F;
+    protected static final float PLUME_NEAR = 1.375F;
+    protected static final float PLUME_FAR = 1.625F;
+    protected static final float PLUME_NARROW = 0.01F;
+    protected static final float BEAM_IN = 0.4375F;
 
-    private final WavefrontObj model;
-    private final WavefrontObj torusModel;
-    private final Surface shell;
-    private final Surface torusShell;
-    private final Surface coldPlasma;
-    private final RenderType body;
-    private final RenderType inactivePlasma;
-    private final RenderType plasma;
-    private final RenderType glow;
-    private final RenderType beam;
-    private final RenderType plume;
+    protected final WavefrontObj model;
+    protected final WavefrontObj torusModel;
+    protected final Surface shell;
+    protected final Surface torusShell;
+    protected final Surface coldPlasma;
+    protected final RenderType body;
+    protected final RenderType inactivePlasma;
+    protected final RenderType plasma;
+    protected final RenderType glow;
+    protected final RenderType beam;
+    protected final RenderType plume;
 
     public PlasmaForgeRenderer() {
         model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/fusion/plasma_forge.obj"));
@@ -90,7 +90,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         jet(ring);
     }
 
-    private void striker(Gem.Part<PlasmaForgeRenderState> ring) {
+    protected void striker(Gem.Part<PlasmaForgeRenderState> ring) {
         ring.child(model.part("SliderStriker"), shell);
 
         Gem.Part<PlasmaForgeRenderState> lower = ring.joint()
@@ -115,7 +115,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         hammer(mount, "Left", -0.5F, -1F, 5);
     }
 
-    private void hammer(Gem.Part<PlasmaForgeRenderState> mount, String side, float z, float sign, int piston) {
+    protected void hammer(Gem.Part<PlasmaForgeRenderState> mount, String side, float z, float sign, int piston) {
         Gem.Part<PlasmaForgeRenderState> arm = mount.joint()
                 .translate(0F, 3.375F, z)
                 .angle(Gem.Axes.X, state -> sign * (float) state.striker[3])
@@ -125,7 +125,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
                 .slide(Gem.Axes.Y, state -> (float) -state.striker[piston]);
     }
 
-    private void jet(Gem.Part<PlasmaForgeRenderState> ring) {
+    protected void jet(Gem.Part<PlasmaForgeRenderState> ring) {
         ring.child(model.part("SliderJet"), shell);
 
         Gem.Part<PlasmaForgeRenderState> lower = ring.joint()
@@ -249,14 +249,14 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         ps.popPose();
     }
 
-    private void renderPlasma(PlasmaForgeRenderState state, PoseStack ps, SubmitSink sink) {
+    protected void renderPlasma(PlasmaForgeRenderState state, PoseStack ps, SubmitSink sink) {
         if (!state.burning) return;
         plasmaLayer(state, ps, sink, plasma, state.mainScroll, state.plasmaAlpha);
         plasmaLayer(state, ps, sink, glow, state.glowScroll, PlasmaForgeRenderMath.GLOW_COLOR_SCALE);
         plasmaLayer(state, ps, sink, glow, state.secondGlowScroll, PlasmaForgeRenderMath.GLOW_COLOR_SCALE);
     }
 
-    private void renderJetPlume(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
+    protected void renderJetPlume(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
         int solid = argb(1F, s.plasmaR, s.plasmaG, s.plasmaB);
         int fade = argb(0F, s.plasmaR, s.plasmaG, s.plasmaB);
         sink.submitCustomGeometry(ps, plume, (pose, buffer) -> {
@@ -292,7 +292,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         });
     }
 
-    private void renderRecipeItem(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
+    protected void renderRecipeItem(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
         if (!s.showItem) return;
         ps.pushPose();
         ps.mulPose(Axis.YP.rotationDegrees(90F));
@@ -310,7 +310,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         ps.popPose();
     }
 
-    private void renderBeam(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
+    protected void renderBeam(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink) {
         float offset = s.beamScroll;
         float top = PlasmaForgeRenderMath.BEAM_TOP;
         float bottom = PlasmaForgeRenderMath.BEAM_BOTTOM;
@@ -339,7 +339,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         });
     }
 
-    private void plasmaLayer(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink, RenderType type,
+    protected void plasmaLayer(PlasmaForgeRenderState s, PoseStack ps, SubmitSink sink, RenderType type,
                              float scroll, float colorScale) {
         int color = argb(1F, s.plasmaR * colorScale, s.plasmaG * colorScale, s.plasmaB * colorScale);
         sink.submitCustomGeometry(ps, type, (pose, buffer) ->
@@ -347,7 +347,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
                         color, 0F, scroll, false));
     }
 
-    private static void emitPlumeQuad(PoseStack.Pose pose, VertexConsumer buffer,
+    protected static void emitPlumeQuad(PoseStack.Pose pose, VertexConsumer buffer,
                                       float x1, float y1, float z1, float x2, float y2, float z2,
                                       float x3, float y3, float z3, float x4, float y4, float z4,
                                       int solid, int fade) {
@@ -357,7 +357,7 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         Vertexes.color(buffer, pose, x4, y4, z4, fade);
     }
 
-    private static void emitBeamQuad(PoseStack.Pose pose, VertexConsumer buffer,
+    protected static void emitBeamQuad(PoseStack.Pose pose, VertexConsumer buffer,
                                      float x1, float y1, float z1, float u1, float v1, int c1,
                                      float x2, float y2, float z2, float u2, float v2, int c2,
                                      float x3, float y3, float z3, float u3, float v3, int c3,
@@ -368,19 +368,19 @@ public class PlasmaForgeRenderer extends GemBER<TileEntityFusionPlasmaForge, Pla
         beamVertex(pose, buffer, x4, y4, z4, u4, v4, c4);
     }
 
-    private static void beamVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z,
+    protected static void beamVertex(PoseStack.Pose pose, VertexConsumer buffer, float x, float y, float z,
                                    float u, float v, int color) {
         Vertexes.vertex(buffer, pose, x, y, z, color, u, v, OverlayTexture.NO_OVERLAY,
                 FULLBRIGHT, 0F, 1F, 0F);
     }
 
-    private static int argb(float alpha, float red, float green, float blue) {
+    protected static int argb(float alpha, float red, float green, float blue) {
         return channel(alpha) << 24 | channel(red) << 16 | channel(green) << 8 | channel(blue);
     }
 
-    private static int channel(float value) {
+    protected static int channel(float value) {
         return Math.max(0, Math.min(255, (int) (value * 255F)));
     }
 
-    private record BlockPosLike(double x, double y, double z) {}
+    protected record BlockPosLike(double x, double y, double z) {}
 }

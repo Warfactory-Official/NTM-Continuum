@@ -65,9 +65,9 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachineBase
 
     public static final int maxOutput = MaterialShapes.BLOCK.quantity * 16;
     /** 1.7 {@code TileEntityMachinePolluting(5, 50)}. */
-    private static final int SMOKE_BUFFER = 50;
+    protected static final int SMOKE_BUFFER = 50;
     /** Old {@code AuxParticlePacketNT "foundry"} stream: kept on screen this long after the last pour. */
-    private static final int STREAM_LIFETIME = 15;
+    protected static final int STREAM_LIFETIME = 15;
 
     public final FluidTankNTM[] tanks;
     public final FluidTankNTM smoke = new FluidTankNTM(Fluids.SMOKE, SMOKE_BUFFER);
@@ -89,7 +89,7 @@ public class TileEntityMachineRotaryFurnace extends TileEntityMachineBase
     /** Pour-stream sync for the renderer: molten colour, length and a lifetime that decays server-side. */
     public int pourColor = -1;
     public float pourLen;
-    private int pourTimer;
+    protected int pourTimer;
 
     /** Given this has no heat, the heat mod instead affects the progress per fuel. */
     public static final ModuleBurnTime burnModule = new ModuleBurnTime()

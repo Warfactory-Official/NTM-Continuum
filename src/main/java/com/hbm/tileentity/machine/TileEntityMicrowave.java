@@ -119,11 +119,11 @@ public class TileEntityMicrowave extends TileEntityMachineBase
         if (speed > maxSpeed) speed = maxSpeed;
     }
 
-    private @Nullable ItemStack smeltingResult(Level level, ItemStack input) {
+    protected @Nullable ItemStack smeltingResult(Level level, ItemStack input) {
         return Recipes.smeltingResult(level, input).orElse(null);
     }
 
-    private void process(Level level) {
+    protected void process(Level level) {
         ItemStack stack = smeltingResult(level, inventory.getStackInSlot(0));
         if (stack == null) return;
 
@@ -138,7 +138,7 @@ public class TileEntityMicrowave extends TileEntityMachineBase
         this.setChanged();
     }
 
-    private boolean canProcess(Level level) {
+    protected boolean canProcess(Level level) {
         if (speed == 0) return false;
         if (power < consumption) return false;
 

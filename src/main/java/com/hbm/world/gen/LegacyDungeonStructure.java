@@ -113,7 +113,7 @@ public class LegacyDungeonStructure extends Structure {
             DeferredRegister.create(Registries.STRUCTURE_TYPE, Constants.MOD_ID);
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, Constants.MOD_ID);
-    private static final Reg REG = Reg.of(STRUCTURE_TYPES, STRUCTURE_PIECES);
+    protected static final Reg REG = Reg.of(STRUCTURE_TYPES, STRUCTURE_PIECES);
 
     public static final RegistryObject<StructureType<LegacyDungeonStructure>> TYPE =
             REG.register(Registries.STRUCTURE_TYPE, "legacy_dungeon", () -> Structures.type(CODEC));
@@ -126,7 +126,7 @@ public class LegacyDungeonStructure extends Structure {
 
     // Structure
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public LegacyDungeonStructure(StructureSettings settings, Kind kind) {
         super(settings);
@@ -201,7 +201,7 @@ public class LegacyDungeonStructure extends Structure {
     // The builders
 
     /** Recent runs by site; the start and every chunk of the piece ask for the same one. */
-    private static final Map<String, LegacyDungeonWorld.Result> CACHE = new LinkedHashMap<>(64, 0.75F, true) {
+    protected static final Map<String, LegacyDungeonWorld.Result> CACHE = new LinkedHashMap<>(64, 0.75F, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, LegacyDungeonWorld.Result> eldest) {
             return size() > 48;
@@ -259,9 +259,9 @@ public class LegacyDungeonStructure extends Structure {
     /** One legacy dungeon: its kind, 1.7 site and seed; every chunk of its box rebuilds the run and copies its share. */
     public static class Piece extends StructurePiece {
 
-        private final Kind kind;
-        private final int x, y, z;
-        private final long seed;
+        protected final Kind kind;
+        protected final int x, y, z;
+        protected final long seed;
 
         public Piece(Kind kind, int x, int y, int z, long seed, BoundingBox box) {
             super(PIECE.get(), 0, box);

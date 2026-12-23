@@ -40,25 +40,25 @@ import java.util.stream.IntStream;
  */
 public class EntityFallingMultiblock extends CompatEntity implements StoredItems {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger("NTM");
-    private static final double GRAVITY = 0.04D;
-    private static final double DRAG = 0.98D;
-    private static final int RESEND_INTERVAL = 20;
+    protected static final Logger LOGGER = LoggerFactory.getLogger("NTM");
+    protected static final double GRAVITY = 0.04D;
+    protected static final double DRAG = 0.98D;
+    protected static final int RESEND_INTERVAL = 20;
     /**
      * Absolute member positions at the ORIGIN drop, for the self-occupancy half of the step test.
      */
-    private final LongOpenHashSet memberPosSet = new LongOpenHashSet();
-    private BlockPos originCore = BlockPos.ZERO;
+    protected final LongOpenHashSet memberPosSet = new LongOpenHashSet();
+    protected BlockPos originCore = BlockPos.ZERO;
     /**
      * {@code (Block.BLOCK_STATE_REGISTRY id) << 32 | packOffset(dx, dy, dz)}; offset {@code (0,0,0)} is the core.
      */
-    private long[] members = new long[0];
-    private @Nullable CompoundTag carriedBe;
-    private @Nullable BlockEntity carriedInventory;
-    private @Nullable BlockEntity carriedView;
-    private int committedDrop;
-    private double fallProgress;
-    private double fallVelocity;
+    protected long[] members = new long[0];
+    protected @Nullable CompoundTag carriedBe;
+    protected @Nullable BlockEntity carriedInventory;
+    protected @Nullable BlockEntity carriedView;
+    protected int committedDrop;
+    protected double fallProgress;
+    protected double fallVelocity;
     public EntityFallingMultiblock(EntityType<? extends EntityFallingMultiblock> type, Level level) {
         super(type, level);
     }
@@ -77,19 +77,19 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
     /**
      * dx 6 bits, dy 10 bits, dz 6 bits, biased: a member offset packs into the low 22 bits of its long.
      */
-    private static int packOffset(int dx, int dy, int dz) {
+    protected static int packOffset(int dx, int dy, int dz) {
         return (dx & 0x3F) | ((dy & 0x3FF) << 6) | ((dz & 0x3F) << 16);
     }
 
-    private static int offsetX(int packed) {
+    protected static int offsetX(int packed) {
         return (packed << 26) >> 26;
     }
 
-    private static int offsetY(int packed) {
+    protected static int offsetY(int packed) {
         return (packed << 16) >> 22;
     }
 
-    private static int offsetZ(int packed) {
+    protected static int offsetZ(int packed) {
         return (packed << 10) >> 26;
     }
 
@@ -154,7 +154,7 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
         return Block.BLOCK_STATE_REGISTRY.byId((int) (packed >>> 32));
     }
 
-    private @Nullable BlockState coreState() {
+    protected @Nullable BlockState coreState() {
         for (long member : members) {
             if ((member & 0x3FFFFFL) == 0) return stateOf(member);
         }
@@ -164,7 +164,7 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
     /**
      * The step test, applied to EVERY member: free when a structure member vacates the target this same step (gapped columns), or when the world there is air or a replaceable non-liquid.
      */
-    private boolean canStep(ServerLevel level, int drop) {
+    protected boolean canStep(ServerLevel level, int drop) {
         for (long packed : members) {
             BlockPos target = memberAt(packed, drop);
             if (memberPosSet.contains(target.above(drop - 1).asLong())) continue;
@@ -175,7 +175,7 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
         return true;
     }
 
-    private BlockPos memberAt(long packed, int drop) {
+    protected BlockPos memberAt(long packed, int drop) {
         int offset = (int) (packed & 0x3FFFFFL);
         return originCore.offset(offsetX(offset), offsetY(offset) - drop, offsetZ(offset));
     }
@@ -208,7 +208,7 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
         if (tickCount % RESEND_INTERVAL == 0) sendMembers();
     }
 
-    private void land(ServerLevel level) {
+    protected void land(ServerLevel level) {
         BlockState[] states = new BlockState[members.length];
         for (int i = 0; i < members.length; i++) {
             states[i] = Block.BLOCK_STATE_REGISTRY.byId((int) (members[i] >>> 32));
@@ -231,7 +231,7 @@ public class EntityFallingMultiblock extends CompatEntity implements StoredItems
         if (block != null) block.reindexLoadedCells(level, newCore);
     }
 
-    private void sendMembers() {
+    protected void sendMembers() {
         if (level() instanceof ServerLevel) {
             FallingMultiblockPayload.send(this, originCore.asLong(), members, carriedBe);
         }

@@ -24,7 +24,7 @@ import com.hbm.tileentity.ModEnergyNetBlockEntities;
 public class TileEntityCableGauge extends TileEntityLoadedBase implements IEnergyConductorMK2, IRORValueProvider {
 
     public long deltaTick = 0;
-    private long deltaSecond = 0;
+    protected long deltaSecond = 0;
     public long deltaLastSecond = 0;
 
     public TileEntityCableGauge(BlockPos pos, BlockState state) {

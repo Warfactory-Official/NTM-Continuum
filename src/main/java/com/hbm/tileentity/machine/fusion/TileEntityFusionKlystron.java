@@ -73,7 +73,7 @@ public class TileEntityFusionKlystron extends TileEntityMachineBase
     public float fan;
     public float prevFan;
     public float fanSpeed;
-    private AudioWrapper audio;
+    protected AudioWrapper audio;
 
     public TileEntityFusionKlystron(BlockPos pos, BlockState state) {
         this(ModBlockEntities.FUSION_KLYSTRON.get(), pos, state);

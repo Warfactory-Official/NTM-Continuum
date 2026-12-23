@@ -47,11 +47,22 @@ public class BlockCMPort extends BlockCM implements EntityBlock, WorldlyContaine
     }
 
     /** The controller seen through a port: the same slots and rules it answers at its own faces. */
-    private static final class PortContainer implements WorldlyContainer {
+    protected static final class PortContainer implements WorldlyContainer {
         private final TileEntityCustomMachine core;
 
         private PortContainer(TileEntityCustomMachine core) {
             this.core = core;
+        }
+
+        // value equality: an item view held by another mod checks that the holder still answers this container
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof PortContainer other && other.core == core;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(core);
         }
 
         @Override public int[] getSlotsForFace(Direction side) { return core.getSlotsForFace(side); }

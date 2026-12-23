@@ -42,7 +42,7 @@ public final class X5860Screens implements Scenario {
         // 1.7 slider: x [70,106), rate = (mouseX - 70) * maxBurnRate / 32, applied each frame while held
         holdClick(c, left + 100, top + 27);
         c.waitTicks(6);
-        Expect.that(nbt(c, x, L, core).contains("setting:9"), "the slider set 9 mB/t of 10: " + nbt(c, x, L, core));
+        Expect.that(c.nbt(x, L, core).contains("setting:9"), "the slider set 9 mB/t of 10: " + c.nbt(x, L, core));
 
         c.clickSlot(slotWith(c, "hbm:upgrade_overdrive_1"));
         c.waitTicks(1);
@@ -51,11 +51,11 @@ public final class X5860Screens implements Scenario {
         Expect.slotHolds(c, 3, "hbm:upgrade_overdrive_1", 1);
         holdClick(c, left + 100, top + 27);
         c.waitTicks(6);
-        Expect.that(nbt(c, x, L, core).contains("setting:18"), "overdrive I doubles the slider's range: " + nbt(c, x, L, core));
+        Expect.that(c.nbt(x, L, core).contains("setting:18"), "overdrive I doubles the slider's range: " + c.nbt(x, L, core));
         c.mouseMove(left + 72, top + 27);
         c.waitTicks(3);
         c.screenshot("01-burner-overdrive");
-        close(c);
+        c.closeScreen();
     }
 
     private void calculator(Client c) {
@@ -86,11 +86,11 @@ public final class X5860Screens implements Scenario {
         c.waitScreen("GuiQMAW", 5_000L);
         c.waitTicks(5);
         c.screenshot("04-qmaw-page");
-        close(c);
+        c.closeScreen();
         c.key("n");
         c.waitScreen("GUIScreenCalculator", 5_000L);
         c.key("tab");
-        close(c);
+        c.closeScreen();
     }
 
     private static String input(Client c) {
@@ -123,7 +123,7 @@ public final class X5860Screens implements Scenario {
         c.waitTicks(2);
         c.clickSlot(0);
         c.waitTicks(10);
-        Expect.that(nbt(c, x + 3, L, z).contains("cobblestone"), "the crate holds the deposit: " + nbt(c, x + 3, L, z));
+        Expect.that(c.nbt(x + 3, L, z).contains("cobblestone"), "the crate holds the deposit: " + c.nbt(x + 3, L, z));
         // a grid slot shows one of its type; the amount is drawn over it
         Expect.slotHolds(c, 0, "minecraft:cobblestone", 1);
         c.mouseMove(4, 4);
@@ -135,7 +135,7 @@ public final class X5860Screens implements Scenario {
         boolean shiftReaches = c.node().startsWith("26.");
         shiftClickSlot(c, 0);
         c.waitTicks(10);
-        Expect.that(!nbt(c, x + 3, L, z).contains("cobblestone"), "the withdrawal emptied the crate: " + nbt(c, x + 3, L, z));
+        Expect.that(!c.nbt(x + 3, L, z).contains("cobblestone"), "the withdrawal emptied the crate: " + c.nbt(x + 3, L, z));
         if (shiftReaches) {
             Expect.inventoryHolds(c, "minecraft:cobblestone", 16);
         } else {
@@ -146,7 +146,7 @@ public final class X5860Screens implements Scenario {
         c.mouseMove(4, 4);
         c.waitTicks(2);
         c.screenshot("06-terminal-withdraw");
-        close(c);
+        c.closeScreen();
     }
 
     private static void holdClick(Client c, int x, int y) {
@@ -198,12 +198,6 @@ public final class X5860Screens implements Scenario {
         c.waitTicks(3);
     }
 
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
-    }
-
     private static int slotWith(Client c, String itemId) {
         for (JsonElement e : c.screen().getAsJsonArray("slots")) {
             JsonObject s = e.getAsJsonObject();
@@ -212,10 +206,5 @@ public final class X5860Screens implements Scenario {
             }
         }
         throw new IllegalStateException("no player slot holding " + itemId);
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

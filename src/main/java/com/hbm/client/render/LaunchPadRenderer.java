@@ -31,11 +31,11 @@ import java.util.Map;
 public class LaunchPadRenderer extends GemBER<TileEntityLaunchPad, LaunchPadRenderState> {
 
     /** Upstream's TESR base yaw for the silo. */
-    private static final float BASE_YAW = 90F;
+    protected static final float BASE_YAW = 90F;
 
-    private final WavefrontObj silo = WavefrontObj.load(
+    protected final WavefrontObj silo = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/weapons/launch_pad_silo.obj"));
-    private final Surface siloSurface = Surface.cutout(
+    protected final Surface siloSurface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/launchpad/silo.png");
 
     /**

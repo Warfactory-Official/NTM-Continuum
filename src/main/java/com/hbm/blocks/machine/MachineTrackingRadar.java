@@ -60,7 +60,7 @@ public class MachineTrackingRadar extends BlockMultiblockMachine implements IEne
         }, dir);
     }
 
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn()
             .faces(BlockEntity.class, (be, side) -> side != Direction.DOWN);
 
     @Override

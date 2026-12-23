@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUIPneumoStorageImporter}: a plain 3x3 intake. */
 public class GUIPneumoStorageImporter extends PneumaticScreenBase<ContainerPneumoStorageImporter> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_importer.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_importer.png");
 
     public GUIPneumoStorageImporter(ContainerPneumoStorageImporter menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 185);

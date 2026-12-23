@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.List;
  * rate" claim can be measured instead of eyeballed. Run with {@code up --show} (an iconified window is capped at
  * 10 fps) and one client, so the two are not sharing the GPU. The scene is RenderFallback's ten machines.
  */
+@Runs(tags = "profile", manual = "measures frame cost, checks nothing")
 public final class MachineFps implements Scenario {
 
     private static final int X = 700;

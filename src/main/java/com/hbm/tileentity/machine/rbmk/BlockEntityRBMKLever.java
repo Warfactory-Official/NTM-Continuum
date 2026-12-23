@@ -65,7 +65,7 @@ public class BlockEntityRBMKLever extends TileEntityLoadedBase implements IContr
         setChanged();
     }
 
-    private void sound(SoundEvent sound, float volume) {
+    protected void sound(SoundEvent sound, float volume) {
         level.playSound(null, worldPosition.getX() + .5D, worldPosition.getY() + .5D, worldPosition.getZ() + .5D,
                 sound, SoundSource.BLOCKS, volume, 1F);
     }

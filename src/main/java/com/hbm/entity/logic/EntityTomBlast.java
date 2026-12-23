@@ -1,5 +1,6 @@
 package com.hbm.entity.logic;
 
+import com.hbm.explosion.ExclusiveWork;
 import com.hbm.util.Owners;
 import com.hbm.Constants;
 import com.hbm.api.environment.Environment;
@@ -76,26 +77,28 @@ public class EntityTomBlast extends EntityExplosionChunkloading {
                 Constants.LOG.info("[NUKE] Initialized TOM explosion at {} / {} / {} with strength {}!",
                         getX(), getY(), getZ(), destructionRange);
 
-            exp = new ExplosionTom((int) this.getX(), (int) this.getY(), (int) this.getZ(), level(),
-                    this.destructionRange);
-            exp.detonator = protectionOwner();
-            SubLevelBlasts.crater(level(), position(), destructionRange);
+            // set by the init itself, which may run in a later window; until then every tick re-queues it
+            ExclusiveWork.run(this, () -> {
+                if (this.did) return;
+                this.did = true;
+                exp = new ExplosionTom((int) this.getX(), (int) this.getY(), (int) this.getZ(), level(),
+                        this.destructionRange);
+                exp.detonator = protectionOwner();
+                SubLevelBlasts.crater(level(), position(), destructionRange);
 
-            // hbm-space marked the body as impacted here (CBT_Impact); addons listen on Environment.IMPACT
-            if (level() instanceof ServerLevel server) {
-                Environment.impact(server, this.blockPosition());
-            }
-
-            this.did = true;
+                // hbm-space marked the body as impacted here (CBT_Impact); addons listen on Environment.IMPACT
+                if (level() instanceof ServerLevel server) {
+                    Environment.impact(server, this.blockPosition());
+                }
+            });
         }
 
         speed += 1; // increase speed to keep up with expansion
 
-        boolean flag = false;
-
         // 26.1: 1.7 drove the explosion on both sides - TomSaveData.forWorld took either. TomSaveData.get is
         // ServerLevel-only, and ExplosionTom writes blocks, so the tracked client copy must not drive it.
-        if (level() instanceof ServerLevel server) {
+        if (level() instanceof ServerLevel server) ExclusiveWork.run(this, () -> {
+            boolean flag = false;
             for (int i = 0; i < this.speed; i++) {
                 flag = exp.update();
 
@@ -108,9 +111,6 @@ public class EntityTomBlast extends EntityExplosionChunkloading {
                     data.setDirty();
                 }
             }
-        }
-
-        if (!level().isClientSide()) {
 
             if (this.random.nextInt(5) == 0)
                 level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS,
@@ -121,7 +121,7 @@ public class EntityTomBlast extends EntityExplosionChunkloading {
                         SoundSource.WEATHER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
                 ExplosionNukeGeneric.dealDamage(level(), Owners.sourceOf(this), getX(), getY(), getZ(), this.destructionRange * 2);
             }
-        }
+        });
 
         age++;
     }

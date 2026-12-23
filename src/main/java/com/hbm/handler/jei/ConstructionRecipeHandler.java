@@ -109,14 +109,14 @@ public class ConstructionRecipeHandler extends JEIUniversalHandler<ConstructionR
         return rows;
     }
 
-    private static Row row(Block output, Block core, ItemStack... inputs) {
+    protected static Row row(Block output, Block core, ItemStack... inputs) {
         List<List<ItemStack>> slots = new ArrayList<>();
         for (ItemStack stack : inputs) slots.add(List.of(stack));
         return new Row(slots, new ItemStack(output), List.of(new ItemStack(core)));
     }
 
     /** 1.7 adds the torus parts in stacks of at most 256. */
-    private static void split(List<ItemStack> list, ItemStack stack, int count) {
+    protected static void split(List<ItemStack> list, ItemStack stack, int count) {
         while (count > 0) {
             int a = Math.min(count, 256);
             list.add(stack.copyWithCount(a));
@@ -124,11 +124,11 @@ public class ConstructionRecipeHandler extends JEIUniversalHandler<ConstructionR
         }
     }
 
-    private static ItemStack stack(ItemLike item, int count) {
+    protected static ItemStack stack(ItemLike item, int count) {
         return new ItemStack(item, count);
     }
 
-    private static ItemStack autogen(MaterialShapes shape, NTMMaterial material, int count) {
+    protected static ItemStack autogen(MaterialShapes shape, NTMMaterial material, int count) {
         return new ItemStack(ModAutogenItems.get(shape, material), count);
     }
 }

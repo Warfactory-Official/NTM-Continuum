@@ -21,9 +21,9 @@ public class ContainerMachineAmmoPress extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 10;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineAmmoPress press;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineAmmoPress press;
 
     public ContainerMachineAmmoPress(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -34,7 +34,7 @@ public class ContainerMachineAmmoPress extends AbstractContainerMenu {
         this(containerId, playerInventory, press, ContainerLevelAccess.create(press.getLevel(), press.getBlockPos()));
     }
 
-    private ContainerMachineAmmoPress(int containerId, Inventory playerInventory,
+    protected ContainerMachineAmmoPress(int containerId, Inventory playerInventory,
                                       @Nullable TileEntityMachineAmmoPress press, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_AMMO_PRESS.get(), containerId);
         AmmoPressRecipes.register();
@@ -57,7 +57,7 @@ public class ContainerMachineAmmoPress extends AbstractContainerMenu {
         }
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return machine.canPlaceItem(getContainerSlot(), stack);
@@ -65,7 +65,7 @@ public class ContainerMachineAmmoPress extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityMachineAmmoPress resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineAmmoPress resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineAmmoPress press ? press : null;
     }

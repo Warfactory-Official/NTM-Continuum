@@ -25,7 +25,7 @@ public class BlockForgottenBrick extends CompatBlock {
 
     public enum Variant { DEFAULT, BW, NULLSTONE, HOLE, HOLE_EMPTY, NULLROOM_WOOD, NULLROOM_STONE }
 
-    private final Variant variant;
+    protected final Variant variant;
 
     public BlockForgottenBrick(Properties properties, Variant variant) {
         super(properties);

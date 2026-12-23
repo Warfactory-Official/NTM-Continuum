@@ -16,7 +16,7 @@ import com.hbm.tileentity.ModPneumaticBlockEntities;
 public class TileEntityPneumoStorageImporter extends TileEntityPneumaticMachineBase implements WorldlyContainer {
 
     public static final int SLOT_COUNT = 9;
-    private static final int[] SLOT_ACCESS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    protected static final int[] SLOT_ACCESS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     /** 1.7 declares no NBT half at all, so the per-slot cooldown is transient. */
     public final int[] delay = new int[SLOT_COUNT];

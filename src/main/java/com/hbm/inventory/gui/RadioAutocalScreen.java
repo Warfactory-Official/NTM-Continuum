@@ -46,11 +46,12 @@ public final class RadioAutocalScreen extends CompatContainerScreen<RadioAutocal
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         TileEntityRadioAUTOCAL autocal = menu.autocal();
         if (autocal == null) return;
+        int textColor = autocal.suspended ? 0xff8000 : 0x00ff00;
         for (int i = 0; i < autocal.history.length; i++) {
             String line = autocal.history[i];
             if (line == null || line.isEmpty()) continue;
-            // 1.7 draws each line unscaled at (7, 73 + i*10) in 0x00ff00 (long lines run past the panel, as in 1.7).
-            GuiDraw.text(graphics, font, line, 7, 73 + i * 10, 0x00ff00, false);
+            // 1.7 draws each line unscaled at (7, 73 + i*10) (long lines run past the panel, as in 1.7).
+            GuiDraw.text(graphics, font, line, 7, 73 + i * 10, textColor, false);
         }
     }
 
@@ -156,6 +157,12 @@ public final class RadioAutocalScreen extends CompatContainerScreen<RadioAutocal
             }
             CompoundTag data = new CompoundTag();
             data.putString("payload", new String(Files.readAllBytes(script), StandardCharsets.UTF_8));
+            // port: 1.7 crashes the client on a program over the packet limit
+            if (!ControlEventPayload.fits(data)) {
+                Minecraft.getInstance().player.sendSystemMessage(
+                        Component.literal("Program too large to upload").withStyle(ChatFormatting.RED));
+                return null;
+            }
             return data;
         } catch (Throwable ignored) {
             return null;

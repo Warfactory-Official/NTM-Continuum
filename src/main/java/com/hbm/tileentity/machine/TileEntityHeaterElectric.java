@@ -67,7 +67,7 @@ public class TileEntityHeaterElectric extends TileEntityLoadedBase implements IH
     }
 
     /** Heat relay: fully drains an {@link IHeatSource} below at 0.85 efficiency (old behaviour). */
-    private void tryPullHeat(Level level, BlockPos pos) {
+    protected void tryPullHeat(Level level, BlockPos pos) {
         IHeatSource source = IHeatSource.at(level, pos.below());
         if (source != null) {
             this.heatEnergy += source.getHeatStored() * 0.85;

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** The receiver's panel, ported from 1.7 {@code GUICoreReceiver}: what came down the beam last tick, and what that is worth in HE. */
 public class GUICoreReceiver extends GUIDFCBase<ContainerCoreReceiver> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_receiver.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/dfc/gui_receiver.png");
 
     public GUICoreReceiver(ContainerCoreReceiver menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

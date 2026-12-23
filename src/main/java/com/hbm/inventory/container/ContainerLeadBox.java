@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ContainerLeadBox extends CompatContainerMenu {
 
-    private final InventoryLeadBox box;
+    protected final InventoryLeadBox box;
 
     public ContainerLeadBox(MenuType<?> type, int containerId, Inventory invPlayer, InventoryLeadBox box) {
         super(type, containerId);

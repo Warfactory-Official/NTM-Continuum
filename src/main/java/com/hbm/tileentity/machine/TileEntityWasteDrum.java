@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class TileEntityWasteDrum extends TileEntityMachineBase implements WorldlyContainer, MenuProvider {
 
-    private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
-    private static final int BASE_COOLING_TICKS = 72_000;
+    protected static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+    protected static final int BASE_COOLING_TICKS = 72_000;
 
     public TileEntityWasteDrum(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_WASTE_DRUM.get(), pos, state, SLOTS.length);
@@ -68,7 +68,7 @@ public class TileEntityWasteDrum extends TileEntityMachineBase implements Worldl
     }
 
     /** 1.7 counts {@code Blocks.water} / {@code flowing_water} blocks only, not waterlogged blocks. */
-    private int countWaterFaces(Level level) {
+    protected int countWaterFaces(Level level) {
         int faces = 0;
         for (Direction direction : Direction.values()) {
             if (level.getBlockState(worldPosition.relative(direction)).is(Blocks.WATER)) faces++;

@@ -76,7 +76,7 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
     public static final int LANE_SIZE = 14;
     public static final int MACHINE_SLOTS = 60;
 
-    private static final int[] ITEM_SLOTS = {
+    protected static final int[] ITEM_SLOTS = {
             5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
             19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
             33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
@@ -98,7 +98,7 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
     public final AssemblyFactoryModule[] assemblerModule = new AssemblyFactoryModule[LANES];
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
-    private final CoolantDelegate coolantDelegate = new CoolantDelegate();
+    protected final CoolantDelegate coolantDelegate = new CoolantDelegate();
 
     public TileEntityMachineAssemblyFactory(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_ASSEMBLY_FACTORY.get(), pos, state, MACHINE_SLOTS);
@@ -179,7 +179,7 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
         return ITEM_SLOTS;
     }
 
-    private boolean isInputSlot(int slot) {
+    protected boolean isInputSlot(int slot) {
         for (int i = 0; i < LANES; i++) if (slot >= inputStart(i) && slot < inputStart(i) + 12) return true;
         return false;
     }
@@ -351,7 +351,7 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
         super.setRemoved();
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 
@@ -487,7 +487,7 @@ public class TileEntityMachineAssemblyFactory extends TileEntityMachineBase impl
     }
 
     /** The coolant proxy capability from the old extra-dummy cells. */
-    private final class CoolantDelegate implements IEnergyReceiverMK2, IFluidStandardTransceiverMK2 {
+    protected final class CoolantDelegate implements IEnergyReceiverMK2, IFluidStandardTransceiverMK2 {
         @Override public long getPower() { return TileEntityMachineAssemblyFactory.this.power; }
         @Override public void setPower(long power) { TileEntityMachineAssemblyFactory.this.power = power; }
         @Override public long getMaxPower() { return TileEntityMachineAssemblyFactory.this.maxPower; }

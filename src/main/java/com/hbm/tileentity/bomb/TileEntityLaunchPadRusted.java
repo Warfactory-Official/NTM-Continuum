@@ -44,7 +44,7 @@ public class TileEntityLaunchPadRusted extends TileEntityMachineBase implements 
 
     public int prevRedstonePower;
     public int redstonePower;
-    private final LongOpenHashSet activatedBlocks = new LongOpenHashSet(4);
+    protected final LongOpenHashSet activatedBlocks = new LongOpenHashSet(4);
 
     public boolean missileLoaded;
 

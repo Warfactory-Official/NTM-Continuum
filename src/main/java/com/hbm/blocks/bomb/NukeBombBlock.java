@@ -63,7 +63,7 @@ public abstract class NukeBombBlock extends CompatBlock implements TickingBlock,
         return this.defaultBlockState().setValue(FACING, legacyFacing(context.getHorizontalDirection().getOpposite()));
     }
 
-    private static int legacyFacing(Direction direction) {
+    protected static int legacyFacing(Direction direction) {
         return switch (direction) {
             case SOUTH -> 3;
             case WEST -> 4;
@@ -118,7 +118,7 @@ public abstract class NukeBombBlock extends CompatBlock implements TickingBlock,
         return false;
     }
 
-    private void ignite(Level level, BlockPos pos, int radius, @Nullable UUID detonatorId,
+    protected void ignite(Level level, BlockPos pos, int radius, @Nullable UUID detonatorId,
                         @Nullable UUID placer) {
         level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS,
                 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);

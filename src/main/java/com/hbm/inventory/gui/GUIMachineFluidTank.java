@@ -22,11 +22,11 @@ import java.util.Optional;
  */
 public class GUIMachineFluidTank extends CompatContainerScreen<ContainerMachineFluidTank> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_tank.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_tank.png");
 
     // Fill bar geometry (GUI-relative), matching the 1.12.2 layout: 34×52 at (71, 17)..(71, 69).
-    private static final int BAR_X = 71, BAR_TOP = 17, BAR_W = 34, BAR_H = 52, BAR_BOTTOM = 69;
-    private static final int BTN_X = 151, BTN_Y = 34, BTN_W = 18, BTN_H = 18;
+    protected static final int BAR_X = 71, BAR_TOP = 17, BAR_W = 34, BAR_H = 52, BAR_BOTTOM = 69;
+    protected static final int BTN_X = 151, BTN_Y = 34, BTN_W = 18, BTN_H = 18;
 
     public GUIMachineFluidTank(ContainerMachineFluidTank menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -77,7 +77,7 @@ public class GUIMachineFluidTank extends CompatContainerScreen<ContainerMachineF
     }
 
     /** The 1.7 GUI hit test ({@code drawCustomInfoStat}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, double mouseX, double mouseY) {
+    protected boolean in17(int x, int y, int w, int h, double mouseX, double mouseY) {
         double mx = mouseX - this.leftPos, my = mouseY - this.topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

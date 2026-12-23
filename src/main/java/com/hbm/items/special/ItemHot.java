@@ -17,7 +17,7 @@ import java.util.List;
 /** The legacy heat countdown carried by forged items such as chainsteel. */
 public class ItemHot extends CompatItem {
 
-    private static final GolemComponent<Integer> HEAT =
+    protected static final GolemComponent<Integer> HEAT =
             GolemComponent.integer(Constants.MOD_ID, "heat");
 
     /**

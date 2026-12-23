@@ -27,9 +27,9 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 6;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineFluidTank tank;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineFluidTank tank;
 
     /** Client-side: resolve the BlockEntity by position. */
     public ContainerMachineFluidTank(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -41,7 +41,7 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerMachineFluidTank(int containerId, Inventory playerInventory, @Nullable TileEntityMachineFluidTank machine, ContainerLevelAccess access) {
+    protected ContainerMachineFluidTank(int containerId, Inventory playerInventory, @Nullable TileEntityMachineFluidTank machine, ContainerLevelAccess access) {
         super(ModMenus.FLUID_TANK.get(), containerId);
         this.tank = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -57,19 +57,19 @@ public class ContainerMachineFluidTank extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineFluidTank.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineFluidTank resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineFluidTank resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineFluidTank machine ? machine : null;
     }

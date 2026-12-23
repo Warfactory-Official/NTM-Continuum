@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUICompressor extends CompatContainerScreen<ContainerCompressor> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_compressor.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_compressor.png");
 
     public GUICompressor(ContainerCompressor menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

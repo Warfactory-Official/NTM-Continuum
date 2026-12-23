@@ -25,15 +25,15 @@ import dev.golem.core.data.DataOut;
 public class EntityCloudTom extends CompatEntity {
 
     // 1.7: dataWatcher slot 16
-    private static final EntityDataAccessor<Integer> MAX_AGE =
+    protected static final EntityDataAccessor<Integer> MAX_AGE =
             SynchedEntityData.defineId(EntityCloudTom.class, EntityDataSerializers.INT);
 
     /** 1.7's registered ctor sized(1, 4); only the missile-spawned one sized(20, 40), and it never synced. */
-    private static final EntityDimensions MISSILE_SIZE = EntityDimensions.scalable(20.0F, 40.0F);
+    protected static final EntityDimensions MISSILE_SIZE = EntityDimensions.scalable(20.0F, 40.0F);
 
     public int maxAge = 100;
     public int age;
-    private boolean missileSpawned;
+    protected boolean missileSpawned;
 
     public EntityCloudTom(EntityType<? extends EntityCloudTom> type, Level level) {
         super(type, level);

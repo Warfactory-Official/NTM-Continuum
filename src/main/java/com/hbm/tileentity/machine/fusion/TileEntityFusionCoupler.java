@@ -51,16 +51,16 @@ public class TileEntityFusionCoupler extends TileEntityLoadedBase implements IFu
     }
 
     /** The klystron side, one block across at +2, and the torus it feeds one block further. */
-    private static BlockPos klystronCell(BlockPos pos, ForgeDirection rot) {
+    protected static BlockPos klystronCell(BlockPos pos, ForgeDirection rot) {
         return new BlockPos(pos.getX() + rot.offsetX, pos.getY() + 2, pos.getZ() + rot.offsetZ);
     }
 
-    private static BlockPos beamPos(BlockPos pos, ForgeDirection rot) {
+    protected static BlockPos beamPos(BlockPos pos, ForgeDirection rot) {
         return new BlockPos(pos.getX() + rot.offsetX * 2, pos.getY() + 2, pos.getZ() + rot.offsetZ * 2);
     }
 
     /** The plasma side, the opposite way across. */
-    private static BlockPos plasmaCell(BlockPos pos, ForgeDirection rot) {
+    protected static BlockPos plasmaCell(BlockPos pos, ForgeDirection rot) {
         return new BlockPos(pos.getX() - rot.offsetX, pos.getY() + 2, pos.getZ() - rot.offsetZ);
     }
 }

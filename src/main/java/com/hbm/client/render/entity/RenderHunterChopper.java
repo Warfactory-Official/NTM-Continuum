@@ -28,9 +28,9 @@ import net.minecraft.world.BossEvent;
  */
 public class RenderHunterChopper extends CompatEntityRenderer<EntityHunterChopper, RenderHunterChopper.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutoutCull(ResourceManager.chopper_tex);
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutoutCull(ResourceManager.chopper_tex);
 
-    private final ModelHunterChopper model;
+    protected final ModelHunterChopper model;
 
     public RenderHunterChopper(EntityRendererProvider.Context context) {
         super(context);

@@ -35,7 +35,7 @@ public class ItemMissileStandard extends ItemCustomLore {
 
     public int fuelCap;
     public boolean launchable = true;
-    private BlastInfo blast;
+    protected BlastInfo blast;
 
     public ItemMissileStandard(Properties properties, MissileFormFactor form, MissileTier tier) {
         this(properties, form, tier, form.defaultFuel);

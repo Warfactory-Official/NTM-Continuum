@@ -16,8 +16,8 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUICrateTungsten extends CompatContainerScreen<ContainerCrateTungsten> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crate_tungsten.png");
-    private static final Identifier TEXTURE_HOT = Ids.of("hbm", "textures/gui/storage/gui_crate_tungsten_hot.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crate_tungsten.png");
+    protected static final Identifier TEXTURE_HOT = Ids.of("hbm", "textures/gui/storage/gui_crate_tungsten_hot.png");
 
     public GUICrateTungsten(ContainerCrateTungsten menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 168);

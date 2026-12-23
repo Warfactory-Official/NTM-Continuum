@@ -1,14 +1,16 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 151, minimal: a Sable ship with oil barrels and oil ducts touching them. Leaving the world unloads the
  * ship after Sable has dropped its physics body; a barrel's port used to rewrite the ducts' arms from setRemoved, and
  * Sable's block-change hook then asked Rapier for the missing body and aborted the game. Leaves and rejoins three times.
- * Needs Sable ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * Needs Sable ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class Gh151SableDuctQuit implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -18,7 +20,7 @@ public final class Gh151SableDuctQuit implements Scenario {
         c.key("escape");
         c.waitTicks(2);
         c.resetWorld();
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         Fixtures.platform(c, 0, Y, 0, 16);
         c.cmd("gamemode creative");
         c.cmd("fill -6 " + D + " 2 6 " + D + " 10 minecraft:iron_block");
@@ -49,6 +51,6 @@ public final class Gh151SableDuctQuit implements Scenario {
             Expect.that(!c.logSinceMark("Position:").isEmpty(), "the ship came back, round " + round);
         }
         c.screenshot("30-after");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
     }
 }

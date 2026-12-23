@@ -18,8 +18,8 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code ContainerTrackingRadar}: the battery at (232,108) and the player inventory at (48,158). */
 public class ContainerTrackingRadar extends AbstractContainerMenu {
 
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineTrackingRadar tile;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineTrackingRadar tile;
 
     public ContainerTrackingRadar(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
@@ -31,7 +31,7 @@ public class ContainerTrackingRadar extends AbstractContainerMenu {
         this(containerId, playerInventory, tile, ContainerLevelAccess.create(tile.getLevel(), tile.getBlockPos()));
     }
 
-    private ContainerTrackingRadar(int containerId, Inventory playerInventory,
+    protected ContainerTrackingRadar(int containerId, Inventory playerInventory,
                                    @Nullable TileEntityMachineTrackingRadar tile, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_TRACKING_RADAR.get(), containerId);
         this.tile = tile;

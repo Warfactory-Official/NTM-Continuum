@@ -98,7 +98,7 @@ public class MapGenBubble extends MapGenFeature<MapGenBubble.Config> {
         return config.maxSize() / 8 + 1; // 1.7 setSize
     }
 
-    private static boolean canSpawn(Config c, Holder<Biome> biome) {
+    protected static boolean canSpawn(Config c, Holder<Biome> biome) {
         if (c.noLightning() && LegacyClimate.lightning(biome)) return false;
         return c.minTemperature().isEmpty() || LegacyClimate.temperature(biome) >= c.minTemperature().get();
     }
@@ -161,7 +161,7 @@ public class MapGenBubble extends MapGenFeature<MapGenBubble.Config> {
     }
 
     /** 1.7 {@code addSurfaceSpot}: gaussian blight spots and the vent hole, this chunk's share of them. */
-    private static void addSurfaceSpot(WorldGenLevel level, Random rand, int xCoord, int zCoord, int chunkX, int chunkZ,
+    protected static void addSurfaceSpot(WorldGenLevel level, Random rand, int xCoord, int zCoord, int chunkX, int chunkZ,
                                        int spotCount, int spotWidth) {
         BlockDeadPlant.Type[] deadTypes = BlockDeadPlant.Type.values();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

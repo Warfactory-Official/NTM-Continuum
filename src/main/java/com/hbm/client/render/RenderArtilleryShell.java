@@ -15,9 +15,9 @@ import net.minecraft.util.Mth;
 public class RenderArtilleryShell
         extends GemEntityRenderer<EntityArtilleryShell, RenderArtilleryShell.State> {
 
-    private static final WavefrontObj PROJECTILES =
+    protected static final WavefrontObj PROJECTILES =
             WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/projectiles/projectiles.obj"));
-    private static final Surface SURFACE =
+    protected static final Surface SURFACE =
             Surface.cutout(Constants.MOD_ID + ":textures/models/projectiles/grenade.png");
 
     public RenderArtilleryShell(EntityRendererProvider.Context context) {

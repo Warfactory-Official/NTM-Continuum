@@ -26,11 +26,11 @@ public class ContainerMachineOilWell extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
     /** Machine slots the menu shows (1.7 leaves inventory slot 7 out). */
-    private static final int MENU_MACHINE_SLOTS = 7;
+    protected static final int MENU_MACHINE_SLOTS = 7;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityOilDrillBase drill;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityOilDrillBase drill;
 
     /** Client-side: resolve the BlockEntity by position. */
     public ContainerMachineOilWell(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -42,7 +42,7 @@ public class ContainerMachineOilWell extends AbstractContainerMenu {
         this(containerId, playerInventory, drill, ContainerLevelAccess.create(drill.getLevel(), drill.getBlockPos()));
     }
 
-    private ContainerMachineOilWell(int containerId, Inventory playerInventory, @Nullable TileEntityOilDrillBase drill, ContainerLevelAccess access) {
+    protected ContainerMachineOilWell(int containerId, Inventory playerInventory, @Nullable TileEntityOilDrillBase drill, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_OIL_WELL.get(), containerId);
         this.drill = drill;
         this.machine = drill != null ? drill : new SimpleContainer(MACHINE_SLOTS);
@@ -62,19 +62,19 @@ public class ContainerMachineOilWell extends AbstractContainerMenu {
         // rows 108/126/144, hotbar 166 (1.7 layout)
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineOilWell.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityOilDrillBase resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityOilDrillBase resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityOilDrillBase drill ? drill : null;
     }

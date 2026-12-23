@@ -40,7 +40,9 @@ public class HbmKeybindsServer {
         // appended flight keys to the server-side flight state.
         if (keybind == EnumKeybind.JETPACK || keybind == EnumKeybind.JETPACK_HOVER
                 || keybind == EnumKeybind.JETPACK_HUD || keybind == EnumKeybind.TOGGLE_JETPACK
-                || keybind == EnumKeybind.TOGGLE_HEAD) {
+                || keybind == EnumKeybind.TOGGLE_HEAD || keybind == EnumKeybind.RELOAD
+                || keybind == EnumKeybind.THROTTLE_UP_JETPACK || keybind == EnumKeybind.THROTTLE_DOWN_JETPACK
+                || keybind == EnumKeybind.GUN_JETPACK) {
             JetpackHandler.handleKeybind(player, keybind, state);
         }
         if (keybind == EnumKeybind.DASH) ArmorDashHandler.setKeyPressed(player, state);

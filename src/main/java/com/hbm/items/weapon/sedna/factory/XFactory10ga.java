@@ -11,6 +11,7 @@ import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.items.weapon.sedna.Receiver;
 import com.hbm.items.weapon.sedna.mags.IMagazine;
 import com.hbm.items.weapon.sedna.mags.MagazineSingleReload;
+import com.hbm.packet.HbmPackets;
 import com.hbm.sound.ModGunSounds;
 import java.util.function.BiConsumer;
 import net.minecraft.sounds.SoundEvents;
@@ -142,6 +143,8 @@ public final class XFactory10ga {
         LivingEntity entity = ctx.entity;
         Level level = entity.level();
         ItemGunBaseNT.playAnimation(ctx.getPlayer(), stack, GunAnimation.CYCLE, ctx.configIndex);
+        // observers time the renderer's flash from this edge (1.12 read the synced delay, which no longer syncs)
+        HbmPackets.sendMuzzleFlash(entity, ctx.hand);
         IMagazine<BulletConfig> mag = ctx.config.getReceivers(stack)[0].getMagazine(stack);
         BulletConfig config = mag.getType(stack, ctx.inventory);
         if (config == null) return;

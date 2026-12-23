@@ -49,7 +49,7 @@ import dev.golem.core.world.Recipes;
  */
 public class TileEntityMachineElectricFurnace extends TileEntityMachineBase implements MenuProvider, IEnergyReceiverMK2, WorldlyContainer, IUpgradeInfoProvider {
 
-    private static final int[] IO_SLOTS = {0, 1, 2}; // battery / input (insert) + output (extract)
+    protected static final int[] IO_SLOTS = {0, 1, 2}; // battery / input (insert) + output (extract)
 
     public static final long maxPower = 100000;
 
@@ -59,7 +59,7 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
     public int consumption = 50;
     /** Synced to the client so the GUI can light its fire indicator without a client recipe lookup. */
     public boolean canProgress;
-    private int cooldown = 0;
+    protected int cooldown = 0;
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
@@ -145,7 +145,7 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
         te.networkPackNT();
     }
 
-    private boolean canProcess(ServerLevel level) {
+    protected boolean canProcess(ServerLevel level) {
         if (cooldown > 0) return false;
         ItemStack result = Recipes.smeltingResult(level, inventory.getStackInSlot(1)).orElse(ItemStack.EMPTY);
         if (result.isEmpty()) return false;
@@ -156,7 +156,7 @@ public class TileEntityMachineElectricFurnace extends TileEntityMachineBase impl
         return outSlot.getCount() + result.getCount() <= outSlot.getMaxStackSize();
     }
 
-    private void processItem(ServerLevel level) {
+    protected void processItem(ServerLevel level) {
         ItemStack result = Recipes.smeltingResult(level, inventory.getStackInSlot(1)).orElse(ItemStack.EMPTY);
         if (result.isEmpty()) return;
 

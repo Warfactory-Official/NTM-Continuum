@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  */
 public class RenderFBIDrone extends CompatEntityRenderer<EntityFBIDrone, RenderFBIDrone.State> {
 
-    private final RenderType type = CompatRenderTypes.entityTranslucent(ResourceManager.quadcopter_tex);
+    protected final RenderType type = CompatRenderTypes.entityTranslucent(ResourceManager.quadcopter_tex);
 
     public RenderFBIDrone(EntityRendererProvider.Context context) {
         super(context);

@@ -21,11 +21,11 @@ import java.util.List;
 public class TileEntityLantern extends CompatBlockEntity {
 
     /** 1.7 sweeps once per 20 ticks off the world clock. */
-    private static final int SWEEP_INTERVAL = 20;
-    private static final double SWEEP_RADIUS = 7.5D;
+    protected static final int SWEEP_INTERVAL = 20;
+    protected static final double SWEEP_RADIUS = 7.5D;
     /** Height of the lamp above the core cell; the post is five blocks tall. */
-    private static final double LAMP_HEIGHT = 5.5D;
-    private static final int BLINDNESS_TICKS = 100;
+    protected static final double LAMP_HEIGHT = 5.5D;
+    protected static final int BLINDNESS_TICKS = 100;
 
     public TileEntityLantern(BlockPos pos, BlockState state) {
         super(ModDecoBlockEntities.LANTERN.get(), pos, state);

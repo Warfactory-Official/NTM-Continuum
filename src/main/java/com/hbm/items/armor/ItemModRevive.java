@@ -16,7 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModRevive extends ItemArmorMod {
 
-    private final boolean whiskey;
+    protected final boolean whiskey;
 
     public ItemModRevive(int durability, boolean whiskey, Item.Properties properties) {
         super(ArmorModHandler.extra, false, false, true, false, properties.durability(durability));

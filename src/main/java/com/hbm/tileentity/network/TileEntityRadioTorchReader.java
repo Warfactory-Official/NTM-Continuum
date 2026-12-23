@@ -32,7 +32,7 @@ public class TileEntityRadioTorchReader extends TileEntityLoadedBase
     public final String[] prev = new String[MAPPING_SIZE];
     public boolean polling;
     /** Broadcasts once after loading or reconfiguring even if the value is unchanged. */
-    private final boolean[] forceUpdate = new boolean[MAPPING_SIZE];
+    protected final boolean[] forceUpdate = new boolean[MAPPING_SIZE];
 
     public TileEntityRadioTorchReader(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIO_TORCH_READER.get(), pos, state);
@@ -105,7 +105,7 @@ public class TileEntityRadioTorchReader extends TileEntityLoadedBase
         forceUpdate[index] = true;
     }
 
-    private static String limit(String value, int max) { return value.length() <= max ? value : value.substring(0, max); }
+    protected static String limit(String value, int max) { return value.length() <= max ? value : value.substring(0, max); }
 
     @Override public boolean hasPermission(Player player) { return player.distanceToSqr(worldPosition.getCenter()) < 256D; }
     @Override public void serialize(RegistryFriendlyByteBuf buffer) {

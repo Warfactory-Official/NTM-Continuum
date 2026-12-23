@@ -14,11 +14,11 @@ import net.minecraft.world.phys.Vec3;
 /** Ore acidizer: static body, spinning head, and the acid overlay tinted by the tank while processing. */
 public class CrystallizerRenderer extends GemBER<TileEntityMachineCrystallizer, CrystallizerRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/crystallizer.obj"));
-    private final Surface body = Surface.cutout(
+    protected final Surface body = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/crystallizer.png");
-    private final Surface acid = Surface.translucent(
+    protected final Surface acid = Surface.translucent(
             Constants.MOD_ID + ":textures/models/machines/chemical_plant_fluid.png");
 
     @Override

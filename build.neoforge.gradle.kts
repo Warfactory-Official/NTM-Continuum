@@ -405,6 +405,12 @@ dependencies {
         devModJar("maven.modrinth:immersiveengineering:$it") { isTransitive = false }
         ccServerMod("maven.modrinth:immersiveengineering:$it") { isTransitive = false }
     }
+    // TerraFirmaCraft with Patchouli, client dev runs only (`-Pterrafirmacraft.run=true`): its right-click-block listener
+    // uses the block itself for an empty main hand (harness Gh291ControlsEmptyHand).
+    if (propOrNull("terrafirmacraft.run") == "true") {
+        propOrNull("deps.terrafirmacraft")?.let { devModJar("maven.modrinth:terrafirmacraft:$it") { isTransitive = false } }
+        propOrNull("deps.terrafirmacraft_patchouli")?.let { devModJar("maven.modrinth:patchouli:$it") { isTransitive = false } }
+    }
     // Immersive Petroleum (needs IE, so `-Pimmersiveengineering.run=true` too): its oil products share HBM fluids' tags.
     if (propOrNull("immersivepetroleum.run") == "true") propOrNull("deps.immersivepetroleum")?.let {
         devModJar("maven.modrinth:immersivepetroleum:$it") { isTransitive = false }
@@ -547,7 +553,12 @@ dependencies {
 }
 
 // javac stops reporting after 100 errors by default, which hides the tail while porting a new node.
-tasks.compileJava { options.compilerArgs.addAll(listOf("-Xmaxerrs", "2000")) }
+tasks.compileJava {
+    options.isFork = true
+    // 1.21.1 NeoForge runs javac out of memory at the default heap on CI.
+    options.forkOptions.memoryMaximumSize = "6g"
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "2000"))
+}
 
 // The id constants recipe declarations are written against. Generated from the live registry by
 // `runGenerateIds` and committed, because the plain-JVM build step the declarations run in cannot

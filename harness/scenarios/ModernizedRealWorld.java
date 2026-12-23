@@ -18,6 +18,7 @@ import java.util.zip.GZIPOutputStream;
  * player worlds, generated terrain with its structures, and a 0.2.0 world before and after 0.2.1 opened it. Each import
  * finishes once with what that world holds converted. 1.20.1 Forge only.
  */
+@Runs(on = "1.20.1-forge", env = "MODERNIZED_FIXTURES", tags = "import")
 public class ModernizedRealWorld implements Scenario {
     /** Fixture, and what its summary must say. */
     private static final Map<String, List<String>> WORLDS = Map.of(
@@ -30,7 +31,6 @@ public class ModernizedRealWorld implements Scenario {
             "hbm_m_older_upgraded", List.of("multiblock cells blocked 66", "multiblocks rebuilt 34", "chunk radiation set 66"));
 
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         for (Map.Entry<String, List<String>> e : WORLDS.entrySet()) {
             c.leaveWorld(60000);
             String name = "mod_" + e.getKey().substring("hbm_m_".length());

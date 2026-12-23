@@ -22,22 +22,22 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 public class RenderTom extends CompatEntityRenderer<EntityTom, RenderTom.State> {
 
     // 1.7 TomPronter:20 disables GL_LIGHTING before the body as well
-    private static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(ResourceManager.tom_main_tex);
-    private static final RenderType FLAME = CompatRenderTypes.plasmaGlow(ResourceManager.tom_flame_tex);
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(ResourceManager.tom_main_tex);
+    protected static final RenderType FLAME = CompatRenderTypes.plasmaGlow(ResourceManager.tom_flame_tex);
 
     /** 1.7 TomPronter:38 seeds a fresh {@code Random(0)} every frame, so the twenty offsets are one fixed table. */
-    private static final int[] SHELL_OFFSETS = shellOffsets();
+    protected static final int[] SHELL_OFFSETS = shellOffsets();
 
     /** 1.7 TomPronter:28 - this plume's own, against HmfController's 100000/5000 default. */
-    private static final double SCROLL_PERIOD = 50000D;
-    private static final double SCROLL_DIVISOR = 2500D;
+    protected static final double SCROLL_PERIOD = 50000D;
+    protected static final double SCROLL_DIVISOR = 2500D;
 
     public RenderTom(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0F;
     }
 
-    private static int[] shellOffsets() {
+    protected static int[] shellOffsets() {
         Random random = new Random(0);
         int[] offsets = new int[20];
         for (int i = 0; i < offsets.length; i++) offsets[i] = random.nextInt(90);

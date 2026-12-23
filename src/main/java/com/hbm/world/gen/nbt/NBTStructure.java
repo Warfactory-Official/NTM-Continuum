@@ -108,25 +108,25 @@ import java.util.Set;
  */
 public class NBTStructure {
 
-    private static final Map<String, SpawnCondition> namedMap = new HashMap<>();
+    protected static final Map<String, SpawnCondition> namedMap = new HashMap<>();
 
-    private String name;
-    private boolean isLoaded;
+    protected String name;
+    protected boolean isLoaded;
     /** True for files 1.7 wrote: 1.7 names and metadata, 1.7 tile-entity NBT. */
-    private boolean legacy;
+    protected boolean legacy;
     /** 1.7 {@code itemPalette}: numeric item id -> 1.7 registry name, for {@link LegacyStructureTiles}. */
-    private Map<Integer, String> itemPalette = new HashMap<>();
+    protected Map<Integer, String> itemPalette = new HashMap<>();
 
     protected int sizeX, sizeY, sizeZ;
-    private Entry[][][] blockArray;
+    protected Entry[][][] blockArray;
 
-    private List<List<JigsawConnection>> fromConnections;
-    private Map<String, List<JigsawConnection>> toTopConnections;
-    private Map<String, List<JigsawConnection>> toBottomConnections;
-    private Map<String, List<JigsawConnection>> toHorizontalConnections;
+    protected List<List<JigsawConnection>> fromConnections;
+    protected Map<String, List<JigsawConnection>> toTopConnections;
+    protected Map<String, List<JigsawConnection>> toBottomConnections;
+    protected Map<String, List<JigsawConnection>> toHorizontalConnections;
 
     /** Tile-entity ids whose 1.7 NBT was dropped, each logged once. */
-    private static final Set<String> UNMIGRATED = new HashSet<>();
+    protected static final Set<String> UNMIGRATED = new HashSet<>();
 
     /** A bundled structure: {@code assets/<namespace>/<path>} from the mod jar (servers have no resource manager). */
     public NBTStructure(String namespace, String path) {
@@ -265,7 +265,7 @@ public class NBTStructure {
         }
     }
 
-    private static ListTag intList(int x, int y, int z) {
+    protected static ListTag intList(int x, int y, int z) {
         ListTag list = new ListTag();
         list.add(IntTag.valueOf(x));
         list.add(IntTag.valueOf(y));
@@ -275,7 +275,7 @@ public class NBTStructure {
 
     // loading
 
-    private void loadStructure(InputStream inputStream) {
+    protected void loadStructure(InputStream inputStream) {
         try {
             CompoundTag data = NbtFiles.readCompressed(inputStream);
 
@@ -622,7 +622,7 @@ public class NBTStructure {
         };
     }
 
-    private int unrotateX(int x, int z, int coordBaseMode) {
+    protected int unrotateX(int x, int z, int coordBaseMode) {
         return switch (coordBaseMode) {
             case 3 -> sizeX - 1 - z;
             case 2 -> sizeX - 1 - x;
@@ -631,7 +631,7 @@ public class NBTStructure {
         };
     }
 
-    private int unrotateZ(int x, int z, int coordBaseMode) {
+    protected int unrotateZ(int x, int z, int coordBaseMode) {
         return switch (coordBaseMode) {
             case 3 -> x;
             case 2 -> sizeZ - 1 - z;
@@ -641,7 +641,7 @@ public class NBTStructure {
     }
 
     /** The 1.7 coordBaseMode as a vanilla rotation: 1 turns +X into +Z, i.e. 90 degrees clockwise seen from above. */
-    private static Rotation rotation(int coordBaseMode) {
+    protected static Rotation rotation(int coordBaseMode) {
         return switch (coordBaseMode) {
             case 1 -> Rotation.CLOCKWISE_90;
             case 2 -> Rotation.CLOCKWISE_180;
@@ -655,7 +655,7 @@ public class NBTStructure {
      * end the multiblock cores and the neighbour-shape pass (fences, panes, stair corners, chain ends), which 1.7
      * computed at render time and a flattened world stores in the state.
      */
-    private final class Placer {
+    protected final class Placer {
         private final LevelAccessor level;
         private final int coordBaseMode;
         private final @Nullable String structureName;
@@ -774,12 +774,12 @@ public class NBTStructure {
         }
     }
 
-    private static void unmigrated(String id) {
+    protected static void unmigrated(String id) {
         if (UNMIGRATED.add(id)) Constants.LOG.info("[NBTStructure] 1.7 tile entity data for {} is not migrated; the block starts from its defaults", id);
     }
 
     /** One palette entry: a 1.7 name + metadata, or a port-saved state; plus its tile-entity NBT. */
-    private static final class Entry {
+    protected static final class Entry {
         final String name;
         final int meta;
         final @Nullable BlockState modern;
@@ -816,17 +816,17 @@ public class NBTStructure {
         public final ForgeDirection dir;
 
         // what pool should we look through to find a connection
-        private final String poolName;
+        protected final String poolName;
 
         // when we successfully find a pool, what connections in that jigsaw piece can we target
-        private final String targetName;
+        protected final String targetName;
 
-        private final boolean isRollable;
+        protected final boolean isRollable;
 
-        private final int selectionPriority;
-        private final int placementPriority;
+        protected final int selectionPriority;
+        protected final int placementPriority;
 
-        private JigsawConnection(int x, int y, int z, ForgeDirection dir, String poolName, String targetName, boolean isRollable, int selectionPriority, int placementPriority) {
+        protected JigsawConnection(int x, int y, int z, ForgeDirection dir, String poolName, String targetName, boolean isRollable, int selectionPriority, int placementPriority) {
             this.x = x;
             this.y = y;
             this.z = z;
@@ -867,7 +867,7 @@ public class NBTStructure {
         String structureName = "";
 
         // only used while the start is assembled
-        @Nullable private JigsawConnection connectedFrom;
+        @Nullable protected JigsawConnection connectedFrom;
 
         public Component(SpawnCondition spawn, JigsawPiece piece, int x, int y, int z, int coordBaseMode) {
             super(NTMWorldGenerator.NBT_COMPONENT.get(), 0, box(piece, x, y, z, coordBaseMode));
@@ -879,7 +879,7 @@ public class NBTStructure {
         }
 
         /** A start that claims its region and places nothing: 1.7's null weights ({@code registerNullWeight}). */
-        private Component(String name, BlockPos pos) {
+        protected Component(String name, BlockPos pos) {
             super(NTMWorldGenerator.NBT_COMPONENT.get(), 0,
                     new BoundingBox(pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ()));
             this.piece = null;
@@ -897,7 +897,7 @@ public class NBTStructure {
             structureName = Tags.getStringOr(tag, "structure", "");
         }
 
-        private static BoundingBox box(JigsawPiece piece, int x, int y, int z, int coordBaseMode) {
+        protected static BoundingBox box(JigsawPiece piece, int x, int y, int z, int coordBaseMode) {
             NBTStructure s = piece.structure;
             return switch (coordBaseMode) {
                 case 1, 3 -> new BoundingBox(x, y, z, x + s.sizeZ - 1, y + s.sizeY - 1, z + s.sizeX - 1);
@@ -1026,7 +1026,7 @@ public class NBTStructure {
             return boundingBox.minZ() + piece.structure.rotateZ(x, z, coordBaseMode);
         }
 
-        private ForgeDirection rotateDir(ForgeDirection dir) {
+        protected ForgeDirection rotateDir(ForgeDirection dir) {
             if (dir == ForgeDirection.UP || dir == ForgeDirection.DOWN) return dir;
             return switch (coordBaseMode) {
                 case 1 -> dir.getRotation(ForgeDirection.UP);
@@ -1036,7 +1036,7 @@ public class NBTStructure {
             };
         }
 
-        private int getNextCoordBase(JigsawConnection fromConnection, JigsawConnection toConnection, RandomSource rand) {
+        protected int getNextCoordBase(JigsawConnection fromConnection, JigsawConnection toConnection, RandomSource rand) {
             if (fromConnection.dir == ForgeDirection.DOWN || fromConnection.dir == ForgeDirection.UP) {
                 if (fromConnection.isRollable) return rand.nextInt(4);
                 return coordBaseMode;
@@ -1045,7 +1045,7 @@ public class NBTStructure {
             return directionOffsetToCoordBase(fromConnection.dir.getOpposite(), toConnection.dir);
         }
 
-        private int directionOffsetToCoordBase(ForgeDirection from, ForgeDirection to) {
+        protected int directionOffsetToCoordBase(ForgeDirection from, ForgeDirection to) {
             for (int i = 0; i < 4; i++) {
                 if (from == to) return (i + coordBaseMode) % 4;
                 from = from.getRotation(ForgeDirection.DOWN);
@@ -1370,9 +1370,9 @@ public class NBTStructure {
                 Codec.STRING.fieldOf("spawn").forGetter(GenStructure::spawnName)
         ).apply(i, GenStructure::new));
 
-        private static final Set<String> MISSING = new HashSet<>();
+        protected static final Set<String> MISSING = new HashSet<>();
 
-        private final String spawnName;
+        protected final String spawnName;
 
         public GenStructure(StructureSettings settings, String spawnName) {
             super(settings);
@@ -1427,7 +1427,7 @@ public class NBTStructure {
             }));
         }
 
-        private static final Map<String, TagKey<Biome>> HAS_STRUCTURE =
+        protected static final Map<String, TagKey<Biome>> HAS_STRUCTURE =
                 new ConcurrentHashMap<>();
 
         /**
@@ -1444,7 +1444,7 @@ public class NBTStructure {
         }
 
         /** The spawn name the region's weighted draw picks, null when no spawn is a candidate. */
-        private static String pick(Holder<Biome> biome, GenerationContext context) {
+        protected static String pick(Holder<Biome> biome, GenerationContext context) {
             List<NTMStructureDeclarations.Entry> candidates = new ArrayList<>();
             int total = 0;
             for (NTMStructureDeclarations.Entry entry : NTMStructureDeclarations.entries()) {
@@ -1484,7 +1484,7 @@ public class NBTStructure {
          * ({@link Start#assemble} returns empty only for a missing or unloaded start piece, drawn from the context's
          * random, whose seed is the draw's).
          */
-        private boolean generates(GenerationContext context, Holder<Biome> biome, int chunkX, int chunkZ) {
+        protected boolean generates(GenerationContext context, Holder<Biome> biome, int chunkX, int chunkZ) {
             if (StructureConfig.enableStructures == 0) return false;
             SpawnCondition spawn = getStructure(spawnName);
             if (spawn == null) return false;

@@ -26,9 +26,9 @@ public class ContainerMachineMiningLaser extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 30;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineMiningLaser laser;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineMiningLaser laser;
 
     public ContainerMachineMiningLaser(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -38,7 +38,7 @@ public class ContainerMachineMiningLaser extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerMachineMiningLaser(int containerId, Inventory playerInventory, @Nullable TileEntityMachineMiningLaser machine, ContainerLevelAccess access) {
+    protected ContainerMachineMiningLaser(int containerId, Inventory playerInventory, @Nullable TileEntityMachineMiningLaser machine, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_MINING_LASER.get(), containerId);
         this.laser = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -58,19 +58,19 @@ public class ContainerMachineMiningLaser extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 140);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineMiningLaser.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineMiningLaser resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineMiningLaser resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineMiningLaser machine ? machine : null;
     }

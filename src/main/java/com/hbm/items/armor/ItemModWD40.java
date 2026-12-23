@@ -22,13 +22,13 @@ import net.minecraft.world.item.TooltipFlag;
 public class ItemModWD40 extends ItemArmorMod {
 
     /** Legacy reddust colour (0.01, 0.5, 0.8) as RGB. */
-    private static final int DUST = ((int) (0.01F * 255) << 16) | ((int) (0.5F * 255) << 8) | (int) (0.8F * 255);
+    protected static final int DUST = ((int) (0.01F * 255) << 16) | ((int) (0.5F * 255) << 8) | (int) (0.8F * 255);
 
     public ItemModWD40(Item.Properties properties) {
         super(ArmorModHandler.extra, true, true, true, true, properties);
     }
 
-    private static ChatFormatting colour() {
+    protected static ChatFormatting colour() {
         return System.currentTimeMillis() % 1000 < 500 ? ChatFormatting.BLUE : ChatFormatting.YELLOW;
     }
 

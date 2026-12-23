@@ -42,7 +42,7 @@ public class MachineFusionPlasmaForge extends BlockMultiblockMachine
     }
 
     /** 1.7: the shoulders and the two upper decks, beyond getDimensions. */
-    private static final int[][] EXTRA_BOXES = {
+    protected static final int[][] EXTRA_BOXES = {
             {2, 0, 3, -2, 4, 4},
             {2, 0, -2, 3, 4, 4},
             {2, 0, 4, -3, 3, 3},

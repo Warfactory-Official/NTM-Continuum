@@ -54,6 +54,8 @@ import com.hbm.items.machine.ItemPWRFuel;
 import com.hbm.items.machine.ItemPWRPrinter;
 import com.hbm.tileentity.ModPwrBlockEntities;
 import com.hbm.tileentity.TilePort.PortDef;
+import com.hbm.tileentity.IRelocatable;
+import dev.golem.core.world.SubLevels;
 
 /**
  * The PWR controller's block entity (1.7 {@code TileEntityPWRController}): the reactor simulation and its
@@ -69,7 +71,8 @@ import com.hbm.tileentity.TilePort.PortDef;
  * {@code com.hbm.compat.computer.machine.PWRControllerPeripheral}.
  */
 public class TileEntityPWRController extends TileEntityMachineBase
-        implements MenuProvider, IControlReceiver, IFluidStandardTransceiverMK2, IRORValueProvider, IRORInteractive {
+        implements MenuProvider, IControlReceiver, IFluidStandardTransceiverMK2, IRORValueProvider, IRORInteractive,
+        IRelocatable {
 
     public static final long coreHeatCapacityBase = 10_000_000;
     public static final long hullHeatCapacityBase = 10_000_000;
@@ -106,7 +109,7 @@ public class TileEntityPWRController extends TileEntityMachineBase
     /** Set by the printer; the next sync packet carries the structure snapshot instead of the reactor state. */
     public boolean isPrinting;
 
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public PortDef[] ports = new PortDef[0];
     protected final List<BlockPos> rods = new ArrayList<>();
@@ -191,6 +194,14 @@ public class TileEntityPWRController extends TileEntityMachineBase
 
         // int64: after 2127 heatsinks the capacity exceeds int32, well within the 4000+ block limit
         this.coreHeatCapacity = coreHeatCapacityBase + this.heatsinkCount * (coreHeatCapacityBase / 20);
+    }
+
+    @Override
+    public void relocate(SubLevels.Move move) {
+        for (int i = 0; i < ports.length; i++)
+            ports[i] = PortDef.make(IRelocatable.follow(move, ports[i].portPositions[0]), ForgeDirection.VALID_DIRECTIONS);
+        rods.replaceAll(rod -> IRelocatable.follow(move, rod));
+        setChanged();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityPWRController te) {
@@ -368,7 +379,7 @@ public class TileEntityPWRController extends TileEntityMachineBase
                 worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 1F, 10F, 1.0F, 20);
     }
 
-    private @Nullable AudioWrapper rebootAudio(AudioWrapper old) {
+    protected @Nullable AudioWrapper rebootAudio(AudioWrapper old) {
         old.stopSound();
         AudioWrapper fresh = createAudioLoop();
         if (fresh != null) fresh.startSound();

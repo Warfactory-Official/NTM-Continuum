@@ -106,7 +106,7 @@ public class MachineDrain extends BlockMultiblockMachine implements IFluidConnec
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn()
             .fluidFaces(BlockEntity.class, (be, side) -> side.getAxis().isHorizontal());
 
     @Override

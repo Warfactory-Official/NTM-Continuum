@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public class GUIICFPress extends CompatContainerScreen<ContainerICFPress> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_icf_press.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_icf_press.png");
 
     public GUIICFPress(ContainerICFPress menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 179);
@@ -65,19 +65,19 @@ public class GUIICFPress extends CompatContainerScreen<ContainerICFPress> {
     }
 
     /** 1.7 {@code isMouseOverSlot} on a slot with nothing in it. */
-    private boolean overEmpty(Slot slot, int mouseX, int mouseY) {
+    protected boolean overEmpty(Slot slot, int mouseX, int mouseY) {
         if (slot.hasItem()) return false;
         int x = leftPos + slot.x, y = topPos + slot.y;
         return mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17;
     }
 
     /** 1.7 {@code renderTankInfo}: open lower bound, closed upper bound on Y. */
-    private boolean hover(int x, int y, int width, int height, int mouseX, int mouseY) {
+    protected boolean hover(int x, int y, int width, int height, int mouseX, int mouseY) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY > topPos + y && mouseY <= topPos + y + height;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> lines, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, lines, Optional.empty(), mouseX, mouseY);
     }
 }

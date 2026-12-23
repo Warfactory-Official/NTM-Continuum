@@ -22,8 +22,8 @@ public class ContainerCompressor extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineCompressorBase te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineCompressorBase te;
 
     public ContainerCompressor(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -44,13 +44,13 @@ public class ContainerCompressor extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInv, i, 8 + i * 18, 180));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerCompressor.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineCompressorBase resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCompressorBase resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCompressorBase t ? t : null;
     }

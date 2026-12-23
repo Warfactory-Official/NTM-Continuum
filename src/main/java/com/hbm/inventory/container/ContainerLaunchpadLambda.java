@@ -24,8 +24,8 @@ public class ContainerLaunchpadLambda extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 7;
 
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityLaunchpadLambda launcher;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityLaunchpadLambda launcher;
 
     public ContainerLaunchpadLambda(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
@@ -37,7 +37,7 @@ public class ContainerLaunchpadLambda extends AbstractContainerMenu {
         this(containerId, playerInventory, launcher, ContainerLevelAccess.create(launcher.getLevel(), launcher.getBlockPos()));
     }
 
-    private ContainerLaunchpadLambda(int containerId, Inventory playerInventory, @Nullable TileEntityLaunchpadLambda launcher,
+    protected ContainerLaunchpadLambda(int containerId, Inventory playerInventory, @Nullable TileEntityLaunchpadLambda launcher,
                                      ContainerLevelAccess access) {
         super(ModMenus.LAUNCHPAD_LAMBDA.get(), containerId);
         this.launcher = launcher;

@@ -63,16 +63,16 @@ public class TileEntityMachineIndustrialTurbine extends TileEntityLoadedBase
     public final FluidTankNTM[] tanks;
     public long powerBuffer;
     /** 1.7 TileEntityTurbineBase serialises tanks[0] BEFORE the cooling step, so the client sees the pre-consumption steam. */
-    private int syncedInputFill;
-    private @Nullable FluidType syncedInputResource;
-    private @Nullable FluidType syncedInputPin;
+    protected int syncedInputFill;
+    protected @Nullable FluidType syncedInputResource;
+    protected @Nullable FluidType syncedInputPin;
     public boolean operational;
     public float rotor;
     public float lastRotor;
     public double spin;
     public long lastPowerTarget;
 
-    private final float audioDesync;
+    protected final float audioDesync;
 
     public TileEntityMachineIndustrialTurbine(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_INDUSTRIAL_TURBINE.get(), pos, state);
@@ -180,7 +180,7 @@ public class TileEntityMachineIndustrialTurbine extends TileEntityLoadedBase
         setChanged();
     }
 
-    private void setStage(FluidType input, FluidType output, boolean divideCapacity) {
+    protected void setStage(FluidType input, FluidType output, boolean divideCapacity) {
         tanks[0].setTankType(input);
         tanks[1].setTankType(output);
         if (divideCapacity) {

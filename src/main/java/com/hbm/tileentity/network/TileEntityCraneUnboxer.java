@@ -23,7 +23,7 @@ import com.hbm.util.ConveyorInventories;
 public class TileEntityCraneUnboxer extends TileEntityCraneBase {
 
     public static final int BUFFER = 21;
-    private static final int[] ACCESS = ConveyorInventories.range(BUFFER);
+    protected static final int[] ACCESS = ConveyorInventories.range(BUFFER);
 
     public TileEntityCraneUnboxer(BlockPos pos, BlockState state) {
         super(ModConveyorBlockEntities.CRANE_UNBOXER.get(), pos, state, 23);

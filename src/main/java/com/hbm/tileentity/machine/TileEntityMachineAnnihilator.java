@@ -57,7 +57,7 @@ public class TileEntityMachineAnnihilator extends TileEntityMachineBase
     public final FluidTankNTM tank = new FluidTankNTM(Fluids.NONE, 2_500_000);
     public BigInteger monitorBigInt = BigInteger.ZERO;
 
-    private static final int[] SLOT_ACCESS = new int[] {0, 2, 3, 4, 5, 6, 7};
+    protected static final int[] SLOT_ACCESS = new int[] {0, 2, 3, 4, 5, 6, 7};
 
     public TileEntityMachineAnnihilator(BlockPos pos, BlockState state) {
         super(ModProduction2BlockEntities.ANNIHILATOR.get(), pos, state, 11);

@@ -28,8 +28,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class BlockStruct extends CompatBlock implements TickingBlock {
 
-    private final BlockEntities.Factory<?> factory;
-    private final Supplier<BlockEntityType<?>> type;
+    protected final BlockEntities.Factory<?> factory;
+    protected final Supplier<BlockEntityType<?>> type;
 
     public BlockStruct(Properties properties, BlockEntities.Factory<?> factory,
                        Supplier<BlockEntityType<?>> type) {

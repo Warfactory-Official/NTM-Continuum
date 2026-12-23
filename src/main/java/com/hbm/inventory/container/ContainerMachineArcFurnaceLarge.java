@@ -23,9 +23,9 @@ import com.hbm.inventory.ModMenus;
 public class ContainerMachineArcFurnaceLarge extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 30;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineArcFurnaceLarge furnace;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineArcFurnaceLarge furnace;
 
     public ContainerMachineArcFurnaceLarge(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos),
@@ -38,7 +38,7 @@ public class ContainerMachineArcFurnaceLarge extends AbstractContainerMenu {
                 ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerMachineArcFurnaceLarge(int id, Inventory playerInventory,
+    protected ContainerMachineArcFurnaceLarge(int id, Inventory playerInventory,
                                             @Nullable TileEntityMachineArcFurnaceLarge furnace,
                                             ContainerLevelAccess access) {
         super(ModMenus.MACHINE_ARC_FURNACE.get(), id);
@@ -73,13 +73,13 @@ public class ContainerMachineArcFurnaceLarge extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 174);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineArcFurnaceLarge resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineArcFurnaceLarge resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMachineArcFurnaceLarge furnace ? furnace : null;
     }

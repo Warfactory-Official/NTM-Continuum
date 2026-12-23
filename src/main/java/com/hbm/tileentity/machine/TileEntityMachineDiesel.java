@@ -101,11 +101,11 @@ public class TileEntityMachineDiesel extends TileEntityMachinePolluting
     public FluidTankNTM tank;
     public boolean isOn = false;
     public boolean wasOn = false;
-    private AudioWrapper audio;
+    protected AudioWrapper audio;
 
-    private static final int[] SLOTS_TOP = {0};
-    private static final int[] SLOTS_BOTTOM = {1, 2};
-    private static final int[] SLOTS_SIDE = {2};
+    protected static final int[] SLOTS_TOP = {0};
+    protected static final int[] SLOTS_BOTTOM = {1, 2};
+    protected static final int[] SLOTS_SIDE = {2};
 
     public TileEntityMachineDiesel(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_DIESEL.get(), pos, state, SLOT_COUNT, 100);
@@ -164,7 +164,7 @@ public class TileEntityMachineDiesel extends TileEntityMachinePolluting
         return 0;
     }
 
-    private void generate(Level level) {
+    protected void generate(Level level) {
         if (!this.isOn) return;
         if (level.hasNeighborSignal(worldPosition)) return;
         // hbm-space: if(!breatheAir(1)) return, after the fuel checks (com.hbm.api.environment.Environment)

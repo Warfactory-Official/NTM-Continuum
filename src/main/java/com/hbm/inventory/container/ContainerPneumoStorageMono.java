@@ -1,5 +1,6 @@
 package com.hbm.inventory.container;
 
+import com.hbm.inventory.SlotPattern;
 import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,8 +37,7 @@ public class ContainerPneumoStorageMono extends PneumaticMenuBase<TileEntityPneu
         if (tile != null && tile.amounts[slotId] > 0 && slot.hasItem()) return true;
 
         ItemStack carried = getCarried();
-        machine.setItem(slotId, carried.isEmpty() ? ItemStack.EMPTY : carried.copy());
-        slot.setChanged();
+        slot.set(carried);
         if (tile != null) tile.setChanged();
         return true;
     }

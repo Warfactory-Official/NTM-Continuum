@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class MenuTrainCargoTramTrailer extends AbstractContainerMenu {
 
-    private final Container container;
+    protected final Container container;
 
     public MenuTrainCargoTramTrailer(int containerId, Inventory playerInv) {
         this(containerId, playerInv, new SimpleContainer(TrainCargoTramTrailer.SLOT_COUNT));
@@ -22,7 +22,7 @@ public class MenuTrainCargoTramTrailer extends AbstractContainerMenu {
         this(containerId, playerInv, (Container) train);
     }
 
-    private MenuTrainCargoTramTrailer(int containerId, Inventory playerInv, Container container) {
+    protected MenuTrainCargoTramTrailer(int containerId, Inventory playerInv, Container container) {
         super(ModMenus.TRAIN_CARGO_TRAM_TRAILER.get(), containerId);
         checkContainerSize(container, TrainCargoTramTrailer.SLOT_COUNT);
         this.container = container;

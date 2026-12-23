@@ -24,7 +24,7 @@ import java.util.Optional;
 /** 1.7 {@code GUITrackingRadar}: three mode buttons, seven rows of detected satellites with a scroll bar, power. */
 public class GUITrackingRadar extends CompatContainerScreen<ContainerTrackingRadar> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_tracking_radar.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_tracking_radar.png");
 
     protected int scrollIndex = 0;
     protected int scrollBounds = 1;
@@ -34,7 +34,7 @@ public class GUITrackingRadar extends CompatContainerScreen<ContainerTrackingRad
         super(menu, inventory, title, 256, 240);
     }
 
-    private void updateScroll(TileEntityMachineTrackingRadar tracking, int mouseY) {
+    protected void updateScroll(TileEntityMachineTrackingRadar tracking, int mouseY) {
         this.scrollBounds = tracking.knownSats.size() - 7; // supports 7 lines
         if (this.scrollBounds < 0) this.scrollBounds = 0;
         if (this.scrollIndex < 0) this.setScroll(0);
@@ -88,7 +88,7 @@ public class GUITrackingRadar extends CompatContainerScreen<ContainerTrackingRad
         return false;
     }
 
-    private boolean checkClick(double x, double y, int left, int top, int sizeX, int sizeY) {
+    protected boolean checkClick(double x, double y, int left, int top, int sizeX, int sizeY) {
         return leftPos + left <= x && leftPos + left + sizeX > x && topPos + top < y && topPos + top + sizeY >= y;
     }
 
@@ -136,7 +136,7 @@ public class GUITrackingRadar extends CompatContainerScreen<ContainerTrackingRad
     }
 
     /** The launching item of the satellite type at {@code typeIndex}, 1.7's {@code idToIcon}. */
-    private static ItemStack icon(int typeIndex) {
+    protected static ItemStack icon(int typeIndex) {
         List<SatelliteType> types = SatelliteType.values();
         if (typeIndex < 0 || typeIndex >= types.size()) return ItemStack.EMPTY;
         return XSatelliteRegistry.stackFor(types.get(typeIndex));

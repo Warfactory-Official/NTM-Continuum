@@ -24,7 +24,7 @@ public class BlockLithium extends BlockBeaconable {
         super(properties);
     }
 
-    private static boolean touchesWater(Level level, BlockPos pos) {
+    protected static boolean touchesWater(Level level, BlockPos pos) {
         if (level.isClientSide()) return false;
         for (Direction dir : Direction.values()) {
             if (level.getBlockState(pos.relative(dir)).is(Blocks.WATER)) return true;
@@ -32,7 +32,7 @@ public class BlockLithium extends BlockBeaconable {
         return false;
     }
 
-    private void react(Level level, BlockPos pos) {
+    protected void react(Level level, BlockPos pos) {
         level.destroyBlock(pos, false);
         Explosions.explode(level, null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 15F, false, Level.ExplosionInteraction.BLOCK);
     }

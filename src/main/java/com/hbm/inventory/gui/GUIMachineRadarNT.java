@@ -49,7 +49,7 @@ public class GUIMachineRadarNT extends CompatScreen {
     public int lastMouseX;
     public int lastMouseY;
 
-    private final RandomSource rand = RandomSource.create();
+    protected final RandomSource rand = RandomSource.create();
 
     public GUIMachineRadarNT(TileEntityMachineRadarNT tile) {
         super(Component.translatable("container.radar"));
@@ -100,7 +100,7 @@ public class GUIMachineRadarNT extends CompatScreen {
         return false;
     }
 
-    private void send(CompoundTag data) {
+    protected void send(CompoundTag data) {
         GolemNetwork.sendToServer(ControlEventPayload.CODEC, new ControlEventPayload(radar.getBlockPos(), data));
     }
 
@@ -155,7 +155,7 @@ public class GUIMachineRadarNT extends CompatScreen {
     }
 
     /** The height map: one opaque pixel per byte, green by height, 1.7's single quad per cell run together. */
-    private void drawMap(GuiGraphicsExtractor graphics) {
+    protected void drawMap(GuiGraphicsExtractor graphics) {
         byte[] map = radar.map;
         for (int iZ = 0; iZ < 200; iZ++) {
             int iX = 0;
@@ -174,7 +174,7 @@ public class GUIMachineRadarNT extends CompatScreen {
      * 1.7's {@code Vec3.rotateAroundZ} maps {@code (x, y)} to {@code (x cos + y sin, y cos - x sin)}; the leading
      * edge is {@code (100, 0)} turned by {@code rot}, the trailing edge the same turned by {@code rot + 0.25}.
      */
-    private void drawSweep(GuiGraphicsExtractor graphics, float rot) {
+    protected void drawSweep(GuiGraphicsExtractor graphics, float rot) {
         float trX = (float) (100 * Math.cos(rot));
         float trY = (float) (-100 * Math.sin(rot));
         float tlX = (float) (100 * Math.cos(rot + 0.25F));
@@ -240,12 +240,12 @@ public class GUIMachineRadarNT extends CompatScreen {
         }
     }
 
-    private void tip(GuiGraphicsExtractor graphics, List<Component> lines, int x, int y) {
+    protected void tip(GuiGraphicsExtractor graphics, List<Component> lines, int x, int y) {
         GuiDraw.tooltip(graphics, this.font, lines, Optional.empty(), x, y);
     }
 
     /** 1.7 {@code I18nUtil.resolveKeyArray}: one translation, split on {@code $}. */
-    private static List<Component> lines(String key) {
+    protected static List<Component> lines(String key) {
         List<Component> lines = new ArrayList<>();
         for (String line : I18n.get(key).split("\\$")) lines.add(Component.literal(line));
         return lines;

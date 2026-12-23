@@ -38,11 +38,11 @@ import java.util.function.Consumer;
  */
 public class GunItemModel implements ItemModel {
 
-    private final WeaponRenderer renderer;
-    private final ModelRenderProperties properties;
-    private final Body body = new Body();
+    protected final WeaponRenderer renderer;
+    protected final ModelRenderProperties properties;
+    protected final Body body = new Body();
 
-    private GunItemModel(WeaponRenderer renderer, ModelRenderProperties properties) {
+    protected GunItemModel(WeaponRenderer renderer, ModelRenderProperties properties) {
         this.renderer = renderer;
         this.properties = properties;
     }
@@ -56,11 +56,10 @@ public class GunItemModel implements ItemModel {
         output.appendModelIdentityElement(item.getComponentsPatch());
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
 
-        boolean firstPerson = displayContext == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
-                || displayContext == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        boolean firstPerson = WeaponRenderer.isLocalHand(displayContext, owner == null ? null : owner.asLivingEntity());
         boolean otherArm = false;
         if (firstPerson) {
-            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
             // "Other arm" is whichever hand is not the player's main one, and its body is the main
             // hand's mirrored, which is why it needs to be known here and not guessed at draw time.
             boolean mainHand = minecraft.player != null
@@ -84,7 +83,7 @@ public class GunItemModel implements ItemModel {
             ItemDisplayContext context, @Nullable ItemOwner owner) {}
 
     /** The draw itself. Stateless: everything it needs arrives in the argument. */
-    private static class Body implements SpecialModelRenderer<Argument> {
+    protected static class Body implements SpecialModelRenderer<Argument> {
 
         @Override
         public void submit(@Nullable Argument argument, PoseStack pose, SubmitNodeCollector collector,

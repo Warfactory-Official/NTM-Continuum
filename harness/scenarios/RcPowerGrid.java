@@ -121,7 +121,6 @@ public final class RcPowerGrid implements Scenario {
         check(furnacePower(c, 14) > 0, "power crosses a pylon wire: " + furnacePower(c, 14));
 
         // save and rejoin: the wired line must rebuild itself
-        c.cmd("save-all flush");
         c.waitTicks(40);
         String world = c.currentWorld();
         c.leaveWorld(60_000L);

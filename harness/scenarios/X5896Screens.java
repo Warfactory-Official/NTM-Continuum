@@ -55,13 +55,13 @@ public final class X5896Screens implements Scenario {
         c.screenshot("00-relay-calculate");
         c.click(left + 146, top + 26);
         c.waitTicks(10);
-        if (!nbt(c, x, G, z).contains("m:1b")) bad.add("the concatenate button did not reach the server: " + nbt(c, x, G, z));
+        if (!c.nbt(x, G, z).contains("m:1b")) bad.add("the concatenate button did not reach the server: " + c.nbt(x, G, z));
         c.mouseMove(left + 146, top + 26);
         c.waitTicks(3);
         c.screenshot("01-relay-concatenate");
         c.click(left + 146, top + 26);
         c.waitTicks(10);
-        if (!nbt(c, x, G, z).contains("m:0b")) bad.add("a second click kept concatenate on: " + nbt(c, x, G, z));
+        if (!c.nbt(x, G, z).contains("m:0b")) bad.add("a second click kept concatenate on: " + c.nbt(x, G, z));
         close(c);
     }
 
@@ -70,7 +70,7 @@ public final class X5896Screens implements Scenario {
         storage(c, legacy, 2, false);
         storage(c, legacy, -2, true);
         c.waitTicks(20);
-        if (!nbt(c, -2, G + 1, 4).contains("output:1b")) bad.add("the unit is not in output mode: " + nbt(c, -2, G + 1, 4));
+        if (!c.nbt(-2, G + 1, 4).contains("output:1b")) bad.add("the unit is not in output mode: " + c.nbt(-2, G + 1, 4));
         c.setOption("hide_gui", "true");
         c.teleport(0.5, G, 1.0);
         c.lookAt(0.5, G + 1.5, 4.0);
@@ -97,10 +97,5 @@ public final class X5896Screens implements Scenario {
         }
         c.waitScreen("none", 5_000L);
         c.waitTicks(2);
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

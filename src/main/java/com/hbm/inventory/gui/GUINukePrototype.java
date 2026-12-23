@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUINukePrototype}: a plain 176x166 background with no overlays. */
 public class GUINukePrototype extends CompatContainerScreen<ContainerNukePrototype> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gui_prototype.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gui_prototype.png");
 
     public GUINukePrototype(ContainerNukePrototype menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

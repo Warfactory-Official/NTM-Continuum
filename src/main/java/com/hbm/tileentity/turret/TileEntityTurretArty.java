@@ -41,17 +41,17 @@ public class TileEntityTurretArty extends TileEntityTurretBaseArtillery {
     /** The mode button's id in the shared turret screen. */
     public static final int BUTTON_MODE = 5;
 
-    private static final Identifier GUI = turretGui("arty");
+    protected static final Identifier GUI = turretGui("arty");
     /** Gravity per tick, matching {@link EntityArtilleryShell#getGravityVelocity}. */
-    private static final double GRAVITY = 9.81D * 0.05D;
+    protected static final double GRAVITY = 9.81D * 0.05D;
 
     public short mode = MODE_ARTILLERY;
     public double barrelPos;
     public double lastBarrelPos;
 
-    private boolean didJustShoot;
-    private boolean retracting;
-    private int timer;
+    protected boolean didJustShoot;
+    protected boolean retracting;
+    protected int timer;
 
     public TileEntityTurretArty(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_ARTY.get(), pos, state);

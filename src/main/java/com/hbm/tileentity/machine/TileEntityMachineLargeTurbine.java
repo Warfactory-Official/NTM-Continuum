@@ -50,7 +50,7 @@ public class TileEntityMachineLargeTurbine extends TileEntityMachineBase
     public float fanAcceleration;
     public boolean shouldTurn;
 
-    private final float audioDesync;
+    protected final float audioDesync;
 
     public TileEntityMachineLargeTurbine(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_LARGE_TURBINE.get(), pos, state, 7);
@@ -91,7 +91,7 @@ public class TileEntityMachineLargeTurbine extends TileEntityMachineBase
         LargeTurbineSoundHandler.tickLoop(turbine);
     }
 
-    private void convert() {
+    protected void convert() {
         CoolingRecipes.CoolingRecipe recipe = CoolingRecipes.get(tanks[0].getTankType());
         if (recipe == null || EFFICIENCY <= 0D) {
             tanks[1].setTankType(Fluids.NONE);

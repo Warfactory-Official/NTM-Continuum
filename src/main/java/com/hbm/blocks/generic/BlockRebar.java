@@ -88,9 +88,9 @@ public class BlockRebar extends CompatBlock implements TickingBlock, SimpleWater
     }
 
     /** The cage's twelve 2x2 bars, the same boxes as the {@code rebarModel()} declaration in {@code ModDungeonBlocks}. */
-    private static final VoxelShape BARS = bars();
+    protected static final VoxelShape BARS = bars();
 
-    private static VoxelShape bars() {
+    protected static VoxelShape bars() {
         VoxelShape shape = Shapes.empty();
         double[] at = {3, 11};
         for (double a : at) for (double b : at) {

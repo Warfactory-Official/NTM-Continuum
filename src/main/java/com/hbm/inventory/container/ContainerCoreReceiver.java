@@ -21,9 +21,9 @@ public class ContainerCoreReceiver extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 0;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityCoreReceiver machineReceiver;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityCoreReceiver machineReceiver;
 
     public ContainerCoreReceiver(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -35,7 +35,7 @@ public class ContainerCoreReceiver extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCoreReceiver(int containerId, Inventory playerInventory, @Nullable TileEntityCoreReceiver tile,
+    protected ContainerCoreReceiver(int containerId, Inventory playerInventory, @Nullable TileEntityCoreReceiver tile,
                   ContainerLevelAccess access) {
         super(ModMenus.DFC_RECEIVER.get(), containerId);
         this.machineReceiver = tile;
@@ -45,7 +45,7 @@ public class ContainerCoreReceiver extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private static @Nullable TileEntityCoreReceiver resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCoreReceiver resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCoreReceiver tile ? tile : null;
     }

@@ -40,11 +40,11 @@ public class BlockImpactDirt extends CompatBlock {
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        TomSaveData data = TomSaveData.get(level);
+        TomSaveData data = TomSaveData.published(level);
         BlockPos above = pos.above();
         int light = Math.max(level.getBrightness(LightLayer.BLOCK, above),
-                (int) (level.getMaxLocalRawBrightness(above) * (1 - data.dust)));
-        if (light >= 9 && data.fire == 0) {
+                (int) (level.getMaxLocalRawBrightness(above) * (1 - (data == null ? 0 : data.dust))));
+        if (light >= 9 && (data == null || data.fire == 0)) {
             level.setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
         }
     }

@@ -49,16 +49,16 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase
 
     public static final int consumption = 100;
     public static final long maxPower = consumption * 100L;
-    private static final int[] ACCESS = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
+    protected static final int[] ACCESS = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
 
     public long power;
     public List<Recipes.CraftingMatch> recipes = new ArrayList<>();
     public int recipeIndex;
     /** The chosen recipe as loaded: saved by recipe id, never by its index in the match list (History 19ej-ids). */
-    private String savedRecipe = "";
+    protected String savedRecipe = "";
     public int recipeCount;
     /** The template grid is re-matched on the first server tick after loading: no level exists at load time. */
-    private boolean templateDirty = true;
+    protected boolean templateDirty = true;
 
     public final ModulePatternMatcher matcher = new ModulePatternMatcher(9);
 
@@ -84,7 +84,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase
         refreshTemplateOutput();
     }
 
-    private void refreshTemplateOutput() {
+    protected void refreshTemplateOutput() {
         if (level == null) return;
         if (!this.recipes.isEmpty() && recipeIndex < recipes.size()) {
             inventory.setStackInSlot(9, Recipes.craftingResult(level, recipes.get(recipeIndex), 3, 3, grid(0)).orElse(ItemStack.EMPTY));
@@ -184,7 +184,7 @@ public class TileEntityMachineAutocrafter extends TileEntityMachineBase
         setChanged();
     }
 
-    private List<ItemStack> grid(int start) {
+    protected List<ItemStack> grid(int start) {
         List<ItemStack> grid = new ArrayList<>(9);
         for (int i = 0; i < 9; i++) grid.add(inventory.getStackInSlot(start + i));
         return grid;

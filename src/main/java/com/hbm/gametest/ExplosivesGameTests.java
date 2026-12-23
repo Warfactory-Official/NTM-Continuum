@@ -60,7 +60,7 @@ public final class ExplosivesGameTests {
         helper.assertTrue(block.onScrew(helper.getLevel(), player, pos, Direction.UP, Vec3.atCenterOf(pos),
                 InteractionHand.MAIN_HAND, ToolType.DEFUSER), "the defuser must lift a mine");
         helper.assertTrue(helper.getLevel().getBlockState(pos).isAir(), "the defused mine must be gone");
-        helper.assertTrue(!Landmine.safeMode, "safeMode must be lowered again after the defuser");
+        helper.assertTrue(!Landmine.safeMode(), "safeMode must be lowered again after the defuser");
         helper.succeed();
     }
 
@@ -99,7 +99,7 @@ public final class ExplosivesGameTests {
                 "the first defuser use must only disarm");
         helper.assertTrue(ModExplosivesBlocks.charge_c4.get().onScrew(helper.getLevel(), player, pos, Direction.UP,
                 Vec3.atCenterOf(pos), InteractionHand.MAIN_HAND, ToolType.DEFUSER), "the defuser must remove a disarmed charge");
-        helper.assertTrue(helper.getLevel().getBlockState(pos).isAir() && !BlockChargeBase.safe,
+        helper.assertTrue(helper.getLevel().getBlockState(pos).isAir() && !BlockChargeBase.safe(),
                 "the second defuser use must remove the charge without detonating it");
         helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ItemEntity.class,
                         new AABB(pos).inflate(2)).isEmpty(),

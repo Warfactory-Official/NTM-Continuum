@@ -111,7 +111,7 @@ public final class FinalWands implements Scenario {
             for (int z = sz; z <= sz + 1; z++) Expect.block(c, x, Y, z, "minecraft:gold_block");
         }
         Expect.block(c, sx - 5, Y, sz, "minecraft:stone");
-        worldShot(c, "10-wand_k-filled", sx + 1.5, Y + 4, sz - 4.5, sx - 3, Y, sz + 0.5);
+        Fixtures.worldShot(c, "10-wand_k-filled", sx + 1.5, Y + 4, sz - 4.5, sx - 3, Y, sz + 0.5);
 
         // crouch-click air saves air (1.7 block id 0)
         Fixtures.giveOnly(c, "hbm:wand_k", 1);
@@ -174,7 +174,7 @@ public final class FinalWands implements Scenario {
         Expect.that(core.toString().contains("north"), "the controller faces north: " + core);
         Expect.that(c.blockEntity(CX, CY, CZ).toString().contains("paperPress"), "the controller took the Paper Press");
         Expect.block(c, CX + 1, CY + 1, CZ + 2, "minecraft:air");
-        worldShot(c, "30-cm-before", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
+        Fixtures.worldShot(c, "30-cm-before", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
 
         // a plain right-click with the structure wand on the incomplete machine builds it (1.7 BlockCustomMachine)
         Fixtures.giveOnly(c, "hbm:wand_s", 1);
@@ -190,7 +190,7 @@ public final class FinalWands implements Scenario {
         Expect.block(c, CX - 1, CY + 1, CZ + 2, "hbm:cm_block_steel");
         // the wand did not also act as an item (the controller consumed the click, as in 1.7)
         Expect.that(c.logSinceMark("First position set").isEmpty(), "the wand's own click was not run on the controller");
-        worldShot(c, "31-cm-built-by-wand", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
+        Fixtures.worldShot(c, "31-cm-built-by-wand", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
 
         // now the structure is complete, so the same click opens the menu
         c.teleport(CX + 0.5, Y + 1, CZ - 3.5);
@@ -270,7 +270,7 @@ public final class FinalWands implements Scenario {
         Expect.slotHolds(c, 0, "hbm:missile_test", 1);
         c.screenshot("50-pad-loaded");
         close(c);
-        worldShot(c, "51-missile_test-on-pad", px + 5.5, Y + 5, pz - 5.5, px + 0.5, Y + 3, pz + 0.5);
+        Fixtures.worldShot(c, "51-missile_test-on-pad", px + 5.5, Y + 5, pz - 5.5, px + 0.5, Y + 3, pz + 0.5);
 
         c.waitTicks(110);                       // the pad counts 100 ticks of readiness
         Fixtures.setBlock(c, px + 2, Y + 1, pz, "minecraft:redstone_block");
@@ -282,7 +282,7 @@ public final class FinalWands implements Scenario {
         Expect.that(later != null && later.get("y").getAsDouble() > flying.get("y").getAsDouble(),
                 "the test missile climbs: " + flying + " -> " + later);
         Expect.that(!c.blockEntity(px, Y + 1, pz).toString().contains("missile_test"), "the pad consumed the missile");
-        worldShot(c, "52-missile_test-flying", px + 12.5, Y + 6, pz - 8.5,
+        Fixtures.worldShot(c, "52-missile_test-flying", px + 12.5, Y + 6, pz - 8.5,
                 later.get("x").getAsDouble(), later.get("y").getAsDouble(), later.get("z").getAsDouble());
         // its impact chars a 50-block sphere; this scenario only checks the launch
         c.cmd("kill @e[type=hbm:missile_test]");
@@ -377,19 +377,5 @@ public final class FinalWands implements Scenario {
             if (s.get("player_inventory").getAsBoolean() && s.has("id") && id.equals(s.get("id").getAsString())) return s;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

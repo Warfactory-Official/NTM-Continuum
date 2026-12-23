@@ -184,7 +184,7 @@ public class TileEntityRadioTelex extends TileEntityLoadedBase implements IContr
         setChanged();
     }
 
-    private void clearReceiveBuffer() {
+    protected void clearReceiveBuffer() {
         for (int i = 0; i < LINE_COUNT; i++) rxBuffer[i] = "";
         writingLine = 0;
         setChanged();
@@ -248,11 +248,11 @@ public class TileEntityRadioTelex extends TileEntityLoadedBase implements IContr
         return new RadioTelexMenu(containerId, inventory, this);
     }
 
-    private static String value(String text) {
+    protected static String value(String text) {
         return text == null ? "" : text;
     }
 
-    private static String limit(String text, int max) {
+    protected static String limit(String text, int max) {
         String value = text == null ? "" : text;
         return value.length() <= max ? value : value.substring(0, max);
     }

@@ -17,16 +17,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 /** 1.7 RenderDeliveryDrone: the quadcopter body and, by appearance byte, the crate or barrel slung under it. */
 public class RenderDeliveryDrone<T extends EntityDroneBase> extends CompatEntityRenderer<T, RenderDeliveryDrone.State> {
 
-    private static final RenderType DELIVERY = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_tex);
-    private static final RenderType REQUEST = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_request_tex);
-    private static final RenderType EXPRESS = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_express_tex);
+    protected static final RenderType DELIVERY = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_tex);
+    protected static final RenderType REQUEST = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_request_tex);
+    protected static final RenderType EXPRESS = CompatRenderTypes.entityCutoutNoCull(ResourceManager.delivery_drone_express_tex);
 
     public RenderDeliveryDrone(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0F;
     }
 
-    private static void part(PoseStack poseStack, SubmitSink sink, RenderType type, int light, String part) {
+    protected static void part(PoseStack poseStack, SubmitSink sink, RenderType type, int light, String part) {
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) ->
                 NtmEntityModels.DELIVERY_DRONE.renderPart(part, pose, buffer, light, OverlayTexture.NO_OVERLAY));
     }

@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 public class GUIMachineOilWell extends CompatContainerScreen<ContainerMachineOilWell> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_well.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_well.png");
 
     public GUIMachineOilWell(ContainerMachineOilWell menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 184, 190);

@@ -31,7 +31,7 @@ import com.hbm.util.ConveyorInventories;
 public class TileEntityCraneBoxer extends TileEntityCraneBase implements IControlReceiver {
 
     public static final int SLOT_COUNT = 7 * 3;
-    private static final int[] ACCESS = ConveyorInventories.range(SLOT_COUNT);
+    protected static final int[] ACCESS = ConveyorInventories.range(SLOT_COUNT);
 
     public byte mode = 0;
     public static final byte MODE_4 = 0;
@@ -39,7 +39,7 @@ public class TileEntityCraneBoxer extends TileEntityCraneBase implements IContro
     public static final byte MODE_16 = 2;
     public static final byte MODE_REDSTONE = 3;
 
-    private boolean lastRedstone = false;
+    protected boolean lastRedstone = false;
 
     public TileEntityCraneBoxer(BlockPos pos, BlockState state) {
         super(ModConveyorBlockEntities.CRANE_BOXER.get(), pos, state, SLOT_COUNT);
@@ -109,13 +109,13 @@ public class TileEntityCraneBoxer extends TileEntityCraneBase implements IContro
         networkPackNT();
     }
 
-    private IConveyorBelt beltAtOutput() {
+    protected IConveyorBelt beltAtOutput() {
         Block b = level.getBlockState(worldPosition.relative(getOutputSide())).getBlock();
         return b instanceof IConveyorBelt belt ? belt : null;
     }
 
     /** 1.7 filled {@code box[pack--]} from the end, so the package carries the slots in reverse order. */
-    private void ship(IConveyorBelt belt, List<ItemStack> box) {
+    protected void ship(IConveyorBelt belt, List<ItemStack> box) {
         Collections.reverse(box);
         Direction outputSide = getOutputSide();
         BlockPos target = worldPosition.relative(outputSide);

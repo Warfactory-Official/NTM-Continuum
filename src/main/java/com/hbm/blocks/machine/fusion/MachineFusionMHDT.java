@@ -81,14 +81,14 @@ public class MachineFusionMHDT extends BlockMultiblockMachine implements ILookOv
     }
 
     /** 1.7: the clearance boxes beyond getDimensions. */
-    private static final int[][] EXTRA_BOXES = {
+    protected static final int[][] EXTRA_BOXES = {
             {3, -2, 6, 2, 1, 1},
             {3, -2, -6, 7, 1, 1},
             {3, -2, -3, 5, 2, 2},
             {4, -3, -3, 5, 1, 1}};
 
     /** The intake cowl sits three blocks further down the axis than the rest. */
-    private static final int[] NOZZLE_BOX = {1, 0, 0, 1, 3, 3};
+    protected static final int[] NOZZLE_BOX = {1, 0, 0, 1, 3, 3};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {
@@ -99,7 +99,7 @@ public class MachineFusionMHDT extends BlockMultiblockMachine implements ILookOv
         return MultiblockHandlerXR.checkSpace(level, nozzle(core, facing), NOZZLE_BOX, clicked, facing);
     }
 
-    private static BlockPos nozzle(BlockPos core, Direction facing) {
+    protected static BlockPos nozzle(BlockPos core, Direction facing) {
         return core.offset(facing.getStepX() * 3, 0, facing.getStepZ() * 3);
     }
 

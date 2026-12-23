@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class CrucibleAlloyingHandler extends HbmRecipeCategory<CrucibleRecipes.CrucibleRecipe> {
 
-    private final ItemStack crucible;
+    protected final ItemStack crucible;
 
     public CrucibleAlloyingHandler(ViewerType<CrucibleRecipes.CrucibleRecipe> type, Component title, ItemStack crucible) {
         super(type, title, crucible, "gui_nei_crucible.png");

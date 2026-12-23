@@ -44,7 +44,7 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
     public final int[] bonus = new int[3];
     public int heat;
     public boolean wasOn;
-    private final ItemStack[] lastItems = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
+    protected final ItemStack[] lastItems = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
 
     public TileEntityFurnaceSteel(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FURNACE_STEEL.get(), pos, state, 6);
@@ -115,11 +115,11 @@ public class TileEntityFurnaceSteel extends TileEntityMachineBase implements Men
         }
     }
 
-    private static boolean lastChanged(ItemStack input, ItemStack last) {
+    protected static boolean lastChanged(ItemStack input, ItemStack last) {
         return last.isEmpty() || !ItemStacks.sameItemAndData(input, last);
     }
 
-    private void insertResult(int slot, ItemStack result) {
+    protected void insertResult(int slot, ItemStack result) {
         ItemStack output = inventory.getStackInSlot(slot);
         if (output.isEmpty()) inventory.setStackInSlot(slot, result.copy());
         else if (output.getCount() < output.getMaxStackSize()) output.grow(result.getCount());

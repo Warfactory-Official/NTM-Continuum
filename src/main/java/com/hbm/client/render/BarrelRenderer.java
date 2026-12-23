@@ -42,20 +42,22 @@ public class BarrelRenderer<T extends BlockEntity> extends GemBER<T, BarrelRende
         public int texture;
         /** The skin drawn: one of HBM's, or another mod's ({@link com.hbm.api.block.BarrelSkin}). */
         public Surface skin = SURF[0];
+        /** 1.7 binds the steel texture for a corroded barrel's connectors. */
+        public Surface connectorSkin = SURF[0];
         public boolean[] connector = new boolean[4]; // +X, -X, -Z, +Z
         /** The stored fluid's diamond; null for an empty or decorative barrel (1.7: {@code type != Fluids.NONE}). */
         public FluidHazard hazard;
     }
 
-    private static final WavefrontObj MODEL = WavefrontObj.load(Ids.of("hbm", "models/blocks/barrel.obj"));
-    private static final String[] TEXTURES = {"barrel_plastic", "barrel_corroded", "barrel_steel", "barrel_tcalloy", "barrel_antimatter",
+    protected static final WavefrontObj MODEL = WavefrontObj.load(Ids.of("hbm", "models/blocks/barrel.obj"));
+    protected static final String[] TEXTURES = {"barrel_plastic", "barrel_corroded", "barrel_steel", "barrel_tcalloy", "barrel_antimatter",
             "barrel_red", "barrel_pink", "barrel_yellow", "barrel_vitrified", "barrel_lox", "barrel_taint", "barrel_iron"};
-    private static final Surface[] SURF = new Surface[TEXTURES.length];
-    private static final Map<String, Integer> INDEX = new HashMap<>();
+    protected static final Surface[] SURF = new Surface[TEXTURES.length];
+    protected static final Map<String, Integer> INDEX = new HashMap<>();
     /** Other mods' skins by full texture path ({@link com.hbm.api.block.BarrelSkin}), made at first sight. */
-    private static final Map<String, Surface> FOREIGN = new ConcurrentHashMap<>();
+    protected static final Map<String, Surface> FOREIGN = new ConcurrentHashMap<>();
     /** Yaw per connector slot, the 1.7 rotations for +X, -X, -Z, +Z. */
-    private static final float[] YAW = {0F, 180F, 90F, -90F};
+    protected static final float[] YAW = {0F, 180F, 90F, -90F};
 
     static {
         for (int i = 0; i < TEXTURES.length; i++) {
@@ -75,7 +77,7 @@ public class BarrelRenderer<T extends BlockEntity> extends GemBER<T, BarrelRende
                     .translate(0F, 0.5F, 0F)
                     .rotate(Gem.Axes.Y, YAW[i])
                     .translate(0F, -0.5F, 0F)
-                    .child(MODEL.part("Connector"), SURF[0]).skin(state -> state.skin);
+                    .child(MODEL.part("Connector"), SURF[0]).skin(state -> state.connectorSkin);
         }
     }
 
@@ -92,6 +94,8 @@ public class BarrelRenderer<T extends BlockEntity> extends GemBER<T, BarrelRende
         state.texture = INDEX.getOrDefault(texture, TEXTURES.length - 1);
         state.skin = block instanceof BarrelSkin foreign
                 ? FOREIGN.computeIfAbsent(foreign.barrelSkin(), Surface::cutout) : SURF[state.texture];
+        state.connectorSkin = "barrel_corroded".equals(texture) && !(block instanceof BarrelSkin)
+                ? SURF[INDEX.get("barrel_steel")] : state.skin;
         Arrays.fill(state.connector, false);
         state.hazard = null;
         if (be instanceof TileEntityBarrel barrel && be.getLevel() != null) {

@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 /** Tsar Bomba menu, including the optional sixth-stage Tsar core socket. */
 public class ContainerNukeTsar extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {48, 101}, {66, 101}, {84, 101}, {102, 101}, {55, 51}, {138, 101}
     };
 
@@ -23,7 +23,7 @@ public class ContainerNukeTsar extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeTsar(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
+    protected ContainerNukeTsar(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb,
                               BlockPos pos) {
         super(ModMenus.NUKE_TSAR.get(), containerId, playerInventory, bomb, pos,
                 ModBombBlocks.nuke_tsar.get(), 6, POSITIONS, 48, 151);

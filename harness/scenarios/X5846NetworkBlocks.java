@@ -63,7 +63,7 @@ public final class X5846NetworkBlocks implements Scenario {
         c.key("escape");
         c.waitScreen("none", 5_000L);
         c.waitTicks(5);
-        Expect.that(nbt(c, x, L, z).contains("buffer:250"), "the screen set the throughput to 250: " + nbt(c, x, L, z));
+        Expect.that(c.nbt(x, L, z).contains("buffer:250"), "the screen set the throughput to 250: " + c.nbt(x, L, z));
     }
 
     private void separator(Client c) {
@@ -91,7 +91,7 @@ public final class X5846NetworkBlocks implements Scenario {
         c.key("escape");
         c.waitScreen("none", 5_000L);
         c.waitTicks(5);
-        Expect.that(nbt(c, x, L, z).contains("configuredLimit:2500L"), "the screen set the limit to 2500: " + nbt(c, x, L, z));
+        Expect.that(c.nbt(x, L, z).contains("configuredLimit:2500L"), "the screen set the limit to 2500: " + c.nbt(x, L, z));
     }
 
     /** Each pair is linked with the wrench and keeps one pipe in both lists; across kinds the wrench refuses. */
@@ -113,15 +113,15 @@ public final class X5846NetworkBlocks implements Scenario {
             useOn(c, x, L, z);
             useOn(c, x + 5, L + 3, z);
             c.waitTicks(4);
-            Expect.that(nbt(c, x, L, z).contains("conCount:1") && nbt(c, x + 5, L + 3, z).contains("conCount:1"),
-                    kinds[i] + " pair linked: " + nbt(c, x, L, z));
+            Expect.that(c.nbt(x, L, z).contains("conCount:1") && c.nbt(x + 5, L + 3, z).contains("conCount:1"),
+                    kinds[i] + " pair linked: " + c.nbt(x, L, z));
         }
         c.teleport(-3.5, L, z + 2.5);
         c.waitTicks(4);
         useOn(c, -8, L, z);
         useOn(c, 0, L, z);
         c.waitTicks(4);
-        Expect.that(nbt(c, -8, L, z).contains("conCount:1"), "a fluid anchor does not link to an exhaust anchor: " + nbt(c, -8, L, z));
+        Expect.that(c.nbt(-8, L, z).contains("conCount:1"), "a fluid anchor does not link to an exhaust anchor: " + c.nbt(-8, L, z));
         c.teleport(2.5, L + 4, z + 13.5);
         c.lookAt(2.5, L + 1.5, z + 0.5);
         c.waitTicks(25);
@@ -220,16 +220,11 @@ public final class X5846NetworkBlocks implements Scenario {
     }
 
     private static int tank(Client c, int x, int y, int z) {
-        String n = nbt(c, x, y, z);
+        String n = c.nbt(x, y, z);
         int i = n.indexOf("tank:");
         if (i < 0) return 0;
         int j = i + 5;
         while (j < n.length() && Character.isDigit(n.charAt(j))) j++;
         return Integer.parseInt(n.substring(i + 5, j));
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

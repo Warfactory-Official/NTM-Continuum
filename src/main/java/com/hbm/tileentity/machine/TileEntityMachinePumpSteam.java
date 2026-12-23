@@ -78,25 +78,25 @@ public class TileEntityMachinePumpSteam extends TileEntityMachineBase
         }
     }
 
-    private static void play(Level level, BlockPos pos, SoundEvent sound, float volume, float pitch) {
+    protected static void play(Level level, BlockPos pos, SoundEvent sound, float volume, float pitch) {
         level.playLocalSound(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                 sound, SoundSource.BLOCKS, volume, pitch, false);
     }
 
-    private boolean canOperate() {
+    protected boolean canOperate() {
         return steam.getFill() >= STEAM_COST
                 && lps.getMaxFill() - lps.getFill() > 0
                 && water.getFill() < water.getMaxFill();
     }
 
-    private void operate() {
+    protected void operate() {
         steam.setFill(steam.getFill() - STEAM_COST);
         lps.setFill(lps.getFill() + 1);
         int pumpSpeed = water.getTankType() == Fluids.WATER ? GroundwaterPumps.steamSpeed : GroundwaterPumps.steamSpeed / NON_WATER_DEBUFF;
         water.setFill(Math.min(water.getFill() + pumpSpeed, water.getMaxFill()));
     }
 
-    private boolean checkGround(Level level, BlockPos pos) {
+    protected boolean checkGround(Level level, BlockPos pos) {
         if (!level.dimensionType().hasSkyLight()) return false;
         // hbm-space TileEntityMachinePumpBase.checkGround: no groundwater in orbit, and the pump lifts the body's
         // water table, whatever fluid that is (com.hbm.api.environment.Environment; plain HBM: water)

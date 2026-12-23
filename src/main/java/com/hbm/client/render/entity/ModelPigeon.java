@@ -16,16 +16,16 @@ import net.minecraft.util.Mth;
  */
 public class ModelPigeon extends CompatEntityModel<RenderPigeon.State> {
 
-    private final ModelPart head;
-    private final ModelPart beak;
-    private final ModelPart body;
-    private final ModelPart bodyFat;
-    private final ModelPart leftLeg;
-    private final ModelPart rightLeg;
-    private final ModelPart ass;
-    private final ModelPart feathers;
-    private final ModelPart[] leftWings;
-    private final ModelPart[] rightWings;
+    protected final ModelPart head;
+    protected final ModelPart beak;
+    protected final ModelPart body;
+    protected final ModelPart bodyFat;
+    protected final ModelPart leftLeg;
+    protected final ModelPart rightLeg;
+    protected final ModelPart ass;
+    protected final ModelPart feathers;
+    protected final ModelPart[] leftWings;
+    protected final ModelPart[] rightWings;
 
     public ModelPigeon(ModelPart root) {
         super(root);
@@ -66,7 +66,7 @@ public class ModelPigeon extends CompatEntityModel<RenderPigeon.State> {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
-    private static void body(PartDefinition root, String name, CubeDeformation deformation) {
+    protected static void body(PartDefinition root, String name, CubeDeformation deformation) {
         PartDefinition body = root.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(0, 10).addBox(-3F, -3F, -4F, 6, 6, 8, deformation),
                 PartPose.offset(0F, 17F, 0F));

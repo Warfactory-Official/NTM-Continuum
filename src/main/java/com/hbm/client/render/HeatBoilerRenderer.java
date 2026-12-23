@@ -21,13 +21,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class HeatBoilerRenderer extends GemBER<TileEntityHeatBoiler, HeatBoilerRenderState> {
 
-    private static final float BASE_YAW = 180F;
+    protected static final float BASE_YAW = 180F;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/boiler.obj"));
-    private final WavefrontObj burstModel = WavefrontObj.load(
+    protected final WavefrontObj burstModel = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/boiler_burst.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/boiler.png");
 
     @Override

@@ -39,16 +39,16 @@ public class TileEntityDroneDock extends TileEntityRequestNetwork implements IDr
     public static final int SLOT_COUNT = 9;
 
     public static final int PATHING_DEPTH = 10;
-    private static final int ATTEMPTS = 5;
-    private static final int LOCAL_CHUNK_RANGE = 5;
+    protected static final int ATTEMPTS = 5;
+    protected static final int LOCAL_CHUNK_RANGE = 5;
     /** 1.7: emergency halt after 1000 iterations per depth, so at most 10k in total. */
-    private static final int ITERATION_BRAKE = 1000;
+    protected static final int ITERATION_BRAKE = 1000;
 
     public TileEntityDroneDock(BlockPos pos, BlockState state) {
         super(ModDroneBlockEntities.DRONE_DOCK.get(), pos, state, SLOT_COUNT);
     }
 
-    private static boolean isRequestDrone(ItemStack stack) {
+    protected static boolean isRequestDrone(ItemStack stack) {
         return ModEntityItems.drone.is(stack, EnumDroneType.REQUEST);
     }
 
@@ -102,7 +102,7 @@ public class TileEntityDroneDock extends TileEntityRequestNetwork implements IDr
         }
     }
 
-    private boolean tryEmbark(ServerLevel server, RequestNode request, OfferNode offer, Demand demand,
+    protected boolean tryEmbark(ServerLevel server, RequestNode request, OfferNode offer, Demand demand,
                               Map<BlockPos, PathNode> local) {
         PathNode dock = published;
         List<PathNode> toOffer = generatePath(dock, offer, local);
@@ -144,7 +144,7 @@ public class TileEntityDroneDock extends TileEntityRequestNetwork implements IDr
      * ends. Every hop is re-resolved through the live index, so a path never runs through a snapshot that has since
      * expired.
      */
-    private static @Nullable List<PathNode> generatePath(PathNode start, PathNode end, Map<BlockPos, PathNode> local) {
+    protected static @Nullable List<PathNode> generatePath(PathNode start, PathNode end, Map<BlockPos, PathNode> local) {
         List<List<PathNode>> paths = new ArrayList<>();
         paths.add(new ArrayList<>(List.of(start)));
 

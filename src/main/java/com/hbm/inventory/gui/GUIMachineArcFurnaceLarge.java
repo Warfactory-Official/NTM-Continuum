@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 public class GUIMachineArcFurnaceLarge extends CompatContainerScreen<ContainerMachineArcFurnaceLarge>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_arc_furnace.png");
 
     public GUIMachineArcFurnaceLarge(ContainerMachineArcFurnaceLarge menu, Inventory inventory, Component title) {
@@ -57,7 +57,7 @@ public class GUIMachineArcFurnaceLarge extends CompatContainerScreen<ContainerMa
         drawStack(graphics, furnace.liquids, TileEntityMachineArcFurnaceLarge.MAX_LIQUID, 152, 106);
     }
 
-    private void drawStack(GuiGraphicsExtractor graphics, List<Mats.MaterialStack> stack, int capacity,
+    protected void drawStack(GuiGraphicsExtractor graphics, List<Mats.MaterialStack> stack, int capacity,
                            int x, int y) {
         int lastHeight = 0;
         int lastAmount = 0;

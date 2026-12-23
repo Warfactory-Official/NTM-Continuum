@@ -19,9 +19,9 @@ import java.util.stream.Stream;
  * barrels on ducts), satellites DE's own Soyuz rockets put in orbit, an assembler and a chemical plant on recipes, a cold
  * RBMK, a crane and conveyor line, a teleporter and a siren. 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD_FACTORY", tags = "import")
 public class DeFactoryWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         Path world = saves.resolve("de_factory");

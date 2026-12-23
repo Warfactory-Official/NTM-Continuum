@@ -52,14 +52,14 @@ public class TileEntityLaunchPadLarge extends TileEntityLaunchPadBase implements
     public float prevErector = 90F;
     public float syncLift = 1F;
     public float syncErector = 90F;
-    private int sync;
+    protected int sync;
     public int delay = 20;
 
     protected boolean liftMoving = false;
     protected boolean erectorMoving = false;
 
-    private @Nullable AudioWrapper audioLift;
-    private @Nullable AudioWrapper audioErector;
+    protected @Nullable AudioWrapper audioLift;
+    protected @Nullable AudioWrapper audioErector;
 
     public TileEntityLaunchPadLarge(BlockPos pos, BlockState state) {
         super(ModCustomMissileBlockEntities.LAUNCH_PAD_LARGE.get(), pos, state, 7);

@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 
 /** Converts the Liberator's four round-by-round loader to a four-round full reload. */
 public class WeaponModLiberatorSpeedloader extends WeaponModBase {
-    private static final MagazineFullReload MAGAZINE = new MagazineFullReload(0, 4);
-    private static final BiFunction<ItemStack, GunAnimation, BusAnimation> ANIMS = (stack, type) -> {
+    protected static final MagazineFullReload MAGAZINE = new MagazineFullReload(0, 4);
+    protected static final BiFunction<ItemStack, GunAnimation, BusAnimation> ANIMS = (stack, type) -> {
         switch (type) {
             case RELOAD -> {
                 return new BusAnimation().addBus("LATCH", new BusAnimationSequence().addPos(15, 0, 0, 100))
@@ -45,7 +45,7 @@ public class WeaponModLiberatorSpeedloader extends WeaponModBase {
 
     public WeaponModLiberatorSpeedloader(int id) { super(id, "SPEEDLOADER"); }
 
-    private static BusAnimationSequence reloadShell() {
+    protected static BusAnimationSequence reloadShell() {
         return new BusAnimationSequence().addPos(2, -4, -2, 0).addPos(2, -4, -2, 400)
                 .addPos(0, 0, -2, 450, IType.SIN_FULL).addPos(0, 0, 0, 50, IType.SIN_UP);
     }

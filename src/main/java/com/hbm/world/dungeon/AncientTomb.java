@@ -179,7 +179,7 @@ public class AncientTomb {
 	}
 
 	/** 1.7 {@code Vec3.rotateAroundY}. */
-	private static void rotateAroundY(double[] vec, float angle) {
+	protected static void rotateAroundY(double[] vec, float angle) {
 		float f1 = Mth.cos(angle);
 		float f2 = Mth.sin(angle);
 		double d0 = vec[0] * (double) f1 + vec[2] * (double) f2;

@@ -29,14 +29,14 @@ import net.minecraft.world.item.ItemStack;
 /** The 176x200 positional recipe browser and inventory screen from the old Ammo Press. */
 public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineAmmoPress> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_ammo_press.png");
 
-    private final List<AmmoPressRecipe> recipes = new ArrayList<>();
-    private int page;
-    private int pageCount;
-    private String selection;
-    private EditBox search;
+    protected final List<AmmoPressRecipe> recipes = new ArrayList<>();
+    protected int page;
+    protected int pageCount;
+    protected String selection;
+    protected EditBox search;
 
     public GUIMachineAmmoPress(ContainerMachineAmmoPress menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 200);
@@ -58,7 +58,7 @@ public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineA
         addRenderableWidget(search);
     }
 
-    private void filter(String term) {
+    protected void filter(String term) {
         term = term.toLowerCase(Locale.US);
         recipes.clear();
         for (AmmoPressRecipe recipe : AmmoPressRecipes.getRecipes()) {
@@ -69,7 +69,7 @@ public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineA
         resetPaging();
     }
 
-    private void resetPaging() {
+    protected void resetPaging() {
         page = 0;
         // Deliberately preserves the old four-column page math: 12 entries per page, three rows.
         pageCount = Math.max(0, (int) Math.ceil((recipes.size() - 12) / 3D));
@@ -125,7 +125,7 @@ public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineA
         }
     }
 
-    private void drawCount(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
+    protected void drawCount(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
         if (stack.isEmpty() || stack.getCount() <= 1) return;
         String count = Integer.toString(stack.getCount());
         GuiDraw.pushMatrix(graphics);
@@ -135,7 +135,7 @@ public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineA
         GuiDraw.popMatrix(graphics);
     }
 
-    private void hoverBlit(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int u, int v) {
+    protected void hoverBlit(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int u, int v) {
         if (isOver(mouseX, mouseY, x, y, 9, 54)) {
             GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, u, v, 9, 54, 256, 256);
         }
@@ -208,7 +208,7 @@ public class GUIMachineAmmoPress extends CompatContainerScreen<ContainerMachineA
         return false;
     }
 
-    private boolean isOver(int mouseX, int mouseY, int x, int y, int width, int height) {
+    protected boolean isOver(int mouseX, int mouseY, int x, int y, int width, int height) {
         return mouseX >= leftPos + x && mouseX < leftPos + x + width
                 && mouseY >= topPos + y && mouseY < topPos + y + height;
     }

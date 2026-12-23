@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 /** 1.7 RenderBoatRubber / ModelBoatRubber: vanilla's boat frame around the rubber hull and its sheet. */
 public class RenderBoatRubber extends CompatBoatRenderer {
 
-    private static final float QUARTER_TURN = (float) (Math.PI / 2D);
+    protected static final float QUARTER_TURN = (float) (Math.PI / 2D);
 
     public RenderBoatRubber(EntityRendererProvider.Context context) {
         super(context, ResourceManager.boat_rubber_tex, createBodyLayer());
@@ -34,7 +34,7 @@ public class RenderBoatRubber extends CompatBoatRenderer {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
-    private static void wall(PartDefinition root, String name, float x, float z, float yaw) {
+    protected static void wall(PartDefinition root, String name, float x, float z, float yaw) {
         root.addOrReplaceChild(name,
                 CubeListBuilder.create().texOffs(0, 0).addBox(-10F, -7F, -1F, 20, 6, 2),
                 PartPose.offsetAndRotation(x, 4F, z, 0F, yaw, 0F));

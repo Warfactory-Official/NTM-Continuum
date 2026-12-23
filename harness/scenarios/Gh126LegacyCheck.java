@@ -2,12 +2,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 126, part 2 of 2, on the new code: the plant {@code Gh126LegacySetup} saved with fluorite in the
  * yellowcake slot and yellowcake in the fluorite slot keeps them, refuses new fluorite, and runs both operations.
  */
+@Runs(manual = "part 2 of 2, after Gh126LegacySetup", keepState = true)
 public final class Gh126LegacyCheck implements Scenario {
 
     static final int Y = 100, G = Y + 1, X = 30;

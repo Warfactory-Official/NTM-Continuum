@@ -28,7 +28,7 @@ import java.util.Optional;
  */
 public class GUIMachineBattery extends CompatContainerScreen<ContainerMachineBattery> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_battery.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_battery.png");
 
     public GUIMachineBattery(ContainerMachineBattery menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

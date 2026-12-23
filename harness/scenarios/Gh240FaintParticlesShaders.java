@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
  * GitHub issue 240: cooling-tower steam and the other faint particles vanished under an Iris/Oculus shader pack. A part
  * emitter on its cooling-tower plume (1.7 {@code PartEmitter} effect 3) and on its grey smoke column (effect 2) stands
  * before a black and a white wall; the plume must change the frame against the emitter switched off, with and without a
- * pack. Then 1.7's white-phosphorus haze (peak alpha 0.025, below a pack's 0.1 alpha test) must change the frame too. Run with {@code ORG_GRADLE_PROJECT_shaders.run=true} and {@code enableShaders=true} in the run's
+ * pack. Then 1.7's white-phosphorus haze (peak alpha 0.025, below a pack's 0.1 alpha test) must change the frame too. Run with {@code up --with shaders} and {@code enableShaders=true} in the run's
  * {@code config/iris.properties} (Forge: {@code oculus.properties}) for the pack half.
  */
 public final class Gh240FaintParticlesShaders implements Scenario {

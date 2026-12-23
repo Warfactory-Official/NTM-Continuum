@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.nio.file.Files;
@@ -12,6 +13,7 @@ import java.nio.file.Path;
  * Loads a launch pad and a turret on the server and checks the client's copy follows without a menu or rejoin. Needs a
  * client joined to a dedicated server (harness up --server).
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcServerLaunchSync implements Scenario {
 
     private static final int X = 900, Y = 100, Z = 900, L = Y + 1;

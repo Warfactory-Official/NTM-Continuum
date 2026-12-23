@@ -164,7 +164,7 @@ public class MachineSawmill extends BlockMultiblockMachine implements WorldlyCon
         return cloneWithBladeState(level, pos);
     }
 
-    private ItemStack cloneWithBladeState(BlockGetter level, BlockPos pos) {
+    protected ItemStack cloneWithBladeState(BlockGetter level, BlockPos pos) {
         ItemStack stack = new ItemStack(this);
         BlockPos core = MultiblockSurface.coreOfAny(level, pos);
         if (core != null && level.getBlockEntity(core) instanceof TileEntitySawmill sawmill
@@ -174,7 +174,7 @@ public class MachineSawmill extends BlockMultiblockMachine implements WorldlyCon
         return stack;
     }
 
-    private static boolean takeOutputs(Level level, BlockPos pos, Player player, TileEntitySawmill sawmill) {
+    protected static boolean takeOutputs(Level level, BlockPos pos, Player player, TileEntitySawmill sawmill) {
         if (level.isClientSide()) {
             return !sawmill.inventory.getStackInSlot(1).isEmpty()
                     || !sawmill.inventory.getStackInSlot(2).isEmpty();

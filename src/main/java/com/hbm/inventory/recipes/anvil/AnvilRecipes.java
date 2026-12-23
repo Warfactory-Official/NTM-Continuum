@@ -237,7 +237,7 @@ public final class AnvilRecipes {
         public final List<AnvilOutput> output = new ArrayList<>();
         public int tierLower = 0;
         public int tierUpper = -1;
-        private OverlayType overlay = OverlayType.NONE;
+        protected OverlayType overlay = OverlayType.NONE;
 
         public AnvilConstructionRecipe(AStack input, AnvilOutput output) {
             this.input.add(input);

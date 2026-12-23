@@ -63,24 +63,6 @@ public abstract class PneumaticMenuBase<T extends BlockEntity & Container> exten
         return result;
     }
 
-    /** 1.7 {@code SlotPattern}: a ghost slot nothing is ever picked out of. */
-    public static class SlotPattern extends Slot {
-
-        public SlotPattern(Container container, int index, int x, int y) {
-            super(container, index, x, y);
-        }
-
-        @Override
-        public boolean mayPickup(Player player) {
-            return false;
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) {
-            return false;
-        }
-    }
-
     /** 1.7 {@code addTakeOnlySlots}: output slots the player may only take from. */
     public static class SlotTakeOnly extends Slot {
 

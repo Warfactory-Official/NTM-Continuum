@@ -24,7 +24,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModNightVision extends ItemArmorMod {
 
-    private static final String NIGHT_VISION_ACTIVE_NBT_KEY = "ITEM_MOD_NV_ACTIVE";
+    protected static final String NIGHT_VISION_ACTIVE_NBT_KEY = "ITEM_MOD_NV_ACTIVE";
 
     public ItemModNightVision(Item.Properties properties) {
         super(ArmorModHandler.helmet_only, true, false, false, false, properties);
@@ -72,7 +72,7 @@ public class ItemModNightVision extends ItemArmorMod {
         }
     }
 
-    private static boolean hasFlag(ItemStack armor) {
+    protected static boolean hasFlag(ItemStack armor) {
         CompoundTag data = ModDataComponents.PERSISTENT_DATA.get(armor).orElse(null);
         return data != null && data.contains(NIGHT_VISION_ACTIVE_NBT_KEY);
     }

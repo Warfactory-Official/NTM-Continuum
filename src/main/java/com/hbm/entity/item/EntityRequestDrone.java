@@ -50,8 +50,8 @@ import java.util.List;
 public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
 
     /** 1.7's cargo scan reached four blocks straight down for the node it was hovering over. */
-    private static final double NODE_REACH = 4;
-    private static final int ACTION_DELAY = 5;
+    protected static final double NODE_REACH = 4;
+    protected static final int ACTION_DELAY = 5;
 
     public ItemStack heldItem = ItemStack.EMPTY;
 
@@ -60,7 +60,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
         if (visitor.visit(heldItem) && heldItem.isEmpty()) heldItem = ItemStack.EMPTY;
     }
     public final List<Step> program = new ArrayList<>();
-    private int nextActionTimer;
+    protected int nextActionTimer;
 
     public EntityRequestDrone(EntityType<? extends EntityRequestDrone> type, Level level) {
         super(type, level);
@@ -127,7 +127,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
     }
 
     /** 1.7: pull the first stack matching the request out of the provider below. */
-    private void load(ServerLevel server, Demand want) {
+    protected void load(ServerLevel server, Demand want) {
         if (!(nodeBelow(server) instanceof IDroneContainer.Provider provider)) return;
 
         Container inventory = provider.droneOfferInventory();
@@ -145,7 +145,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
     }
 
     /** 1.7: top up matching stacks first, then take the first free slot. */
-    private void unload(ServerLevel server) {
+    protected void unload(ServerLevel server) {
         if (!(nodeBelow(server) instanceof IDroneContainer.Requester requester)) return;
 
         Container inventory = requester.droneDeliveryInventory();
@@ -164,7 +164,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
      * 1.7: park in the first free dock slot, or stack onto an identical parked drone, shelving the cargo in
      * the slot after. Failing to dock is not fatal - the drone falls back to self-destructing into its item.
      */
-    private void dock(ServerLevel server) {
+    protected void dock(ServerLevel server) {
         BlockEntity node = nodeBelow(server);
 
         if (node instanceof IDroneContainer.Dock dock) {
@@ -206,7 +206,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
         if (!isRemoved()) selfDestruct(server);
     }
 
-    private void selfDestruct(ServerLevel server) {
+    protected void selfDestruct(ServerLevel server) {
         discard();
         if (!this.heldItem.isEmpty()) spawnAtLocation(server, this.heldItem);
         spawnAtLocation(server, ModEntityItems.drone.stack(EnumDroneType.REQUEST));
@@ -216,7 +216,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
      * 1.7 ray-traced straight down rather than reading the block under the drone, to make damn sure a drone
      * hovering slightly off never missed its node.
      */
-    private @Nullable BlockEntity nodeBelow(ServerLevel server) {
+    protected @Nullable BlockEntity nodeBelow(ServerLevel server) {
         Vec3 from = position();
         Vec3 to = from.subtract(0, NODE_REACH, 0);
         BlockHitResult hit = server.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
@@ -226,7 +226,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
         return server.getBlockEntity(hit.getBlockPos());
     }
 
-    private void playUnpack(ServerLevel server) {
+    protected void playUnpack(ServerLevel server) {
         server.playSound(null, getX(), getY(), getZ(), ModSounds.ITEM_UNPACK.get(), SoundSource.NEUTRAL, 0.5F, 0.75F);
     }
 
@@ -301,7 +301,7 @@ public class EntityRequestDrone extends EntityDroneBase implements StoredItems {
     }
 
     /** 1.7 tryAddItemToInventory over a plain Container: top up matching stacks first, then the first free slot. */
-    private static ItemStack addToContainer(Container inventory, int start, int end, ItemStack stack) {
+    protected static ItemStack addToContainer(Container inventory, int start, int end, ItemStack stack) {
         ItemStack rest = stack.copy();
         for (int i = start; i <= end && !rest.isEmpty(); i++) {
             ItemStack slot = inventory.getItem(i);

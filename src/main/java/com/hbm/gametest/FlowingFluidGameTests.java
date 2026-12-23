@@ -153,6 +153,7 @@ public final class FlowingFluidGameTests {
         helper.setBlock(SOURCE, corium.defaultBlockState());
         helper.assertTrue(corium.quantaOf(level.getBlockState(helper.absolutePos(SOURCE))) == 5,
                 "a placed corium block is full: 1.7 onBlockPlaced gives quantaPerBlock - 1 (5 quanta)");
+        holdFloor(level, 6 * 7 * 7);
         for (int round = 0; round < 6; round++) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
@@ -178,6 +179,24 @@ public final class FlowingFluidGameTests {
         helper.assertTrue(cells == 5, "5 quanta on flat ground settle into the source and its four neighbours, one each; "
                 + cells + " cells hold corium");
         helper.succeed();
+    }
+
+    /**
+     * Seeds the level random so none of {@code flows} flows melts the bedrock floor, which 1.7 {@code canDisplace} lets
+     * corium do one roll in {@code (int) (3 * sqrt(resistance))}, taking quanta below the counted layer.
+     */
+    private static void holdFloor(ServerLevel level, int flows) {
+        int odds = (int) (Math.sqrt(Blocks.BEDROCK.getExplosionResistance()) * 3);
+        RandomSource random = level.getRandom();
+        for (long seed = 1; ; seed++) {
+            random.setSeed(seed);
+            int rolls = 0;
+            while (rolls < flows && random.nextInt(odds) != 0) rolls++;
+            if (rolls == flows) {
+                random.setSeed(seed);
+                return;
+            }
+        }
     }
 
     /** A random whose first {@code nextInt(10)} is not 0, so {@code BlockCorium.afterFlow} never solidifies. */

@@ -19,6 +19,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -129,7 +130,7 @@ public abstract class EntityGrenadeBouncyBase extends CompatProjectile {
                 new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
 
         if (hit.getType() != HitResult.Type.MISS) {
-            Vec3 hitVec = hit.getLocation();
+            Vec3 hitVec = SubLevels.toWorld(level(), hit.getLocation());
             px += (hitVec.x - px) * 0.6;
             py += (hitVec.y - py) * 0.6;
             pz += (hitVec.z - pz) * 0.6;

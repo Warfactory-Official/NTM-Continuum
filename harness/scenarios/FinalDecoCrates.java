@@ -52,10 +52,10 @@ public final class FinalDecoCrates implements Scenario {
         for (int i = 0; i < PLAIN.length; i++) {
             Expect.block(c, px(i), Y + 1, pz(i), PLAIN[i]);
         }
-        worldShot(c, "10-row-west", X - 16.5, Y + 4, Z + 11.5, X - 16.5, Y + 1, Z + 4.5);
-        worldShot(c, "11-row-east", X + 8.5, Y + 4, Z + 11.5, X + 8.5, Y + 1, Z + 4.5);
-        worldShot(c, "11b-row-simple", X - 18.5, Y + 4, Z + 14.5, X - 18.5, Y + 1, Z + 8.5);
-        worldShot(c, "12-wood-joined", X + 22.5, Y + 3, Z + 12.5, X + 22.5, Y + 1.5, Z + 8.5);
+        Fixtures.worldShot(c, "10-row-west", X - 16.5, Y + 4, Z + 11.5, X - 16.5, Y + 1, Z + 4.5);
+        Fixtures.worldShot(c, "11-row-east", X + 8.5, Y + 4, Z + 11.5, X + 8.5, Y + 1, Z + 4.5);
+        Fixtures.worldShot(c, "11b-row-simple", X - 18.5, Y + 4, Z + 14.5, X - 18.5, Y + 1, Z + 8.5);
+        Fixtures.worldShot(c, "12-wood-joined", X + 22.5, Y + 3, Z + 12.5, X + 22.5, Y + 1.5, Z + 8.5);
         // the corrupted broadcaster melts brains within 15 blocks and nauseates within 25 (1.7, faithfully): it has
         // been placed and photographed; take it away before anyone stands near it in survival
         Expect.that(c.blockEntity(px(4), Y + 1, pz(4)).toString().contains("TileEntityBroadcaster"), "broadcaster block entity");
@@ -84,11 +84,11 @@ public final class FinalDecoCrates implements Scenario {
         String bobbleNbt = c.blockEntity(X - 26 + 2 * 7, Y + 1, Z - 4).toString();
         // the figure is saved by name since History §19es-itemvariant (1.7 saved the ordinal byte 8)
         Expect.that(bobbleNbt.replaceAll("\\s", "").replace("\\", "").contains("type:\"bob\""), "bobblehead 8 (BOB) keeps its type: " + bobbleNbt);
-        worldShot(c, "20-bobbleheads-west", X - 21.5, Y + 2.2, Z - 1.5, X - 21.5, Y + 1.2, Z - 4.5);
-        worldShot(c, "21-bobbleheads-mid", X - 9.5, Y + 2.2, Z - 1.5, X - 9.5, Y + 1.2, Z - 4.5);
-        worldShot(c, "22-bobbleheads-east", X + 16.5, Y + 2.2, Z - 1.5, X + 16.5, Y + 1.2, Z - 4.5);
-        worldShot(c, "23-globes-plushies", X - 20.5, Y + 2.5, Z - 5.5, X - 20.5, Y + 1.2, Z - 8.5);
-        worldShot(c, "24-vending-cabinets-hive", X - 4.5, Y + 3, Z - 3.5, X - 4.5, Y + 1.5, Z - 8.5);
+        Fixtures.worldShot(c, "20-bobbleheads-west", X - 21.5, Y + 2.2, Z - 1.5, X - 21.5, Y + 1.2, Z - 4.5);
+        Fixtures.worldShot(c, "21-bobbleheads-mid", X - 9.5, Y + 2.2, Z - 1.5, X - 9.5, Y + 1.2, Z - 4.5);
+        Fixtures.worldShot(c, "22-bobbleheads-east", X + 16.5, Y + 2.2, Z - 1.5, X + 16.5, Y + 1.2, Z - 4.5);
+        Fixtures.worldShot(c, "23-globes-plushies", X - 20.5, Y + 2.5, Z - 5.5, X - 20.5, Y + 1.2, Z - 8.5);
+        Fixtures.worldShot(c, "24-vending-cabinets-hive", X - 4.5, Y + 3, Z - 3.5, X - 4.5, Y + 1.5, Z - 8.5);
 
         // --- GUIs by right-click ---------------------------------------------------------------------------
         openAt(c, X - 22, Z + 4, "Tungsten Crate");                // crate_tungsten
@@ -131,7 +131,7 @@ public final class FinalDecoCrates implements Scenario {
         c.waitTicks(25);
         String emitter = c.blockEntity(X - 12, Y + 1, Z + 4).toString();
         Expect.that(!emitter.contains("color:0,") && !emitter.contains("color:0}"), "the dye recoloured the emitter: " + emitter);
-        worldShot(c, "40-emitter-beam", X - 6.5, Y + 3, Z + 12.5, X - 12.5, Y + 1.5, Z + 1.5);
+        Fixtures.worldShot(c, "40-emitter-beam", X - 6.5, Y + 3, Z + 12.5, X - 12.5, Y + 1.5, Z + 1.5);
 
         // vending machine: a token for a drink
         c.cmd("kill @e[type=item]");
@@ -194,7 +194,7 @@ public final class FinalDecoCrates implements Scenario {
         }
         Expect.that(glyphids > 0, "the hive spawner spawned a swarm (" + glyphids + " glyphids); spawner "
                 + c.blockEntity(gx, Y + 1, gz) + " difficulty " + c.log(20, "ifficulty"));
-        worldShot(c, "50-glyphid-swarm", gx + 8.5, Y + 5, gz + 8.5, gx + 0.5, Y + 1, gz + 0.5);
+        Fixtures.worldShot(c, "50-glyphid-swarm", gx + 8.5, Y + 5, gz + 8.5, gx + 0.5, Y + 1, gz + 0.5);
         c.cmd("kill @e[type=!player]");
         c.cmd("difficulty peaceful");
 
@@ -370,19 +370,5 @@ public final class FinalDecoCrates implements Scenario {
     private static void close(Client c) {
         c.key("escape");
         c.waitTicks(5);
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

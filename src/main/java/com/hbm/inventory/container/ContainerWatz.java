@@ -23,12 +23,12 @@ import org.jspecify.annotations.Nullable;
 public class ContainerWatz extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = TileEntityWatz.SLOTS;
-    private static final int PLAYER_INV_START = MACHINE_SLOTS;
-    private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
+    protected static final int PLAYER_INV_START = MACHINE_SLOTS;
+    protected static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityWatz watz;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityWatz watz;
 
     /** Client-side constructor; {@code pos} comes from the loader's menu-open payload. */
     public ContainerWatz(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -41,7 +41,7 @@ public class ContainerWatz extends AbstractContainerMenu {
         this(containerId, playerInventory, watz, ContainerLevelAccess.create(watz.getLevel(), watz.getBlockPos()));
     }
 
-    private ContainerWatz(int containerId, Inventory playerInventory, @Nullable TileEntityWatz watz,
+    protected ContainerWatz(int containerId, Inventory playerInventory, @Nullable TileEntityWatz watz,
                           ContainerLevelAccess access) {
         super(ModMenus.WATZ.get(), containerId);
         this.watz = watz;
@@ -67,7 +67,7 @@ public class ContainerWatz extends AbstractContainerMenu {
         }
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerWatz.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -75,7 +75,7 @@ public class ContainerWatz extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityWatz resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityWatz resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityWatz reactor ? reactor : null;
     }

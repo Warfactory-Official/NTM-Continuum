@@ -62,10 +62,10 @@ public class TileEntityStirling extends TileEntityMachineBase implements IEnergy
     public float spin;
     public float lastSpin;
 
-    private int warnCooldown;
-    private int overspeed;
-    private int syncHeat;
-    private boolean destroyedByCreativePlayer;
+    protected int warnCooldown;
+    protected int overspeed;
+    protected int syncHeat;
+    protected boolean destroyedByCreativePlayer;
 
     public TileEntityStirling(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_STIRLING.get(), pos, state, 0);
@@ -169,7 +169,7 @@ public class TileEntityStirling extends TileEntityMachineBase implements IEnergy
         return this.hasCog ? this.getMaxPower() : 0;
     }
 
-    private void tryPullHeat(Level level, BlockPos pos) {
+    protected void tryPullHeat(Level level, BlockPos pos) {
         IHeatSource source = IHeatSource.at(level, pos.below());
         if (source != null) {
             int heatSource = (int) (source.getHeatStored() * diffusion);

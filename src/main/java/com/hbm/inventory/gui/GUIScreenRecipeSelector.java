@@ -26,32 +26,35 @@ import java.util.Optional;
 /**
  * The in-GUI recipe selector popup, a 26.1 port of HBM's 1.12.2 {@code GUIScreenRecipeSelector}.
  * Opened from a machine screen via {@link #openSelector}, it shows the machine's recipes (filtered to the
- * non-pooled ones plus any matching the inserted blueprint's pool), with a search box, scroll paging, a
+ * non-pooled ones plus any matching the inserted blueprint's pool), with a search box that also finds recipes by what
+ * they make and shows those missing their blueprint greyed out, scroll paging, a
  * recipe tooltip on hover, and a "current selection" slot. On close it sends the chosen recipe back to the
  * server via a {@link ControlEventPayload} (the {@code index}/{@code selection} tag the machine's
  * {@link com.hbm.interfaces.IControlReceiver#receiveControl} expects) and returns to the previous screen.
  */
 public class GUIScreenRecipeSelector extends CompatScreen {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_recipe_selector.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_recipe_selector.png");
     public static final String NULL_SELECTION = "null";
+    /** The slot colour, over the icon of a recipe whose blueprint is not installed. */
+    protected static final int LOCKED_VEIL = 0xB08B8B8B;
 
-    private final int xSize = 176;
-    private final int ySize = 132;
-    private int guiLeft;
-    private int guiTop;
+    protected final int xSize = 176;
+    protected final int ySize = 132;
+    protected int guiLeft;
+    protected int guiTop;
 
-    private final GenericRecipes recipeSet;
-    private final List<GenericRecipe> recipes = new ArrayList<>();
-    private EditBox search;
-    private int pageIndex;
-    private int size;
-    private String selection;
+    protected final GenericRecipes recipeSet;
+    protected final List<GenericRecipe> recipes = new ArrayList<>();
+    protected EditBox search;
+    protected int pageIndex;
+    protected int size;
+    protected String selection;
 
-    private final int index;
-    private final BlockPos tilePos;
-    private final Screen previousScreen;
-    private final String installedPool;
+    protected final int index;
+    protected final BlockPos tilePos;
+    protected final Screen previousScreen;
+    protected final String installedPool;
 
     public static void openSelector(GenericRecipes recipeSet, BlockPos tilePos, String selection, int index,
                                     String installedPool, Screen previousScreen) {
@@ -84,29 +87,25 @@ public class GUIScreenRecipeSelector extends CompatScreen {
         this.setInitialFocus(this.search);
     }
 
-    private void regenerateRecipes() {
+    protected void regenerateRecipes() {
         this.recipes.clear();
         for (GenericRecipe recipe : recipeSet.recipeOrderedList) {
-            if (!recipe.isPooled() || (installedPool != null && recipe.isPartOfPool(installedPool))) this.recipes.add(recipe);
+            if (recipe.isUnlocked(installedPool)) this.recipes.add(recipe);
         }
         resetPaging();
     }
 
-    private void search(String term) {
+    protected void search(String term) {
         this.recipes.clear();
         if (term.isEmpty()) {
             regenerateRecipes();
             return;
         }
-        for (GenericRecipe recipe : recipeSet.recipeOrderedList) {
-            if (recipe.matchesSearch(term) && (!recipe.isPooled() || (installedPool != null && recipe.isPartOfPool(installedPool)))) {
-                this.recipes.add(recipe);
-            }
-        }
+        this.recipes.addAll(recipeSet.search(term, installedPool));
         resetPaging();
     }
 
-    private void resetPaging() {
+    protected void resetPaging() {
         this.pageIndex = 0;
         this.size = Math.max(0, (int) Math.ceil((this.recipes.size() - 40) / 8D));
     }
@@ -143,9 +142,17 @@ public class GUIScreenRecipeSelector extends CompatScreen {
         // Current selection icon.
         GenericRecipe selected = recipeSet.getRecipe(selection);
         if (selected != null) GuiDraw.item(graphics, selected.getIcon(), guiLeft + 152, guiTop + 72);
+
+        GuiDraw.nextStratum(graphics);
+        for (int i = pageIndex * 8; i < pageIndex * 8 + 40 && i < recipes.size(); i++) {
+            if (recipes.get(i).isUnlocked(installedPool)) continue;
+            int ind = i - pageIndex * 8;
+            int x = guiLeft + 8 + 18 * (ind % 8), y = guiTop + 18 + 18 * (ind / 8);
+            GuiDraw.fill(graphics, x, y, x + 16, y + 16, LOCKED_VEIL);
+        }
     }
 
-    private void hoverBlit(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int u, int v) {
+    protected void hoverBlit(GuiGraphicsExtractor graphics, int mouseX, int mouseY, int x, int y, int u, int v) {
         if (isOver(mouseX, mouseY, x, y, 16, 16)) {
             GuiDraw.blit(graphics, TEXTURE, guiLeft + x, guiTop + y, (float) u, (float) v, 16, 16, 256, 256);
         }
@@ -160,7 +167,12 @@ public class GUIScreenRecipeSelector extends CompatScreen {
                 int ind = i - pageIndex * 8;
                 int ix = 7 + 18 * (ind % 8), iy = 17 + 18 * (ind / 8);
                 if (isOver(mouseX, mouseY, ix, iy, 18, 18)) {
-                    GuiDraw.tooltip(graphics, this.font, recipes.get(i).print(), Optional.empty(), mouseX, mouseY);
+                    List<Component> lines = recipes.get(i).print();
+                    if (!recipes.get(i).isUnlocked(installedPool)) {
+                        lines.add(1, Component.translatable("gui.recipe.needsBlueprint").withStyle(ChatFormatting.RED));
+                        lines.add(2, Component.translatable("gui.recipe.needsBlueprint.desc").withStyle(ChatFormatting.GOLD));
+                    }
+                    GuiDraw.tooltip(graphics, this.font, lines, Optional.empty(), mouseX, mouseY);
                 }
             }
         }
@@ -196,6 +208,7 @@ public class GUIScreenRecipeSelector extends CompatScreen {
             int ind = i - pageIndex * 8;
             int ix = 7 + 18 * (ind % 8), iy = 17 + 18 * (ind / 8);
             if (isOver(x, y, ix, iy, 18, 18)) {
+                if (!recipes.get(i).isUnlocked(installedPool)) return true;
                 String clicked = recipes.get(i).getInternalName();
                 this.selection = clicked.equals(this.selection) ? NULL_SELECTION : clicked;
                 GuiUtil.playClickSound();
@@ -244,7 +257,7 @@ public class GUIScreenRecipeSelector extends CompatScreen {
         if (this.minecraft != null) this.minecraft.setScreen(previousScreen);
     }
 
-    private boolean isOver(int mouseX, int mouseY, int x, int y, int w, int h) {
+    protected boolean isOver(int mouseX, int mouseY, int x, int y, int w, int h) {
         return mouseX >= guiLeft + x && mouseX < guiLeft + x + w && mouseY >= guiTop + y && mouseY < guiTop + y + h;
     }
 

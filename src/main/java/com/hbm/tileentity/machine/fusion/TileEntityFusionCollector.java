@@ -44,7 +44,7 @@ public class TileEntityFusionCollector extends TileEntityLoadedBase implements I
     }
 
     /** Where this machine claims its end of the torus beam, 2 blocks out the back at +2. */
-    private static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
+    protected static BlockPos plasmaCell(BlockPos pos, ForgeDirection dir) {
         return new BlockPos(pos.getX() + dir.offsetX * 2, pos.getY() + 2,
                 pos.getZ() + dir.offsetZ * 2);
     }

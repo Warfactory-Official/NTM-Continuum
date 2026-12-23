@@ -27,9 +27,9 @@ public class ContainerFEL extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 2;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFEL fel;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFEL fel;
 
     public ContainerFEL(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -41,7 +41,7 @@ public class ContainerFEL extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerFEL(int containerId, Inventory playerInventory, @Nullable TileEntityFEL machine,
+    protected ContainerFEL(int containerId, Inventory playerInventory, @Nullable TileEntityFEL machine,
                          ContainerLevelAccess access) {
         super(ModMenus.MACHINE_FEL.get(), containerId);
         this.fel = machine;
@@ -54,13 +54,13 @@ public class ContainerFEL extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 83);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerFEL.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityFEL resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityFEL resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFEL machine ? machine : null;
     }

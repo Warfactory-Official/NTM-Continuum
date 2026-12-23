@@ -21,7 +21,7 @@ import net.minecraft.util.Mth;
  */
 public class RenderFallingNuke extends CompatEntityRenderer<EntityFallingNuke, RenderFallingNuke.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.custom_nuke_tex);
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.custom_nuke_tex);
 
     public RenderFallingNuke(EntityRendererProvider.Context context) {
         super(context);
@@ -48,7 +48,7 @@ public class RenderFallingNuke extends CompatEntityRenderer<EntityFallingNuke, R
     }
 
     /** 1.7 facing switch: yaw for metas 2..5, 0 for anything else (which also skips the -2 shift). */
-    private static float facingYaw(int meta) {
+    protected static float facingYaw(int meta) {
         return switch (meta) {
             case 2 -> 90F;
             case 4 -> 180F;

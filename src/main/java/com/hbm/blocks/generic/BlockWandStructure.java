@@ -178,7 +178,7 @@ public class BlockWandStructure extends CompatBlock implements TickingBlock, ILo
         }
 
         /** The file {@code name} stands for, or null when the name would leave the structures folder. */
-        private static @Nullable Path structuresFile(String name) {
+        protected static @Nullable Path structuresFile(String name) {
             File directory = NBTStructure.structureDirectory().toFile();
             try {
                 File file = new File(directory, name + ".nbt").getCanonicalFile();

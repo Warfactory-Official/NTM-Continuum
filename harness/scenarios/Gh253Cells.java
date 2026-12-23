@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * GitHub issue 253: the creative search finds the filled cells by name (1.7 lists every cell item), and JEI's page for
- * the singularity core shows anti-schrabidium cells in its grid, not empty ones.
+ * the CMB laser crystal shows an anti-schrabidium cell in its grid, not an empty one.
  */
 public final class Gh253Cells implements Scenario {
 
@@ -35,24 +35,24 @@ public final class Gh253Cells implements Scenario {
         c.waitTicks(5);
 
         c.cmd("gamemode survival");
-        c.cmd("give @s hbm:ams_core_sing 1");
+        c.cmd("give @s hbm:laser_crystal_cmb 1");
         c.waitTicks(4);
         c.key("key.inventory");
         c.waitScreen("Inventory", 5_000L);
         c.waitTicks(10);
-        JsonObject slot = c.slot(playerSlot(c, "hbm:ams_core_sing"));
+        JsonObject slot = c.slot(playerSlot(c, "hbm:laser_crystal_cmb"));
         c.mouseMove(slot.get("center_x").getAsDouble(), slot.get("center_y").getAsDouble());
         c.waitTicks(5);
         c.key("r");
         c.waitTicks(20);
         String screen = c.screenClass();
-        Expect.that(screen != null && screen.toLowerCase().contains("recipe"), "JEI opened the core's recipes: " + screen);
-        c.screenshot("20-jei-singularity-core");
+        Expect.that(screen != null && screen.toLowerCase().contains("recipe"), "JEI opened the crystal's recipes: " + screen);
+        c.screenshot("20-jei-laser-crystal");
         JsonObject status = c.status();
         int w = status.get("gui_width").getAsInt();
         int h = status.get("gui_height").getAsInt();
-        // JEI's crafting page: the grid's top middle slot, one row above the middle one
-        c.mouseMove(w / 2.0 - 31, h / 2.0 - 86);
+        // JEI's crafting page: the grid's middle slot
+        c.mouseMove(w / 2.0 - 31, h / 2.0 - 68);
         c.waitTicks(5);
         c.screenshot("21-jei-hover-cell");
         for (int i = 0; i < 4 && c.screenClass() != null; i++) {

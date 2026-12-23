@@ -16,7 +16,7 @@ import com.hbm.tileentity.network.TileEntityConnectorSuper;
 /** {@code red_connector_super}: the 100 m connector; its bounds run the full block along the mount axis. */
 public class ConnectorRedWireSuper extends ConnectorRedWire {
 
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
         for (Direction facing : Direction.values()) SHAPES.put(facing, shapeFor(facing, true));

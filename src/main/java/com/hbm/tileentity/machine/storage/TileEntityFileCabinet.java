@@ -32,8 +32,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityFileCabinet extends TileEntityCrateBase {
 
-    private int timer = 0;
-    private int playersUsing = 0;
+    protected int timer = 0;
+    protected int playersUsing = 0;
     public float lowerExtent = 0; // i don't know a term for how 'open' something is
     public float prevLowerExtent = 0;
     public float upperExtent = 0;
@@ -83,7 +83,7 @@ public class TileEntityFileCabinet extends TileEntityCrateBase {
         cabinet.update(level);
     }
 
-    private void update(Level level) {
+    protected void update(Level level) {
         if (!level.isClientSide()) {
             if (this.playersUsing > 0) {
                 if (timer < 10) timer++;
@@ -129,7 +129,7 @@ public class TileEntityFileCabinet extends TileEntityCrateBase {
     }
 
     /** 1.7 {@code worldObj.playSoundEffect}: heard only when the server plays it. */
-    private void sound(Level level, SoundEvent sound, float volume, float pitch) {
+    protected void sound(Level level, SoundEvent sound, float volume, float pitch) {
         if (level.isClientSide()) return;
         level.playSound(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
                 sound, SoundSource.BLOCKS, volume, pitch);

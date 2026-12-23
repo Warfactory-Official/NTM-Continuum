@@ -18,8 +18,8 @@ import net.minecraft.util.Mth;
 public class RenderCloudFleija extends CompatEntityRenderer<EntityCloudFleija, RenderCloudFleija.State> {
 
     // 1.7: glColor3f leaves alpha at 1
-    private static final int CORE = CloudRenderTypes.rgb(0F, 1F, 1F);
-    private static final int SHELL = CloudRenderTypes.rgb(0F, 0.125F, 0.125F);
+    protected static final int CORE = CloudRenderTypes.rgb(0F, 1F, 1F);
+    protected static final int SHELL = CloudRenderTypes.rgb(0F, 0.125F, 0.125F);
 
     public RenderCloudFleija(EntityRendererProvider.Context context) {
         super(context);

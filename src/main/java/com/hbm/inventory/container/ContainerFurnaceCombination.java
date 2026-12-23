@@ -20,9 +20,9 @@ import org.jspecify.annotations.Nullable;
 public class ContainerFurnaceCombination extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFurnaceCombination furnace;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFurnaceCombination furnace;
 
     public ContainerFurnaceCombination(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -32,7 +32,7 @@ public class ContainerFurnaceCombination extends AbstractContainerMenu {
         this(id, playerInventory, furnace, ContainerLevelAccess.create(furnace.getLevel(), furnace.getBlockPos()));
     }
 
-    private ContainerFurnaceCombination(int id, Inventory playerInventory,
+    protected ContainerFurnaceCombination(int id, Inventory playerInventory,
                                          @Nullable TileEntityFurnaceCombination furnace, ContainerLevelAccess access) {
         super(ModMenus.FURNACE_COMBINATION.get(), id);
         this.furnace = furnace;
@@ -50,19 +50,19 @@ public class ContainerFurnaceCombination extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 162));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityFurnaceCombination resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityFurnaceCombination resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity entity = playerInventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityFurnaceCombination furnace ? furnace : null;
     }

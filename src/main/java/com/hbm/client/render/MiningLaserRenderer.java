@@ -25,16 +25,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class MiningLaserRenderer extends GemBER<TileEntityMachineMiningLaser, MiningLaserRenderState> {
 
-    private static final int BEAM_OUTER = 0xa00000;
-    private static final int BEAM_INNER = 0xFFFFFF;
+    protected static final int BEAM_OUTER = 0xa00000;
+    protected static final int BEAM_INNER = 0xFFFFFF;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/mining_laser.obj"));
-    private final Surface base = Surface.cutout(
+    protected final Surface base = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/mining_laser_base.png");
-    private final Surface pivot = Surface.cutout(
+    protected final Surface pivot = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/mining_laser_pivot.png");
-    private final Surface barrel = Surface.cutout(
+    protected final Surface barrel = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/mining_laser_laser.png");
 
     /**

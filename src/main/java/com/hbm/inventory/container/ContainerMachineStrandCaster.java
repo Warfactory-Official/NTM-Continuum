@@ -21,9 +21,9 @@ import com.hbm.inventory.ModMenus;
 public class ContainerMachineStrandCaster extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 7;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineStrandCaster caster;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineStrandCaster caster;
 
     public ContainerMachineStrandCaster(int id, Inventory playerInventory, BlockPos pos) {
         this(id, playerInventory, resolve(playerInventory, pos),
@@ -34,7 +34,7 @@ public class ContainerMachineStrandCaster extends AbstractContainerMenu {
         this(id, playerInventory, caster, ContainerLevelAccess.create(caster.getLevel(), caster.getBlockPos()));
     }
 
-    private ContainerMachineStrandCaster(int id, Inventory playerInventory,
+    protected ContainerMachineStrandCaster(int id, Inventory playerInventory,
                                          @Nullable TileEntityMachineStrandCaster caster,
                                          ContainerLevelAccess access) {
         super(ModMenus.MACHINE_STRAND_CASTER.get(), id);
@@ -54,7 +54,7 @@ public class ContainerMachineStrandCaster extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 132);
     }
 
-    private static @Nullable TileEntityMachineStrandCaster resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineStrandCaster resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMachineStrandCaster caster ? caster : null;
     }

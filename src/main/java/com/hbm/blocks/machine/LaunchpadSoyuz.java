@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
 public class LaunchpadSoyuz extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2, WorldlyContainerHolder {
 
     /** {forward, up, right, box}: 1.7 {@code fillSpace}'s extra boxes, origins in core-relative steps. */
-    private static final int[][][] BOXES = {
+    protected static final int[][][] BOXES = {
             {{0, 0, 0}, {3, 0, 2, 1, 1, 2}},
             {{0, 2, 0}, {0, 0, 2, 2, -2, 10}},
             {{0, 2, 0}, {0, 0, 10, -2, 2, 10}},
@@ -51,10 +51,10 @@ public class LaunchpadSoyuz extends BlockMultiblockMachine implements IEnergyCon
     };
 
     /** The space the rocket rises through, checked but not built. */
-    private static final int[][] CLEARANCE = {{-4, 0, 0}, {7, 0, -6, 7, 7, -3}};
+    protected static final int[][] CLEARANCE = {{-4, 0, 0}, {7, 0, -6, 7, 7, -3}};
 
     /** {forward, right}: the port cells one block up, as {@code TileEntityLaunchpadSoyuz.getPorts}. */
-    private static final int[][] PORTS = {
+    protected static final int[][] PORTS = {
             {2, 1}, {2, -1}, {2, -7}, {2, -9},
             {-10, 1}, {-10, -1}, {-10, -7}, {-10, -9},
             {1, -10}, {-1, -10}, {-7, -10}, {-9, -10},

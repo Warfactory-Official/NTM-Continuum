@@ -61,12 +61,12 @@ public class BlockTerrainEarth extends CompatBlock {
         level.addParticle(ParticleTypes.SMOKE, pos.getX() + rand.nextFloat(), pos.getY() + 1.1F, pos.getZ() + rand.nextFloat(), 0, 0, 0);
     }
 
-    private static boolean isGrassLike(Block b) {
+    protected static boolean isGrassLike(Block b) {
         return b == Blocks.GRASS_BLOCK || b == Blocks.MYCELIUM || b == ModFalloutBlocks.waste_earth.get()
                 || b == ModBombs2Blocks.frozen_grass.get() || b == ModFalloutBlocks.waste_mycelium.get();
     }
 
-    private static boolean isLeavesOrBush(BlockState state) {
+    protected static boolean isLeavesOrBush(BlockState state) {
         return state.getBlock() instanceof LeavesBlock || state.is(BlockTags.LEAVES) || state.getBlock() instanceof VegetationBlock;
     }
 

@@ -32,7 +32,7 @@ public class SatelliteASAT extends Satellite {
         this(0);
     }
 
-    private SatelliteASAT(int missilesLoaded) {
+    protected SatelliteASAT(int missilesLoaded) {
         this.missilesLoaded = missilesLoaded;
     }
 

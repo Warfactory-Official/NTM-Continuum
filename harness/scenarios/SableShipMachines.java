@@ -1,13 +1,15 @@
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * Player report: multiblock machines (turbofan, ZIRNOX, derrick) are invisible on a Create Aeronautics ship while
  * single blocks draw. Places them by hand on an iron deck, assembles the deck with {@code /sable assemble} and screenshots
- * before and after, then held in the air and turned, for comparison. Needs Sable in the run ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * before and after, then held in the air and turned, for comparison. Needs Sable in the run ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class SableShipMachines implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -17,7 +19,7 @@ public final class SableShipMachines implements Scenario {
     public void run(Client c) throws Exception {
         c.key("escape");
         c.waitTicks(2);
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         Fixtures.platform(c, 0, Y, 0, 16);
         c.cmd("gamemode creative");

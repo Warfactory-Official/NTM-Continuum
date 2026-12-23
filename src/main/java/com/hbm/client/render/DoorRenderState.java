@@ -20,7 +20,7 @@ public class DoorRenderState extends CompatRenderState {
     /** The generic OBJ path's playhead in ticks, from the wall clock as the original computed it. */
     public float openTicks;
 
-    private static final double[] REST = {
+    protected static final double[] REST = {
             0, 0, 0, // position
             0, 0, 0, // rotation
             1, 1, 1, // scale

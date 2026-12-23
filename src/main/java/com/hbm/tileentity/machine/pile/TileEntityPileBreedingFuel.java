@@ -40,7 +40,7 @@ public class TileEntityPileBreedingFuel extends TileEntityPileBase implements IP
         }
     }
 
-    private void react() {
+    protected void react() {
         this.lastNeutrons = this.neutrons;
         this.progress += this.neutrons;
         this.neutrons = 0;

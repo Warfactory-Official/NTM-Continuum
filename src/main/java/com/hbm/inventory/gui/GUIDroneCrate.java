@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUIDroneCrate}: the cargo grid, the tank and the type/mode toggles at the right. */
 public class GUIDroneCrate extends PneumaticScreenBase<ContainerDroneCrate> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crate_drone.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_crate_drone.png");
 
     public GUIDroneCrate(ContainerDroneCrate menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 185);

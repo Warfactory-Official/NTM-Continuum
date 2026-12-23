@@ -43,9 +43,9 @@ public class TileEntityTurretHIMARS extends TileEntityTurretBaseArtillery {
     /** The mode button's id in the shared turret screen. */
     public static final int BUTTON_MODE = 5;
 
-    private static final Identifier GUI = turretGui("himars");
-    private static final int FIRE_INTERVAL = 40;
-    private static final float CRANE_STEP = 0.0125F;
+    protected static final Identifier GUI = turretGui("himars");
+    protected static final int FIRE_INTERVAL = 40;
+    protected static final float CRANE_STEP = 0.0125F;
 
     public short mode = MODE_AUTO;
     /** The loaded rocket's variant index, or -1 for an empty launcher. */
@@ -54,7 +54,7 @@ public class TileEntityTurretHIMARS extends TileEntityTurretBaseArtillery {
     public float crane;
     public float lastCrane;
 
-    private int timer;
+    protected int timer;
 
     public TileEntityTurretHIMARS(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_HIMARS.get(), pos, state);

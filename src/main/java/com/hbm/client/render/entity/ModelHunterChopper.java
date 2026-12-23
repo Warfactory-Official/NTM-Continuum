@@ -23,12 +23,12 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  */
 public class ModelHunterChopper {
 
-    private static final float ROTOR_SPEED = 1.5F;
+    protected static final float ROTOR_SPEED = 1.5F;
 
-    private final ModelPart root;
-    private final ModelPart mainRotor;
-    private final ModelPart torsoRotor;
-    private final ModelPart tailRotor;
+    protected final ModelPart root;
+    protected final ModelPart mainRotor;
+    protected final ModelPart torsoRotor;
+    protected final ModelPart tailRotor;
 
     public ModelHunterChopper(ModelPart root) {
         this.root = root;
@@ -126,13 +126,13 @@ public class ModelHunterChopper {
         return LayerDefinition.create(mesh, 256, 128);
     }
 
-    private static void box(PartDefinition root, String name, int u, int v,
+    protected static void box(PartDefinition root, String name, int u, int v,
                             float boxX, float boxY, float boxZ, float width, float height, float depth,
                             float pivotX, float pivotY, float pivotZ) {
         box(root, name, u, v, boxX, boxY, boxZ, width, height, depth, pivotX, pivotY, pivotZ, 0F, 0F, 0F);
     }
 
-    private static void box(PartDefinition root, String name, int u, int v,
+    protected static void box(PartDefinition root, String name, int u, int v,
                             float boxX, float boxY, float boxZ, float width, float height, float depth,
                             float pivotX, float pivotY, float pivotZ, float xRot, float yRot, float zRot) {
         root.addOrReplaceChild(name,

@@ -22,11 +22,11 @@ public class SlagRenderer extends GemBER<TileEntitySlag, SlagRenderer.State> {
     }
 
     /** Emissive: the single-winding quads read as back faces under PER_FACE_LIGHTING otherwise. */
-    private static final Surface SLAG = Surface.emissive(Constants.MOD_ID + ":textures/blocks/slag.png");
+    protected static final Surface SLAG = Surface.emissive(Constants.MOD_ID + ":textures/blocks/slag.png");
 
-    private static final Geometry BOX = box();
+    protected static final Geometry BOX = box();
 
-    private static Geometry box() {
+    protected static Geometry box() {
         Quads.Builder faces = Quads.named(Constants.MOD_ID + ":slag").normal(0F, 1F, 0F);
         faces.vertex(0F, 1F, 0F, 0F, 0F).vertex(0F, 1F, 1F, 0F, 1F)
                 .vertex(1F, 1F, 1F, 1F, 1F).vertex(1F, 1F, 0F, 1F, 0F);
@@ -37,7 +37,7 @@ public class SlagRenderer extends GemBER<TileEntitySlag, SlagRenderer.State> {
         return faces.build();
     }
 
-    private static void side(Quads.Builder faces, float x0, float z0, float x1, float z1) {
+    protected static void side(Quads.Builder faces, float x0, float z0, float x1, float z1) {
         faces.vertex(x0, 0F, z0, 0F, 1F).vertex(x1, 0F, z1, 1F, 1F)
                 .vertex(x1, 1F, z1, 1F, 0F).vertex(x0, 1F, z0, 0F, 0F);
     }

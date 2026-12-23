@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Taint residue, ported from the old random-spreading {@code BlockTaint}. */
 public class BlockTaint extends CompatBlock {
 
-    private static final VoxelShape COLLISION = Block.box(0, 0, 0, 16, 12, 16);
+    protected static final VoxelShape COLLISION = Block.box(0, 0, 0, 16, 12, 16);
     public static final IntegerProperty TAINTAGE = IntegerProperty.create("taintage", 0, 15);
 
     public BlockTaint(Properties properties) {
@@ -88,7 +88,7 @@ public class BlockTaint extends CompatBlock {
         }
     }
 
-    private static boolean canFallThrough(BlockState state) {
+    protected static boolean canFallThrough(BlockState state) {
         return state.isAir() || state.is(Blocks.FIRE) || !state.getFluidState().isEmpty();
     }
 

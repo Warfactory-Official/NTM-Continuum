@@ -34,7 +34,7 @@ import java.util.Map;
 public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
         implements IControlReceiver, MenuProvider, RadioTorchTicking {
 
-    private static final Codec<Map<String, String>> VARIABLES_CODEC = Codec.unboundedMap(Codec.STRING, Codec.STRING);
+    protected static final Codec<Map<String, String>> VARIABLES_CODEC = Codec.unboundedMap(Codec.STRING, Codec.STRING);
 
     /** 1.7 never clears this, so once set the relay recalculates and broadcasts every tick until reloaded. */
     public boolean forceUpdate = false;
@@ -46,7 +46,7 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
     public Map<String, String> variables = new LinkedHashMap<>();
     public String lastState = "";
     /** 1.7 sends the result uncapped; 65535 is where its save would fail, vanilla's default cap is half that. */
-    private static final int MAX_STATE = 65535;
+    protected static final int MAX_STATE = 65535;
 
     public TileEntityRadioTorchRelay(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RADIO_TORCH_RELAY.get(), pos, state);
@@ -170,7 +170,7 @@ public class TileEntityRadioTorchRelay extends TileEntityLoadedBase
         this.dataChanged();
     }
 
-    private static String limit(String value, int max) {
+    protected static String limit(String value, int max) {
         return value.length() <= max ? value : value.substring(0, max);
     }
 

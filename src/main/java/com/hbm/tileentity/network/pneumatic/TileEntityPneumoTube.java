@@ -60,7 +60,7 @@ public class TileEntityPneumoTube extends TileEntityMachineBase
     public int sendCounter = 0;
 
     /** The endpoint flag last pushed to the graph, so the self-endpoint bit is only touched on a change. */
-    private boolean declaredEndpoint;
+    protected boolean declaredEndpoint;
 
     public TileEntityPneumoTube(BlockPos pos, BlockState state) {
         this(ModPneumaticBlockEntities.PNEUMATIC_TUBE.get(), pos, state);

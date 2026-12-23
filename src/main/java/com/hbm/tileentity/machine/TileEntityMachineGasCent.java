@@ -54,7 +54,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
     public static final int PROCESSING_SPEED = 150;
     public static final int BASE_CONSUMPTION = 200;
 
-    private static final int[] IO_SLOTS = {0, 1, 2, 3};
+    protected static final int[] IO_SLOTS = {0, 1, 2, 3};
 
     public long power;
     public int progress;
@@ -114,7 +114,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
         GasCentrifugeSoundHandler.tickLoop(te);
     }
 
-    private boolean canEnrich() {
+    protected boolean canEnrich() {
         PseudoFluidType type = inputTank.getTankType();
         ItemStack[] output = type.getOutput();
         if (power <= 0 || inputTank.getFill() < type.getFluidConsumed()
@@ -128,7 +128,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
         return true;
     }
 
-    private void enrich() {
+    protected void enrich() {
         PseudoFluidType type = inputTank.getTankType();
         progress = 0;
         inputTank.setFill(inputTank.getFill() - type.getFluidConsumed());
@@ -139,14 +139,14 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
         setChanged();
     }
 
-    private void attemptConversion() {
+    protected void attemptConversion() {
         if (inputTank.getFill() >= inputTank.getMaxFill() || tank.getFill() <= 0) return;
         int fill = Math.min(inputTank.getMaxFill() - inputTank.getFill(), tank.getFill());
         tank.setFill(tank.getFill() - fill);
         inputTank.setFill(inputTank.getFill() + fill);
     }
 
-    private void transferCascade(Level level) {
+    protected void transferCascade(Level level) {
         ForgeDirection facing = MachineCore.facing(getBlockState());
         BlockPos adjacent = worldPosition.offset(-facing.offsetX, 0, -facing.offsetZ);
         if (level.getBlockEntity(adjacent) instanceof TileEntityMachineGasCent target
@@ -178,7 +178,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
         }
     }
 
-    private boolean hasSpeedUpgrade() {
+    protected boolean hasSpeedUpgrade() {
         return inventory.getStackInSlot(6).is(ModUpgradeItems.upgrade_gc_speed.get());
     }
 
@@ -194,7 +194,7 @@ public class TileEntityMachineGasCent extends TileEntityMachineBase
         return power * scale / MAX_POWER;
     }
 
-    private void setTankTypeFromIdentifier() {
+    protected void setTankTypeFromIdentifier() {
         ItemStack id = inventory.getStackInSlot(5);
         if (!(id.getItem() instanceof IItemFluidId identifier)) return;
         FluidType type = identifier.getType(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), id);

@@ -61,7 +61,7 @@ public class TileEntityPneumoStorageExporter extends TileEntityPneumaticMachineB
     public static final int MODE_FULL_REQUEST = 2;
 
     public static final int SLOT_COUNT = 18;
-    private static final int[] SLOT_ACCESS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
+    protected static final int[] SLOT_ACCESS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
 
     public boolean lastRedstone = false;
 
@@ -70,7 +70,7 @@ public class TileEntityPneumoStorageExporter extends TileEntityPneumaticMachineB
         Arrays.fill(rorFilters, ItemStack.EMPTY);
     }
 
-    private static ItemStack itemFromId(String id) {
+    protected static ItemStack itemFromId(String id) {
         try {
             Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(id));
             return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);

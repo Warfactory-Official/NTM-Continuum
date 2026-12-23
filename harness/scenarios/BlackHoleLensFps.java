@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import java.util.Locale;
  * <p>Not a pass/fail check, beyond requiring that the intended path actually drew in every window. Run on one client
  * with {@code up --show} (an iconified window is frame-capped) so no second client shares the GPU.
  */
+@Runs(tags = "profile", manual = "measures frame cost, checks nothing")
 public final class BlackHoleLensFps implements Scenario {
 
     private static final String[][] FIELDS = {

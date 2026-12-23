@@ -13,8 +13,8 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 {@code RenderRockMill}: the base, the stacking frame when something sits on top, and the wheel. */
 public class RockMillRenderer extends GemBER<TileEntityMachineRockMill, RockMillRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/rockmill.obj"));
-    private final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/rockmill.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/rockmill.obj"));
+    protected final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/rockmill.png");
 
     @Override
     protected void setup(Gem.Model<RockMillRenderState> declaration) {

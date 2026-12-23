@@ -41,10 +41,10 @@ public class TileEntityConveyorPress extends TileEntityMachineBase implements IE
     public double press;
     public double renderPress;
     public double lastPress;
-    private double syncPress;
-    private int turnProgress;
+    protected double syncPress;
+    protected int turnProgress;
     protected boolean isRetracting = false;
-    private int delay;
+    protected int delay;
 
     public ItemStack syncStack = ItemStack.EMPTY;
 
@@ -112,7 +112,7 @@ public class TileEntityConveyorPress extends TileEntityMachineBase implements IE
     protected PortDef[] cachedPorts;
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.around(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
 
-    private AABB beltBox() {
+    protected AABB beltBox() {
         int x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
         return new AABB(x, y + 1, z, x + 1, y + 1.5, z + 1);
     }

@@ -21,9 +21,9 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMixer extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineMixer mixer;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineMixer mixer;
 
     public ContainerMixer(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -34,7 +34,7 @@ public class ContainerMixer extends AbstractContainerMenu {
         this(containerId, playerInventory, mixer, ContainerLevelAccess.create(mixer.getLevel(), mixer.getBlockPos()));
     }
 
-    private ContainerMixer(int containerId, Inventory playerInventory, @Nullable TileEntityMachineMixer mixer,
+    protected ContainerMixer(int containerId, Inventory playerInventory, @Nullable TileEntityMachineMixer mixer,
                            ContainerLevelAccess access) {
         super(ModMenus.MACHINE_MIXER.get(), containerId);
         this.mixer = mixer;
@@ -49,7 +49,7 @@ public class ContainerMixer extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerMixer.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -57,7 +57,7 @@ public class ContainerMixer extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityMachineMixer resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineMixer resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineMixer mixer ? mixer : null;
     }

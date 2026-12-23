@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Invisible, slowly settling radon gas emitted by uranium ore and ZIRNOX accidents. */
 public class BlockGasRadon extends BlockGasBase {
-    private final float dose;
-    private final boolean dense;
+    protected final float dose;
+    protected final boolean dense;
 
     public BlockGasRadon(Properties properties, float dose, boolean dense) {
         super(properties);

@@ -939,6 +939,40 @@ public final class ModShapedRecipes {
         shaped(NS, "jetpack_glider", ItemIds.jetpack_glider, rows("CSC", "DJD", "T T"),
                 "J", ItemIds.jetpack_boost, "C", ItemIds.circuit_advanced, "D", ItemIds.plate_desh,
                 "T", ItemIds.thruster_nuclear, "S", ItemIds.motor);
+        shaped(NS, "jetpack_modular", ItemIds.jetpack_modular, rows("SLS", "SMS", "SLS"),
+                "S", TagIds.plates_steel, "L", TagIds.ingots_any_rubber, "M", TagIds.mechanisms_gunmetal);
+        shaped(NS, "jetpack_part_tank_coalgas", ItemIds.jetpack_part_tank_coalgas, rows(" C ", "GTG"),
+                "C", TagIds.pipes_copper, "G", TagIds.plates_gunmetal, "T", ItemIds.gas_empty);
+        shaped(NS, "jetpack_part_tank_kerosene", ItemIds.jetpack_part_tank_kerosene, rows(" C ", "GTG"),
+                "C", TagIds.pipes_rubber, "G", TagIds.plates_weaponsteel, "T", ItemIds.gas_empty);
+        shaped(NS, "jetpack_part_tank_jetfuel", ItemIds.jetpack_part_tank_jetfuel, rows(" C ", "GTG"),
+                "C", TagIds.pipes_dura_steel, "G", TagIds.plates_saturnite, "T", ItemIds.gas_empty);
+        shaped(NS, "jetpack_part_extension_tanks", ItemIds.jetpack_part_extension_tanks, rows("RRR", "TTT", "III"),
+                "R", TagIds.pipes_rubber, "T", ItemIds.gas_empty, "I", TagIds.ingots_any_resistant_alloy);
+        shaped(NS, "jetpack_part_thrusters", ItemIds.jetpack_part_thrusters, rows("S S", "MPM", "T T"),
+                "S", TagIds.plates_steel, "M", ItemIds.motor, "P", TagIds.pipes_copper, "T", ItemIds.thruster_small);
+        shaped(NS, "jetpack_part_thruster_large", ItemIds.jetpack_part_thruster_large, rows("WPW", "WMW", " T "),
+                "W", TagIds.plates_weaponsteel, "P", TagIds.pipes_rubber, "M", ItemIds.motor_desh,
+                "T", ItemIds.thruster_medium);
+        shaped(NS, "jetpack_part_stabilizer", ItemIds.jetpack_part_stabilizer, rows("G G", "MEM", "P P"),
+                "G", TagIds.plates_gunmetal, "M", ItemIds.motor, "E", TagIds.mechanisms_gunmetal,
+                "P", TagIds.pipes_steel);
+        shaped(NS, "jetpack_part_wings", ItemIds.jetpack_part_wings, rows("A A", "AEA", "M M"),
+                "A", TagIds.plates_welded_aluminium, "E", TagIds.mechanisms_gunmetal, "M", ItemIds.motor);
+        shaped(NS, "jetpack_part_wings_lmg", ItemIds.jetpack_part_wings_lmg, rows("B B", "RWR", "M M"),
+                "B", TagIds.barrels_light_dura_steel, "R", TagIds.receivers_light_dura_steel,
+                "W", ItemIds.jetpack_part_wings, "M", TagIds.mechanisms_gunmetal);
+        shaped(NS, "jetpack_part_wings_hmg", ItemIds.jetpack_part_wings_hmg, rows("B B", "RWR", "M M"),
+                "B", TagIds.barrels_heavy_weaponsteel, "R", TagIds.receivers_heavy_weaponsteel,
+                "W", ItemIds.jetpack_part_wings, "M", TagIds.mechanisms_weaponsteel);
+        shaped(NS, "jetpack_part_wings_laser", ItemIds.jetpack_part_wings_laser, rows("B B", "RWR", "M M"),
+                "B", TagIds.barrels_light_saturnite, "R", ItemIds.crystal_redstone, "W", ItemIds.jetpack_part_wings,
+                "M", TagIds.mechanisms_saturnite);
+        shaped(NS, "jetpack_part_wings_rocket", ItemIds.jetpack_part_wings_rocket, rows("B B", "RWR", "M M"),
+                "B", TagIds.barrels_heavy_weaponsteel, "R", TagIds.receivers_heavy_weaponsteel,
+                "W", ItemIds.jetpack_part_wings, "M", ItemIds.circuit_bismoid);
+        shaped(NS, "jetpack_part_wings_bomb", ItemIds.jetpack_part_wings_bomb, rows(" C ", "MWM"),
+                "C", ItemIds.circuit_controller, "M", TagIds.mechanisms_saturnite, "W", ItemIds.jetpack_part_wings);
         shaped(NS, "jetpack_vector", ItemIds.jetpack_vector, rows("TCT", "MJM", "B B"),
                 "C", ItemIds.circuit_advanced, "T", ItemIds.tank_steel, "J", ItemIds.jetpack_break, "M", ItemIds.motor,
                 "B", TagIds.bolts_dura_steel);

@@ -23,7 +23,7 @@ import java.util.List;
  */
 public class GUIBatterySocket extends CompatContainerScreen<ContainerBatterySocket> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_battery_socket.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_battery_socket.png");
 
     public GUIBatterySocket(ContainerBatterySocket menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 181);

@@ -16,10 +16,10 @@ import net.minecraft.world.entity.Entity;
 /** 1.7 RenderMinerRocket: the Bobmazon delivery pod, hanging nose-down. */
 public class RenderMinerRocket<T extends Entity> extends CompatEntityRenderer<T, CompatEntityRenderState> {
 
-    private final RenderType type;
-    private final boolean inverted;
+    protected final RenderType type;
+    protected final boolean inverted;
 
-    private RenderMinerRocket(EntityRendererProvider.Context context, RenderType type, boolean inverted) {
+    protected RenderMinerRocket(EntityRendererProvider.Context context, RenderType type, boolean inverted) {
         super(context);
         this.type = type;
         this.inverted = inverted;

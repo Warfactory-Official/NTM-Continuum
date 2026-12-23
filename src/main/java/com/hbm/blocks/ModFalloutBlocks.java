@@ -12,6 +12,7 @@ import dev.golem.core.world.Compat;
 import com.hbm.Constants;
 import com.hbm.blocks.generic.BlockFallout;
 import com.hbm.blocks.generic.BlockSellafieldSlaked;
+import com.hbm.blocks.generic.BlockTrinitite;
 import com.hbm.blocks.generic.BlockWasteEarth;
 import com.hbm.creativetabs.HbmTab;
 import com.hbm.creativetabs.ModTabs;
@@ -78,7 +79,7 @@ public final class ModFalloutBlocks {
             .model(d -> d.models(Models.cubeBottomTop("minecraft:block/dirt", "hbm:blocks/contamination/waste_mycelium_side_0", "hbm:blocks/contamination/waste_mycelium_top")).states(Variants.simple()).blockItem())
             .loot(Loot.oreNoFortune("minecraft:dirt", 1, 1))
             .tag(BlockTag.SHOVEL);
-    public static final RegistryObject<Block> waste_trinitite = block("waste_trinitite", Block::new,
+    public static final RegistryObject<BlockTrinitite> waste_trinitite = block("waste_trinitite", BlockTrinitite::new,
             p -> p.strength(0.5F, 1.5F).sound(SoundType.SAND))
             // 1.7 BlockTrinitite: four icons picked per position (getIcon(world, x, y, z) hashes the coordinates);
             // the modern spelling of a position-picked texture is a four-model weighted variant pool.
@@ -87,7 +88,7 @@ public final class ModFalloutBlocks {
             // 1.7 BlockOre (noFortune): one trinitite; silk touch keeps the block
             .loot(Loot.oreNoFortune("hbm:trinitite", 1, 1))
             .tag(BlockTag.SHOVEL);
-    public static final RegistryObject<Block> waste_trinitite_red = block("waste_trinitite_red", Block::new,
+    public static final RegistryObject<BlockTrinitite> waste_trinitite_red = block("waste_trinitite_red", BlockTrinitite::new,
             p -> p.strength(0.5F, 1.5F).sound(SoundType.SAND))
             // 1.7 BlockTrinitite: four icons picked per position (getIcon(world, x, y, z) hashes the coordinates);
             // the modern spelling of a position-picked texture is a four-model weighted variant pool.

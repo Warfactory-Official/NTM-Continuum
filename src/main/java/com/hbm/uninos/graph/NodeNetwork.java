@@ -4,7 +4,20 @@ import com.hbm.uninos.PortNet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jspecify.annotations.Nullable;
 
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+
 public final class NodeNetwork<D> {
+
+    private static final VarHandle ATTACHMENT;
+
+    static {
+        try {
+            ATTACHMENT = MethodHandles.lookup().findVarHandle(NodeNetwork.class, "attachment", Object.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
 
     /**
      * First-class nodes held as OBJECTS - every consumer wants the node, and membership is the pointer compare node.net == this.
@@ -55,6 +68,13 @@ public final class NodeNetwork<D> {
      * Component size in CELLS - first-class nodes plus every segment's interior.
      */
     int cells;
+
+    /** Installs {@code state} unless the slot is already filled; returns the value now in the slot. */
+    @SuppressWarnings("unchecked")
+    public <T> T attachIfAbsent(T state) {
+        Object prior = ATTACHMENT.compareAndExchange(this, null, state);
+        return prior == null ? state : (T) prior;
+    }
 
     /**
      * Component size in CELLS - the unit every consumer asserts and serialises in.

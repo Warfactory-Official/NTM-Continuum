@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ItemGear extends CompatItem implements LegacyMeta {
 
-    private final int variant;
+    protected final int variant;
 
     public ItemGear(Properties properties, int variant) {
         super(properties);

@@ -23,9 +23,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class ContainerTurretBase extends AbstractContainerMenu {
 
-    private final Container turretInventory;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityTurretBaseNT turret;
+    protected final Container turretInventory;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityTurretBaseNT turret;
 
     public ContainerTurretBase(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -37,7 +37,7 @@ public class ContainerTurretBase extends AbstractContainerMenu {
                 ContainerLevelAccess.create(turret.getLevel(), turret.getBlockPos()));
     }
 
-    private ContainerTurretBase(int containerId, Inventory playerInventory,
+    protected ContainerTurretBase(int containerId, Inventory playerInventory,
                                 @Nullable TileEntityTurretBaseNT turret, ContainerLevelAccess access) {
         super(ModMenus.TURRET_BASE.get(), containerId);
         this.turret = turret;
@@ -66,7 +66,7 @@ public class ContainerTurretBase extends AbstractContainerMenu {
         if (turret != null) turret.closeInventory();
     }
 
-    private static @Nullable TileEntityTurretBaseNT resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityTurretBaseNT resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityTurretBaseNT turret ? turret : null;
     }

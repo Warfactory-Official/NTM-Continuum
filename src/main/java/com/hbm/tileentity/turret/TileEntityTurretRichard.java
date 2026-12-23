@@ -27,16 +27,16 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretRichard extends TileEntityTurretBaseNT {
 
-    private static final Identifier GUI = turretGui("richard");
-    private static final int RACK_SIZE = 17;
+    protected static final Identifier GUI = turretGui("richard");
+    protected static final int RACK_SIZE = 17;
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
     public int loaded;
 
-    private int timer;
-    private int reload;
-    private boolean rackPacket;
+    protected int timer;
+    protected int reload;
+    protected boolean rackPacket;
 
     public TileEntityTurretRichard(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_RICHARD.get(), pos, state);

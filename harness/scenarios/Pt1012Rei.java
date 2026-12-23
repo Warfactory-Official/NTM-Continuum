@@ -2,13 +2,14 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
 
 /**
  * REI support (playtest wave 2026-10-12): HBM's recipe-viewer declarations ({@code com.hbm.handler.jei.HbmRecipeViewer})
- * fed to REI through Golem Core's {@code dev.golem.core.rei}, beside JEI, on a client started with {@code -Prei.run=true}
+ * fed to REI through Golem Core's {@code dev.golem.core.rei}, beside JEI, on a client started with {@code up --with rei}
  * (REI, Cloth Config and Architectury in the run; JEI stays, so this is also the "both viewers installed" case).
  *
  * <ol>
@@ -22,8 +23,9 @@ import java.util.List;
  *       screenshotted;</li>
  *   <li>REI's "+" transfer into an open centrifuge menu moves a euphemium cluster into input slot 0.</li>
  * </ol>
- * Needs a client built with REI: {@code ORG_GRADLE_PROJECT_rei.run=true harness up --rebuild}.
+ * Needs a client built with REI: {@code harness up --with rei}.
  */
+@Runs(with = "rei")
 public final class Pt1012Rei implements Scenario {
 
     private static JsonObject rei(Client c, String... kv) {

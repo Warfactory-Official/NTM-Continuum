@@ -1,5 +1,6 @@
 package com.hbm.capability;
 
+import com.google.common.collect.MapMaker;
 import com.hbm.Constants;
 import com.hbm.api.energymk2.EnergyConversion;
 import com.hbm.api.energymk2.EnergyLocks;
@@ -24,7 +25,7 @@ import java.lang.ref.WeakReference;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -41,9 +42,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MachineEnergyExposure implements EnergySource {
     private static final MachineEnergyExposure INSTANCE = new MachineEnergyExposure();
-    private static final Map<BlockEntity, WeakReference<MachineEnergyStaging>> STAGING = new WeakHashMap<>();
+    private static final ConcurrentMap<BlockEntity, WeakReference<MachineEnergyStaging>> STAGING = new MapMaker().weakKeys().makeMap();
     /** Game time each machine last committed FE pushed into one of its faces. */
-    private static final Map<BlockEntity, Long> FOREIGN_INPUT = new WeakHashMap<>();
+    private static final Map<BlockEntity, Long> FOREIGN_INPUT = new MapMaker().weakKeys().makeMap();
     private static boolean started;
     private static volatile @Nullable Set<Block> carrierSet;
     private MachineEnergyExposure() {}
@@ -103,13 +104,29 @@ public final class MachineEnergyExposure implements EnergySource {
         var handler = machineAt(level, pos, side, role);
         if (handler == null) return null;
         // a port block (custom machine) stages into the machine it fronts
-        if (handler instanceof PortNodes.Delegate delegate && delegate.portOwner() instanceof IEnergyHandlerMK2 owner
-                && owner.ownsEnergyBuffer()) handler = owner;
+        handler = (IEnergyHandlerMK2) staged(handler);
         // a relay without a buffer (the charger) can only take; a bufferless source (creative generator) stays closed
         if (!handler.ownsEnergyBuffer()) return role == CapRole.POWER_IN && handler instanceof IEnergyReceiverMK2 ? handler : null;
         // a buffer outside its own capacity cannot be staged
         var power = handler.getPower();
         return power >= 0 && power <= handler.getMaxPower() ? handler : null;
+    }
+
+    /** The machine {@code handler} stands for: a port block fronting a buffered machine stages into that machine. */
+    private static @Nullable Object staged(@Nullable Object handler) {
+        return handler instanceof PortNodes.Delegate delegate && delegate.portOwner() instanceof IEnergyHandlerMK2 owner
+                && owner.ownsEnergyBuffer() ? owner : handler;
+    }
+
+    /**
+     * Whether {@code pos} through {@code side} still leads to {@code machine}, whatever its role gates say now: the
+     * block entity there or the core of its cell, or what an HBM cable would find at that face.
+     */
+    private static boolean leadsTo(ServerLevel level, BlockPos pos, Direction side, IEnergyHandlerMK2 machine) {
+        if (!resident(level, pos)) return false;
+        Object owner = level.getBlockEntity(pos) instanceof IEnergyHandlerMK2 own ? own
+                : MachineCore.at(level, pos, level.getBlockState(pos));
+        return staged(owner) == machine || staged(PowerNetwork.handlerAtFace(level, pos, side)) == machine;
     }
 
     /** A ported machine answers at its power ports in their role, any other where an HBM cable connects. */
@@ -139,7 +156,16 @@ public final class MachineEnergyExposure implements EnergySource {
         var owner = (BlockEntity) machine;
         var reference = STAGING.get(owner);
         var staging = reference == null ? null : reference.get();
-        if (staging == null) STAGING.put(owner, new WeakReference<>(staging = new MachineEnergyStaging(machine)));
+        if (staging == null) {
+            var held = new MachineEnergyStaging[1];
+            STAGING.compute(owner, (k, current) -> {
+                var existing = current == null ? null : current.get();
+                if (existing == null) current = new WeakReference<>(existing = new MachineEnergyStaging(machine));
+                held[0] = existing;
+                return current;
+            });
+            staging = held[0];
+        }
         return new Face(owner, machine, staging, level, pos.immutable(), side);
     }
 
@@ -181,7 +207,11 @@ public final class MachineEnergyExposure implements EnergySource {
             this.owner = owner; this.machine = machine; this.staging = staging;
             this.level = level; this.pos = pos; this.side = side;
         }
-        private boolean valid() { return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos()); }
+        /** The owner is still there and this face still leads to it: a reassembled or retired machine refuses held faces. */
+        @Override public boolean valid() {
+            return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos())
+                    && leadsTo(level, pos, side, machine);
+        }
         private boolean receives() { return valid() && at(level, pos, side, CapRole.POWER_IN) == machine && !EnergyLocks.locked(machine); }
         private boolean provides() { return valid() && at(level, pos, side, CapRole.POWER_OUT) == machine && !EnergyLocks.locked(machine); }
         private boolean active() { return receives() || provides(); }
@@ -198,11 +228,11 @@ public final class MachineEnergyExposure implements EnergySource {
         @Override public Object snapshot(ServerLevel level, BlockPos pos) { return staging.save(); }
         @Override public void restore(ServerLevel level, BlockPos pos, Object state) { staging.restore((long[]) state); }
         @Override public void commit(ServerLevel level, BlockPos pos) {
-            if (!staging.hasPending()) return;
-            if (!valid()) throw new IllegalStateException("HE owner changed during a committed transaction");
-            staging.at(level.getGameTime());
-            if (staging.pendingInsertedHe() > 0) FOREIGN_INPUT.put(owner, level.getGameTime());
-            if (staging.commit()) owner.setChanged();
+            var input = staging.pendingInsertedHe();
+            if (tick().commit()) {
+                if (input > 0) FOREIGN_INPUT.put(owner, level.getGameTime());
+                owner.setChanged();
+            }
         }
     }
 
@@ -213,11 +243,11 @@ public final class MachineEnergyExposure implements EnergySource {
         Reading(BlockEntity owner, IEnergyHandlerMK2 machine, ServerLevel level) {
             this.owner = owner; this.machine = machine; this.level = level;
         }
-        private boolean valid() { return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos()); }
+        private boolean readable() { return !owner.isRemoved() && machine.isLoaded() && owner.getLevel() == level && resident(level, owner.getBlockPos()); }
         @Override public long amountFe(ServerLevel level, BlockPos pos) {
-            return valid() ? EnergyConversion.feFromHe(Math.max(0, Math.min(machine.getPower(), machine.getMaxPower()))) : 0;
+            return readable() ? EnergyConversion.feFromHe(Math.max(0, Math.min(machine.getPower(), machine.getMaxPower()))) : 0;
         }
-        @Override public long capacityFe(ServerLevel level, BlockPos pos) { return valid() ? EnergyConversion.feFromHe(machine.getMaxPower()) : 0; }
+        @Override public long capacityFe(ServerLevel level, BlockPos pos) { return readable() ? EnergyConversion.feFromHe(machine.getMaxPower()) : 0; }
         @Override public long insertableFe(ServerLevel level, BlockPos pos) { return 0; }
         @Override public long extractableFe(ServerLevel level, BlockPos pos) { return 0; }
         @Override public long insertFe(ServerLevel level, BlockPos pos, @Nullable BlockPos from, long fe) { return 0; }

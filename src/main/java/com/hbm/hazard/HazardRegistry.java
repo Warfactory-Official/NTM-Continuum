@@ -81,8 +81,8 @@ public class HazardRegistry {
             rod_quad = rod * 4, rod_rbmk = rod * 8;
 
     /** Named hazard types, in registration order. Declaration order is the built-ins' order. */
-    private static final Map<Identifier, IHazardType> TYPES = new LinkedHashMap<>();
-    private static final Map<IHazardType, Identifier> TYPE_IDS = new IdentityHashMap<>();
+    protected static final Map<Identifier, IHazardType> TYPES = new LinkedHashMap<>();
+    protected static final Map<IHazardType, Identifier> TYPE_IDS = new IdentityHashMap<>();
 
     /**
      * Names a hazard type so a recipe, a command or another mod's registration pass can find it without the
@@ -112,7 +112,7 @@ public class HazardRegistry {
         return Collections.unmodifiableMap(TYPES);
     }
 
-    private static Identifier hazardId(final String path) {
+    protected static Identifier hazardId(final String path) {
         return Ids.of(Constants.MOD_ID, path);
     }
 

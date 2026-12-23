@@ -25,14 +25,14 @@ import org.jspecify.annotations.Nullable;
  */
 public class ChemicalPlantRenderer extends GemBER<TileEntityMachineChemicalPlant, ChemPlantRenderState> {
 
-    private static final float BASE_YAW = 90F;
-    private static final int FRAME_HEIGHT = 3;
+    protected static final float BASE_YAW = 90F;
+    protected static final int FRAME_HEIGHT = 3;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/chemical_plant.obj"));
-    private final Surface body = Surface.cutout(
+    protected final Surface body = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/chemical_plant.png");
-    private final Surface fluid = Surface.translucent(
+    protected final Surface fluid = Surface.translucent(
             Constants.MOD_ID + ":textures/models/machines/chemical_plant_fluid.png");
 
     @Override
@@ -60,7 +60,7 @@ public class ChemicalPlantRenderer extends GemBER<TileEntityMachineChemicalPlant
     }
 
     /** Soft-peak sine (1.12.2 {@code BobMathUtil.sps}). */
-    private static double sps(double x) {
+    protected static double sps(double x) {
         return Math.sin(Math.PI / 2D * Math.cos(x));
     }
 
@@ -83,7 +83,7 @@ public class ChemicalPlantRenderer extends GemBER<TileEntityMachineChemicalPlant
     }
 
     /** Average of the selected recipe's output (else input) fluid colours, or white. */
-    private static int recipeFluidColor(TileEntityMachineChemicalPlant be) {
+    protected static int recipeFluidColor(TileEntityMachineChemicalPlant be) {
         GenericRecipe recipe = ChemicalPlantRecipes.INSTANCE.getRecipe(be.chemplantModule.recipe);
         if (recipe == null) return 0xFFFFFF;
         FluidStack[] fluids = recipe.outputFluid != null ? recipe.outputFluid : recipe.inputFluid;

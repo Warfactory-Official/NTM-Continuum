@@ -27,7 +27,7 @@ import java.util.Locale;
  * power bar x=143, tank bar x=35 (bottom y=69). */
 public class GUICombustionEngine extends CompatContainerScreen<ContainerCombustionEngine> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_combustion.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/generators/gui_combustion.png");
 
     public GUICombustionEngine(ContainerCombustionEngine menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 203);
@@ -118,7 +118,7 @@ public class GUICombustionEngine extends CompatContainerScreen<ContainerCombusti
      * Old {@code isMouseLocked}: the throttle is a GRABBED slider: the hit test runs only when the drag
      * starts (region x [79,115), y (38,46]); once locked the value follows mouseX alone until release.
      */
-    private boolean isMouseLocked = false;
+    protected boolean isMouseLocked = false;
 
     @Override
     protected boolean mouseClicked(MouseInput event, boolean doubleClick) {
@@ -156,7 +156,7 @@ public class GUICombustionEngine extends CompatContainerScreen<ContainerCombusti
     }
 
     /** While locked the setting tracks mouseX only: no Y test (1.7: the drag runs in the render loop). */
-    private void applyThrottle(double mouseX) {
+    protected void applyThrottle(double mouseX) {
         TileEntityMachineCombustionEngine te = this.menu.getTile();
         Minecraft mc = Minecraft.getInstance();
         if (te == null || mc.gameMode == null) return;

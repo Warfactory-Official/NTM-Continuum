@@ -183,6 +183,8 @@ public final class HbmEffectNT {
     public static final HbmEffectNT Casing = hbm("Casing");
     /** A satellite shot down by an ASAT, drawn in the sky of every player in the level. */
     public static final HbmEffectNT ASAT = hbm("asat");
+    /** 1.7 {@code splash}: one {@code ParticleSplash} falling from a drain pipe's outlet. Tag: {@code color}. */
+    public static final HbmEffectNT Splash = hbm("Splash");
 
     private final String name;
 

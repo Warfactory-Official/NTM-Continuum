@@ -6,8 +6,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 public class EntityAIStartFlying extends Goal {
 
-    private final LivingEntity living;
-    private final IFlyingCreature flying;
+    protected final LivingEntity living;
+    protected final IFlyingCreature flying;
 
     public EntityAIStartFlying(LivingEntity living, IFlyingCreature flying) {
         this.living = living;

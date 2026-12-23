@@ -22,9 +22,9 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineArcWelder extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineArcWelder welder;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineArcWelder welder;
 
     public ContainerMachineArcWelder(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -36,7 +36,7 @@ public class ContainerMachineArcWelder extends AbstractContainerMenu {
                 ContainerLevelAccess.create(welder.getLevel(), welder.getBlockPos()));
     }
 
-    private ContainerMachineArcWelder(int containerId, Inventory playerInventory,
+    protected ContainerMachineArcWelder(int containerId, Inventory playerInventory,
                                       @Nullable TileEntityMachineArcWelder welder, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_ARC_WELDER.get(), containerId);
         this.welder = welder;
@@ -55,7 +55,7 @@ public class ContainerMachineArcWelder extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 122);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerMachineArcWelder.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -63,13 +63,13 @@ public class ContainerMachineArcWelder extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineArcWelder resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineArcWelder resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineArcWelder welder ? welder : null;
     }

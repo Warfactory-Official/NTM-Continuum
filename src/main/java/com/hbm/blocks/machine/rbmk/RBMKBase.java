@@ -54,12 +54,18 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
     public static final EnumProperty<Lid> LID = EnumProperty.create("lid", Lid.class);
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
     public static final Direction DIR_NO_LID = Direction.NORTH;
-    private static final int MAX_ABOVE = 15;
-    public static boolean digamma;
+    protected static final int MAX_ABOVE = 15;
+    protected static final ThreadLocal<Boolean> DIGAMMA = ThreadLocal.withInitial(() -> false);
     /** Cleared while a meltdown runs so the lids burn with the columns. */
+    protected static final ThreadLocal<Boolean> DROP_LIDS = ThreadLocal.withInitial(() -> true);
+    /** Static forms for every thread at once; HBM's own meltdowns use the thread-local flags. */
+    public static boolean digamma;
     public static boolean dropLids = true;
+    public static boolean digamma() { return digamma || DIGAMMA.get(); }
+    public static void setDigamma(boolean value) { DIGAMMA.set(value); if (!value) digamma = false; }
+    public static void setDropLids(boolean value) { DROP_LIDS.set(value); }
     protected RBMKBase(Properties properties) { super(properties); registerDefaultState(defaultBlockState().setValue(LID, Lid.NONE).setValue(PART, Part.CORE)); }
-    private static int above() { return RBMKDials.getColumnHeight(null); }
+    protected static int above() { return RBMKDials.getColumnHeight(null); }
     public static Lid lidOf(BlockState state) { return state.hasProperty(LID) ? state.getValue(LID) : Lid.NONE; }
     protected static @Nullable BlockPos coreOf(Level level, BlockPos pos, BlockState state) { return state.getValue(PART) == Part.CORE ? pos : MultiblockSurface.coreOfCell(level, pos); }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { super.createBlockStateDefinition(builder); builder.add(LID, PART); }
@@ -96,7 +102,7 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
     }
     @Override protected void removedAt(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         if (state.getValue(PART) != Part.CORE) { BlockMultiblockCore.foldedCellRemoved(level, pos, movedByPiston); return; }
-        if (dropLids && !movedByPiston && !hasOwnLid() && lidOf(state).present()) Block.popResource(level, pos.above(above()), lidItem(lidOf(state)));
+        if (DROP_LIDS.get() && dropLids && !movedByPiston && !hasOwnLid() && lidOf(state).present()) Block.popResource(level, pos.above(above()), lidItem(lidOf(state)));
         super.removedAt(state, level, pos, movedByPiston);
     }
     public @Nullable BlockPos rigidStructureCore(Level level, BlockPos member) { BlockState state = level.getBlockState(member); return state.getBlock() instanceof RBMKBase ? coreOf(level, member, state) : null; }
@@ -119,8 +125,8 @@ public abstract class RBMKBase extends BlockMultiblockCore implements IFluidConn
         if (core == null || !(level.getBlockEntity(core) instanceof BlockEntityRBMKBase rbmk)) return null;
         return rbmk.diagnostic(getName().getString());
     }
-    private static ItemStack lidItem(Lid lid) { return new ItemStack(lid == Lid.GLASS ? ModRBMKItems.rbmk_lid_glass.get() : ModRBMKItems.rbmk_lid.get()); }
-    private boolean takeLid(Level level, BlockPos core, BlockState coreState) {
+    protected static ItemStack lidItem(Lid lid) { return new ItemStack(lid == Lid.GLASS ? ModRBMKItems.rbmk_lid_glass.get() : ModRBMKItems.rbmk_lid.get()); }
+    protected boolean takeLid(Level level, BlockPos core, BlockState coreState) {
         Lid lid = lidOf(coreState);
         if (!lid.present()) return false;
         if (level instanceof ServerLevel server) writeLid(server, core, coreState, Lid.NONE);

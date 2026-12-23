@@ -31,7 +31,7 @@ public abstract class DroneWaypointBase extends CompatBlock implements TickingBl
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    private static final VoxelShape[] SHAPES = buildShapes();
+    protected static final VoxelShape[] SHAPES = buildShapes();
 
     protected DroneWaypointBase(Properties properties) {
         super(properties);
@@ -39,7 +39,7 @@ public abstract class DroneWaypointBase extends CompatBlock implements TickingBl
     }
 
     /** 1.7 collisionRayTrace: 0.375..0.625 across, extended to the mounting face along the facing axis. */
-    private static VoxelShape[] buildShapes() {
+    protected static VoxelShape[] buildShapes() {
         VoxelShape[] shapes = new VoxelShape[6];
         for (Direction dir : Direction.values()) {
             shapes[dir.ordinal()] = Shapes.box(

@@ -42,7 +42,7 @@ public class SolderingStationRecipeHandler extends JEIUniversalHandler<Soldering
         return List.of(List.of(recipe.output));
     }
 
-    private static void addAll(List<List<ItemStack>> inputs, AStack[] stacks) {
+    protected static void addAll(List<List<ItemStack>> inputs, AStack[] stacks) {
         if (stacks == null) return;
         for (AStack a : stacks) {
             List<ItemStack> vars = a.getDisplayStacks();

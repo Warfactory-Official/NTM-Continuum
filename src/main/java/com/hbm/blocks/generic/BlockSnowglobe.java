@@ -25,7 +25,7 @@ public class BlockSnowglobe extends BlockTrinket {
     /** Client hook: opens {@code GUIScreenSnowglobe}. Installed by the client registrations. */
     public static Consumer<TileEntitySnowglobe> OPEN_SCREEN = globe -> {};
 
-    private static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 5.0D, 12.0D);
+    protected static final VoxelShape SHAPE = Block.box(4.0D, 0.0D, 4.0D, 12.0D, 5.0D, 12.0D);
 
     public BlockSnowglobe(Properties properties) {
         super(properties);

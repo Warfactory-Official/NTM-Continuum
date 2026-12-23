@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** Storage-drum screen, 1.7 {@code GUIStorageDrum} ({@code processing/gui_drum.png}, 176x234). */
 public class GUIStorageDrum extends CompatContainerScreen<ContainerStorageDrum> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_drum.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_drum.png");
 
     public GUIStorageDrum(ContainerStorageDrum menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 234);

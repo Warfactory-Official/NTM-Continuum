@@ -13,9 +13,9 @@ import java.util.function.Supplier;
 /** 1.7 {@code ReinforcedLamp}: the two-block redstone lamp (off/on) without the tritium beam. */
 public class ReinforcedLamp extends BlockRadResistant {
 
-    private final boolean isOn;
-    private final Supplier<Block> off;
-    private final Supplier<Block> on;
+    protected final boolean isOn;
+    protected final Supplier<Block> off;
+    protected final Supplier<Block> on;
 
     public ReinforcedLamp(Properties properties, boolean isOn, Supplier<Block> off, Supplier<Block> on) {
         super(properties);
@@ -24,7 +24,7 @@ public class ReinforcedLamp extends BlockRadResistant {
         this.on = on;
     }
 
-    private void checkPower(Level level, BlockPos pos) {
+    protected void checkPower(Level level, BlockPos pos) {
         if (isOn && !level.hasNeighborSignal(pos)) {
             level.scheduleTick(pos, this, 4);
         } else if (!isOn && level.hasNeighborSignal(pos)) {

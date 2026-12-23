@@ -48,7 +48,7 @@ public class BlockEntityRBMKBoiler extends BlockEntityRBMKBase implements IFluid
     @Override public FluidTankNTM[] getReceivingTanks() { return new FluidTankNTM[]{feed}; }
     @Override public FluidTankNTM[] getSendingTanks() { return new FluidTankNTM[]{steam}; }
     /** A full steam tank blows off a jet above the column, at most every 20 to 30 ticks. */
-    private void vent() {
+    protected void vent() {
         if (ventDelay > 0) return;
         RandomSource random = level.getRandom();
         double x = worldPosition.getX(), y = worldPosition.getY() + RBMKDials.getColumnHeight(level), z = worldPosition.getZ();

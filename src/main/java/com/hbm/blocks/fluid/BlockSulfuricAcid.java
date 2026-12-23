@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class BlockSulfuricAcid extends FluidBlock {
 
-    private static final float DAMAGE = 5F;
+    protected static final float DAMAGE = 5F;
 
     public BlockSulfuricAcid(Properties properties) {
         super(properties, ModWorldFluids.SULFURIC_ACID);

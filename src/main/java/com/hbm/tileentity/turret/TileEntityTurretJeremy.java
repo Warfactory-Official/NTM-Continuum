@@ -19,12 +19,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretJeremy extends TileEntityTurretBaseNT {
 
-    private static final Identifier GUI = turretGui("cannon");
+    protected static final Identifier GUI = turretGui("cannon");
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
-    private int timer;
-    private int reload;
+    protected int timer;
+    protected int reload;
 
     public TileEntityTurretJeremy(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TURRET_JEREMY.get(), pos, state);

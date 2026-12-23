@@ -27,14 +27,14 @@ public class RenderArtilleryRocket
         extends GemEntityRenderer<EntityArtilleryRocket, RenderArtilleryRocket.State> {
 
     /** Indexed by {@link HIMARSRocketType#modelType}: 0 is the sixfold pod, 1 the single rocket. */
-    private static final Geometry[] MESHES = {
+    protected static final Geometry[] MESHES = {
             TurretResources.HIMARS.part("RocketStandard"),
             TurretResources.HIMARS.part("RocketSingle"),
     };
 
-    private static final Map<HIMARSRocketType, Surface> SKINS = skins();
+    protected static final Map<HIMARSRocketType, Surface> SKINS = skins();
 
-    private static Map<HIMARSRocketType, Surface> skins() {
+    protected static Map<HIMARSRocketType, Surface> skins() {
         Map<HIMARSRocketType, Surface> built = new EnumMap<>(HIMARSRocketType.class);
         for (HIMARSRocketType type : HIMARSRocketType.values()) {
             built.put(type, Surface.cutout(type.texture.toString()));
@@ -42,7 +42,7 @@ public class RenderArtilleryRocket
         return built;
     }
 
-    private static Geometry meshOf(HIMARSRocketType type) {
+    protected static Geometry meshOf(HIMARSRocketType type) {
         return MESHES[Math.floorMod(type.modelType, MESHES.length)];
     }
 
@@ -76,7 +76,7 @@ public class RenderArtilleryRocket
     }
 
     /** 1.7 {@code onRenderTick}: a kerosene contrail puff every four blocks of the path drawn since the last frame. */
-    private static void trail(EntityArtilleryRocket rocket, float interp) {
+    protected static void trail(EntityArtilleryRocket rocket, float interp) {
         double x = Mth.lerp(interp, rocket.xOld, rocket.getX());
         double y = Mth.lerp(interp, rocket.yOld, rocket.getY());
         double z = Mth.lerp(interp, rocket.zOld, rocket.getZ());

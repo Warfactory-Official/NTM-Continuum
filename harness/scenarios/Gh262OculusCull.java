@@ -4,14 +4,16 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * Issue 262: with Iris or Oculus installed but no pack on, machines behind the camera must be frustum-culled.
- * Run with {@code shaders.run=true}, {@code gemrender.run=false} and {@code enableShaders=false} in the run's
+ * Run with {@code up --with shaders --without gemrender} and {@code enableShaders=false} in the run's
  * iris/oculus.properties. Counts the renderer's shouldRender answers from real frames (the gem trace). The machines
  * draw nothing undeclared: a {@code submitUndeclared} machine is never culled.
  */
+@Runs(with = {"shaders", "!gemrender"})
 public final class Gh262OculusCull implements Scenario {
 
     private static final int X = 700;

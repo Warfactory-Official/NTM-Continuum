@@ -23,13 +23,13 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUILaunchpadLambda extends CompatContainerScreen<ContainerLaunchpadLambda> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_launchpad_lambda.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_launchpad_lambda.png");
 
     public GUILaunchpadLambda(ContainerLaunchpadLambda menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 226);
     }
 
-    private void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
+    protected void blit(GuiGraphicsExtractor graphics, int x, int y, int u, int v, int w, int h) {
         GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + y, (float) u, (float) v, w, h, 256, 256);
     }
 

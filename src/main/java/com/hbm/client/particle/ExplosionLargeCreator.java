@@ -23,8 +23,8 @@ import net.minecraft.world.phys.Vec3;
 public class ExplosionLargeCreator implements IParticleCreator {
 
     /** Upstream's throw: 45 to 70 degrees above the horizon, any bearing. */
-    private static final double MIN_ELEVATION = 45D;
-    private static final double ELEVATION_SPREAD = 25D;
+    protected static final double MIN_ELEVATION = 45D;
+    protected static final double ELEVATION_SPREAD = 25D;
 
     @Override
     public void makeParticle(ClientLevel level, Player player, RandomSource rand,

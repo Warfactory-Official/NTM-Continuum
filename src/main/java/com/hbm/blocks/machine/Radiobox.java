@@ -41,10 +41,10 @@ public class Radiobox extends CompatBlock implements TickingBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ON = BlockStateProperties.ENABLED;
 
-    private static final VoxelShape WEST = Block.box(11, 1, 4, 16, 15, 12);
-    private static final VoxelShape NORTH = Block.box(4, 1, 11, 12, 15, 16);
-    private static final VoxelShape EAST = Block.box(0, 1, 4, 5, 15, 12);
-    private static final VoxelShape SOUTH = Block.box(4, 1, 0, 12, 15, 5);
+    protected static final VoxelShape WEST = Block.box(11, 1, 4, 16, 15, 12);
+    protected static final VoxelShape NORTH = Block.box(4, 1, 11, 12, 15, 16);
+    protected static final VoxelShape EAST = Block.box(0, 1, 4, 5, 15, 12);
+    protected static final VoxelShape SOUTH = Block.box(4, 1, 0, 12, 15, 5);
 
     public Radiobox(Properties properties) {
         super(properties);

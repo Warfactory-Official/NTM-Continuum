@@ -29,7 +29,7 @@ import java.util.List;
  */
 public class EntityDuchessGambit extends CompatEntity {
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityDuchessGambit(EntityType<? extends EntityDuchessGambit> type, Level level) {
         super(type, level);

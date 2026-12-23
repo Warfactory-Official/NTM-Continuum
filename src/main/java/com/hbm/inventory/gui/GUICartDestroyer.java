@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 GUICartDestroyer (ntm-next ScreenCartDestroyer): the two filter grids and the clock-driven blade strip. */
 public class GUICartDestroyer extends CompatContainerScreen<MenuCartDestroyer> {
 
-    private static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_destroyer.png");
+    protected static final Identifier TEXTURE = Library.id("textures/gui/vehicles/gui_destroyer.png");
 
     public GUICartDestroyer(MenuCartDestroyer menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 166);

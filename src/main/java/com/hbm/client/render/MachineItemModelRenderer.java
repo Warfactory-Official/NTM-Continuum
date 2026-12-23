@@ -60,9 +60,9 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
     /** Registration id of this special-model codec (referenced by {@code "type"} in the item JSON). */
     public static final Identifier ID = dev.golem.core.Ids.of("hbm", "machine_obj");
 
-    private final MachineItemModel model;
+    protected final MachineItemModel model;
 
-    private MachineItemModelRenderer(MachineItemModel model) {
+    protected MachineItemModelRenderer(MachineItemModel model) {
         this.model = model;
     }
 
@@ -367,7 +367,7 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
     /** The default {@code frame}: 1.7's {@code ItemRenderBase}, which every OBJ machine wore. */
     public static final String MACHINE_FRAME = "machine";
 
-    private static Unbaked withItemTranslations(Unbaked base, boolean rawLegacyTransform,
+    protected static Unbaked withItemTranslations(Unbaked base, boolean rawLegacyTransform,
                                                  Map<String, Identifier> partTextures,
                                                  List<Float> itemTranslate, List<Float> itemPreTranslate,
                                                   List<Float> guiTranslate, float guiScale, float guiYaw,
@@ -384,13 +384,13 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
                   contextTransforms, animation, parts, translate, passes, guiSpinSpeed, frame, guiSteps);
      }
 
-    private static Vector3f vector(List<Float> values) {
+    protected static Vector3f vector(List<Float> values) {
         return values.size() == 3
                 ? new Vector3f(values.get(0), values.get(1), values.get(2))
                 : new Vector3f();
     }
 
-    private static final class ContextualItemModel implements ItemModel {
+    protected static final class ContextualItemModel implements ItemModel {
         private final MachineItemModel model;
         private final ModelRenderProperties properties;
         private final Body body = new Body();
@@ -433,7 +433,7 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
         }
     }
 
-    private static Surface cutout(Identifier texture, boolean noCull) {
+    protected static Surface cutout(Identifier texture, boolean noCull) {
         return noCull ? Surface.cutoutNoCull(texture.toString()) : Surface.cutout(texture.toString());
     }
 

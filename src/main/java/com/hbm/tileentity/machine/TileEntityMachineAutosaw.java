@@ -59,15 +59,15 @@ import com.hbm.tileentity.TilePortShapes;
 /** The old autosaw machine logic, with modern block tags and API boundaries made explicit. */
 public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IFluidStandardReceiverMK2 {
 
-    private static final int MIN_DIST = 2;
-    private static final int MAX_DIST = 9;
-    private static final int FELL_HORIZONTAL_RANGE = 10;
-    private static final int FELL_BFS_RADIUS = MAX_DIST + FELL_HORIZONTAL_RANGE;
-    private static final int FELL_VERTICAL_RANGE = 32;
-    private static final int FELL_MAX_BASE_DEPTH = FELL_VERTICAL_RANGE / 2;
+    protected static final int MIN_DIST = 2;
+    protected static final int MAX_DIST = 9;
+    protected static final int FELL_HORIZONTAL_RANGE = 10;
+    protected static final int FELL_BFS_RADIUS = MAX_DIST + FELL_HORIZONTAL_RANGE;
+    protected static final int FELL_VERTICAL_RANGE = 32;
+    protected static final int FELL_MAX_BASE_DEPTH = FELL_VERTICAL_RANGE / 2;
 
     // 6 face neighbours + 12 edge neighbours; corners are excluded.
-    private static final int[][] EIGHTEEN_DIRS = {
+    protected static final int[][] EIGHTEEN_DIRS = {
             {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1},
             {1, 1, 0}, {1, -1, 0}, {-1, 1, 0}, {-1, -1, 0},
             {1, 0, 1}, {1, 0, -1}, {-1, 0, 1}, {-1, 0, -1},
@@ -106,7 +106,7 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
 
     public boolean isOn;
     public boolean isSuspended;
-    private int forceSkip;
+    protected int forceSkip;
     public float syncYaw;
     public float rotationYaw;
     public float prevRotationYaw;
@@ -115,8 +115,8 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
     public float prevRotationPitch;
 
     // 0 = searching, 1 = extending, 2 = retracting.
-    private int state;
-    private int turnProgress;
+    protected int state;
+    protected int turnProgress;
 
     public float spin;
     public float lastSpin;
@@ -201,8 +201,8 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         saw.networkPackNT();
     }
 
-    private AudioWrapper audio;
-    private float audioPitch;
+    protected AudioWrapper audio;
+    protected float audioPitch;
 
     public static void clientTick(Level level, BlockPos pos, BlockState state,
                                    TileEntityMachineAutosaw saw) {
@@ -239,14 +239,14 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         }
     }
 
-    private static double wrapDegrees(double degrees) {
+    protected static double wrapDegrees(double degrees) {
         double wrapped = degrees % 360D;
         if (wrapped >= 180D) wrapped -= 360D;
         if (wrapped < -180D) wrapped += 360D;
         return wrapped;
     }
 
-    private boolean detectTarget(ServerLevel level) {
+    protected boolean detectTarget(ServerLevel level) {
         for (int dx = -MAX_DIST; dx <= MAX_DIST; dx++) {
             for (int dz = -MAX_DIST; dz <= MAX_DIST; dz++) {
                 if (!AutosawMath.isInCutWindow(dx, dz, rotationYaw)) continue;
@@ -262,26 +262,26 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         return false;
     }
 
-    private static boolean isCuttable(BlockState state) {
+    protected static boolean isCuttable(BlockState state) {
         return isWood(state) || isLeaves(state) || isPlant(state);
     }
 
-    private static boolean isWood(BlockState state) {
+    protected static boolean isWood(BlockState state) {
         return state.is(BlockTags.LOGS);
     }
 
-    private static boolean isLeaves(BlockState state) {
+    protected static boolean isLeaves(BlockState state) {
         return state.is(BlockTags.LEAVES);
     }
 
-    private static boolean isPlant(BlockState state) {
+    protected static boolean isPlant(BlockState state) {
         Block block = state.getBlock();
         return state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS) || state.is(BlockTags.SAPLINGS)
                 || block instanceof VegetationBlock || state.is(Blocks.VINE) || state.is(Blocks.SUGAR_CANE);
     }
 
     /** Crops and bonemealable growth stages are ignored until their vanilla growth target is exhausted. */
-    private static boolean shouldIgnore(Level level, BlockPos pos, BlockState blockState) {
+    protected static boolean shouldIgnore(Level level, BlockPos pos, BlockState blockState) {
         // The old plant_tall mustard-willow metadata range cannot be named here: that HBM plant family
         // is not present in the current source tree, and inventing a replacement would change behavior.
         if (blockState.getBlock() instanceof BonemealableBlock growable
@@ -301,7 +301,7 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         return blockState.getBlock() instanceof SaplingBlock;
     }
 
-    private void tryInteract(ServerLevel level, BlockPos target) {
+    protected void tryInteract(ServerLevel level, BlockPos target) {
         BlockState blockState = loadedState(level, target);
         if (blockState == null || !Protection.mayAlter(level, target, Owners.source(this), Protection.Cause.TERRAFORM)) return;
 
@@ -321,7 +321,7 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         }
     }
 
-    private static void cutCrop(ServerLevel level, BlockPos pos, BlockState blockState) {
+    protected static void cutCrop(ServerLevel level, BlockPos pos, BlockState blockState) {
         Block block = blockState.getBlock();
         level.levelEvent(2001, pos, Block.getId(blockState));
 
@@ -355,14 +355,14 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
     }
 
     @Nullable
-    private static BlockState plantStateFromDrop(ServerLevel level, BlockPos pos, ItemStack drop) {
+    protected static BlockState plantStateFromDrop(ServerLevel level, BlockPos pos, ItemStack drop) {
         if (!(drop.getItem() instanceof BlockItem blockItem)) return null;
         BlockState candidate = blockItem.getBlock().defaultBlockState();
         if (!isPlant(candidate) || !candidate.canSurvive(level, pos)) return null;
         return candidate;
     }
 
-    private void fellTree(ServerLevel level, BlockPos hitPos) {
+    protected void fellTree(ServerLevel level, BlockPos hitPos) {
         BlockPos hitColumn = new BlockPos(hitPos.getX(), -1, hitPos.getZ());
         Map<BlockPos, BlockPos> trunks = new HashMap<>();
 
@@ -468,20 +468,20 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
         }
     }
 
-    private boolean isWithinWorkingArea(BlockPos pos) {
+    protected boolean isWithinWorkingArea(BlockPos pos) {
         int dx = pos.getX() - getBlockPos().getX();
         int dz = pos.getZ() - getBlockPos().getZ();
         int distance = dx * dx + dz * dz;
         return distance > MIN_DIST * MIN_DIST && distance <= MAX_DIST * MAX_DIST;
     }
 
-    private static boolean canSupportSapling(ServerLevel level, BlockPos soilPos) {
+    protected static boolean canSupportSapling(ServerLevel level, BlockPos soilPos) {
         BlockPos plantPos = soilPos.above();
         return loadedState(level, soilPos) != null && loadedState(level, plantPos) != null
                 && Blocks.OAK_SAPLING.defaultBlockState().canSurvive(level, plantPos);
     }
 
-    private static BlockState saplingForLog(BlockState log) {
+    protected static BlockState saplingForLog(BlockState log) {
         if (log.is(Blocks.SPRUCE_LOG) || log.is(Blocks.SPRUCE_WOOD)) return Blocks.SPRUCE_SAPLING.defaultBlockState();
         if (log.is(Blocks.BIRCH_LOG) || log.is(Blocks.BIRCH_WOOD)) return Blocks.BIRCH_SAPLING.defaultBlockState();
         if (log.is(Blocks.JUNGLE_LOG) || log.is(Blocks.JUNGLE_WOOD)) return Blocks.JUNGLE_SAPLING.defaultBlockState();
@@ -491,11 +491,11 @@ public class TileEntityMachineAutosaw extends TileEntityLoadedBase implements IF
     }
 
     @Nullable
-    private static BlockState loadedState(ServerLevel level, BlockPos pos) {
+    protected static BlockState loadedState(ServerLevel level, BlockPos pos) {
         return level.hasChunkAt(pos) ? level.getBlockState(pos) : null;
     }
 
-    private void damageEntities(ServerLevel level, double centerX, double centerY, double centerZ) {
+    protected void damageEntities(ServerLevel level, double centerX, double centerY, double centerZ) {
         AABB box = new AABB(centerX - 1D, centerY - 0.25D, centerZ - 1D,
                 centerX + 1D, centerY + 0.25D, centerZ + 1D);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box)) {

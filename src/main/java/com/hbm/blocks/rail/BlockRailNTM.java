@@ -118,7 +118,7 @@ public abstract class BlockRailNTM extends BlockMultiblockMachine
     }
 
     /** The core a rail cell belongs to: the block itself when it is a core, else this port's core index. */
-    private static @Nullable BlockPos coreOfAny(Level level, BlockPos pos) {
+    protected static @Nullable BlockPos coreOfAny(Level level, BlockPos pos) {
         BlockState here = level.getBlockState(pos);
         if(here.getBlock() instanceof BlockRailNTM rail && !rail.isCellState(here)) return pos.immutable();
         return MultiblockSurface.coreOfAny(level, pos);

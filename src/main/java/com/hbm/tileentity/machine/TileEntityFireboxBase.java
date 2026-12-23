@@ -125,7 +125,7 @@ public abstract class TileEntityFireboxBase extends TileEntityMachinePolluting i
 
                 if (level.getRandom().nextInt(15) == 0 && !te.muffled) {
                     level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS,
+                            SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS,
                             1.0F, 0.5F + level.getRandom().nextFloat() * 0.5F);
                 }
             }

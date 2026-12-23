@@ -16,12 +16,12 @@ import com.hbm.uninos.graph.GraphSegment;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.uninos.INetworkProvider;
+import com.hbm.uninos.NetInbox;
 import com.hbm.uninos.PortNet;
 import com.hbm.uninos.PortNode;
 import com.hbm.uninos.PortNodes;
 import com.hbm.uninos.networkproviders.FluidNetProvider;
 import dev.golem.core.fluid.FluidView;
-import dev.golem.core.platform.Lifecycle;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -86,7 +86,16 @@ public final class FluidNetwork {
      * adds only its own round.
      */
     public static void init() {
-        Lifecycle.onServerTick(FluidNetwork::onServerTick);
+        NetInbox.install();
+        NetInbox.exclusive(FluidNetwork::onServerTick, FluidNetwork::due, server -> {});
+    }
+
+    /** The early-out of {@link #distributeAll} for every level. */
+    private static boolean due(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (FluidGraph.get(level).nodeCount() != 0 || !PortNodes.types(level).isEmpty()) return true;
+        }
+        return false;
     }
 
     private static void onServerTick(MinecraftServer server) {

@@ -29,7 +29,7 @@ import java.util.List;
 /** Crane carriage state and the load/unload action at its current column target. */
 public class BlockEntityCraneConsole extends TileEntityMachineBase implements IRBMKTicking {
 
-    private static final double SPEED = 0.05D;
+    protected static final double SPEED = 0.05D;
 
     public int centerX;
     public int centerY;
@@ -56,9 +56,9 @@ public class BlockEntityCraneConsole extends TileEntityMachineBase implements IR
     public double syncProgress = 1D;
     public double loadedHeat;
     public double loadedEnrichment;
-    private boolean goesDown;
-    private boolean hasLoaded;
-    private int turnProgress;
+    protected boolean goesDown;
+    protected boolean hasLoaded;
+    protected int turnProgress;
 
     public BlockEntityCraneConsole(BlockPos pos, BlockState state) {
         super(ModRBMKBlockEntities.RBMK_CRANE_CONSOLE.get(), pos, state, 1);
@@ -116,7 +116,7 @@ public class BlockEntityCraneConsole extends TileEntityMachineBase implements IR
     }
 
     /** Tilt and motion come from the nearest player standing at the console. */
-    private void readControls(boolean client) {
+    protected void readControls(boolean client) {
         Direction direction = coreDir();
         Direction side = direction.getClockWise();
         double minX = worldPosition.getX() + .5D - side.getStepX() * 1.5D;
@@ -172,7 +172,7 @@ public class BlockEntityCraneConsole extends TileEntityMachineBase implements IR
         }
     }
 
-    private void performLoadAction() {
+    protected void performLoadAction() {
         IRBMKLoadable target = getLoadableAtPos();
         if (!canTargetInteract(target)) return;
 
@@ -187,7 +187,7 @@ public class BlockEntityCraneConsole extends TileEntityMachineBase implements IR
         setChanged();
     }
 
-    private void updateLoadedReadout() {
+    protected void updateLoadedReadout() {
         ItemStack carried = inventory.getStackInSlot(0);
         if (carried.getItem() instanceof ItemRBMKRod) {
             loadedHeat = ItemRBMKRod.getHullHeat(carried);
@@ -247,7 +247,7 @@ public class BlockEntityCraneConsole extends TileEntityMachineBase implements IR
         setChanged();
     }
 
-    private int findRoomExtent(int x, int y, int z, Direction direction, int max) {
+    protected int findRoomExtent(int x, int y, int z, Direction direction, int max) {
         for (int i = 1; i < max; i++) {
             if (!level.getBlockState(new BlockPos(x + direction.getStepX() * i, y, z + direction.getStepZ() * i)).isAir()) {
                 return i - 1;

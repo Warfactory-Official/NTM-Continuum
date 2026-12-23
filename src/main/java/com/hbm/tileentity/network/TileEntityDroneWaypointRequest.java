@@ -34,7 +34,7 @@ public class TileEntityDroneWaypointRequest extends TileEntityRequestNetwork {
         return "container.droneWaypointRequest";
     }
 
-    private Direction facing() {
+    protected Direction facing() {
         BlockState state = getBlockState();
         return state.hasProperty(DroneWaypointBase.FACING) ? state.getValue(DroneWaypointBase.FACING) : Direction.UP;
     }

@@ -62,8 +62,7 @@ import com.hbm.tileentity.TilePortShapes;
  * rules that eat a barrel filled with the wrong thing ({@link #checkFluidInteraction}). Its item form
  * keeps the tank ({@link #collectCarriedData}), the 1.7 {@code IPersistentNBT}.
  *
- * <p>Its six faces are one passthrough port, so ducts on two sides are one net in every mode; the mode only sets
- * the speeds and buffer mode's LOW priority.
+ * <p>In buffer mode it joins the ducts on its faces into one net and has LOW priority; in the other modes they stay apart.
  */
 public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvider, IFluidStandardTransceiverMK2, IRORValueProvider, IRORInteractive,
         WorldlyContainer, IOverpressurable {
@@ -72,13 +71,13 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
     public static final int MODE_BUFFER = 1;
     public static final int MODE_SEND = 2;
     public static final int MODE_NONE = 3;
-    private static final FluidTankNTM[] NO_TANKS = {};
+    protected static final FluidTankNTM[] NO_TANKS = {};
 
     public final FluidTankNTM tank;
     public short mode = MODE_RECEIVE;
     public static final short MODES = 4;
     public byte lastRedstone = 0;
-    private boolean pressureRetired;
+    protected boolean pressureRetired;
 
     public TileEntityBarrel(BlockPos pos, BlockState state) {
         super(ModFluidNetBlockEntities.BARREL.get(), pos, state, 6);
@@ -134,7 +133,7 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
             networkPackNT();
             return;
         }
-        setupFluidPorts(getPorts());
+        setupStoragePorts(getPorts(), mode == MODE_BUFFER);
         updatePortFIFO();
 
         byte comp = getComparatorPower();
@@ -270,7 +269,7 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
         }
     }
 
-    private static boolean isHighlyCorrosive(FluidType type) {
+    protected static boolean isHighlyCorrosive(FluidType type) {
         FT_Corrosive corrosive = type.getTrait(FT_Corrosive.class);
         return corrosive != null && corrosive.isHighlyCorrosive();
     }
@@ -326,7 +325,7 @@ public class TileEntityBarrel extends TileEntityMachineBase implements MenuProvi
                 Level.ExplosionInteraction.NONE);
     }
 
-    private void retireNetwork() {
+    protected void retireNetwork() {
         destroyAllPorts();
         if (level instanceof ServerLevel server) {
             // Retire a saved conductor cell too, even if this receiver has not rebuilt its ports after loading.

@@ -45,12 +45,12 @@ public abstract class RadioTorchBase extends CompatBlock implements TickingBlock
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
-    private static final VoxelShape UP = Block.box(6, 0, 6, 10, 10, 10);
-    private static final VoxelShape DOWN = Block.box(6, 6, 6, 10, 16, 10);
-    private static final VoxelShape NORTH = Block.box(6, 6, 6, 10, 10, 16);
-    private static final VoxelShape SOUTH = Block.box(6, 6, 0, 10, 10, 10);
-    private static final VoxelShape WEST = Block.box(6, 6, 6, 16, 10, 10);
-    private static final VoxelShape EAST = Block.box(0, 6, 6, 10, 10, 10);
+    protected static final VoxelShape UP = Block.box(6, 0, 6, 10, 10, 10);
+    protected static final VoxelShape DOWN = Block.box(6, 6, 6, 10, 16, 10);
+    protected static final VoxelShape NORTH = Block.box(6, 6, 6, 10, 10, 16);
+    protected static final VoxelShape SOUTH = Block.box(6, 6, 0, 10, 10, 10);
+    protected static final VoxelShape WEST = Block.box(6, 6, 6, 16, 10, 10);
+    protected static final VoxelShape EAST = Block.box(0, 6, 6, 10, 10, 10);
 
     protected RadioTorchBase(Properties properties) {
         super(properties);

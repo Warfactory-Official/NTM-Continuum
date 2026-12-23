@@ -95,8 +95,8 @@ public class ItemBedrockOreBase extends CompatItem {
         return field(dimension, seed, x, z);
     }
 
-    private static final LegacyPerlin LEVEL = new LegacyPerlin(2114043L);
-    private static final LegacyPerlin[] ORES = createOreNoises();
+    protected static final LegacyPerlin LEVEL = new LegacyPerlin(2114043L);
+    protected static final LegacyPerlin[] ORES = createOreNoises();
 
     public ItemBedrockOreBase(Properties properties) {
         super(properties);
@@ -167,7 +167,7 @@ public class ItemBedrockOreBase extends CompatItem {
                 * ORES[type.ordinal()].value(x * scale, z * scale)) * 0.05D, 0D, 2D);
     }
 
-    private static LegacyPerlin[] createOreNoises() {
+    protected static LegacyPerlin[] createOreNoises() {
         LegacyPerlin[] noises = new LegacyPerlin[BedrockOreType.VALUES.length];
         for (int i = 0; i < noises.length; i++) noises[i] = new LegacyPerlin(2082127L + i);
         return noises;
@@ -201,7 +201,7 @@ public class ItemBedrockOreBase extends CompatItem {
         }
     }
 
-    private static String densityKey(double density) {
+    protected static String densityKey(double density) {
         if (density <= 0.1D) return "item.ore_density_scanner.verypoor";
         if (density <= 0.35D) return "item.ore_density_scanner.poor";
         if (density <= 0.75D) return "item.ore_density_scanner.low";
@@ -211,7 +211,7 @@ public class ItemBedrockOreBase extends CompatItem {
         return "item.ore_density_scanner.moderate";
     }
 
-    private static String densityFallback(double density) {
+    protected static String densityFallback(double density) {
         if (density <= 0.1D) return "Very Poor";
         if (density <= 0.35D) return "Poor";
         if (density <= 0.75D) return "Low";
@@ -221,7 +221,7 @@ public class ItemBedrockOreBase extends CompatItem {
         return "Moderate";
     }
 
-    private static ChatFormatting densityColor(double density) {
+    protected static ChatFormatting densityColor(double density) {
         if (density <= 0.1D) return ChatFormatting.DARK_RED;
         if (density <= 0.35D) return ChatFormatting.RED;
         if (density <= 0.75D) return ChatFormatting.GOLD;
@@ -232,7 +232,7 @@ public class ItemBedrockOreBase extends CompatItem {
     }
 
     /** The old NoiseGeneratorPerlin's four-octave loop over legacy simplex noise. */
-    private static final class LegacyPerlin {
+    protected static final class LegacyPerlin {
         private final LegacyPerlinNoise noise;
 
         private LegacyPerlin(long seed) {

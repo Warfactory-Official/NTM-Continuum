@@ -3,6 +3,7 @@ package com.hbm.gametest;
 import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.blocks.machine.MachinePump;
 import com.hbm.blocks.machine.ModMachineBlocks;
+import com.hbm.blocks.network.BlockFluidDuct;
 import com.hbm.api.fluidmk2.DuctData;
 import com.hbm.api.fluidmk2.FluidGraph;
 import com.hbm.api.fluidmk2.FluidNetwork;
@@ -163,6 +164,36 @@ public final class PumpGameTests {
                         && (node.ef.activeMask & (1 << Direction.WEST.ordinal())) != 0,
                 "the duct never found the pump through its port cell, which has no block entity of its own");
         helper.succeed();
+    }
+
+    /** A planet's groundwater can be any fluid: a duct typed to it shows its arm at a port, and only there. */
+    public static void anyFluidConnects(GameTestHelper helper) {
+        TileEntityMachinePumpElectric electric = place(helper, new BlockPos(3, 1, 3));
+        assertArm(helper, electric.getBlockPos(), "electric");
+        electric.water.setTankType(Fluids.OIL);
+        // an arm saved as missing grows back when the pump sets up its ports
+        BlockPos duct = electric.getBlockPos().east(2);
+        ServerLevel level = helper.getLevel();
+        level.setBlock(duct, level.getBlockState(duct).setValue(BlockFluidDuct.WEST, false), 2);
+        TileEntityMachinePumpElectric.serverTick(level, electric.getBlockPos(), electric.getBlockState(), electric);
+        helper.assertTrue(level.getBlockState(duct).getValue(BlockFluidDuct.WEST), "a saved duct did not regain its arm");
+
+        BlockPos steamPos = new BlockPos(3, 6, 3);
+        assertArm(helper, placeSteam(helper, steamPos).getBlockPos(), "steam");
+        helper.succeed();
+    }
+
+    private static void assertArm(GameTestHelper helper, BlockPos core, String pump) {
+        ServerLevel level = helper.getLevel();
+        BlockPos port = core.east(2), side = port.north();
+        for (BlockPos pos : new BlockPos[]{port, side}) {
+            level.setBlock(pos, ModFluidNetBlocks.fluid_duct_neo.get().defaultBlockState(), 3);
+            BlockFluidDuct.typePlaced(level, pos, Fluids.OIL);
+        }
+        helper.assertTrue(level.getBlockState(port).getValue(BlockFluidDuct.WEST),
+                "an oil duct shows no arm to the " + pump + " pump's port");
+        helper.assertTrue(!level.getBlockState(side).getValue(BlockFluidDuct.WEST),
+                "a duct beside the " + pump + " pump's port must not connect");
     }
 
     private static TileEntityMachinePumpElectric place(GameTestHelper helper, BlockPos relativePos) {

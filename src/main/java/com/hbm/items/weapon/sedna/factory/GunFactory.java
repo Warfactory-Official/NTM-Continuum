@@ -27,7 +27,7 @@ public class GunFactory {
     public static BulletConfig ammo_debug;
     /** The source debug gun's six-pellet secondary receiver load. */
     public static BulletConfig ammo_debug_shot;
-    private static boolean initialized;
+    protected static boolean initialized;
 
     private GunFactory() {}
 
@@ -67,6 +67,7 @@ public class GunFactory {
         XFactoryTool.init();
         XFactoryDrill.init();
         XFactoryPA.init();
+        XFactoryJetpack.init();
         // 1.7 TileEntityBatterySocket.discharge (a static BulletConfig of the battery socket)
         TileEntityBatterySocket.registerDischarge();
         CasingRegistry.install();

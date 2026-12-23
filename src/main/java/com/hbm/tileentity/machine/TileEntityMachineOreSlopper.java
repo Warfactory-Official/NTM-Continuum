@@ -93,7 +93,7 @@ public class TileEntityMachineOreSlopper extends TileEntityMachineBase
 
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
-    private static final int[] SLOT_ACCESS = new int[] {2, 3, 4, 5, 6, 7, 8};
+    protected static final int[] SLOT_ACCESS = new int[] {2, 3, 4, 5, 6, 7, 8};
 
     public TileEntityMachineOreSlopper(BlockPos pos, BlockState state) {
         super(ModProduction2BlockEntities.ORE_SLOPPER.get(), pos, state, 11);

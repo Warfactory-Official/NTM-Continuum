@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
  */
 public class EntityAINearestAttackableTargetNT<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
 
-    private final double range;
+    protected final double range;
 
     /** The filter is a plain predicate; Golem spells it in whichever type this version's goal takes. */
     public EntityAINearestAttackableTargetNT(Mob mob, Class<T> targetType, int randomInterval, boolean mustSee,

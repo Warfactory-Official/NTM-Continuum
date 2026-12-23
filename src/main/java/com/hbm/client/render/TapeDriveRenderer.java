@@ -13,13 +13,13 @@ import net.minecraft.world.phys.Vec3;
 /** 1.7 {@code RenderTapeDrive}: the frame, a drive per filled slot and its full-bright status light. */
 public class TapeDriveRenderer extends GemBER<TileEntityMachineTapeDrive, TapeDriveRenderState> {
 
-    private static final int RED = 0xFFFF0000;
-    private static final int AMBER = 0xFFFFBF00;
-    private static final int GREEN = 0xFF00FF00;
+    protected static final int RED = 0xFFFF0000;
+    protected static final int AMBER = 0xFFFFBF00;
+    protected static final int GREEN = 0xFF00FF00;
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/tape_drive.obj"));
-    private final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/tape_drive.png");
-    private final Surface light = Surface.emissive(Constants.MOD_ID + ":textures/models/misc/white.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/tape_drive.obj"));
+    protected final Surface surface = Surface.cutout(Constants.MOD_ID + ":textures/models/machines/tape_drive.png");
+    protected final Surface light = Surface.emissive(Constants.MOD_ID + ":textures/models/misc/white.png");
 
     @Override
     protected void setup(Gem.Model<TapeDriveRenderState> declaration) {

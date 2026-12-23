@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 // 1.7: EntityBoatRubber keeps the faster hull and direct steering on the current boat.
 public class EntityBoatRubber extends CompatBoat {
 
-    private double speedMultiplier = 0.07D;
+    protected double speedMultiplier = 0.07D;
 
     public EntityBoatRubber(EntityType<? extends EntityBoatRubber> type, Level level) {
         super(type, level, () -> ModEntityItems.boat_rubber.get());

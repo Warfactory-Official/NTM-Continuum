@@ -126,7 +126,7 @@ public final class Gh123To125 implements Scenario {
         c.waitScreen(screen, 5_000L);
         c.waitTicks(10);
         c.screenshot("31-" + screen + "-picked");
-        String nbt = nbt(c, core[0], core[1], core[2]);
+        String nbt = c.nbt(core[0], core[1], core[2]);
         Expect.that(nbt.contains(expected), "the server keeps the recipe picked in " + screen + ": " + nbt);
         c.key("escape");
         c.waitScreen("none", 5_000L);
@@ -156,11 +156,6 @@ public final class Gh123To125 implements Scenario {
             c.waitTicks(5);
         }
         throw new IllegalStateException("no block info at " + x + " " + y + " " + z);
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     private static JsonObject editBox(Client c) {

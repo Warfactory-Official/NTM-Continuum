@@ -19,7 +19,7 @@ public class EntityRocketLambda extends EntityRocketBase {
     }
 
     // 1.7 effectNT "exhaust"/"lambda", then every ten ticks a "missileContrail" puff thrown out on one of eight headings
-    private void spawnExhaust(double x, double y, double z) {
+    protected void spawnExhaust(double x, double y, double z) {
         ClientEffects.spawnRocketFlame(level(), x, y, z, 1.5F, 0.0D, -1D + random.nextDouble() * 0.25D, 0.0D,
                 300 + random.nextInt(50));
 

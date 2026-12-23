@@ -19,9 +19,9 @@ public class PartitionerRenderer extends GemBER<TileEntityCranePartitioner, Part
         public float yaw;
     }
 
-    private static final String T = Constants.MOD_ID + ":textures/blocks/";
+    protected static final String T = Constants.MOD_ID + ":textures/blocks/";
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/crane_buffer.obj"));
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/crane_buffer.obj"));
 
     @Override
     protected void setup(Gem.Model<State> declaration) {

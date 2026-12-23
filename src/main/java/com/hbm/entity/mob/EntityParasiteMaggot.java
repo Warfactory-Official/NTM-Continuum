@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class EntityParasiteMaggot extends CompatMonster {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityParasiteMaggot>> TYPE =
             REG.entity("entity_parasite_maggot", key -> Entities.build(

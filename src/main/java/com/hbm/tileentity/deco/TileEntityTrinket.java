@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class TileEntityTrinket extends TileEntityLoadedBase {
 
     protected int type;
+    /** Set when a player's break has spawned the figure, so a later roll of this block entity's drops yields none. */
+    protected boolean figureDropped;
 
     protected TileEntityTrinket(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
         super(blockEntityType, pos, state);
@@ -33,6 +35,14 @@ public abstract class TileEntityTrinket extends TileEntityLoadedBase {
 
     public int typeOrdinal() {
         return Math.floorMod(type, typeCount());
+    }
+
+    public boolean figureDropped() {
+        return figureDropped;
+    }
+
+    public void markFigureDropped() {
+        figureDropped = true;
     }
 
     /** Sets the type and pushes it to watching clients (1.7 {@code markDirty} plus the description packet). */
@@ -57,7 +67,7 @@ public abstract class TileEntityTrinket extends TileEntityLoadedBase {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static int readType(String name, Enum<?>[] values) {
+    protected static int readType(String name, Enum<?>[] values) {
         return Enum.valueOf((Class) values[0].getDeclaringClass(), name).ordinal();
     }
 
@@ -74,7 +84,7 @@ public abstract class TileEntityTrinket extends TileEntityLoadedBase {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static int readType(DataIn input, Enum<?>[] values) {
+    protected static int readType(DataIn input, Enum<?>[] values) {
         return SavedIds.getEnum(input, "type", (Enum) values[0]).ordinal();
     }
 }

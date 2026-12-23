@@ -20,8 +20,8 @@ public class ContainerPyroOven extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 6;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachinePyroOven te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachinePyroOven te;
 
     public ContainerPyroOven(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -44,19 +44,19 @@ public class ContainerPyroOven extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInv, i, 8 + i * 18, 180));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerPyroOven.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachinePyroOven resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachinePyroOven resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachinePyroOven t ? t : null;
     }

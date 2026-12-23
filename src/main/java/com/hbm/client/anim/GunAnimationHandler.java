@@ -1,5 +1,6 @@
 package com.hbm.client.anim;
 
+import com.hbm.client.GunEffectState;
 import com.hbm.items.armor.ArmorTrenchmaster;
 import com.hbm.items.weapon.sedna.GunAnimation;
 import com.hbm.items.weapon.sedna.GunConfig;
@@ -46,6 +47,7 @@ public final class GunAnimationHandler {
         HbmAnimations.setBuildingHand(hand);
         int index = payload.configIndex();
         if (!gun.isValidConfigIndex(index)) return;
+        if (hand == InteractionHand.MAIN_HAND) GunEffectState.recordCue(minecraft.player, cue, index);
         GunConfig config = gun.getConfig(stack, index);
         Receiver[] receivers = config.getReceivers(stack);
         if (receivers == null) return;

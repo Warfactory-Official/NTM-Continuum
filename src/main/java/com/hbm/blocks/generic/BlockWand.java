@@ -20,7 +20,7 @@ import java.util.function.Supplier;
  */
 public class BlockWand extends CompatBlock {
 
-    private static final VoxelShape SHAPE = Block.box(1, 1, 1, 15, 15, 15);
+    protected static final VoxelShape SHAPE = Block.box(1, 1, 1, 15, 15, 15);
 
     public final Supplier<Block> exportAs;
 

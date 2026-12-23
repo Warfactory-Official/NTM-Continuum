@@ -21,7 +21,7 @@ import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
 /** Five-by-five RBMK cooler; each 50 mB cycle removes up to 200 C per column. */
 public class BlockEntityRBMKCooler extends BlockEntityRBMKBase implements IFluidProviderMK2,IFluidReceiverMK2,IFluidStandardTransceiverMK2 {
     @Override public RBMKColumnType getConsoleType() { return RBMKColumnType.COOLER; }
-    public final FluidTankNTM cold=new FluidTankNTM(Fluids.PERFLUOROMETHYL_COLD,4000),hot=new FluidTankNTM(Fluids.PERFLUOROMETHYL,4000); private final BlockEntityRBMKBase[] cache=new BlockEntityRBMKBase[25]; private int timer; public int lastCooled;
+    public final FluidTankNTM cold=new FluidTankNTM(Fluids.PERFLUOROMETHYL_COLD,4000),hot=new FluidTankNTM(Fluids.PERFLUOROMETHYL,4000); protected final BlockEntityRBMKBase[] cache=new BlockEntityRBMKBase[25]; protected int timer; public int lastCooled;
     public BlockEntityRBMKCooler(BlockPos p,BlockState s){super(ModRBMKBlockEntities.RBMK_COOLER.get(),p,s,0);ports=new ModulePortManFluidAdaptive(this).setInputTanks(cold).setOutputTanks(hot);}
     @Override public FluidTankNTM[] getAllTanks(){return new FluidTankNTM[]{cold,hot};}
     @Override public void tickServer(){ports.update(getLoaderPorts());if(timer<=0){timer=60;for(int i=0;i<25;i++)cache[i]=level.getBlockEntity(worldPosition.offset(-2+i/5,0,-2+i%5)) instanceof BlockEntityRBMKBase c?c:null;}else timer--;if(cold.getFill()>=50&&hot.getMaxFill()-hot.getFill()>=50){cold.setFill(cold.getFill()-50);hot.setFill(hot.getFill()+50);int cooled=0;for(BlockEntityRBMKBase c:cache)if(c!=null&&!c.isRemoved()){double old=c.heat;c.heat=Math.max(20,c.heat-200);int delta=(int)(old-c.heat);if(delta>0){cooled+=delta;c.markChanged();}}lastCooled=cooled;}else lastCooled=0;super.tickServer();}

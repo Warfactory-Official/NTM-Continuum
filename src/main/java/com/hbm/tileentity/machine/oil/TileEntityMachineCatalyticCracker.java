@@ -87,7 +87,7 @@ public class TileEntityMachineCatalyticCracker extends TileEntityLoadedBase impl
         }
     }
 
-    private void crack() {
+    protected void crack() {
         CrackingRecipes.CrackingRecipe rec = CrackingRecipes.getCracking(tanks[0].getTankType());
         if (rec == null) return;
 
@@ -105,7 +105,7 @@ public class TileEntityMachineCatalyticCracker extends TileEntityLoadedBase impl
         }
     }
 
-    private boolean hasSpace(int left, int right) {
+    protected boolean hasSpace(int left, int right) {
         return tanks[2].getFill() + left <= tanks[2].getMaxFill()
                 && tanks[3].getFill() + right <= tanks[3].getMaxFill()
                 && tanks[4].getFill() + 2 <= tanks[4].getMaxFill();

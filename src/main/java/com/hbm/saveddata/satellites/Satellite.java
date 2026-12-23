@@ -64,7 +64,7 @@ public abstract class Satellite {
     /** Set by a ticking satellite that changed; the tick loop turns it into {@code SatelliteSavedData.setDirty()}. */
     public boolean isDirty = false;
 
-    private @Nullable SatelliteSavedData owner;
+    protected @Nullable SatelliteSavedData owner;
 
     /** The registry that saves this instance, including registries restored directly by the codec. */
     public final void attachOwner(@Nullable SatelliteSavedData owner) {
@@ -147,7 +147,7 @@ public abstract class Satellite {
     }
 
     /** Sends the waiting cargo down to {@code x, z} in a drop pod; false if there was none or it could not spawn. */
-    public boolean tryRequestItems(ServerLevel level, int x, int y, int z) {
+    public synchronized boolean tryRequestItems(ServerLevel level, int x, int y, int z) {
         if (this.requestableSlots.length <= 0) return false;
 
         EntitySatellitePod pod = new EntitySatellitePod(level).setup(y, requestableSlots);

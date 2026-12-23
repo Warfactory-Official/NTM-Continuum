@@ -25,10 +25,10 @@ import net.minecraft.world.level.Level;
  */
 public class ItemFusionCore extends CompatItem {
 
-    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
+    protected static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
             EquipmentSlot.HEAD};
 
-    private final long charge;
+    protected final long charge;
 
     public ItemFusionCore(Properties properties, long charge) {
         super(properties);

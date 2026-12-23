@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class BlockFluidBarrel extends CompatBlock implements TickingBlock, ICapabilityBlock {
 
-    private static final VoxelShape SHAPE = Shapes.box(0.125, 0, 0.125, 0.875, 1, 0.875);
+    protected static final VoxelShape SHAPE = Shapes.box(0.125, 0, 0.125, 0.875, 1, 0.875);
 
     public final int capacity;
     public final String texture;
@@ -116,7 +116,7 @@ public class BlockFluidBarrel extends CompatBlock implements TickingBlock, ICapa
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn().fluidOut().items()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().fluidIn().fluidOut().items()
             .fluidContacts(TileEntityBarrel.class);
 
     @Override

@@ -212,7 +212,7 @@ public class TileEntityMachineBlastFurnace extends TileEntityMachineBase
         }
     }
 
-    private void consume(int slot, AStack input) {
+    protected void consume(int slot, AStack input) {
         ItemStack stack = inventory.getStackInSlot(slot).copy();
         stack.shrink(input.stacksize);
         inventory.setStackInSlot(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
@@ -298,7 +298,7 @@ public class TileEntityMachineBlastFurnace extends TileEntityMachineBase
     }
 
     /** Avoid a version-specific Mth spelling in the shared source. */
-    private static final class MthClamp {
+    protected static final class MthClamp {
         private static float clamp(float value, float min, float max) {
             return Math.max(min, Math.min(max, value));
         }

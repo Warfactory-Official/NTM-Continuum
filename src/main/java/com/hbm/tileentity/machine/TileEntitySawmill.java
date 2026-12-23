@@ -38,7 +38,7 @@ public class TileEntitySawmill extends TileEntityMachineBase implements WorldlyC
     public static final int PROCESSING_TIME = 600;
     public static final double DIFFUSION = 0.1D;
 
-    private static final int[] ACCESSIBLE_SLOTS = {0, 1, 2};
+    protected static final int[] ACCESSIBLE_SLOTS = {0, 1, 2};
 
     public int heat;
     public int progress;
@@ -46,11 +46,11 @@ public class TileEntitySawmill extends TileEntityMachineBase implements WorldlyC
     public float spin;
     public float lastSpin;
 
-    private int overspeed;
-    private int warnCooldown;
-    private int syncHeat;
+    protected int overspeed;
+    protected int warnCooldown;
+    protected int syncHeat;
 
-    private static final AABB BLADE_BOX = new AABB(-1D, 0.375D, -1D, -0.875D, 2.375D, 1D);
+    protected static final AABB BLADE_BOX = new AABB(-1D, 0.375D, -1D, -0.875D, 2.375D, 1D);
 
     public TileEntitySawmill(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_SAWMILL.get(), pos, state, 3);
@@ -156,7 +156,7 @@ public class TileEntitySawmill extends TileEntityMachineBase implements WorldlyC
     }
 
     /** The running blade's fixed damage volume, rotated exactly like the footprint helper. */
-    private static void damageOperatingBlade(Level level, BlockPos pos, BlockState state) {
+    protected static void damageOperatingBlade(Level level, BlockPos pos, BlockState state) {
         if (!(level instanceof ServerLevel server)) return;
 
         ForgeDirection facing = MachineCore.facing(state);
@@ -194,7 +194,7 @@ public class TileEntitySawmill extends TileEntityMachineBase implements WorldlyC
         }
     }
 
-    private void tryPullHeat(Level level, BlockPos pos) {
+    protected void tryPullHeat(Level level, BlockPos pos) {
         IHeatSource source = IHeatSource.at(level, pos.below());
         if (source != null) {
             int heatSource = (int) (source.getHeatStored() * DIFFUSION);

@@ -11,12 +11,12 @@ import java.util.function.Predicate;
 
 public class EntityAIWanderConditional extends Goal {
 
-    private final PathfinderMob creature;
-    private final double speed;
-    private final Predicate<PathfinderMob> condition;
-    private double xPosition;
-    private double yPosition;
-    private double zPosition;
+    protected final PathfinderMob creature;
+    protected final double speed;
+    protected final Predicate<PathfinderMob> condition;
+    protected double xPosition;
+    protected double yPosition;
+    protected double zPosition;
 
     public EntityAIWanderConditional(PathfinderMob creature, double speed, Predicate<PathfinderMob> condition) {
         this.creature = creature;

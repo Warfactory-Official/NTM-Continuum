@@ -73,11 +73,22 @@ public class BlockPWR extends CompatBlock implements TickingBlock, WorldlyContai
     }
 
     /** The controller's inventory as seen through a port: slots 0 and 1, fuel in, hot rods out. */
-    private static final class PortContainer implements WorldlyContainer {
+    protected static final class PortContainer implements WorldlyContainer {
         private final TileEntityPWRController controller;
 
         private PortContainer(TileEntityPWRController controller) {
             this.controller = controller;
+        }
+
+        // value equality: an item view held by another mod checks that the holder still answers this container
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof PortContainer other && other.controller == controller;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(controller);
         }
 
         @Override public int[] getSlotsForFace(Direction side) { return controller.getAccessibleSlotsFromSide(side.ordinal()); }

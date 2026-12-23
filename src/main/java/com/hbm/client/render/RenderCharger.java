@@ -29,7 +29,7 @@ public class RenderCharger extends GemBER<TileEntityCharger, RenderCharger.State
         public float swivel;
     }
 
-    private WavefrontObj model;
+    protected WavefrontObj model;
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -58,13 +58,13 @@ public class RenderCharger extends GemBER<TileEntityCharger, RenderCharger.State
     }
 
     /** The clamp carrier: tilted 10 degrees about (-0.34375, 0.25), then lowered by a quarter of the extension. */
-    private static Matrix4f carrier(State state) {
+    protected static Matrix4f carrier(State state) {
         return new Matrix4f()
                 .translate(-0.34375F, 0.25F, 0F).rotateZ((float) Math.toRadians(10)).translate(0.34375F, -0.25F, 0F)
                 .translate(0F, -0.25F * state.extend, 0F);
     }
 
-    private static Matrix4f swivel(float degrees) {
+    protected static Matrix4f swivel(float degrees) {
         return new Matrix4f().translate(0F, 0.28F, 0F).rotateX((float) Math.toRadians(degrees)).translate(0F, -0.28F, 0F);
     }
 

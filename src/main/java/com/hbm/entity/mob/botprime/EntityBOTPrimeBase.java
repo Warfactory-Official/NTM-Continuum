@@ -94,7 +94,7 @@ public abstract class EntityBOTPrimeBase extends EntityWormBaseNT implements IRa
         }
     }
 
-    private void playLaser(float pitch) {
+    protected void playLaser(float pitch) {
         level().playSound(null, getX(), getY(), getZ(), ModSounds.BALLS_LASER.get(), SoundSource.HOSTILE, 5F, pitch);
     }
 }

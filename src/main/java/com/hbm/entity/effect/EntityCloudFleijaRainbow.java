@@ -20,7 +20,7 @@ import dev.golem.core.data.DataOut;
 public class EntityCloudFleijaRainbow extends CompatEntity {
 
     // 1.7: dataWatcher slot 16
-    private static final EntityDataAccessor<Integer> MAX_AGE =
+    protected static final EntityDataAccessor<Integer> MAX_AGE =
             SynchedEntityData.defineId(EntityCloudFleijaRainbow.class, EntityDataSerializers.INT);
 
     public int age;

@@ -82,7 +82,7 @@ public final class FinalMeleeKits implements Scenario {
                 batch.add("hbm:" + IDS[i]);
             }
             c.waitTicks(5);
-            for (String id : batch) Expect.that(count(c, id) == 1, id + " was given and is in the inventory");
+            for (String id : batch) Expect.that(c.count(id) == 1, id + " was given and is in the inventory");
             c.key("e");
             c.waitTicks(10);
             c.screenshot("0" + page + "-inventory-page-" + page);
@@ -275,7 +275,7 @@ public final class FinalMeleeKits implements Scenario {
         c.waitTicks(2);
         c.use(2);
         c.waitTicks(5);
-        Expect.that(count(c, "hbm:" + kit) == 0, kit + " is used up");
+        Expect.that(c.count("hbm:" + kit) == 0, kit + " is used up");
     }
 
     private void kits(Client c) {
@@ -283,7 +283,7 @@ public final class FinalMeleeKits implements Scenario {
         for (String id : new String[]{"hbm:nuke_boy", "hbm:boy_shielding", "hbm:boy_target", "hbm:boy_bullet",
                 "hbm:boy_propellant", "hbm:boy_igniter", "hbm:hazmat_helmet", "hbm:hazmat_plate", "hbm:hazmat_legs",
                 "hbm:hazmat_boots"}) {
-            Expect.that(count(c, id) == 1, "boy kit gave " + id);
+            Expect.that(c.count(id) == 1, "boy kit gave " + id);
         }
         c.key("e");
         c.waitTicks(10);
@@ -291,15 +291,15 @@ public final class FinalMeleeKits implements Scenario {
         c.key("escape");
 
         openKit(c, "hazmat_red_kit");
-        Expect.that(count(c, "hbm:hazmat_helmet_red") == 1 && count(c, "hbm:hazmat_boots_red") == 1,
+        Expect.that(c.count("hbm:hazmat_helmet_red") == 1 && c.count("hbm:hazmat_boots_red") == 1,
                 "advanced hazmat kit dresses the red suit");
 
         openKit(c, "multi_kit");
-        Expect.that(count(c, "minecraft:tnt") == 26 && count(c, "hbm:bomb_multi") == 6
-                && count(c, "minecraft:gunpowder") == 2, "multi kit gives 26 TNT, 6 multi bombs, 2 gunpowder");
+        Expect.that(c.count("minecraft:tnt") == 26 && c.count("hbm:bomb_multi") == 6
+                && c.count("minecraft:gunpowder") == 2, "multi kit gives 26 TNT, 6 multi bombs, 2 gunpowder");
 
         openKit(c, "missile_kit");
-        Expect.that(count(c, "hbm:launch_pad") == 1 && count(c, "hbm:missile_generic") == 1,
+        Expect.that(c.count("hbm:launch_pad") == 1 && c.count("hbm:missile_generic") == 1,
                 "missile kit gives the pad and the missiles");
         c.key("e");
         c.waitTicks(10);
@@ -307,7 +307,7 @@ public final class FinalMeleeKits implements Scenario {
         c.key("escape");
 
         openKit(c, "nuke_starter_kit");
-        Expect.that(count(c, "hbm:ingot_uranium") == 32 && count(c, "hbm:stamp_titanium_flat") == 3,
+        Expect.that(c.count("hbm:ingot_uranium") == 32 && c.count("hbm:stamp_titanium_flat") == 3,
                 "starter kit gives 32 uranium and 3 flat stamps");
 
         openKit(c, "stealth_boy");
@@ -329,7 +329,7 @@ public final class FinalMeleeKits implements Scenario {
         c.waitTicks(2);
         c.use(2);
         c.waitTicks(5);
-        Expect.that(count(c, "minecraft:dirt") == 0 && count(c, "minecraft:cobblestone") == 0,
+        Expect.that(c.count("minecraft:dirt") == 0 && c.count("minecraft:cobblestone") == 0,
                 "the toolbox swallowed the hotbar");
 
         c.keyDown("key.sneak");
@@ -357,7 +357,7 @@ public final class FinalMeleeKits implements Scenario {
                 "the cobblestone is stored in the last box slot and the dirt is out: " + c.slot(23));
         c.key("escape");
         c.waitTicks(5);
-        Expect.that(count(c, "minecraft:dirt") == 5, "the dirt came out of the toolbox");
+        Expect.that(c.count("minecraft:dirt") == 5, "the dirt came out of the toolbox");
         c.cmd("clear");
     }
 
@@ -391,7 +391,7 @@ public final class FinalMeleeKits implements Scenario {
         c.waitTicks(4);
         c.key("escape");
         c.waitTicks(4);
-        Expect.that(count(c, "hbm:diamond_gavel") == 1 && count(c, "hbm:lead_gavel") == 0,
+        Expect.that(c.count("hbm:diamond_gavel") == 1 && c.count("hbm:lead_gavel") == 0,
                 "crafted the diamond gavel from the lead gavel");
         c.cmd("clear");
     }
@@ -417,7 +417,7 @@ public final class FinalMeleeKits implements Scenario {
         c.waitTicks(10);
         c.key("escape");
         c.waitTicks(3);
-        Expect.that(count(c, "hbm:cap_nuka") == 3, "two caps paid, " + count(c, "hbm:cap_nuka") + " left");
+        Expect.that(c.count("hbm:cap_nuka") == 3, "two caps paid, " + c.count("hbm:cap_nuka") + " left");
 
         // the drone falls from y 300 at two blocks a tick and drops its payload where it lands
         JsonObject torch = null;
@@ -432,7 +432,7 @@ public final class FinalMeleeKits implements Scenario {
         c.teleport(torch.get("x").getAsDouble(), torch.get("y").getAsDouble() + 0.2, torch.get("z").getAsDouble());
         c.waitTicks(20);
         c.screenshot("71-bobmazon-delivered");
-        Expect.that(count(c, "minecraft:torch") == 64, "picked up 64 torches, have " + count(c, "minecraft:torch"));
+        Expect.that(c.count("minecraft:torch") == 64, "picked up 64 torches, have " + c.count("minecraft:torch"));
         c.teleport(X + 0.5, Y + 1, Z + 0.5);
 
         // the hidden catalogue opens too (special offers)
@@ -526,15 +526,5 @@ public final class FinalMeleeKits implements Scenario {
         // gone well before its 50 second fuse
         c.cmd("kill @e[type=minecraft:item]");
         c.cmd("clear");
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int count = 0;
-        for (var e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 }

@@ -21,9 +21,9 @@ import net.minecraft.world.phys.Vec3;
 /** Arc welder: the static machine, and the recipe output floating in its cradle. */
 public class ArcWelderRenderer extends GemBER<TileEntityMachineArcWelder, ArcWelderRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/arc_welder.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/arc_welder.png");
 
     @Override

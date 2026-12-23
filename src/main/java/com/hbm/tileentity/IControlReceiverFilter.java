@@ -98,6 +98,9 @@ public interface IControlReceiverFilter extends IControlReceiver, ICopiable {
                 // whether the filter info came from a router. 1.7 spells the upper bound `index * + 5`, i.e.
                 // `index * 5`, so this can never be true; kept as written because it is what upstream ships.
                 boolean router = nbt.contains("modes") && slot > index * 5 && slot < index * 5;
+                // a crafted copy tool must not reach a real slot (a negative byte, or past the filter end)
+                int target = slot + filter.getFilterSlots()[0];
+                if (target < filter.getFilterSlots()[0] || target >= filter.getFilterSlots()[1]) continue;
                 if (!loaded.isEmpty() && (slot < filter.getFilterSlots()[1] || router)) {
                     inv.setItem(slot + filter.getFilterSlots()[0], loaded);
                     filter.nextMode(slot);

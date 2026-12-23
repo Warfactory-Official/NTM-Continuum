@@ -162,7 +162,7 @@ public class BlockWandLoot extends CompatBlock implements TickingBlock, ILookOve
     }
 
     /** 1.7: the loot pile, or any block whose tile entity is an inventory. */
-    private static @Nullable Block getLootableBlock(Level level, ItemStack stack) {
+    protected static @Nullable Block getLootableBlock(Level level, ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem item)) return null;
         Block block = item.getBlock();
 
@@ -230,7 +230,7 @@ public class BlockWandLoot extends CompatBlock implements TickingBlock, ILookOve
 
     public static class TileEntityWandLoot extends TileEntityLoadedBase implements INBTTileEntityTransformable, ICopiable, ILegacyStructureTile {
 
-        private boolean triggerReplace;
+        protected boolean triggerReplace;
 
         BlockState replaceState = ModDungeonBlocks.deco_loot.get().defaultBlockState();
         int replaceMeta;
@@ -258,7 +258,7 @@ public class BlockWandLoot extends CompatBlock implements TickingBlock, ILookOve
             }
         }
 
-        private void replace() {
+        protected void replace() {
             Level world = level;
             BlockPos pos = worldPosition;
             if (world == null) return;

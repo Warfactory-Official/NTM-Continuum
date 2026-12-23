@@ -44,8 +44,8 @@ public class MachineCoker extends BlockMultiblockMachine implements IFluidConnec
     }
 
     /** 1.7: the collar at y+1 and the four corner pillars that carry it. */
-    private static final int[] COLLAR = {5, 0, 2, 2, 2, 2};
-    private static final int[] PILLAR = {0, 1, 0, 0, 0, 0};
+    protected static final int[] COLLAR = {5, 0, 2, 2, 2, 2};
+    protected static final int[] PILLAR = {0, 1, 0, 0, 0, 0};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

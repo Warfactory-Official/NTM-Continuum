@@ -67,7 +67,7 @@ public class ItemWatzPellet extends CompatItem {
         return ModWatzItems.fresh(pellet.type);
     }
 
-    private double yieldOf() {
+    protected double yieldOf() {
         var stats = stats(this);
         return stats == null ? type.yield : stats.yield();
     }
@@ -136,7 +136,7 @@ public class ItemWatzPellet extends CompatItem {
     }
 
     /** A gold label and a white value: 1.7's {@code GOLD + label + RESET + value}, where RESET means white in a tooltip. */
-    private static Component gold(String label, String value) {
+    protected static Component gold(String label, String value) {
         return Component.literal(label).withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(value).withStyle(ChatFormatting.WHITE));
     }

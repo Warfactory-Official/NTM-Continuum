@@ -29,20 +29,20 @@ import java.util.List;
 
 public class EntityWaypoint extends CompatEntity {
 
-    private static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
+    protected static final Reg REG = Reg.of(ModNtmEntities.ENTITY_TYPES);
 
     public static final RegistryObject<EntityType<EntityWaypoint>> TYPE =
             REG.entity("entity_waypoint", key -> Entities.build(
                     Entities.noLoot(EntityType.Builder.<EntityWaypoint>of(EntityWaypoint::new, MobCategory.MISC)).fireImmune().sized(0.1F, 0.1F).clientTrackingRange(16).updateInterval(1), key));
 
-    private static final EntityDataAccessor<Integer> WAYPOINT_TYPE =
+    protected static final EntityDataAccessor<Integer> WAYPOINT_TYPE =
             SynchedEntityData.defineId(EntityWaypoint.class, EntityDataSerializers.INT);
 
     public int maxAge = 2400;
     public int radius = 3;
     public boolean highPriority = false;
     protected EntityWaypoint additional;
-    private boolean hasSpawned = false;
+    protected boolean hasSpawned = false;
 
     public EntityWaypoint(EntityType<? extends EntityWaypoint> type, Level level) {
         super(type, level);

@@ -70,7 +70,7 @@ public abstract class ModuleMachineBase {
      * position). Every HBM machine passes itself as the module's battery, which is the default; a machine whose battery
      * is another object sets itself here.
      */
-    private @Nullable BlockEntity owner;
+    protected @Nullable BlockEntity owner;
 
     /** Sets the machine this module works in (only needed when the battery is not the machine itself). */
     public ModuleMachineBase owner(BlockEntity owner) {
@@ -125,7 +125,7 @@ public abstract class ModuleMachineBase {
     }
 
     /** Whether the input tanks hold enough of each requested fluid, in the requested type/pressure slot. */
-    private boolean hasInputFluid(GenericRecipe recipe) {
+    protected boolean hasInputFluid(GenericRecipe recipe) {
         if (recipe.inputFluid == null || recipe.inputFluid.length == 0) return true;
         if (inputTanks == null || inputTanks.length < recipe.inputFluid.length) return false;
         for (int i = 0; i < recipe.inputFluid.length; i++) {
@@ -193,7 +193,7 @@ public abstract class ModuleMachineBase {
     }
 
     /** Validates a concrete item result before completion consumes any inputs. */
-    private boolean canFitOutput(GenericRecipe recipe, ItemStack[] itemOutputs) {
+    protected boolean canFitOutput(GenericRecipe recipe, ItemStack[] itemOutputs) {
         if (recipe.outputItem != null) {
             if (outputSlots == null || outputSlots.length < recipe.outputItem.length
                     || itemOutputs == null || itemOutputs.length < recipe.outputItem.length) return false;
@@ -238,7 +238,7 @@ public abstract class ModuleMachineBase {
     }
 
     /** Completes one operation only after all item/fluid inputs and concrete outputs pass preflight. */
-    private boolean complete(GenericRecipe recipe, ItemStack[] outputs) {
+    protected boolean complete(GenericRecipe recipe, ItemStack[] outputs) {
         int[] assigned = matchInputs(recipe);
         if (assigned == null || !hasInputFluid(recipe) || !canFitOutput(recipe, outputs)) return false;
         consumeInput(recipe, assigned);
@@ -247,7 +247,7 @@ public abstract class ModuleMachineBase {
         return true;
     }
 
-    private void consumeInput(GenericRecipe recipe, int[] assigned) {
+    protected void consumeInput(GenericRecipe recipe, int[] assigned) {
         for (int i = 0; i < assigned.length; i++) {
             int idx = inputSlots[assigned[i]];
             ItemStack in = inventory.getStackInSlot(idx).copy();
@@ -267,7 +267,7 @@ public abstract class ModuleMachineBase {
         produceItem(recipe, recipe.outputItem);
     }
 
-    private void produceItem(GenericRecipe recipe, ItemStack[] outputs) {
+    protected void produceItem(GenericRecipe recipe, ItemStack[] outputs) {
         if (recipe.outputItem != null) {
             for (int i = 0; i < recipe.outputItem.length; i++) {
                 ItemStack out = outputs[i];
@@ -297,7 +297,7 @@ public abstract class ModuleMachineBase {
      * a chance output rolls once <b>per item</b> in the stack, so a 25% ×4 output averages one item (the
      * original {@code ChanceOutput.collapse}). May return an empty stack when every roll fails.
      */
-    private ItemStack[] rollOutputs(GenericRecipe recipe) {
+    protected ItemStack[] rollOutputs(GenericRecipe recipe) {
         if (recipe.outputItem == null) return new ItemStack[0];
         ItemStack[] outputs = new ItemStack[recipe.outputItem.length];
         for (int i = 0; i < outputs.length; i++) {

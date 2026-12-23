@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
  * singleplayer (10 per .50 SP round), and a powered radar sees the flying player and lights an adjacent lamp, with the
  * client joined over the network. Needs a client joined to a dedicated server (harness up --server).
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcSpaceServer implements Scenario {
 
     private static final int X = 700, Y = 100, Z = 700, L = Y + 1;

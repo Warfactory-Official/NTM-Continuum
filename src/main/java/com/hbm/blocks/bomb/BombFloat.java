@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class BombFloat extends CompatBlock implements IBomb {
 
-    private final boolean emp;
+    protected final boolean emp;
 
     public BombFloat(Properties properties, boolean emp) {
         super(properties);

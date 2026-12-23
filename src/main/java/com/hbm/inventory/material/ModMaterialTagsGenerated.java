@@ -12,7 +12,7 @@ import static com.hbm.inventory.material.MaterialShapes.*;
 final class ModMaterialTagsGenerated {
 
     /** How many tags this class declares. */
-    static final int TAGS = 763;
+    static final int TAGS = 748;
 
     private ModMaterialTagsGenerated() {}
 
@@ -31,12 +31,6 @@ final class ModMaterialTagsGenerated {
         shapes("am242", NUGGET, BILLET, INGOT);
         shapes("am_mix", NUGGET, BILLET, INGOT);
         shapes("americium_fuel", NUGGET, BILLET, INGOT);
-        shapes("armor_ajr", PLATE);
-        shapes("armor_dnt", PLATE);
-        shapes("armor_fau", PLATE);
-        shapes("armor_hev", PLATE);
-        shapes("armor_lunar", PLATE);
-        shapes("armor_titanium", PLATE);
         shapes("arsenic", NUGGET, INGOT);
         shapes("arsenic_bronze", INGOT, CASTPLATE, LIGHTBARREL, LIGHTRECEIVER, HEAVYRECEIVER);
         shapes("asbestos", INGOT, CRYSTAL, DUST, BLOCK);
@@ -51,7 +45,7 @@ final class ModMaterialTagsGenerated {
         shapes("balefire_gold", BILLET);
         shapes("beryllium", NUGGET, BILLET, INGOT, CRYSTAL, DUST, BLOCK, ORE);
         shapes("biorubber", INGOT);
-        shapes("bismuth", NUGGET, BILLET, INGOT, DUST, PLATE, BLOCK);
+        shapes("bismuth", NUGGET, BILLET, INGOT, DUST, BLOCK);
         shapes("bismuth_bronze", INGOT, CASTPLATE, LIGHTBARREL, LIGHTRECEIVER, HEAVYRECEIVER);
         shapes("bone", GRIP);
         shapes("borax", DUST);
@@ -79,16 +73,15 @@ final class ModMaterialTagsGenerated {
         shapes("copper", CRYSTAL, DUST, DENSEWIRE, PLATE, CASTPLATE, WELDEDPLATE, SHELL, PIPE);
         shapes("cs137", DUST);
         shapes("daffergon", NUGGET, INGOT, DUST);
-        shapes("dalekanium", PLATE);
-        shapes("desh", NUGGET, INGOT, DUST, PLATE, CASTPLATE, LIGHTBARREL, HEAVYBARREL, LIGHTRECEIVER, STOCK, GRIP, BLOCK);
+        shapes("desh", NUGGET, INGOT, DUST, CASTPLATE, LIGHTBARREL, HEAVYBARREL, LIGHTRECEIVER, STOCK, GRIP, BLOCK);
         shapes("desh_mix", DUST);
         shapes("desh_ready", DUST);
         shapes("diamond", CRYSTAL, DUST);
-        shapes("dineutronium", NUGGET, INGOT, DUST, DENSEWIRE, PLATE, BLOCK);
+        shapes("dineutronium", NUGGET, INGOT, DUST, DENSEWIRE, BLOCK);
         shapes("dura_steel", BOLT, INGOT, DUST, PLATE, CASTPLATE, PIPE, LIGHTBARREL, HEAVYBARREL, LIGHTRECEIVER, HEAVYRECEIVER, GRIP, BLOCK);
         shapes("emerald", DUST);
         shapes("energy", CRYSTAL);
-        shapes("euphemium", NUGGET, INGOT, DUST, PLATE, BLOCK);
+        shapes("euphemium", NUGGET, INGOT, DUST, BLOCK);
         shapes("ferrouranium", INGOT, CASTPLATE, HEAVYBARREL, HEAVYRECEIVER);
         shapes("fiberglass", INGOT);
         shapes("fire", DUST);
@@ -107,7 +100,6 @@ final class ModMaterialTagsGenerated {
         shapes("impure_osmiridium", DUST);
         shapes("iodine", INGOT, DUST);
         shapes("iron", CRYSTAL, DUST, PLATE, CASTPLATE, WELDEDPLATE, PIPE);
-        shapes("kevlar", PLATE);
         shapes("lanthanium", INGOT, DUST, BLOCK);
         shapes("lapis", CRYSTAL, DUST);
         shapes("lead", NUGGET, BOLT, INGOT, CRYSTAL, DUST, PLATE, CASTPLATE, PIPE, BLOCK, ORE);
@@ -120,7 +112,6 @@ final class ModMaterialTagsGenerated {
         shapes("mercury", NUGGET);
         shapes("mercury_tiny", NUGGET);
         shapes("meteorite", FRAGMENT, DUST);
-        shapes("mixed", PLATE);
         shapes("molysite", DUST);
         shapes("mox_fuel", NUGGET, BILLET, INGOT);
         shapes("mud", INGOT);
@@ -133,7 +124,6 @@ final class ModMaterialTagsGenerated {
         shapes("nuclear_waste", BILLET);
         shapes("oil_sand", ORE);
         shapes("osmiridium", NUGGET, INGOT, CRYSTAL, DUST, CASTPLATE, WELDEDPLATE);
-        shapes("paa", PLATE);
         shapes("paleogenite", DUST);
         shapes("pb209", NUGGET, BILLET, INGOT, DUST);
         shapes("pc", INGOT, STOCK, GRIP);
@@ -143,10 +133,7 @@ final class ModMaterialTagsGenerated {
         shapes("po210be", BILLET);
         shapes("poison", DUST);
         shapes("polonium", NUGGET, BILLET, INGOT, DUST, BLOCK);
-        shapes("polymer", INGOT, DUST, PLATE, STOCK, GRIP, BLOCK);
-    }
-
-    private static void part1() {
+        shapes("polymer", INGOT, DUST, STOCK, GRIP, BLOCK);
         shapes("power", DUST);
         shapes("pu238", NUGGET, BILLET, INGOT, BLOCK);
         shapes("pu238be", BILLET);
@@ -157,6 +144,9 @@ final class ModMaterialTagsGenerated {
         shapes("pvc", INGOT, STOCK, GRIP);
         shapes("quartz", DUST);
         shapes("ra226", NUGGET, BILLET, INGOT, DUST, BLOCK);
+    }
+
+    private static void part1() {
         shapes("ra226be", BILLET);
         shapes("rad", GEM);
         shapes("rare", CRYSTAL);
@@ -267,9 +257,6 @@ final class ModMaterialTagsGenerated {
         tag("fragments/chlorocalcite", "hbm:bedrock_ore_fragment_chlorocalcite");
         tag("fragments/cinnabar", "hbm:bedrock_ore_fragment_cinnabar");
         tag("fragments/coal", "hbm:bedrock_ore_fragment_coal");
-    }
-
-    private static void part2() {
         tag("fragments/cobalt", "hbm:bedrock_ore_fragment_cobalt", "hbm:fragment_cobalt");
         tag("fragments/copper", "hbm:bedrock_ore_fragment_copper");
         tag("fragments/cryolite", "hbm:bedrock_ore_fragment_cryolite");
@@ -280,6 +267,9 @@ final class ModMaterialTagsGenerated {
         tag("fragments/iron", "hbm:bedrock_ore_fragment_iron");
         tag("fragments/lanthanium", "hbm:bedrock_ore_fragment_lanthanium", "hbm:fragment_lanthanium");
         tag("fragments/lead", "hbm:bedrock_ore_fragment_lead");
+    }
+
+    private static void part2() {
         tag("fragments/lignite", "hbm:bedrock_ore_fragment_lignite");
         tag("fragments/lithium", "hbm:bedrock_ore_fragment_lithium");
         tag("fragments/molysite", "hbm:bedrock_ore_fragment_molysite");
@@ -390,9 +380,6 @@ final class ModMaterialTagsGenerated {
         tag("stocks/any_hardplastic", "#c:stocks/pc", "#c:stocks/pvc");
         tag("stocks/any_plastic", "#c:stocks/polymer", "#c:stocks/bakelite");
         tag("storage_blocks/any_bismoid", "#c:storage_blocks/bismuth");
-    }
-
-    private static void part3() {
         tag("storage_blocks/any_plastic", "#c:storage_blocks/polymer", "#c:storage_blocks/bakelite");
         tag("storage_blocks/carbon", "hbm:block_graphite");
         tag("storage_blocks/coal", "minecraft:coal_block");
@@ -403,6 +390,9 @@ final class ModMaterialTagsGenerated {
         tag("storage_blocks/iron", "minecraft:iron_block");
         tag("storage_blocks/lapis", "minecraft:lapis_block");
         tag("storage_blocks/phosphorus", "hbm:block_white_phosphorus");
+    }
+
+    private static void part3() {
         tag("storage_blocks/redstone", "minecraft:redstone_block");
         tag("wires/aluminium", "hbm:wire_fine_aluminium");
         tag("wires/carbon", "hbm:wire_fine_carbon");

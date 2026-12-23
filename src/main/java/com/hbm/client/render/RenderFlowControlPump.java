@@ -21,8 +21,8 @@ public class RenderFlowControlPump extends GemBER<TileEntityFlowControlPump, Ren
         public boolean bottomRail;
     }
 
-    private static final String TEX = Ids.of(Constants.MOD_ID, "textures/models/network/flow_control_pump.png").toString();
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/flow_control_pump.obj"));
+    protected static final String TEX = Ids.of(Constants.MOD_ID, "textures/models/network/flow_control_pump.png").toString();
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/network/flow_control_pump.obj"));
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -36,7 +36,7 @@ public class RenderFlowControlPump extends GemBER<TileEntityFlowControlPump, Ren
                 .translate(0F, -0.5F, 0F);
     }
 
-    private static Gem.Part<State> face(Gem.Part<State> part) {
+    protected static Gem.Part<State> face(Gem.Part<State> part) {
         return part.translate(0.5F, 0F, 0.5F).angle(Gem.Axes.Y, s -> s.yaw);
     }
 

@@ -35,8 +35,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class TileEntityTurretFritz extends TileEntityTurretBaseNT implements IFluidStandardReceiverMK2 {
 
-    private static final Identifier GUI = turretGui("fritz");
-    private static final int[] FRITZ_SLOTS = {1, 2, 3, 4, 5, 6, 7, 8};
+    protected static final Identifier GUI = turretGui("fritz");
+    protected static final int[] FRITZ_SLOTS = {1, 2, 3, 4, 5, 6, 7, 8};
 
     public final FluidTankNTM tank = new FluidTankNTM(Fluids.DIESEL, 16000);
 

@@ -83,7 +83,7 @@ public class TileEntityMachineTurbofan extends TileEntityMachinePolluting
     public float lastSpin;
     public int momentum;
 
-    private final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
+    protected final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
     public TileEntityMachineTurbofan(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_TURBOFAN.get(), pos, state, 5, 150);
@@ -159,7 +159,7 @@ public class TileEntityMachineTurbofan extends TileEntityMachinePolluting
     }
 
     /** 1.7 repeats the pushes on the client for its own player: the server never sends a player its motion. */
-    private void pullLocalPlayer(Level level) {
+    protected void pullLocalPlayer(Level level) {
         ForgeDirection dir = getFacing().getRotation(ForgeDirection.UP);
         ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
         Consumer<Entity> push = entity -> {
@@ -173,11 +173,11 @@ public class TileEntityMachineTurbofan extends TileEntityMachinePolluting
         });
     }
 
-    private static boolean isLocalSurvivalPlayer(Entity entity) {
+    protected static boolean isLocalSurvivalPlayer(Entity entity) {
         return entity instanceof Player player && player.isLocalPlayer() && !player.isCreative();
     }
 
-    private void applyExhaust(Level level, int amountToBurn) {
+    protected void applyExhaust(Level level, int amountToBurn) {
         ForgeDirection dir = getFacing().getRotation(ForgeDirection.UP);
         ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
         RandomSource rand = level.getRandom();
@@ -224,26 +224,26 @@ public class TileEntityMachineTurbofan extends TileEntityMachinePolluting
         });
     }
 
-    private void push(Entity entity, ForgeDirection dir) {
+    protected void push(Entity entity, ForgeDirection dir) {
         Vec3 push = new Vec3(-dir.offsetX * 0.2D, 0D, -dir.offsetZ * 0.2D);
         entity.setDeltaMovement(entity.getDeltaMovement().add(SubLevels.toWorldDirection(level, worldPosition, push)));
     }
 
     /** On a moving sub-level the boxes, flames and pushes are where the fan is seen, and it pushes the structure. */
-    private void affectBox(Level level, AABB box, Consumer<Entity> action) {
+    protected void affectBox(Level level, AABB box, Consumer<Entity> action) {
         for (Entity entity : level.getEntitiesOfClass(Entity.class, SubLevels.toWorld(level, box))) {
             action.accept(entity);
         }
     }
 
-    private void gasFlame(Level level, double x, double y, double z, double motionX, double motionY, double motionZ,
+    protected void gasFlame(Level level, double x, double y, double z, double motionX, double motionY, double motionZ,
                           float scale) {
         Vec3 at = SubLevels.toWorld(level, x, y, z);
         Vec3 motion = SubLevels.toWorldDirection(level, worldPosition, new Vec3(motionX, motionY, motionZ));
         EntityEffects.gasFlame(level, at.x, at.y, at.z, motion.x, motion.y, motion.z, scale, 150D);
     }
 
-    private void thrust(Level level) {
+    protected void thrust(Level level) {
         if (!SubLevels.isOnSubLevel(level, worldPosition)) return;
         ForgeDirection dir = getFacing().getRotation(ForgeDirection.UP);
         Vec3 forward = SubLevels.toWorldDirection(level, worldPosition, new Vec3(dir.offsetX, 0D, dir.offsetZ));
@@ -251,7 +251,7 @@ public class TileEntityMachineTurbofan extends TileEntityMachinePolluting
         SubLevels.push(level, Vec3.atCenterOf(worldPosition).add(0D, 1D, 0D), forward.scale(force));
     }
 
-    private AABB exhaustBox(ForgeDirection dir, ForgeDirection rot, double start, double end, double width) {
+    protected AABB exhaustBox(ForgeDirection dir, ForgeDirection rot, double start, double end, double width) {
         double minX = worldPosition.getX() + 0.5D + dir.offsetX * start - rot.offsetX * width;
         double maxX = worldPosition.getX() + 0.5D + dir.offsetX * end + rot.offsetX * width;
         double minZ = worldPosition.getZ() + 0.5D + dir.offsetZ * start - rot.offsetZ * width;

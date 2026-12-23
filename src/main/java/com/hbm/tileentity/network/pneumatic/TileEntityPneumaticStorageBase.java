@@ -39,7 +39,7 @@ public abstract class TileEntityPneumaticStorageBase extends TileEntityMachineBa
 
     protected boolean wasAvailable = false;
     /** The net last joined; a rebuilt net re-offers every monitor to the caches that now share it. */
-    private @Nullable PneumaticNetwork lastNet;
+    protected @Nullable PneumaticNetwork lastNet;
 
     protected TileEntityPneumaticStorageBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state, slots);

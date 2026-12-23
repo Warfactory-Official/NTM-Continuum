@@ -95,7 +95,7 @@ public class TileEntityMachineCatalyticReformer extends TileEntityMachineBase
         return cachedPorts;
     }
 
-    private void reform() {
+    protected void reform() {
         ReformingRecipes.ReformingRecipe out = ReformingRecipes.getOutput(tanks[0].getTankType());
         if (out == null) {
             tanks[1].setTankType(Fluids.NONE);

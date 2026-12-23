@@ -244,7 +244,7 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
         setChanged();
     }
 
-    private static ItemStack stack(@Nullable Item item) {
+    protected static ItemStack stack(@Nullable Item item) {
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
@@ -252,7 +252,7 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
         return solidState() != 0 && liquidState() != 0 && oxidizerState() != 0;
     }
 
-    private void subtractFuel() {
+    protected void subtractFuel() {
         MissileStruct multipart = getStruct(inventory.getStackInSlot(SLOT_MISSILE));
         if (multipart == null || multipart.fuselage() == null) return;
 

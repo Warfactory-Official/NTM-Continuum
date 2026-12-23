@@ -60,20 +60,20 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
 
     public static final int MAX_HEAT = 100_000;
     public static final int MAX_PRESSURE = 100_000;
-    private static final int[][] NEIGHBOURS = {
+    protected static final int[][] NEIGHBOURS = {
             {1, 7}, {0, 2, 8}, {1, 9}, {4, 10}, {3, 5, 11}, {4, 6, 12}, {5, 13},
             {0, 8, 14}, {1, 7, 9, 15}, {2, 8, 16}, {3, 11, 17}, {4, 10, 12, 18},
             {5, 11, 13, 19}, {6, 12, 20}, {7, 15, 21}, {8, 14, 16, 22}, {9, 15, 23},
             {10, 18}, {11, 17, 19}, {12, 18, 20}, {13, 19}, {14, 22}, {15, 21, 23}, {16, 22}
     };
-    private static final int[] ROD_SLOTS = IntStream.range(0, 24).toArray();
+    protected static final int[] ROD_SLOTS = IntStream.range(0, 24).toArray();
 
     public int heat;
     public int pressure;
     public boolean isOn;
     public boolean redstonePowered;
     /** The rod slot redstone-over-radio reports on; not saved. */
-    private int rorSlot;
+    protected int rorSlot;
     public final FluidTankNTM steam = new FluidTankNTM(Fluids.SUPERHOTSTEAM, 8_000);
     public final FluidTankNTM carbonDioxide = new FluidTankNTM(Fluids.CARBONDIOXIDE, 16_000);
     public final FluidTankNTM water = new FluidTankNTM(Fluids.WATER, 32_000);
@@ -119,8 +119,8 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
         if (slot < 24) return stack.getItem() instanceof ItemZirnoxRod;
-        // 1.7 ContainerReactorZirnox: the fluid inputs are plain slots
-        return slot == 24 || slot == 25;
+        // 1.7 ContainerReactorZirnox: the carbon dioxide input is a plain slot
+        return slot == 24;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityReactorZirnox te) {
@@ -128,8 +128,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         te.updatePortFIFO();
 
         if (te.redstonePowered) te.isOn = true;
-        MachineFluidContainerIO.load(te.carbonDioxide, te.inventory, 24, 26);
-        MachineFluidContainerIO.load(te.water, te.inventory, 25, 27);
+        MachineFluidContainerIO.load(te.carbonDioxide, te.inventory, 24, 25);
         if (te.isOn) te.decayRods();
 
         te.pressure = te.carbonDioxide.getFill() * 2
@@ -161,7 +160,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         te.networkPackNT();
     }
 
-    private void decayRods() {
+    protected void decayRods() {
         for (int slot = 0; slot < 24; slot++) {
             ItemStack stack = inventory.getStackInSlot(slot);
             // 1.7: while on, a bred meteorite sword in a rod slot becomes the irradiated one
@@ -191,7 +190,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         }
     }
 
-    private void meltdown(Level level, BlockPos pos, BlockState state) {
+    protected void meltdown(Level level, BlockPos pos, BlockState state) {
         isOn = false;
         for (int slot = 0; slot < inventory.getSlots(); slot++) {
             inventory.setStackInSlot(slot, ItemStack.EMPTY);
@@ -229,7 +228,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         grantMeltdownAdvancement(level, pos);
     }
 
-    private static void spawnDebris(Level level, BlockPos pos, DebrisType type, int count) {
+    protected static void spawnDebris(Level level, BlockPos pos, DebrisType type, int count) {
         for (int i = 0; i < count; i++) {
             EntityZirnoxDebris debris = new EntityZirnoxDebris(level,
                     pos.getX() + 0.5D, pos.getY() + 4.0D, pos.getZ() + 0.5D, type);
@@ -252,7 +251,7 @@ public class TileEntityReactorZirnox extends TileEntityMachineBase implements IF
         }
     }
 
-    private static void grantMeltdownAdvancement(Level level, BlockPos pos) {
+    protected static void grantMeltdownAdvancement(Level level, BlockPos pos) {
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class,
                 new AABB(pos).inflate(100.0D))) {
             // 1.7 achZIRNOXBoom: every player in the core's box grown by 100

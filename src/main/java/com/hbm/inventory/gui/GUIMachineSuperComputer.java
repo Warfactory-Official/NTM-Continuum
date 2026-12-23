@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code GUIMachineSuperComputer}. */
 public class GUIMachineSuperComputer extends GuiInfoContainerProcessor<ContainerMachineSuperComputer> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_supercomputer.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_supercomputer.png");
 
     public GUIMachineSuperComputer(ContainerMachineSuperComputer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 211);

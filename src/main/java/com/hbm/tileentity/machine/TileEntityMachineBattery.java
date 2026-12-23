@@ -62,17 +62,17 @@ public class TileEntityMachineBattery extends TileEntityMachineBase implements M
     /** Network connection priority (LOW / NORMAL / HIGH). */
     public ConnectionPriority priority = ConnectionPriority.LOW;
 
-    private boolean indirectlyPowered = false;
+    protected boolean indirectlyPowered = false;
 
     /** 1.7's 20-tick log of averaged power; {@code delta = avg - log[0]}. */
     public final long[] log = new long[20];
     public static final int SLOT_COUNT = 2;
-    private static final int[] SLOTS_TOP = {0};
-    private static final int[] SLOTS_BOTTOM = {0, 1};
-    private static final int[] SLOTS_SIDE = {1};
+    protected static final int[] SLOTS_TOP = {0};
+    protected static final int[] SLOTS_BOTTOM = {0, 1};
+    protected static final int[] SLOTS_SIDE = {1};
 
     /** This block's capacity: {@link #MAX_POWER} for {@code machine_battery}, the tier's own for the others. */
-    private final long maxPower;
+    protected final long maxPower;
 
     public TileEntityMachineBattery(BlockPos pos, BlockState state) {
         this(ModBlockEntities.MACHINE_BATTERY.get(), pos, state, MAX_POWER);

@@ -18,9 +18,9 @@ import java.util.zip.GZIPOutputStream;
  * machine's screen opens, the satellites are in orbit, the chunk radiation is set, and the Fixture player's file holds
  * its radiation and converted stacks. 1.20.1 Forge only.
  */
+@Runs(on = "1.20.1-forge", env = "MODERNIZED_FIXTURES", tags = "import")
 public class ModernizedFactory implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.20.1-forge/runs/harness/saves");
         Path world = saves.resolve("mod_factory");

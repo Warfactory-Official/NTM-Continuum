@@ -9,6 +9,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.machine.TileEntityTesla;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.CreeperFuse;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -43,7 +44,7 @@ public final class TeslaZap {
                 ClipContext.Fluid.NONE).getType() != HitResult.Type.MISS;
     }
 
-    /** Returns the beam endpoints, so callers that render arcs (the coil, the tesla crabs) can reuse them. */
+    /** From a world point; returns the beams' world endpoints, so callers that render arcs (coil, crabs) can reuse them. */
     public static List<Vec3> zap(ServerLevel level, double x, double y, double z, double range,
                                  @Nullable Entity source) {
         List<Vec3> beams = new ArrayList<>();
@@ -55,7 +56,7 @@ public final class TeslaZap {
             if (e instanceof Ocelot || e == source) continue;
 
             double eyeY = e.getY() + e.getBbHeight() / 2D;
-            double len = Math.sqrt(Math.pow(e.getX() - x, 2) + Math.pow(eyeY - y, 2) + Math.pow(e.getZ() - z, 2));
+            double len = Math.sqrt(SubLevels.distanceSq(level, e.getX(), eyeY, e.getZ(), x, y, z));
             // 1.7 compared against the coil's static TileEntityTesla.range (10), not the radius argument, so the
             // crabs' 3-block cube still reaches its corners (up to 3 * sqrt(3) away)
             if (len > TileEntityTesla.range) continue;

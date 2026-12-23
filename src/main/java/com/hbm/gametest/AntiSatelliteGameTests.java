@@ -97,7 +97,7 @@ public final class AntiSatelliteGameTests {
         helper.succeed();
     }
 
-    /** Speed from the smallest radar spacing (full at 1,000 blocks), the data stream value and {@code clear}. */
+    /** Speed from the smallest radar spacing (full at 1,000 blocks) while active, the data stream value and {@code clear}. */
     public static void trackingRadar(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         TileEntityMachineTrackingRadar radar = new TileEntityMachineTrackingRadar(pos,
@@ -109,6 +109,8 @@ public final class AntiSatelliteGameTests {
         helper.assertTrue(radar.getProcessingSpeed() == 0D, "no speed without fresh data from both");
         radar.lastSecondaryTimer = 20;
         radar.lastTertiaryTimer = 20;
+        helper.assertTrue(radar.getProcessingSpeed() == 0D, "no speed while the radar itself is inactive");
+        radar.wasActive = true;
         helper.assertTrue(Math.abs(radar.getProcessingSpeed() - 1D / 300D) < 1E-9, "1,000 blocks is full speed");
         radar.lastSecondary = pos.offset(500, 0, 0);
         helper.assertTrue(Math.abs(radar.getProcessingSpeed() - 0.5D / 300D) < 1E-9, "500 blocks is half speed");

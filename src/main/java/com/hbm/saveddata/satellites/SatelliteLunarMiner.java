@@ -16,7 +16,7 @@ public class SatelliteLunarMiner extends SatelliteMiner {
         this(0D);
     }
 
-    private SatelliteLunarMiner(double progress) {
+    protected SatelliteLunarMiner(double progress) {
         super(progress);
     }
 

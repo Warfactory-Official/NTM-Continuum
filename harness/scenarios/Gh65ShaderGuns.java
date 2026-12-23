@@ -1,11 +1,13 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
- * GitHub issue 65: held guns and the "Greg" artillery turret under an Iris shader pack. Needs {@code -Pshaders.run=true}
+ * GitHub issue 65: held guns and the "Greg" artillery turret under an Iris shader pack. Needs {@code up --with shaders}
  * and {@code enableShaders=true} in the run's {@code config/iris.properties}. Shots only.
  */
+@Runs(with = "shaders")
 public final class Gh65ShaderGuns implements Scenario {
 
     private static final String[] GUNS = {"gun_mk108", "gun_liberator", "gun_b92", "gun_light_revolver", "gun_g3"};

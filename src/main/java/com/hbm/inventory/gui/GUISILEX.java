@@ -39,11 +39,11 @@ import java.util.Optional;
  */
 public class GUISILEX extends CompatContainerScreen<ContainerSILEX> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_silex.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_silex.png");
 
-    private static final int VOID_X = 10, VOID_Y = 92, VOID_W = 12;
-    private static final int TANK_X = 8, TANK_Y = 42, TANK_W = 52, TANK_H = 7;
-    private static final int POOL_X = 26, POOL_TOP = 72, POOL_W = 16, POOL_H = 52;
+    protected static final int VOID_X = 10, VOID_Y = 92, VOID_W = 12;
+    protected static final int TANK_X = 8, TANK_Y = 42, TANK_W = 52, TANK_H = 7;
+    protected static final int POOL_X = 26, POOL_TOP = 72, POOL_W = 16, POOL_H = 52;
 
     public GUISILEX(ContainerSILEX menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -113,7 +113,7 @@ public class GUISILEX extends CompatContainerScreen<ContainerSILEX> {
      *   y(x)    = y + scale · sin((x + offset) · freq)
      * </pre>
      */
-    private void drawWave(GuiGraphicsExtractor graphics, int x, int y, int height, int width,
+    protected void drawWave(GuiGraphicsExtractor graphics, int x, int y, int height, int width,
                           float resolution, float freq, int color) {
         int argb = 0xFF000000 | (color & 0xFFFFFF);
         float samples = width / resolution;
@@ -130,11 +130,11 @@ public class GUISILEX extends CompatContainerScreen<ContainerSILEX> {
     }
 
     /** Hue cycling on the world clock, as the old {@code Color.HSBtoRGB(time / divisor, 0.5F, b)}. */
-    private static int rainbow(long time, float divisor, float brightness) {
+    protected static int rainbow(long time, float divisor, float brightness) {
         return Color.HSBtoRGB(time / divisor, 0.5F, brightness) & 0xFFFFFF;
     }
 
-    private long gameTime() {
+    protected long gameTime() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null ? mc.level.getGameTime() : 0L;
     }

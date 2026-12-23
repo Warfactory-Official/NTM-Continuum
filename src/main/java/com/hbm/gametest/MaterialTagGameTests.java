@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The half of the material tags that a declaration cannot state: whether it is complete.
@@ -32,6 +33,9 @@ import java.util.Map;
 public final class MaterialTagGameTests {
 
     private static final String ITEM_TAGS = "data/c/tags/item/";
+    /** Plates 1.7 keeps out of its ore dictionary (gen_material_tags.py NOT_MEMBERS): the shredder must not dust them. */
+    private static final Set<String> UNDICTIONARIED = Set.of("plate_polymer", "plate_desh", "plate_bismuth",
+            "plate_dineutronium", "plate_euphemium", "plate_dalekanium", "plate_kevlar", "plate_mixed", "plate_paa");
 
     private MaterialTagGameTests() {}
 
@@ -50,7 +54,7 @@ public final class MaterialTagGameTests {
                 Item item = BuiltInRegistries.ITEM
                         .getOptional(Ids.of("hbm", shape.itemPrefix + "_" + material.name))
                         .orElse(null);
-                if (item == null) {
+                if (item == null || UNDICTIONARIED.contains(shape.itemPrefix + "_" + material.name)) {
                     continue;
                 }
                 checked++;

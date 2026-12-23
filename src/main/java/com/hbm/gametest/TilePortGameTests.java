@@ -4,6 +4,7 @@ import com.hbm.Constants;
 import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.blocks.machine.MachineTurbineGas;
 import com.hbm.blocks.machine.ModMachineBlocks;
+import com.hbm.config.GeneralConfig;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.lib.DirPos;
@@ -48,6 +49,12 @@ public final class TilePortGameTests {
             TESTS.function("ports_facing_ports_join_without_a_duct", 80, 4, () -> TilePortGameTests::directJoin);
     public static final GameTests.Function PASSTHROUGH =
             TESTS.function("ports_passthrough_joins_both_ducts", 80, 6, () -> TilePortGameTests::passthrough);
+    public static final GameTests.Function SENDS_BOTH =
+            TESTS.function("ports_send_barrel_serves_each_side", 80, 6, () -> TilePortGameTests::sendsToEachSide);
+    public static final GameTests.Function ONE_NET_TWICE =
+            TESTS.function("ports_barrel_on_one_net_twice_counts_once", 80, 6, () -> TilePortGameTests::oneNetTwice);
+    public static final GameTests.Function ALWAYS_JOINS =
+            TESTS.function("ports_tanks_always_join_switch", 20, 2, () -> TilePortGameTests::alwaysJoins);
     public static final GameTests.Function NONE_DISABLES =
             TESTS.function("ports_none_type_has_no_node", 20, 2, () -> TilePortGameTests::noneDisables);
     public static final GameTests.Function REMOVED =
@@ -175,21 +182,83 @@ public final class TilePortGameTests {
         });
     }
 
-    /**
-     * A disabled barrel between two ducts still joins them: its one port spans all six connections, so the source
-     * reaches the sink past it while it keeps nothing.
-     */
+    /** A buffer barrel between two ducts is a pipe; switched off, it leaves them two nets and nothing more gets past. */
     private static void passthrough(GameTestHelper helper) {
         TileEntityBarrel source = barrel(helper, new BlockPos(1, 1, 2), Fluids.WATER, 2, 10_000);
         duct(helper, new BlockPos(2, 1, 2), Fluids.WATER);
-        TileEntityBarrel middle = barrel(helper, new BlockPos(3, 1, 2), Fluids.WATER, 3, 0);
+        TileEntityBarrel middle = barrel(helper, new BlockPos(3, 1, 2), Fluids.WATER, 1, 0);
         duct(helper, new BlockPos(4, 1, 2), Fluids.WATER);
         TileEntityBarrel sink = barrel(helper, new BlockPos(5, 1, 2), Fluids.WATER, 0, 0);
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(sink.tank.getFill() > 0, "nothing passed the disabled barrel: source " + source.tank.getFill());
-            helper.assertTrue(middle.tank.getFill() == 0, "the disabled barrel took " + middle.tank.getFill() + " mB");
+            helper.assertTrue(sink.tank.getFill() > 0, "nothing passed the buffer barrel: source " + source.tank.getFill());
             PortNet<?> net = middle.fluidInPorts[0].getNetwork();
             helper.assertTrue(net != null && net.nets.size() == 2, "the barrel's port must hold both ducts' nets: " + (net == null ? "none" : net.nets.size()));
+            middle.setMode(TileEntityBarrel.MODE_NONE);
+            helper.runAfterDelay(2, () -> {
+                int kept = middle.tank.getFill();
+                sink.tank.setFill(0);
+                source.tank.setFill(10_000);
+                helper.runAfterDelay(10, () -> {
+                    helper.assertTrue(sink.tank.getFill() == 0 && source.tank.getFill() == 10_000 && middle.tank.getFill() == kept,
+                            "fluid passed a barrel that is off: source " + source.tank.getFill() + ", sink " + sink.tank.getFill());
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    /** A barrel that only sends, between a duct and a barrel against it, serves both and neither reaches the other. */
+    private static void sendsToEachSide(GameTestHelper helper) {
+        TileEntityBarrel first = barrel(helper, new BlockPos(1, 1, 2), Fluids.WATER, 0, 0);
+        duct(helper, new BlockPos(2, 1, 2), Fluids.WATER);
+        TileEntityBarrel middle = barrel(helper, new BlockPos(3, 1, 2), Fluids.WATER, 2, 9_000);
+        TileEntityBarrel second = barrel(helper, new BlockPos(4, 1, 2), Fluids.WATER, 0, 0);
+        helper.runAfterDelay(40, () -> {
+            int a = first.tank.getFill(), b = second.tank.getFill(), left = middle.tank.getFill();
+            helper.assertTrue(a > 0 || b > 0, "the barrel sent nothing");
+            helper.assertTrue(a + b + left == 9_000, "fluid was lost or made: " + a + " + " + b + " + " + left);
+            helper.assertTrue(first.fluidInPorts[0].getNetwork() != second.fluidInPorts[0].getNetwork(), "the two sides are one net");
+            middle.tank.setFill(9_000);
+            (a > 0 ? first : second).tank.setFill(middle.tank.getMaxFill());
+            helper.runAfterDelay(10, () -> {
+                helper.assertTrue(first.tank.getFill() > 0 && second.tank.getFill() > 0,
+                        "one side was never served: " + first.tank.getFill() + ", " + second.tank.getFill());
+                helper.succeed();
+            });
+        });
+    }
+
+    /** A barrel on one duct line through two of its faces is in that line's net once. */
+    private static void oneNetTwice(GameTestHelper helper) {
+        TileEntityBarrel sink = barrel(helper, new BlockPos(2, 1, 1), Fluids.WATER, 0, 0);
+        for (int[] at : new int[][] {{1, 1}, {1, 2}, {2, 2}}) duct(helper, new BlockPos(at[0], 1, at[1]), Fluids.WATER);
+        TileEntityBarrel source = barrel(helper, new BlockPos(1, 1, 3), Fluids.WATER, 2, 10_000);
+        helper.runAfterDelay(40, () -> {
+            PortNet<?> net = sink.fluidInPorts[0].getNetwork();
+            helper.assertTrue(net != null && net == source.fluidOutPorts[0].getNetwork() && net.ports.size() == 2,
+                    "the net holds " + (net == null ? "nothing" : net.ports.size() + " ports"));
+            helper.assertTrue(sink.tank.getFill() + source.tank.getFill() == 10_000 && sink.tank.getFill() > 0,
+                    "fluid was lost or made: " + sink.tank.getFill() + " + " + source.tank.getFill());
+            helper.succeed();
+        });
+    }
+
+    /** {@code 1.95_tanksAlwaysJoinPipes} makes every mode a passthrough. The switch is back before another test ticks. */
+    private static void alwaysJoins(GameTestHelper helper) {
+        TileEntityBarrel barrel = barrel(helper, new BlockPos(1, 1, 1), Fluids.WATER, 0, 0);
+        helper.runAfterDelay(3, () -> {
+            var type = FluidNetProvider.of(Fluids.WATER);
+            boolean before = GeneralConfig.tanksAlwaysJoinPipes;
+            try {
+                GeneralConfig.tanksAlwaysJoinPipes = true;
+                barrel.tickServer();
+                helper.assertTrue(PortNodes.getNode(helper.getLevel(), barrel.getBlockPos(), type).passthrough, "the switch changed nothing");
+                GeneralConfig.tanksAlwaysJoinPipes = false;
+                barrel.tickServer();
+                helper.assertTrue(!PortNodes.getNode(helper.getLevel(), barrel.getBlockPos(), type).passthrough, "an input barrel joins its pipes");
+            } finally {
+                GeneralConfig.tanksAlwaysJoinPipes = before;
+            }
             helper.succeed();
         });
     }

@@ -70,7 +70,7 @@ public class BlockSkeletonHolder extends CompatBlock implements EntityBlock {
     /** 1.7 {@code TileEntitySkeletonHolder}: the held stack, never ticking. */
     public static class TileEntitySkeletonHolder extends TileEntityLoadedBase implements BlockPedestal.ItemHolder {
 
-        private ItemStack item = ItemStack.EMPTY;
+        protected ItemStack item = ItemStack.EMPTY;
 
         public TileEntitySkeletonHolder(BlockPos pos, BlockState state) {
             super(ModDungeonBlockEntities.SKELETON_HOLDER.get(), pos, state);

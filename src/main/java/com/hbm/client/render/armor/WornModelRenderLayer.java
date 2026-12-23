@@ -37,7 +37,7 @@ import org.joml.Matrix4fc;
  */
 public class WornModelRenderLayer extends CompatHumanoidLayer {
 
-    private static final Identifier GOGGLES = Ids.of("hbm", "textures/models/goggles.png");
+    protected static final Identifier GOGGLES = Ids.of("hbm", "textures/models/goggles.png");
 
     @SuppressWarnings("rawtypes")
     public WornModelRenderLayer(RenderLayerParent parent) {
@@ -84,7 +84,7 @@ public class WornModelRenderLayer extends CompatHumanoidLayer {
     }
 
     /** ModelGoggles.render: google copies the head's X/Y point, yaw and pitch; scale 1/16. */
-    private static void goggles(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
+    protected static void goggles(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
         ModelPart head = parts.head();
         if (!head.visible) return;
         pose.pushPose();

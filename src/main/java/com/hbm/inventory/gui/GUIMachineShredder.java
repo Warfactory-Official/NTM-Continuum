@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class GUIMachineShredder extends CompatContainerScreen<ContainerMachineShredder> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_shredder.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_shredder.png");
 
     public GUIMachineShredder(ContainerMachineShredder menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 233);
@@ -56,7 +56,7 @@ public class GUIMachineShredder extends CompatContainerScreen<ContainerMachineSh
     }
 
     /** Wear icon: state 1/2/3 the fine / worn / broken sprite row. State 0 (no blade) draws nothing. */
-    private void drawGear(GuiGraphicsExtractor graphics, int state, int x, float u) {
+    protected void drawGear(GuiGraphicsExtractor graphics, int state, int x, float u) {
         if (state < 1 || state > 3) return;
         float v = (state - 1) * 18.0F;
         GuiDraw.blit(graphics, TEXTURE, x, this.topPos + 71, u, v, 18, 18, 256, 256);

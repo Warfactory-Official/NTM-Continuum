@@ -27,16 +27,16 @@ public class FoundryChannelRenderer extends GemBER<TileEntityFoundryChannel, Fou
     }
 
     /** Emissive = uniform fullbright, no per-face shading (the old lighting-off molten quads). */
-    private static final Surface MELT =
+    protected static final Surface MELT =
             Surface.emissive(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
 
-    private static final Geometry CENTRE = surface("centre", .375F, .375F, .625F, .625F);
-    private static final Geometry EAST = surface("east", .625F, .3125F, 1F, .6875F);
-    private static final Geometry WEST = surface("west", 0F, .3125F, .375F, .6875F);
-    private static final Geometry SOUTH = surface("south", .3125F, .625F, .6875F, 1F);
-    private static final Geometry NORTH = surface("north", .3125F, 0F, .6875F, .375F);
+    protected static final Geometry CENTRE = surface("centre", .375F, .375F, .625F, .625F);
+    protected static final Geometry EAST = surface("east", .625F, .3125F, 1F, .6875F);
+    protected static final Geometry WEST = surface("west", 0F, .3125F, .375F, .6875F);
+    protected static final Geometry SOUTH = surface("south", .3125F, .625F, .6875F, 1F);
+    protected static final Geometry NORTH = surface("north", .3125F, 0F, .6875F, .375F);
 
-    private static Geometry surface(String name, float x0, float z0, float x1, float z1) {
+    protected static Geometry surface(String name, float x0, float z0, float x1, float z1) {
         return Quads.named(Constants.MOD_ID + ":foundry_channel_" + name).normal(0F, 1F, 0F)
                 .vertex(x0, 0F, z0, 0F, 0F).vertex(x0, 0F, z1, 0F, 1F)
                 .vertex(x1, 0F, z1, 1F, 1F).vertex(x1, 0F, z0, 1F, 0F)
@@ -58,7 +58,7 @@ public class FoundryChannelRenderer extends GemBER<TileEntityFoundryChannel, Fou
     }
 
     /** The centre, at mask 0, always shows; an arm shows when the connection mask names it. */
-    private static void arm(Gem.Part<State> melt, Geometry geometry, int mask) {
+    protected static void arm(Gem.Part<State> melt, Geometry geometry, int mask) {
         melt.child(geometry, MELT)
                 .visibleIf(state -> mask == 0 || (state.connections & mask) != 0)
                 .tint(state -> 0xFF000000 | state.color);

@@ -73,7 +73,7 @@ public final class GUIMachineRotaryFurnace extends CompatContainerScreen<Contain
             }
             graphics.disableScissor();
         } else {
-            graphics.fill(x0, top, x0 + 16, bottom, tint);
+            graphics.fill(x0, top, x0 + 16, bottom, TankDisplay.color(tank));
         }
     }
 
@@ -92,7 +92,7 @@ public final class GUIMachineRotaryFurnace extends CompatContainerScreen<Contain
             }
             graphics.disableScissor();
         } else {
-            graphics.fill(x0, y0, x0 + fill, y0 + height, tint);
+            graphics.fill(x0, y0, x0 + fill, y0 + height, TankDisplay.color(tank));
         }
     }
 

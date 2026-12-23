@@ -22,8 +22,8 @@ public class TileEntityRadSensor extends TileEntityLoadedBase {
     public double lastChunkRads;
     public int redstoneOutput;
     public int comparatorOutput;
-    private int lastRedstoneOutput;
-    private int lastComparatorOutput;
+    protected int lastRedstoneOutput;
+    protected int lastComparatorOutput;
 
     public TileEntityRadSensor(BlockPos pos, BlockState state) {
         super(ModBlockEntities.RAD_SENSOR.get(), pos, state);
@@ -67,7 +67,7 @@ public class TileEntityRadSensor extends TileEntityLoadedBase {
         return 15;
     }
 
-    private static int getRedstonePower(Level level, BlockPos pos, Direction side) {
+    protected static int getRedstonePower(Level level, BlockPos pos, Direction side) {
         BlockPos source = pos.relative(side);
         int worldPower = level.getSignal(source, side);
         if (worldPower >= 15) return worldPower;

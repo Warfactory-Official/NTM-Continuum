@@ -128,6 +128,13 @@ public final class NeoForgeClientInit {
                     }
                     return renderer;
                 }
+
+                @Override
+                public net.minecraft.client.model.Model getGenericArmorModel(net.minecraft.world.entity.LivingEntity entity,
+                        net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.EquipmentSlot slot,
+                        net.minecraft.client.model.HumanoidModel<?> original) {
+                    return dev.golem.core.client.WornModels.armorModel(stack, original);
+                }
             };
             // Registering for every item of a bound namespace is harmless: vanilla only consults the custom renderer for
             // items whose baked model reports isCustomRenderer(), i.e. those the build gave a

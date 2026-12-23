@@ -47,7 +47,7 @@ public class AssemblyMachineRecipes extends DataGenericRecipes<GenericRecipe> {
 
     public static final String POOL_PLATES = POOL_PREFIX_ALT + "plates";
 
-    private AssemblyMachineRecipes() {
+    protected AssemblyMachineRecipes() {
         super(Constants.MOD_ID, "assembly_machine");
     }
 
@@ -71,7 +71,7 @@ public class AssemblyMachineRecipes extends DataGenericRecipes<GenericRecipe> {
     }
 
     /** 1.7's package/unpackage pair per fluid the pack allows; ids "ass.package" + 1.7's {@code hbmfluid.<name>}. */
-    private static List<GenericRecipe> fluidPacks() {
+    protected static List<GenericRecipe> fluidPacks() {
         List<GenericRecipe> rows = new ArrayList<>();
         ItemFluidContainerNT pack = ModFluidNetItems.fluid_pack_full.get();
         Item empty = ModItems.fluid_pack_empty.get();

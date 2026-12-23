@@ -17,7 +17,7 @@ import java.util.Optional;
 /** Blast furnace screen preserving the legacy 176x222 layout and two fluid gauges. */
 public class GUIBlastFurnace extends CompatContainerScreen<ContainerBlastFurnace> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_blast_furnace.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_blast_furnace.png");
 
     public GUIBlastFurnace(ContainerBlastFurnace menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -56,7 +56,7 @@ public class GUIBlastFurnace extends CompatContainerScreen<ContainerBlastFurnace
                 (double) furnace.tanks[1].getFill() / furnace.tanks[1].getMaxFill(), 0x800000);
     }
 
-    private static void drawGauge(GuiGraphicsExtractor graphics, int x, int y, double progress, int color) {
+    protected static void drawGauge(GuiGraphicsExtractor graphics, int x, int y, double progress, int color) {
         progress = Math.max(0D, Math.min(1D, progress));
         float angle = (float) Math.toRadians(progress * 270D + 45D);
         GuiDraw.pushMatrix(graphics);
@@ -68,7 +68,7 @@ public class GUIBlastFurnace extends CompatContainerScreen<ContainerBlastFurnace
         GuiDraw.popMatrix(graphics);
     }
 
-    private static void fillNeedle(GuiGraphicsExtractor graphics, double multiplier, int color) {
+    protected static void fillNeedle(GuiGraphicsExtractor graphics, double multiplier, int color) {
         double tipLength = 5D * multiplier * 8D;
         double backLength = 2D * multiplier * 8D;
         double backSide = multiplier * 8D;
@@ -112,7 +112,7 @@ public class GUIBlastFurnace extends CompatContainerScreen<ContainerBlastFurnace
     }
 
     /** The 1.7 GUI hit test ({@code drawCustomInfoStat}/{@code renderTankInfo}): x <= mouse < x + w, y < mouse <= y + h. */
-    private boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
+    protected boolean in17(int x, int y, int w, int h, int mouseX, int mouseY) {
         int mx = mouseX - leftPos, my = mouseY - topPos;
         return x <= mx && x + w > mx && y < my && y + h >= my;
     }

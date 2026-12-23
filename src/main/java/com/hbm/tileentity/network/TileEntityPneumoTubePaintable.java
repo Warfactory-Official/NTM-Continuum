@@ -22,7 +22,7 @@ import com.hbm.tileentity.network.pneumatic.TileEntityPneumoTube;
  */
 public class TileEntityPneumoTubePaintable extends TileEntityPneumoTube {
 
-    private @Nullable BlockState camo;
+    protected @Nullable BlockState camo;
 
     public TileEntityPneumoTubePaintable(BlockPos pos, BlockState state) {
         super(ModPneumaticBlockEntities.PNEUMATIC_TUBE_PAINTABLE.get(), pos, state);

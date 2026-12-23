@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
@@ -11,8 +12,9 @@ import java.util.regex.Pattern;
 /**
  * A turbofan placed by hand on an iron deck, fuelled with kerosene and assembled into a Sable ship with
  * {@code /sable assemble}: the burning fan pushes the ship across the platform. Positions come from {@code /sable info}.
- * Needs Sable in the run ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * Needs Sable in the run ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class SableTurbofanThrust implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -54,7 +56,7 @@ public final class SableTurbofanThrust implements Scenario {
         double moved = Math.hypot(end[0] - start[0], end[2] - start[2]);
         System.out.printf("[SableTurbofanThrust] ship moved %.2f blocks (%s -> %s)%n", moved, str(start), str(end));
         Expect.that(moved > 2.0, "the burning turbofan pushed its ship " + moved + " blocks");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
     }
 
     /** The turbofan's core: the one block entity on the deck row that saves a {@code tank_type}. */

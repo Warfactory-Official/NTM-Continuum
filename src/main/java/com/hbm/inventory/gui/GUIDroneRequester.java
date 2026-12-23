@@ -18,7 +18,7 @@ import java.util.Optional;
 /** 1.7 {@code GUIDroneRequester}: the delivery bank, the filters, and the filters' match-mode tooltips. */
 public class GUIDroneRequester extends PneumaticScreenBase<ContainerDroneRequester> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_requester.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_drone_requester.png");
 
     public GUIDroneRequester(ContainerDroneRequester menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 186);

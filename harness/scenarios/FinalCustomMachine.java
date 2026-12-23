@@ -74,7 +74,7 @@ public final class FinalCustomMachine implements Scenario {
         Expect.that(core.toString().contains("north"), "the controller faces north: " + core);
         String coreNbt = c.blockEntity(CX, CY, CZ).toString();
         Expect.that(coreNbt.contains("paperPress"), "the placed controller took the Paper Press config: " + coreNbt);
-        worldShot(c, "10-ghost-incomplete", CX + 4.5, CY + 3, CZ - 3.5, CX + 0.5, CY, CZ + 1.5);
+        Fixtures.worldShot(c, "10-ghost-incomplete", CX + 4.5, CY + 3, CZ - 3.5, CX + 0.5, CY, CZ + 1.5);
 
         // middle layer: steel sheets; the hollow at (0, 0, 1) is not a component, a glass block holds the roof
         for (int x = -1; x <= 1; x++) {
@@ -119,8 +119,8 @@ public final class FinalCustomMachine implements Scenario {
         c.use(2);
         c.waitTicks(4);
         Expect.block(c, CX, CY + 1, CZ - 1, "minecraft:hopper");
-        worldShot(c, "11-paper-press-built", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
-        worldShot(c, "12-paper-press-back", CX - 3.5, CY + 3, CZ + 6.5, CX + 0.5, CY, CZ + 1);
+        Fixtures.worldShot(c, "11-paper-press-built", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
+        Fixtures.worldShot(c, "12-paper-press-back", CX - 3.5, CY + 3, CZ + 6.5, CX + 0.5, CY, CZ + 1);
 
         // --- the controller's menu by a real right-click, the water identifier moved in by clicks --------------
         c.cmd("clear");
@@ -163,7 +163,7 @@ public final class FinalCustomMachine implements Scenario {
         String outStr = out.toString();
         Expect.that(outStr.contains("minecraft:paper"), "the output slot shows paper: " + outStr);
         close(c);
-        worldShot(c, "23-paper-press-running", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
+        Fixtures.worldShot(c, "23-paper-press-running", CX + 5.5, CY + 3, CZ - 4.5, CX + 0.5, CY, CZ + 1);
 
         // --- the structure output wand ------------------------------------------------------------------------
         structureWand(c);
@@ -248,8 +248,8 @@ public final class FinalCustomMachine implements Scenario {
             Fixtures.setBlock(c, x, Y + 1, z, BLOCKS[i]);
         }
         c.waitTicks(5);
-        worldShot(c, "05-row-west", X - 7, Y + 3.5, z - 5.5, X - 7, Y + 1, z);
-        worldShot(c, "06-row-east", X + 7, Y + 3.5, z - 5.5, X + 7, Y + 1, z);
+        Fixtures.worldShot(c, "05-row-west", X - 7, Y + 3.5, z - 5.5, X - 7, Y + 1, z);
+        Fixtures.worldShot(c, "06-row-east", X + 7, Y + 3.5, z - 5.5, X + 7, Y + 1, z);
     }
 
     private static void placeFromAbove(Client c, String item, int x, int y, int z) {
@@ -352,19 +352,5 @@ public final class FinalCustomMachine implements Scenario {
             if (s.get("player_inventory").getAsBoolean() && s.has("id") && id.equals(s.get("id").getAsString())) return s;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

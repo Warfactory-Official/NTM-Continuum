@@ -60,14 +60,18 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     /** Raised while the charge removes itself so the removal hook does not detonate it. */
-    public static boolean safe = false;
+    protected static final ThreadLocal<Boolean> SAFE = ThreadLocal.withInitial(() -> false);
 
-    private static final VoxelShape SHAPE_DOWN = Block.box(0, 10, 0, 16, 16, 16);
-    private static final VoxelShape SHAPE_UP = Block.box(0, 0, 0, 16, 6, 16);
-    private static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 10, 16, 16, 16);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 6);
-    private static final VoxelShape SHAPE_WEST = Block.box(10, 0, 0, 16, 16, 16);
-    private static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, 6, 16, 16);
+    /** Raised for every thread at once; the thread-local flag covers HBM's own removals. */
+    public static boolean safe = false;
+    public static boolean safe() { return safe || SAFE.get(); }
+
+    protected static final VoxelShape SHAPE_DOWN = Block.box(0, 10, 0, 16, 16, 16);
+    protected static final VoxelShape SHAPE_UP = Block.box(0, 0, 0, 16, 6, 16);
+    protected static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 10, 16, 16, 16);
+    protected static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 6);
+    protected static final VoxelShape SHAPE_WEST = Block.box(10, 0, 0, 16, 16, 16);
+    protected static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, 6, 16, 16);
 
     protected BlockChargeBase(Properties properties) {
         super(properties);
@@ -107,7 +111,7 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
         return Shapes.empty();
     }
 
-    private static boolean supported(LevelReader level, BlockPos pos, Direction facing) {
+    protected static boolean supported(LevelReader level, BlockPos pos, Direction facing) {
         BlockPos support = pos.relative(facing.getOpposite());
         return level.getBlockState(support).isFaceSturdy(level, support, facing);
     }
@@ -137,7 +141,7 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
     @Override
     protected void onBlockRemoved(BlockState state, Level level, BlockPos pos, boolean movedByPiston) {
         // Carried by a sub-level system (Create Aeronautics), not broken: the charge lives on at its new position.
-        if (!safe && !SubLevels.isMoving(level)) explode(level, pos, null);
+        if (!safe() && !SubLevels.isMoving(level)) explode(level, pos, null);
     }
 
     @Override
@@ -169,10 +173,10 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
             level.playSound(null, pos, ModSounds.FSTBMB_START.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
             charge.setChanged();
         } else {
-            safe = true;
+            SAFE.set(true);
             level.destroyBlock(pos, false);
             Block.popResource(level, pos, new ItemStack(this));
-            safe = false;
+            SAFE.set(false);
         }
         return true;
     }
@@ -218,9 +222,9 @@ public abstract class BlockChargeBase extends CompatBlock implements TickingBloc
 
     /** Removes the block without re-entering {@link #explode}; every subclass detonation starts with this. */
     protected static void removeSafely(Level level, BlockPos pos) {
-        safe = true;
+        SAFE.set(true);
         level.removeBlock(pos, false);
-        safe = false;
+        SAFE.set(false);
     }
 
     @Override

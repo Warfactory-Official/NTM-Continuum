@@ -66,7 +66,7 @@ public class BarbedWire extends CompatBlock implements SimpleWaterloggedBlock {
         }
     }
 
-    private final Kind kind;
+    protected final Kind kind;
 
     public BarbedWire(Properties properties, Kind kind) {
         super(properties);

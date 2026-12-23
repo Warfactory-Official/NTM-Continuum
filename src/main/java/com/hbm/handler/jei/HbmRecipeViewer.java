@@ -17,6 +17,8 @@ import com.hbm.inventory.container.ContainerMachineChemicalFactory;
 import com.hbm.inventory.container.ContainerCentrifuge;
 import com.hbm.inventory.container.ContainerMachineCyclotron;
 import com.hbm.inventory.container.ContainerMachineElectrolyser;
+import com.hbm.inventory.gui.GUIElectrolyserFluid;
+import com.hbm.inventory.gui.GUIElectrolyserMetal;
 import com.hbm.inventory.gui.GUIFusionBreeder;
 import com.hbm.inventory.gui.GUIAnvil;
 import com.hbm.inventory.gui.GUIDiFurnace;
@@ -28,7 +30,6 @@ import com.hbm.inventory.container.ContainerMachineAmmoPress;
 import com.hbm.inventory.container.ContainerMachinePrecAss;
 import com.hbm.inventory.gui.GUICentrifuge;
 import com.hbm.inventory.gui.GUIMachineCyclotron;
-import com.hbm.inventory.gui.GUIMachineElectrolyser;
 import com.hbm.inventory.gui.GUIMachineExposureChamber;
 import com.hbm.inventory.gui.GUIMachineGasCent;
 import com.hbm.inventory.gui.GUIMachineRotaryFurnace;
@@ -498,32 +499,31 @@ public final class HbmRecipeViewer implements ViewerPlugin {
 
     @Override
     public void clickAreas(ClickAreas reg) {
-        reg.add(GUIMixer.class, 62, 36, 52, 44,
+        // An area must not cover a slot: the viewer takes every click in it. 1.7's NEI rects need NEI's (5, 11) added.
+        reg.add(GUIMixer.class, 71, 31, 52, 44,
                 HbmJeiRecipeTypes.MIXER);
         reg.add(GUIMachineExposureChamber.class, 36, 40, 40, 8,
                 HbmJeiRecipeTypes.EXPOSURE_CHAMBER);
         reg.add(GUICentrifuge.class, 35, 9, 106, 40,
                 HbmJeiRecipeTypes.CENTRIFUGE);
-        // 1.7.10's NEI rect (43, 16, 34 x 34): the earlier 134 x 54 area covered all nine slots.
         reg.add(GUIMachineCyclotron.class, 43, 16, 34, 34,
                 HbmJeiRecipeTypes.CYCLOTRON);
-        // The arrow between the two slot rows, as in 1.12.2 (75, 35, 7 x 8): a 36 x 45 area here covered all
-        // four slots, and JEI took every click on them, so nothing could be put into the source by hand.
+        // 1.7 has no rect here: the arrow between the two slot rows, as in 1.12.2. The source's lower row starts higher.
         reg.add(GUIPADetector.class, 75, 35, 7, 8,
                 HbmJeiRecipeTypes.PARTICLE_ACCELERATOR);
-        reg.add(GUIPASource.class, 75, 35, 7, 8,
+        reg.add(GUIPASource.class, 75, 35, 7, 7,
                 HbmJeiRecipeTypes.PARTICLE_ACCELERATOR);
         reg.add(GUIMachineGasCent.class, 70, 36, 36, 12,
                 HbmJeiRecipeTypes.GAS_CENTRIFUGE);
-        reg.add(GUIMachineElectrolyser.class, 62, 26, 12, 40,
+        reg.add(GUIElectrolyserFluid.class, 62, 26, 12, 40,
                 HbmJeiRecipeTypes.ELECTROLYSIS_FLUID);
-        reg.add(GUIMachineElectrolyser.class, 7, 46, 22, 25,
+        reg.add(GUIElectrolyserMetal.class, 7, 46, 22, 25,
                 HbmJeiRecipeTypes.ELECTROLYSIS_METAL);
         reg.add(GUIFusionBreeder.class, 67, 49, 42, 9,
                 HbmJeiRecipeTypes.FUSION_BREEDER);
         reg.add(GUIMachineArcWelder.class, 72, 38, 32, 13,
                 HbmJeiRecipeTypes.ARC_WELDER);
-        reg.add(GUIMachineRotaryFurnace.class, 58, 19, 32, 10,
+        reg.add(GUIMachineRotaryFurnace.class, 63, 30, 32, 10,
                 HbmJeiRecipeTypes.ROTARY_FURNACE);
         reg.add(GUIMachineArcFurnaceLarge.class, 17, 36, 7, 70,
                 HbmJeiRecipeTypes.ARC_FURNACE_SOLID);
@@ -531,7 +531,6 @@ public final class HbmRecipeViewer implements ViewerPlugin {
                 HbmJeiRecipeTypes.ARC_FURNACE_FLUID);
         reg.add(GUIDiFurnace.class, 102, 36, 21, 14,
                 HbmJeiRecipeTypes.ALLOY);
-        // 1.7 NEI rects, offset by NEI's (5, 11) recipe origin
         reg.add(GUISILEX.class, 44, 71, 60, 50, HbmJeiRecipeTypes.SILEX);
         reg.add(GUIBook.class, 89, 34, 24, 18, HbmJeiRecipeTypes.BOOK);
         reg.add(GUIFurnaceCombination.class, 54, 55, 18, 18, HbmJeiRecipeTypes.COMBINATION);

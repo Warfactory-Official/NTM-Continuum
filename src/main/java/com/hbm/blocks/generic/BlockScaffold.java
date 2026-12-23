@@ -31,9 +31,9 @@ public class BlockScaffold extends CompatBlock implements SimpleWaterloggedBlock
     public static final EnumProperty<Orientation> ORIENT = EnumProperty.create("orient", Orientation.class);
     public static final EnumProperty<Variant> VARIANT = EnumProperty.create("variant", Variant.class);
 
-    private static final VoxelShape HORIZONTAL_EW = Block.box(2, 0, 0, 14, 16, 16);
-    private static final VoxelShape HORIZONTAL_NS = Block.box(0, 0, 2, 16, 16, 14);
-    private static final VoxelShape VERTICAL = Block.box(0, 2, 0, 16, 14, 16);
+    protected static final VoxelShape HORIZONTAL_EW = Block.box(2, 0, 0, 14, 16, 16);
+    protected static final VoxelShape HORIZONTAL_NS = Block.box(0, 0, 2, 16, 16, 14);
+    protected static final VoxelShape VERTICAL = Block.box(0, 2, 0, 16, 14, 16);
 
     public BlockScaffold(Properties properties) {
         super(properties);

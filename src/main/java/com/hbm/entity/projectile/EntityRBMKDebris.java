@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 /** Flying RBMK column fragments. This is separate from ZIRNOX debris: its ascent destroys a 3x3x3 path. */
 public class EntityRBMKDebris extends CompatEntity {
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityRBMKDebris.class, EntityDataSerializers.INT);
 
     public float rot;
@@ -105,7 +105,8 @@ public class EntityRBMKDebris extends CompatEntity {
         Level level = level();
         if (!level.isClientSide()) {
             Vec3 movement = getDeltaMovement();
-            if (movement.y > 0.0D) {
+            // 1.7: only a lid flung upward breaks through what it hits
+            if (getDebrisType() == DebrisType.LID && movement.y > 0.0D) {
                 BlockHitResult hit = level.clip(new ClipContext(position(), position().add(movement.scale(2.0D)),
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                 if (hit.getType() == HitResult.Type.BLOCK) {

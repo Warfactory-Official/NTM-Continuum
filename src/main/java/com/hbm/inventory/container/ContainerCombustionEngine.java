@@ -22,8 +22,8 @@ public class ContainerCombustionEngine extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineCombustionEngine te;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineCombustionEngine te;
 
     public ContainerCombustionEngine(int id, Inventory playerInv, BlockPos pos) {
         this(id, playerInv, resolve(playerInv, pos));
@@ -47,19 +47,19 @@ public class ContainerCombustionEngine extends AbstractContainerMenu {
         if (te != null && !playerInv.player.level().isClientSide()) te.playersUsing++;
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerCombustionEngine.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineCombustionEngine resolve(Inventory playerInv, BlockPos pos) {
+    protected static @Nullable TileEntityMachineCombustionEngine resolve(Inventory playerInv, BlockPos pos) {
         BlockEntity be = playerInv.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineCombustionEngine t ? t : null;
     }

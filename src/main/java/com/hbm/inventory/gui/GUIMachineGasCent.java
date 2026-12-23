@@ -22,9 +22,9 @@ import java.util.Optional;
 public class GUIMachineGasCent extends CompatContainerScreen<ContainerMachineGasCent>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_centrifuge_gas.png");
-    private static final int SHEET = 256;
+    protected static final int SHEET = 256;
 
     public GUIMachineGasCent(ContainerMachineGasCent menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 206, 204);
@@ -58,7 +58,7 @@ public class GUIMachineGasCent extends CompatContainerScreen<ContainerMachineGas
         drawTank(graphics, gasCent.tank, gasCent.outputTank.getFill(), gasCent.outputTank.getMaxFill(), 154, 16);
     }
 
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM textureTank,
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM textureTank,
                           int fill, int maxFill, int x, int y) {
         int height = maxFill <= 0 ? 0 : fill * 52 / maxFill;
         if (height <= 0) return;
@@ -107,14 +107,14 @@ public class GUIMachineGasCent extends CompatContainerScreen<ContainerMachineGas
         }
     }
 
-    private void tankTooltip(GuiGraphicsExtractor graphics, PseudoFluidType type,
+    protected void tankTooltip(GuiGraphicsExtractor graphics, PseudoFluidType type,
                              int fill, int maxFill, boolean input, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, List.of(pseudoFluidName(type, input),
                 Component.literal(fill + " / " + maxFill + " mB")),
                 Optional.empty(), mouseX, mouseY);
     }
 
-    private Component pseudoFluidName(PseudoFluidType type, boolean input) {
+    protected Component pseudoFluidName(PseudoFluidType type, boolean input) {
         if (!type.getIfHighSpeed()) return Component.translatable(type.getNameKey());
         // 1.7: the input name is dark red unless the speed upgrade is in (processing speed 150 - 70), then gold;
         // the output name is always gold.

@@ -19,7 +19,7 @@ import java.util.Optional;
 /** The 176x166 legacy DiFurnace screen, including fuel and side-mode tooltips. */
 public class GUIDiFurnace extends CompatContainerScreen<ContainerDiFurnace> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/guidifurnace.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/guidifurnace.png");
 
     public GUIDiFurnace(ContainerDiFurnace menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -91,7 +91,7 @@ public class GUIDiFurnace extends CompatContainerScreen<ContainerDiFurnace> {
     }
 
     /** Keeps Direction's name lookup out of the screen's old-style slot code. */
-    private static final class DirectionNames {
+    protected static final class DirectionNames {
         private static String name(byte side) {
             int index = Math.max(0, Math.min(5, side));
             return Direction.values()[index].getSerializedName();

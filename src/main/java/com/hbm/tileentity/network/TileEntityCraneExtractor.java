@@ -33,7 +33,7 @@ import com.hbm.util.ConveyorInventories;
  */
 public class TileEntityCraneExtractor extends TileEntityCraneBase implements IControlReceiverFilter {
 
-    private static final int[] ACCESS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
+    protected static final int[] ACCESS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
 
     public boolean isWhitelist = false;
     public boolean maxEject = false;
@@ -146,7 +146,7 @@ public class TileEntityCraneExtractor extends TileEntityCraneBase implements ICo
         networkPackNT();
     }
 
-    private void sendItem(ItemStack stack, IConveyorBelt belt, Direction outputSide) {
+    protected void sendItem(ItemStack stack, IConveyorBelt belt, Direction outputSide) {
         BlockPos target = worldPosition.relative(outputSide);
         EntityMovingItem moving = new EntityMovingItem(level);
         Vec3 pos = new Vec3(worldPosition.getX() + 0.5 + outputSide.getStepX() * 0.55,

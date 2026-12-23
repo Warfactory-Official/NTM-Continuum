@@ -101,11 +101,11 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
     public Supplier<SoundEvent> jump;
     public Supplier<SoundEvent> fall;
     public double radResist = 0;
-    private Identifier overlay = null;
-    private String armorModel = null;
+    protected Identifier overlay = null;
+    protected String armorModel = null;
 
-    private final Set<EnumPlayerPart> hidden = EnumSet.noneOf(EnumPlayerPart.class);
-    private boolean needsFullSet = false;
+    protected final Set<EnumPlayerPart> hidden = EnumSet.noneOf(EnumPlayerPart.class);
+    protected boolean needsFullSet = false;
 
     public ArmorFSB(GolemArmorMaterial material, ArmorSlot slot, Properties properties) {
         super(material, slot, properties);
@@ -230,10 +230,10 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         return true;
     }
 
-    private static final EquipmentSlot[] ARMOR_SLOTS = {
+    protected static final EquipmentSlot[] ARMOR_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    private static boolean hasSet(LivingEntity entity, boolean requireEnabled) {
+    protected static boolean hasSet(LivingEntity entity, boolean requireEnabled) {
         if (entity == null) return false;
 
         ItemStack plate = entity.getItemBySlot(EquipmentSlot.CHEST);
@@ -342,7 +342,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         if (hasFSBArmor(entity)) applyEffects(entity, chestplate(entity));
     }
 
-    private static void applyEffects(LivingEntity entity, ArmorFSB chestplate) {
+    protected static void applyEffects(LivingEntity entity, ArmorFSB chestplate) {
         for (MobEffectInstance effect : chestplate.effects) {
             Object kind = effect.getEffect();
             // visible = false hides the particles (upstream's intent); showIcon = true keeps the status
@@ -361,7 +361,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
      * facade tracks ownership by id instead, so only the value is kept. Run on both sides here because the
      * modern step height is a synced attribute rather than a client-only field.
      */
-    private static void updateStepSize(LivingEntity player) {
+    protected static void updateStepSize(LivingEntity player) {
         ArmorFSB plate = chestplate(player);
         int size = plate != null && hasFSBArmor(player) ? plate.stepSize : 0;
         if (size > 0) StepHeight.set(player, "hbm:armor_step_size", size + 0.003D);
@@ -382,9 +382,9 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
      * <p>Client-side only, so the map never needs to persist and is keyed by player rather than stored
      * on the stack.
      */
-    private static final Map<UUID, Float> NEXT_STEP = new HashMap<>();
+    protected static final Map<UUID, Float> NEXT_STEP = new HashMap<>();
 
-    private static void steppy(Player player, SoundEvent sound) {
+    protected static void steppy(Player player, SoundEvent sound) {
         float next = NEXT_STEP.getOrDefault(player.getUUID(), 1.0F);
 
         if (player.moveDist <= next) return;
@@ -463,7 +463,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         geiger(level, entity);
     }
 
-    private static void geiger(Level level, Player entity) {
+    protected static void geiger(Level level, Player entity) {
         if (carriesCounter(entity)) return;
         if (!TickPhase.every(entity, 5)) return;
 
@@ -488,7 +488,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
     }
 
     /** Whether the player is carrying a hand-held counter, which suppresses the suit's own clicking. */
-    private static boolean carriesCounter(Player player) {
+    protected static boolean carriesCounter(Player player) {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             Item item = inventory.getItem(i).getItem();
@@ -697,7 +697,7 @@ public class ArmorFSB extends CompatArmorItem implements IArmorDisableModel, IFi
         }
     }
 
-    private static Component bonus(String key, ChatFormatting color, Object... args) {
+    protected static Component bonus(String key, ChatFormatting color, Object... args) {
         // The style is applied to the whole component, never as an embedded section code: appended
         // siblings inherit the parent's style, so a section code inside the text loses its colour after
         // the first sibling (see the radiation-port gotchas in IMPLEMENTATION.md).

@@ -89,7 +89,7 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
     public int health = 50;
 
     public @Nullable LivingEntity thrower;
-    private @Nullable UUID owner;
+    protected @Nullable UUID owner;
 
     /**
      * The missile's pitch in upstream's convention: 0° straight up, −90° horizontal, −180° straight
@@ -100,17 +100,17 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
             SynchedEntityData.defineId(EntityMissileBaseNT.class, EntityDataSerializers.FLOAT);
 
     /** Client-side interpolation of {@link #PITCH}: last tick's value and this tick's. */
-    private float pitchO;
-    private float pitchNow;
+    protected float pitchO;
+    protected float pitchNow;
 
     /** Client-side: where the missile was when the contrail last ran, for the trail's direction. */
-    private double contrailX;
-    private double contrailY;
-    private double contrailZ;
-    private boolean contrailStarted;
+    protected double contrailX;
+    protected double contrailY;
+    protected double contrailZ;
+    protected boolean contrailStarted;
 
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public EntityMissileBaseNT(EntityType<?> type, Level world) {
         super(type, world);
@@ -327,7 +327,7 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
      * gravity, no drag, no entity collision ({@code doesImpactEntities} is false for every missile:
      * they are hit by ABMs through {@code health}, not by flying into things).
      */
-    private void move() {
+    protected void move() {
         Vec3 from = position();
         Vec3 to = from.add(getDeltaMovement().scale(velocity));
 

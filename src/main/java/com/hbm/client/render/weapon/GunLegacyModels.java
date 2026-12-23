@@ -138,11 +138,10 @@ public final class GunLegacyModels {
             sink.flush(buffers, null);
             return true;
         }
-        boolean firstPerson = context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
-                || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+        boolean firstPerson = WeaponRenderer.isLocalHand(context, dev.golem.core.render.ItemRenderContext.owner());
 
         if (firstPerson) {
-            net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
             boolean mainHand = minecraft.player != null
                     && (minecraft.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT)
                     == (context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);

@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 /** The source durability rail, including its optional mirrored placement. */
 public class HUDComponentDurabilityBar implements IHUDComponent {
 
-    private static final Identifier MISC = Ids.of(Constants.MOD_ID, "textures/misc/overlay_misc.png");
+    protected static final Identifier MISC = Ids.of(Constants.MOD_ID, "textures/misc/overlay_misc.png");
 
     protected boolean mirrored;
 

@@ -1,9 +1,11 @@
 package com.hbm.blocks.machine;
 
 import com.hbm.util.ContaminationUtil;
+import com.hbm.util.Shielding;
 import dev.golem.core.data.CompatBlockEntity;
 import dev.golem.core.hook.Hook;
 import dev.golem.core.world.Compat;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -96,26 +98,13 @@ public class DemonLamp extends Block implements TickingBlock {
         }
 
         public static void radiate(ServerLevel world, BlockPos at) {
-            float rads = 100000F;
             double range = 25D;
-            double x = at.getX(), y = at.getY(), z = at.getZ();
-            List<LivingEntity> entities = world.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(x + 0.5, y + 0.5, z + 0.5, x + 0.5, y + 0.5, z + 0.5).inflate(range, range, range));
+            Vec3 lamp = SubLevels.toWorld(world, at);
+            List<LivingEntity> entities = world.getEntitiesOfClass(LivingEntity.class, new AABB(lamp, lamp).inflate(range));
             for (LivingEntity e : entities) {
-                Vec3 vec = new Vec3(e.getX() - (x + 0.5), (e.getY() + e.getEyeHeight()) - (y + 0.5), e.getZ() - (z + 0.5));
-                double len = vec.length();
-                vec = vec.normalize();
-                float res = 0;
-                for (int i = 1; i < len; i++) {
-                    int ix = (int) Math.floor(x + 0.5 + vec.x * i);
-                    int iy = (int) Math.floor(y + 0.5 + vec.y * i);
-                    int iz = (int) Math.floor(z + 0.5 + vec.z * i);
-                    res += world.getBlockState(new BlockPos(ix, iy, iz)).getBlock().getExplosionResistance();
-                }
-                if (res < 1) res = 1;
-                float eRads = rads;
-                eRads /= res;
-                if (len != 0D) eRads /= (float) (len * len);
+                Vec3 eye = SubLevels.toWorld(world, e.getX(), e.getY() + e.getEyeHeight(), e.getZ());
+                double len = eye.distanceTo(lamp);
+                float eRads = len == 0D ? 100000F : Shielding.dose(world, lamp, eye, 100000F);
                 ContaminationUtil.contaminate(e, ContaminationUtil.HazardType.RADIATION, ContaminationUtil.ContaminationType.CREATIVE, eRads);
                 for (Irradiated listener : IRRADIATED) listener.irradiated(world, at, e, eRads);
                 if (len < 2) {

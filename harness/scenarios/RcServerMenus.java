@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
  * by the server console (rcon), and each one is opened with a real right-click. A menu must open over the network, its
  * block entity must exist on the server, and neither side may log an error. Rcon port = 25700 + node index.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcServerMenus implements Scenario {
 
     static int prop(Client c, String key) {

@@ -24,9 +24,9 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUINukeFstbmb extends CompatContainerScreen<ContainerNukeFstbmb> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fstbmbschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fstbmbschematic.png");
 
-    private EditBox timer;
+    protected EditBox timer;
 
     public GUINukeFstbmb(ContainerNukeFstbmb menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -46,7 +46,7 @@ public class GUINukeFstbmb extends CompatContainerScreen<ContainerNukeFstbmb> {
         addRenderableWidget(timer);
     }
 
-    private void sendTimer(String text) {
+    protected void sendTimer(String text) {
         TileEntityNukeBalefire bomb = menu.getBalefire();
         if (bomb == null) return;
         double parsed;

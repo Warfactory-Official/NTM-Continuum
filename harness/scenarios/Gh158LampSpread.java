@@ -2,6 +2,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.ArrayDeque;
@@ -11,8 +12,9 @@ import java.util.Map;
 /**
  * GitHub issue 158: the helmet's fallback light on the wall-adjacent layer equals a placed light of the lamp's level,
  * also after looking elsewhere, for the flashlight and after the helmet comes off; walking reports the spread's cost.
- * Needs the fallback: {@code -Pshaders.run=true} with a pack, or {@code -Pgemrender.run=false}.
+ * Needs the fallback: {@code up --with shaders} with a pack, or {@code up --without gemrender}.
  */
+@Runs(with = "!gemrender")
 public final class Gh158LampSpread implements Scenario {
 
     private static final int X0 = 1300, Y0 = 100, Z0 = 1300, X1 = 1320, Y1 = 108, Z1 = 1320;

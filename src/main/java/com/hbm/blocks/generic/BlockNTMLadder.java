@@ -15,12 +15,12 @@ import org.jspecify.annotations.Nullable;
 /** Vanilla ladder behavior with the 1.12.2 {@code ladder_red_top} cap exception. */
 public class BlockNTMLadder extends LadderBlock {
 
-    private static final VoxelShape NORTH_TOP = Block.box(0, 0, 14, 16, 4, 16);
-    private static final VoxelShape SOUTH_TOP = Block.box(0, 0, 0, 16, 4, 2);
-    private static final VoxelShape WEST_TOP = Block.box(14, 0, 0, 16, 4, 16);
-    private static final VoxelShape EAST_TOP = Block.box(0, 0, 0, 2, 4, 16);
+    protected static final VoxelShape NORTH_TOP = Block.box(0, 0, 14, 16, 4, 16);
+    protected static final VoxelShape SOUTH_TOP = Block.box(0, 0, 0, 16, 4, 2);
+    protected static final VoxelShape WEST_TOP = Block.box(14, 0, 0, 16, 4, 16);
+    protected static final VoxelShape EAST_TOP = Block.box(0, 0, 0, 2, 4, 16);
 
-    private final boolean top;
+    protected final boolean top;
 
     public BlockNTMLadder(Properties properties, boolean top) {
         super(properties);

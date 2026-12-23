@@ -29,14 +29,14 @@ public class RenderBlastDoor implements CompatBER<TileEntityBlastDoor, RenderBla
         public double timer;
     }
 
-    private static Identifier obj(String name) { return Ids.of(Constants.MOD_ID, "models/doors/" + name + ".obj"); }
-    private static Identifier tex(String name) { return Ids.of(Constants.MOD_ID, "textures/models/doors/" + name + ".png"); }
+    protected static Identifier obj(String name) { return Ids.of(Constants.MOD_ID, "models/doors/" + name + ".obj"); }
+    protected static Identifier tex(String name) { return Ids.of(Constants.MOD_ID, "textures/models/doors/" + name + ".png"); }
 
-    private WavefrontObj base, tooth, slider, block;
-    private final RenderType baseType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_base"));
-    private final RenderType toothType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_tooth"));
-    private final RenderType sliderType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_slider"));
-    private final RenderType blockType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_block"));
+    protected WavefrontObj base, tooth, slider, block;
+    protected final RenderType baseType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_base"));
+    protected final RenderType toothType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_tooth"));
+    protected final RenderType sliderType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_slider"));
+    protected final RenderType blockType = CompatRenderTypes.entityCutoutNoCull(tex("blast_door_block"));
 
     @Override
     public State createRenderState() {
@@ -109,11 +109,11 @@ public class RenderBlastDoor implements CompatBER<TileEntityBlastDoor, RenderBla
         poseStack.popPose();
     }
 
-    private static void all(WavefrontObj model, RenderType type, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
+    protected static void all(WavefrontObj model, RenderType type, PoseStack poseStack, SubmitSink sink, int light, int overlay) {
         sink.submitCustomGeometry(poseStack, type, (pose, buffer) -> model.renderAll(pose, buffer, light, overlay));
     }
 
-    private static double getAnimationFromSysTime(long time) {
+    protected static double getAnimationFromSysTime(long time) {
         double duration = 5000D;
         double extend = 5.0D;
         return Math.max(Math.min(time, duration) / duration * extend, 0.0D);

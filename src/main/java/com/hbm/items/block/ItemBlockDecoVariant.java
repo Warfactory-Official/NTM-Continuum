@@ -27,9 +27,9 @@ import java.util.function.Supplier;
  */
 public class ItemBlockDecoVariant extends CompatBlockItem implements LegacyMeta {
 
-    private final int variant;
-    private final IntFunction<Component> name;
-    private final IntFunction<List<Component>> tooltip;
+    protected final int variant;
+    protected final IntFunction<Component> name;
+    protected final IntFunction<List<Component>> tooltip;
 
     public ItemBlockDecoVariant(Block block, Properties properties, int variant, IntFunction<Component> name,
                                 IntFunction<List<Component>> tooltip) {

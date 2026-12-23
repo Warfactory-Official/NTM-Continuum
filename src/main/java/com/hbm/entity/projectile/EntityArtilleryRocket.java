@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class EntityArtilleryRocket extends EntityThrowableInterp implements IChunkLoader, IRadarDetectableNT {
 
-    private static final EntityDataAccessor<Integer> ROCKET_TYPE =
+    protected static final EntityDataAccessor<Integer> ROCKET_TYPE =
             SynchedEntityData.defineId(EntityArtilleryRocket.class, EntityDataSerializers.INT);
 
     /**
@@ -40,7 +40,7 @@ public class EntityArtilleryRocket extends EntityThrowableInterp implements IChu
      * every other tick, and modern tickets are asynchronous, so the claim has to already cover the chunk
      * being entered. This is the same reason {@code EntityMissileBaseNT} uses 1.
      */
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
 
     public @Nullable Entity targetEntity;
     public @Nullable Vec3 lastTargetPos;

@@ -17,8 +17,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 /** 1.7 {@code RenderMass}: every fragment drawn at its interpolated offset and spin, culling off. */
 public class RenderMass extends CompatEntityRenderer<EntityMass, RenderMass.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(Library.id("textures/entity/mass.png"));
-    private static final float SCALE = 0.75F;
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutoutNoCull(Library.id("textures/entity/mass.png"));
+    protected static final float SCALE = 0.75F;
 
     public RenderMass(EntityRendererProvider.Context context) {
         super(context);

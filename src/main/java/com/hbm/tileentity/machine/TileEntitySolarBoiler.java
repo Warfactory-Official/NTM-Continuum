@@ -60,7 +60,7 @@ public class TileEntitySolarBoiler extends TileEntityLoadedBase implements IFlui
         return cachedPorts;
     }
 
-    private void tryConvert() {
+    protected void tryConvert() {
         // hbm-space: (int)(heat * WorldProviderCelestial.getSunPower(provider, x, z)) / 50, the sun's strength on the
         // body scaling what the mirrors deliver (com.hbm.api.environment.Environment; 1 on plain HBM, so heat / 50)
         float sunPower = level == null ? 1F : (float) Environment.sunlight(level, worldPosition);

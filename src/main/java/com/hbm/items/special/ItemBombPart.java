@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class ItemBombPart extends CompatItem {
 
-    private final RegistryObject<? extends Block> usedIn;
+    protected final RegistryObject<? extends Block> usedIn;
 
     public ItemBombPart(Item.Properties properties, RegistryObject<? extends Block> usedIn) {
         super(properties);

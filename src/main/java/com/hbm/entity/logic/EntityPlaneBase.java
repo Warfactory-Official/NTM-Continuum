@@ -41,11 +41,11 @@ public abstract class EntityPlaneBase extends CompatEntity {
     public static final Hook<Crash> CRASH = Hook.notifying();
 
 
-    private static final EntityDataAccessor<Float> DATA_HEALTH =
+    protected static final EntityDataAccessor<Float> DATA_HEALTH =
             SynchedEntityData.defineId(EntityPlaneBase.class, EntityDataSerializers.FLOAT);
     // 1.12.2: 1-chunk sliding window - setChunkForced. NONE = unforced
-    private static final long NONE = Long.MIN_VALUE;
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected static final long NONE = Long.MIN_VALUE;
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
     public float health = getMaxHealth();
     public int timer = getLifetime();
     // nose unclamped; setXRot pins to +/-90
@@ -53,7 +53,7 @@ public abstract class EntityPlaneBase extends CompatEntity {
     public float renderPitchO = -90F;
     public float renderYaw;
     public float renderYawO;
-    private long forcedChunk = NONE;
+    protected long forcedChunk = NONE;
 
     public EntityPlaneBase(EntityType<? extends EntityPlaneBase> type, Level level) {
         super(type, level);
@@ -143,7 +143,7 @@ public abstract class EntityPlaneBase extends CompatEntity {
         setYRot((float) (Math.atan2(motion.x, motion.z) * 180.0D / Math.PI));
     }
 
-    private void updateRenderRotation(Vec3 step) {
+    protected void updateRenderRotation(Vec3 step) {
         this.renderPitchO = this.renderPitch;
         this.renderYawO = this.renderYaw;
         double horiz = Math.sqrt(step.x * step.x + step.z * step.z);
@@ -212,7 +212,7 @@ public abstract class EntityPlaneBase extends CompatEntity {
         }
     }
 
-    private void slideForcedChunk() {
+    protected void slideForcedChunk() {
         if (!(level() instanceof ServerLevel server)) return;
         int cx = getBlockX() >> 4;
         int cz = getBlockZ() >> 4;
@@ -223,7 +223,7 @@ public abstract class EntityPlaneBase extends CompatEntity {
         forcedChunk = key;
     }
 
-    private void releaseForcedChunk() {
+    protected void releaseForcedChunk() {
         if (forcedChunk != NONE && level() instanceof ServerLevel server) {
             ChunkUtil.releaseForced(server, forcedChunk);
         }

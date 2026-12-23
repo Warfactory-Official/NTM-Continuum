@@ -76,8 +76,6 @@ public final class CraftingRecipesGenerated {
                 "A", TagIds.plates_aluminium, "S", TagIds.plates_steel);
         shaped(NS, "fluid_valve", ItemIds.fluid_valve, rows("S", "W"),
                 "S", VanillaIds.lever, "W", ItemIds.fluid_duct_paintable);
-        shaped(NS, "ams_core_thingy", ItemIds.ams_core_thingy, rows("NSN", "NGN", "G G"),
-                "G", TagIds.ingots_gold, "N", TagIds.nuggets_gold, "S", ItemIds.battery_quantum);
         shapeless(NS, "geiger_counter", ItemIds.geiger_counter, ItemIds.geiger);
         shaped(NS, "vent_chlorine", ItemIds.vent_chlorine, rows("IGI", "ICI", "IDI"),
                 "C", ItemIds.pellet_gas, "D", VanillaIds.dispenser, "G", VanillaIds.iron_bars, "I", TagIds.plates_iron);

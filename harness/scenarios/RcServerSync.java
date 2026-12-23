@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.nio.file.Path;
  * Release audit, dedicated server: state set on the server console reaches the client, GUI actions reach the server,
  * and the state survives leaving and rejoining. Needs a client joined to a dedicated server (harness up --server).
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcServerSync implements Scenario {
 
     private static final int X = 700, Y = 100, Z = 700, L = Y + 1;

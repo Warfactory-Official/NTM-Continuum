@@ -16,7 +16,7 @@ import java.util.Map;
  */
 public abstract class GenericTableSource<T extends GenericRecipe> extends RecipeSource<T> {
 
-    private final Map<String, Integer> slotsAfter = new HashMap<>();
+    protected final Map<String, Integer> slotsAfter = new HashMap<>();
 
     protected GenericTableSource(DataGenericRecipes<T> recipes) {
         super(recipes.table);

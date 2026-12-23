@@ -54,12 +54,12 @@ public class GUIScreenClayTablet extends CompatScreen {
         this.guiTop = (this.height - this.ySize) / 2;
     }
 
-    private void blit(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
+    protected void blit(GuiGraphicsExtractor g, int x, int y, int u, int v, int w, int h) {
         GuiDraw.blit(g, texture, x, y, u, v, w, h, 256, 256);
     }
 
     /** 1.7 {@code AStack.extractForNEI}: every stack the ingredient accepts. */
-    private static List<ItemStack> extract(Input input) {
+    protected static List<ItemStack> extract(Input input) {
         List<ItemStack> list = new ArrayList<>();
         String id = input.id();
         if (id.startsWith("#")) {
@@ -75,7 +75,7 @@ public class GUIScreenClayTablet extends CompatScreen {
         return list;
     }
 
-    private static ItemStack output(PedestalRecipe recipe) {
+    protected static ItemStack output(PedestalRecipe recipe) {
         Item item = BuiltInRegistries.ITEM.getValue(Ids.parse(recipe.output));
         return item == null ? ItemStack.EMPTY : new ItemStack(item, recipe.outputCount);
     }

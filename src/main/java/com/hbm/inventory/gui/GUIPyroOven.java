@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
  * upgrade info panel at (108,76). */
 public class GUIPyroOven extends CompatContainerScreen<ContainerPyroOven> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_pyrooven.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_pyrooven.png");
 
     public GUIPyroOven(ContainerPyroOven menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

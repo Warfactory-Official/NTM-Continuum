@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 public class GUINukeCustom extends CompatContainerScreen<ContainerNukeCustom> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gunbombschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gunbombschematic.png");
 
     public GUINukeCustom(ContainerNukeCustom menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
@@ -107,11 +107,11 @@ public class GUINukeCustom extends CompatContainerScreen<ContainerNukeCustom> {
     }
 
     /** 1.7 {@code drawCustomInfoStat}: closed lower / open upper bound on x, the reverse on y, 18x18. */
-    private boolean legacyHover(int x, int y, int mouseX, int mouseY) {
+    protected boolean legacyHover(int x, int y, int mouseX, int mouseY) {
         return leftPos + x <= mouseX && leftPos + x + 18 > mouseX && topPos + y < mouseY && topPos + y + 18 >= mouseY;
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, String... lines) {
+    protected void tooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, String... lines) {
         List<Component> components = new ArrayList<>(lines.length);
         for (String line : lines) components.add(Component.literal(line));
         GuiDraw.tooltip(graphics, font, components, Optional.empty(), mouseX, mouseY);

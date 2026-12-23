@@ -22,21 +22,21 @@ public class SplitterRenderer extends GemBER<TileEntityCraneSplitter, SplitterRe
         public float yaw;
     }
 
-    private static final String T = Constants.MOD_ID + ":textures/blocks/";
+    protected static final String T = Constants.MOD_ID + ":textures/blocks/";
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/splitter.obj"));
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/blocks/splitter.obj"));
 
-    private final Surface topLeft = Surface.cutout(T + "crane_splitter_top_left.png");
-    private final Surface topRight = Surface.cutout(T + "crane_splitter_top_right.png");
-    private final Surface frontLeft = Surface.cutout(T + "crane_splitter_front_left.png");
-    private final Surface frontRight = Surface.cutout(T + "crane_splitter_front_right.png");
-    private final Surface backLeft = Surface.cutout(T + "crane_splitter_back_left.png");
-    private final Surface backRight = Surface.cutout(T + "crane_splitter_back_right.png");
-    private final Surface left = Surface.cutout(T + "crane_splitter_left.png");
-    private final Surface right = Surface.cutout(T + "crane_splitter_right.png");
-    private final Surface belt = Surface.cutout(T + "crane_splitter_belt_still.png");
-    private final Surface inner = Surface.cutout(T + "crane_splitter_inner.png");
-    private final Surface innerSide = Surface.cutout(T + "crane_splitter_inner_side.png");
+    protected final Surface topLeft = Surface.cutout(T + "crane_splitter_top_left.png");
+    protected final Surface topRight = Surface.cutout(T + "crane_splitter_top_right.png");
+    protected final Surface frontLeft = Surface.cutout(T + "crane_splitter_front_left.png");
+    protected final Surface frontRight = Surface.cutout(T + "crane_splitter_front_right.png");
+    protected final Surface backLeft = Surface.cutout(T + "crane_splitter_back_left.png");
+    protected final Surface backRight = Surface.cutout(T + "crane_splitter_back_right.png");
+    protected final Surface left = Surface.cutout(T + "crane_splitter_left.png");
+    protected final Surface right = Surface.cutout(T + "crane_splitter_right.png");
+    protected final Surface belt = Surface.cutout(T + "crane_splitter_belt_still.png");
+    protected final Surface inner = Surface.cutout(T + "crane_splitter_inner.png");
+    protected final Surface innerSide = Surface.cutout(T + "crane_splitter_inner_side.png");
 
     @Override
     protected void setup(Gem.Model<State> declaration) {
@@ -48,7 +48,7 @@ public class SplitterRenderer extends GemBER<TileEntityCraneSplitter, SplitterRe
     }
 
     /** 1.7 {@code drawSplitter(isLeft)}. */
-    private void lane(Gem.Part<State> part, boolean isLeft) {
+    protected void lane(Gem.Part<State> part, boolean isLeft) {
         part.child(model.part("Top"), isLeft ? topLeft : topRight);
         part.child(model.part("Bottom"), isLeft ? topRight : topLeft);
         if (isLeft) part.child(model.part("Left"), left);

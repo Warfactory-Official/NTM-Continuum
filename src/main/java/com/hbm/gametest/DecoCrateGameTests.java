@@ -5,12 +5,15 @@ import com.hbm.blocks.ModDecoCrateBlocks;
 import com.hbm.blocks.generic.BlockAbsorber;
 import com.hbm.blocks.generic.BlockStorageCrate;
 import com.hbm.blocks.machine.storage.ModStorageBlocks;
+import com.hbm.config.MobConfig;
 import com.hbm.entity.mob.glyphid.EntityGlyphid;
 import com.hbm.handler.radiation.ChunkRadiationManager;
 import com.hbm.items.ModAbilityToolItems;
 import com.hbm.items.ModItems;
 import com.hbm.items.block.CrateHeldOpening;
 import com.hbm.items.weapon.ItemCrucible;
+import com.hbm.tileentity.deco.TileEntityGlyphidSpawner;
+import com.hbm.tileentity.ModDecoCrateBlockEntities;
 import com.hbm.tileentity.machine.storage.TileEntityCrateBase;
 import com.hbm.tileentity.machine.storage.TileEntityCrateTungsten;
 import dev.golem.core.gametest.GameTestHelpers;
@@ -19,12 +22,15 @@ import dev.golem.core.world.ItemStacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -55,15 +61,27 @@ public final class DecoCrateGameTests {
 
     /** 1.7 TileEntityGlpyhidSpawner: on its first tick, off peaceful, a swarm spawns around the block. */
     public static void spawner(GameTestHelper helper) {
-        helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
+        ServerLevel level = helper.getLevel();
+        level.getServer().setDifficulty(Difficulty.NORMAL, true);
         BlockPos rel = new BlockPos(2, 1, 2);
         helper.setBlock(rel, ModDecoCrateBlocks.glyphid_spawner.get().defaultBlockState());
         BlockPos abs = helper.absolutePos(rel);
-        helper.succeedWhen(() -> {
-            int n = helper.getLevel().getEntitiesOfClass(EntityGlyphid.class,
-                    new AABB(abs).inflate(12)).size();
-            helper.assertTrue(n > 0, "glyphids near the spawner: " + n);
-        });
+        var spawner = GameTestHelpers.blockEntity(helper, rel, TileEntityGlyphidSpawner.class);
+        BlockState state = level.getBlockState(abs);
+        BlockEntityTicker<TileEntityGlyphidSpawner> ticker = state.getTicker(level, ModDecoCrateBlockEntities.GLYPHID_SPAWNER.get());
+        helper.assertTrue(ticker != null, "the spawner block answers with no server ticker");
+        // Its first tick, run here through the block's own ticker under a lifted cap: spawnMax counts every glyphid on
+        // the server, which concurrent tests fill.
+        double spawnMax = MobConfig.spawnMax;
+        MobConfig.spawnMax = Double.MAX_VALUE;
+        try {
+            ticker.tick(level, abs, state, spawner);
+        } finally {
+            MobConfig.spawnMax = spawnMax;
+        }
+        int n = level.getEntitiesOfClass(EntityGlyphid.class, new AABB(abs).inflate(12)).size();
+        helper.assertTrue(n > 0, "glyphids near the spawner: " + n);
+        helper.succeed();
     }
 
     /** TileEntityCrateTungsten.addEnergy: smelt in place, over 10 MHE polonium to yharonite and (1.12.2) crucibles under 3 charges recharged. */

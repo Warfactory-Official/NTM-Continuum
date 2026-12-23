@@ -19,8 +19,8 @@ import org.jspecify.annotations.Nullable;
 public class ContainerMachineGiantTank extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 6;
-    private final Container machine;
-    private final @Nullable TileEntityMachineGiantTank tank;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineGiantTank tank;
 
     public ContainerMachineGiantTank(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos));
@@ -41,7 +41,7 @@ public class ContainerMachineGiantTank extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -50,13 +50,13 @@ public class ContainerMachineGiantTank extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineGiantTank resolve(Inventory inventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineGiantTank resolve(Inventory inventory, BlockPos pos) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return entity instanceof TileEntityMachineGiantTank tank ? tank : null;
     }

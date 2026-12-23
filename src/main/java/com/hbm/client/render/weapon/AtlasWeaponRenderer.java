@@ -18,10 +18,10 @@ import net.minecraft.world.item.ItemStack;
  */
 public class AtlasWeaponRenderer extends WeaponRenderer {
 
-    private static final Identifier MODEL = Ids.of("hbm", "models/weapons/bio_revolver.obj");
-    private final Identifier texture;
+    protected static final Identifier MODEL = Ids.of("hbm", "models/weapons/bio_revolver.obj");
+    protected final Identifier texture;
 
-    private WavefrontObj model;
+    protected WavefrontObj model;
 
     public AtlasWeaponRenderer() {
         this("bio_revolver");
@@ -31,7 +31,7 @@ public class AtlasWeaponRenderer extends WeaponRenderer {
         this.texture = Ids.of("hbm", "textures/models/weapons/" + texture + ".png");
     }
 
-    private WavefrontObj model() {
+    protected WavefrontObj model() {
         if (model == null) model = WavefrontObj.load(MODEL);
         return model;
     }

@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /** RF cavity panel: power, coolant and temperature, with no controls of its own. */
 public class GUIPARFC extends GUIPABase<ContainerPARFC> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/particleaccelerator/gui_rfc.png");
 
     public GUIPARFC(ContainerPARFC menu, Inventory playerInventory, Component title) {

@@ -88,4 +88,13 @@ public final class ItemPools {
 
     public static final String POOL_SODA = "POOL_SODA";
     public static final String POOL_SNACKS = "POOL_SNACKS";
+
+    // 1.7 ItemPoolsCrate
+    public static final String POOL_CRATE_SUPPLY = "POOL_CRATE_SUPPLY";
+    public static final String POOL_CRATE_WEAPON = "POOL_CRATE_WEAPON";
+    public static final String POOL_CRATE_HAZARD = "POOL_CRATE_HAZARD";
+    public static final String POOL_CRATE_MACHINE = "POOL_CRATE_MACHINE";
+    public static final String POOL_CRATE_RED = "POOL_CRATE_RED";
+    public static final String POOL_CRATE_JUNGLE = "POOL_CRATE_JUNGLE";
+    public static final String POOL_CRATE_AMMO = "POOL_CRATE_AMMO";
 }

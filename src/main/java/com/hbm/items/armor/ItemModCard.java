@@ -22,7 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModCard extends ItemArmorMod {
 
-    private final boolean queen;
+    protected final boolean queen;
 
     public ItemModCard(boolean queen, Item.Properties properties) {
         super(ArmorModHandler.helmet_only, true, true, false, false, properties);

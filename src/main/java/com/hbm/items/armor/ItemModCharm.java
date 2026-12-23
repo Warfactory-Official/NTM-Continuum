@@ -17,7 +17,7 @@ import net.minecraft.world.item.TooltipFlag;
  */
 public class ItemModCharm extends ItemArmorMod {
 
-    private final boolean meteor;
+    protected final boolean meteor;
 
     public ItemModCharm(boolean meteor, Item.Properties properties) {
         super(ArmorModHandler.helmet_only, true, true, false, false, properties);

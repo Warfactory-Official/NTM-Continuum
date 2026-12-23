@@ -70,7 +70,7 @@ public class ItemMirrorTool extends CompatItem {
         return super.useOn(context);
     }
 
-    private static void message(Player player, String key, ChatFormatting colour) {
+    protected static void message(Player player, String key, ChatFormatting colour) {
         if (player != null) player.sendSystemMessage(Component.translatable(key).withStyle(colour));
     }
 }

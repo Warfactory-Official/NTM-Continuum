@@ -60,10 +60,10 @@ public class FoundryOutlet extends CompatBlock implements TickingBlock, ICrucibl
     }
 
     /** The 1.12.2 per-facing hitboxes: a half-height nub offset toward the channel side. */
-    private static final VoxelShape SHAPE_WEST = Shapes.box(0.625, 0, 0.3125, 1, 0.5, 0.6875);
-    private static final VoxelShape SHAPE_EAST = Shapes.box(0, 0, 0.3125, 0.375, 0.5, 0.6875);
-    private static final VoxelShape SHAPE_NORTH = Shapes.box(0.3125, 0, 0.625, 0.6875, 0.5, 1);
-    private static final VoxelShape SHAPE_SOUTH = Shapes.box(0.3125, 0, 0, 0.6875, 0.5, 0.375);
+    protected static final VoxelShape SHAPE_WEST = Shapes.box(0.625, 0, 0.3125, 1, 0.5, 0.6875);
+    protected static final VoxelShape SHAPE_EAST = Shapes.box(0, 0, 0.3125, 0.375, 0.5, 0.6875);
+    protected static final VoxelShape SHAPE_NORTH = Shapes.box(0.3125, 0, 0.625, 0.6875, 0.5, 1);
+    protected static final VoxelShape SHAPE_SOUTH = Shapes.box(0.3125, 0, 0, 0.6875, 0.5, 0.375);
 
     @Override
     @Nullable

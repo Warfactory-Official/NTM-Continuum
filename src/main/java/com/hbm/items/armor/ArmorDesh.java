@@ -21,7 +21,7 @@ public class ArmorDesh extends ArmorFSBFueled {
         super(material, slot, properties, fuel, maxFuel, fillRate, consumption, drain);
     }
 
-    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
+    protected static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
             EquipmentSlot.FEET};
 
     /** Per worn piece, 1.7 {@code ArmorModHandler.fixedUUIDs[armorType]}: one modifier per slot. */

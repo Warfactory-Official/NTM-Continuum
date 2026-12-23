@@ -21,9 +21,9 @@ public class ContainerCoreStabilizer extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 1;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityCoreStabilizer machineStabilizer;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityCoreStabilizer machineStabilizer;
 
     public ContainerCoreStabilizer(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -35,7 +35,7 @@ public class ContainerCoreStabilizer extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCoreStabilizer(int containerId, Inventory playerInventory, @Nullable TileEntityCoreStabilizer tile,
+    protected ContainerCoreStabilizer(int containerId, Inventory playerInventory, @Nullable TileEntityCoreStabilizer tile,
                   ContainerLevelAccess access) {
         super(ModMenus.DFC_STABILIZER.get(), containerId);
         this.machineStabilizer = tile;
@@ -45,7 +45,7 @@ public class ContainerCoreStabilizer extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -54,7 +54,7 @@ public class ContainerCoreStabilizer extends AbstractContainerMenu {
         };
     }
 
-    private static @Nullable TileEntityCoreStabilizer resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCoreStabilizer resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCoreStabilizer tile ? tile : null;
     }

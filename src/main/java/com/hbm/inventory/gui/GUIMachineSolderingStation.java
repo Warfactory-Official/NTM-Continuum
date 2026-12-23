@@ -25,11 +25,11 @@ import java.util.List;
  */
 public class GUIMachineSolderingStation extends CompatContainerScreen<ContainerMachineSolderingStation> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_soldering_station.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_soldering_station.png");
     // Fluid gauge (GUI-relative), matching the 1.12.2 layout: a 34×16 area at (35, 63).
-    private static final int FLUID_X = 35, FLUID_TOP = 63, FLUID_W = 34, FLUID_H = 16;
+    protected static final int FLUID_X = 35, FLUID_TOP = 63, FLUID_W = 34, FLUID_H = 16;
     // "Acceptable Upgrades" info-panel glyph (1.12.2 drawInfoPanel at 78, 67).
-    private static final int INFO_X = 78, INFO_Y = 67;
+    protected static final int INFO_X = 78, INFO_Y = 67;
 
     public GUIMachineSolderingStation(ContainerMachineSolderingStation menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

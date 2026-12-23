@@ -7,7 +7,7 @@ import java.util.Map;
 
 /** Cached cell in a world's neutron graph. */
 public abstract class NeutronNode {
-    private final Map<Key<?>, Object> data = new HashMap<>();
+    protected final Map<Key<?>, Object> data = new HashMap<>();
     protected NeutronStream.NeutronType type;
     protected BlockPos pos;
     protected BlockEntity tile;

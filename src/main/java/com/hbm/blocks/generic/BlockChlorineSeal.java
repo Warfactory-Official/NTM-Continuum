@@ -37,7 +37,7 @@ public class BlockChlorineSeal extends CompatBlock implements TickingBlock {
             if (level instanceof ServerLevel world && world.hasNeighborSignal(pos)) spread(world, pos, 0);
         }
 
-        private static void spread(ServerLevel world, BlockPos at, int index) {
+        protected static void spread(ServerLevel world, BlockPos at, int index) {
             if (index > 50) return;
 
             BlockState gas = ModTerrainBlocks.chlorine_gas.get().defaultBlockState();

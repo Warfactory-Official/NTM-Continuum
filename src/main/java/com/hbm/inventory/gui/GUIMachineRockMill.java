@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /** 1.7 {@code GUIMachineRockMill}, which draws the same selector, ghosts and LEDs as the processor screens. */
 public class GUIMachineRockMill extends GuiInfoContainerProcessor<ContainerMachineRockMill> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_rockmill.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_rockmill.png");
 
     public GUIMachineRockMill(ContainerMachineRockMill menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 220);

@@ -39,7 +39,7 @@ public class TurretFritz extends TurretBaseNT implements IFluidConnectorBlockMK2
 
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidIn().itemsAtCells()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidIn().itemsAtCells()
             .fluidFaces(BlockEntity.class, (be, side) -> side != Direction.UP && side != Direction.DOWN);
 
     @Override

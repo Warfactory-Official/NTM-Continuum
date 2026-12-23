@@ -16,12 +16,12 @@ import java.util.List;
  */
 public class ItemGlyphBlock extends CompatBlockItem {
 
-    private static final String[] NAMES = {
+    protected static final String[] NAMES = {
             "Hourglass", "Eye", "'Pillar'", "IOI", "Delta", "VTPC", "Cool S", "Trefoil", "Pony", "Sparkle", "PiP",
             "Triangles", "Linux Mint", "13", "Digamma", "Celestial Altar"
     };
 
-    private final int glyph;
+    protected final int glyph;
 
     public ItemGlyphBlock(Block block, Properties properties, int glyph) {
         super(block, properties);

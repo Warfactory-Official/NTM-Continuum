@@ -20,12 +20,12 @@ import org.jspecify.annotations.Nullable;
 public class ContainerFusionKlystron extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 1;
-    private static final int PLAYER_INV_START = MACHINE_SLOTS;
-    private static final int PLAYER_INV_END = PLAYER_INV_START + 36;
+    protected static final int PLAYER_INV_START = MACHINE_SLOTS;
+    protected static final int PLAYER_INV_END = PLAYER_INV_START + 36;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityFusionKlystron klystron;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityFusionKlystron klystron;
 
     /** Client-side constructor; {@code pos} comes from the loader's menu-open payload. */
     public ContainerFusionKlystron(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -39,7 +39,7 @@ public class ContainerFusionKlystron extends AbstractContainerMenu {
                 ContainerLevelAccess.create(klystron.getLevel(), klystron.getBlockPos()));
     }
 
-    private ContainerFusionKlystron(int containerId, Inventory playerInventory,
+    protected ContainerFusionKlystron(int containerId, Inventory playerInventory,
                                     @Nullable TileEntityFusionKlystron klystron, ContainerLevelAccess access) {
         super(ModMenus.FUSION_KLYSTRON.get(), containerId);
         this.klystron = klystron;
@@ -60,7 +60,7 @@ public class ContainerFusionKlystron extends AbstractContainerMenu {
         }
     }
 
-    private static @Nullable TileEntityFusionKlystron resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityFusionKlystron resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityFusionKlystron emitter ? emitter : null;
     }

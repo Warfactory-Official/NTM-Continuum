@@ -3,6 +3,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.ArrayList;
@@ -10,12 +11,13 @@ import java.util.List;
 
 /**
  * GitHub issue 46: gem machines vanished under an Iris shader pack while still casting shadows. Needs
- * {@code -Pshaders.run=true} and {@code enableShaders=true} in the run's {@code config/iris.properties}; without a
+ * {@code up --with shaders} and {@code enableShaders=true} in the run's {@code config/iris.properties}; without a
  * pack it only shoots the row. Under a pack GemRender owns the machines only while a Flywheel compat backend
  * (Colorwheel, irisflw) is on; otherwise their renderers draw all of them. GemRender's 26.1 Flywheel fork keeps its own
  * backend on under a pack, so on 26.1 only a namespaced backend counts. Compare the shots against a
- * {@code -Pgemrender.run=false} run under the same pack.
+ * {@code up --without gemrender} run under the same pack.
  */
+@Runs(with = "shaders")
 public final class Gh46ShaderPacks implements Scenario {
 
     private static final int X = 700;

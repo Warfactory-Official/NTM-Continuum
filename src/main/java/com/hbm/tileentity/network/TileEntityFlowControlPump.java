@@ -154,7 +154,7 @@ public class TileEntityFlowControlPump extends TileEntityLoadedBase implements I
     }
 
     /** 1.7 {@code EnumUtil.grabEnumSafely}: an index out of range wraps. */
-    private static ConnectionPriority priorityOf(int index) {
+    protected static ConnectionPriority priorityOf(int index) {
         return ConnectionPriority.VALUES[Math.floorMod(index, ConnectionPriority.VALUES.length)];
     }
 

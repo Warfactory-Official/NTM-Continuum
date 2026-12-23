@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 public class MachineIntake extends BlockMultiblockMachine implements IEnergyConnectorBlock, IFluidConnectorBlockMK2,
         ILookOverlay, ICapabilityBlock {
 
-    private final Supplier<? extends BlockEntityType<TileEntityMachineIntake>> type;
+    protected final Supplier<? extends BlockEntityType<TileEntityMachineIntake>> type;
 
     public MachineIntake(Properties properties,
                          Supplier<? extends BlockEntityType<TileEntityMachineIntake>> type) {
@@ -102,7 +102,7 @@ public class MachineIntake extends BlockMultiblockMachine implements IEnergyConn
     }
 
     /** Live connection rules of the corresponding 1.7 tile, shared by native and foreign contacts. */
-    private static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidOut()
+    protected static final MachineCaps CAPS = MachineCaps.blockKeyed().powerIn().fluidOut()
             .faces(BlockEntity.class, (be, side) -> side.getAxis().isHorizontal())
             .fluidTypes(BlockEntity.class, (be, fluid, side) -> (fluid == null || fluid == Fluids.AIR) && (side == null || side.getAxis().isHorizontal()));
 

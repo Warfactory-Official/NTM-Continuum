@@ -21,9 +21,9 @@ public class ContainerCoreInjector extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 4;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityCoreInjector machineInjector;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityCoreInjector machineInjector;
 
     public ContainerCoreInjector(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -35,7 +35,7 @@ public class ContainerCoreInjector extends AbstractContainerMenu {
                 ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerCoreInjector(int containerId, Inventory playerInventory, @Nullable TileEntityCoreInjector tile,
+    protected ContainerCoreInjector(int containerId, Inventory playerInventory, @Nullable TileEntityCoreInjector tile,
                   ContainerLevelAccess access) {
         super(ModMenus.DFC_INJECTOR.get(), containerId);
         this.machineInjector = tile;
@@ -48,7 +48,7 @@ public class ContainerCoreInjector extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 84);
     }
 
-    private Slot validated(int machineSlot, int x, int y) {
+    protected Slot validated(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -57,13 +57,13 @@ public class ContainerCoreInjector extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int machineSlot, int x, int y) {
+    protected Slot takeOnly(int machineSlot, int x, int y) {
         return new Slot(machine, machineSlot, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityCoreInjector resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCoreInjector resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCoreInjector tile ? tile : null;
     }

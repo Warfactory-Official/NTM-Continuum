@@ -40,20 +40,20 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ArmorModRenderLayer extends CompatHumanoidLayer {
 
-    private static final Identifier LIQUIDATOR = Ids.of("hbm", "textures/models/armor/liquidator_helmet.png");
-    private static final Identifier M65 = Ids.of("hbm", "textures/models/armor/m65.png");
-    private static final Identifier M65_MONO = Ids.of("hbm", "textures/models/armor/m65_mono.png");
+    protected static final Identifier LIQUIDATOR = Ids.of("hbm", "textures/models/armor/liquidator_helmet.png");
+    protected static final Identifier M65 = Ids.of("hbm", "textures/models/armor/m65.png");
+    protected static final Identifier M65_MONO = Ids.of("hbm", "textures/models/armor/m65_mono.png");
     /** 1.7 {@code ArmorGasMask.getArmorTexture}: {@code models/GasMask.png} and {@code armor/mask_olde.png}. */
-    private static final Identifier GAS_MASK = Ids.of("hbm", "textures/models/armor/gas_mask.png");
-    private static final Identifier MASK_OLDE = Ids.of("hbm", "textures/models/armor/mask_olde.png");
+    protected static final Identifier GAS_MASK = Ids.of("hbm", "textures/models/armor/gas_mask.png");
+    protected static final Identifier MASK_OLDE = Ids.of("hbm", "textures/models/armor/mask_olde.png");
     /** 1.7 {@code ArmorHazmatMask} hoods: {@code models/ModelHazRed.png} and {@code models/ModelHazGrey.png}. */
-    private static final Identifier HAZ_RED = Ids.of("hbm", "textures/models/armor/haz_red.png");
-    private static final Identifier HAZ_GREY = Ids.of("hbm", "textures/models/armor/haz_grey.png");
+    protected static final Identifier HAZ_RED = Ids.of("hbm", "textures/models/armor/haz_red.png");
+    protected static final Identifier HAZ_GREY = Ids.of("hbm", "textures/models/armor/haz_grey.png");
     /** {@code ModelGasMask.render}: an adult mask is drawn at 1.15. */
-    private static final float GAS_MASK_SCALE = 1.15F;
+    protected static final float GAS_MASK_SCALE = 1.15F;
 
     /** {@code ModelM65.render}: {@code 1/16 * 18}, then {@code 1.01} against z-fighting with the head. */
-    private static final float M65_SCALE = 18F / 16F * 1.01F;
+    protected static final float M65_SCALE = 18F / 16F * 1.01F;
 
     @SuppressWarnings("rawtypes")
     public ArmorModRenderLayer(RenderLayerParent parent) {
@@ -115,7 +115,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
      * 1.7 {@code ModelGasMask.render}: a child mask at 0.75 one block down, an adult one at 1.15; the mask copies
      * the head's X/Y point, yaw and pitch like the M65 does.
      */
-    private static void gasMask(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
+    protected static void gasMask(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts) {
         ModelPart head = parts.head();
         if (!head.visible) return;
         pose.pushPose();
@@ -131,7 +131,7 @@ public class ArmorModRenderLayer extends CompatHumanoidLayer {
         pose.popPose();
     }
 
-    private static void m65(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts, Identifier texture,
+    protected static void m65(PoseStack pose, SubmitSink sink, int light, HumanoidPose parts, Identifier texture,
                             boolean filter) {
         ModelPart head = parts.head();
         if (!head.visible) return;

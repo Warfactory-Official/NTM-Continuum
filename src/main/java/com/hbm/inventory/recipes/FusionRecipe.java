@@ -53,9 +53,9 @@ public class FusionRecipe extends GenericRecipe {
     }
 
     /** The fields a fusion row adds, under ntm-next's names. */
-    private record Extras(long ignitionTemp, long outputTemp, double neutronFlux, float r, float g, float b) {}
+    protected record Extras(long ignitionTemp, long outputTemp, double neutronFlux, float r, float g, float b) {}
 
-    private static final MapCodec<Extras> EXTRAS = RecordCodecBuilder.mapCodec(i -> i.group(
+    protected static final MapCodec<Extras> EXTRAS = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.LONG.optionalFieldOf("ignition_temp", 0L).forGetter(Extras::ignitionTemp),
             Codec.LONG.optionalFieldOf("output_temp", 0L).forGetter(Extras::outputTemp),
             Codec.DOUBLE.optionalFieldOf("neutron_flux", 0D).forGetter(Extras::neutronFlux),

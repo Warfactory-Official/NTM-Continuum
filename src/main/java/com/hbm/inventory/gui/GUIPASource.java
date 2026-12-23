@@ -29,7 +29,7 @@ import java.util.Locale;
  */
 public class GUIPASource extends GUIPABase<ContainerPASource> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/particleaccelerator/gui_source.png");
 
     public GUIPASource(ContainerPASource menu, Inventory playerInventory, Component title) {
@@ -126,7 +126,7 @@ public class GUIPASource extends GUIPABase<ContainerPASource> {
         return false;
     }
 
-    private static String stateKey(TileEntityPASource source) {
+    protected static String stateKey(TileEntityPASource source) {
         return "pa." + source.state.name().toLowerCase(Locale.US);
     }
 }

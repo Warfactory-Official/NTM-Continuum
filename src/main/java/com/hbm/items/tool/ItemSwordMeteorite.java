@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class ItemSwordMeteorite extends ItemSwordAbility {
 
-    private final String descKey;
+    protected final String descKey;
 
     public ItemSwordMeteorite(Properties properties, float damage, double movement, ToolTier material, String id) {
         super(properties, damage, movement, material);

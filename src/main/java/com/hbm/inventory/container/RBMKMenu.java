@@ -26,7 +26,7 @@ abstract class RBMKMenu<T extends BlockEntity & Container> extends AbstractConta
         this.blockEntity = blockEntity;
         this.container = blockEntity != null ? blockEntity : new SimpleContainer(slots);
     }
-    private static <T extends BlockEntity & Container> T resolve(Inventory inventory, BlockPos pos, Class<T> type) {
+    protected static <T extends BlockEntity & Container> T resolve(Inventory inventory, BlockPos pos, Class<T> type) {
         BlockEntity entity = inventory.player.level().getBlockEntity(pos);
         return type.isInstance(entity) ? type.cast(entity) : null;
     }

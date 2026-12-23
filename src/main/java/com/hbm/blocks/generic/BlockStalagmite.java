@@ -34,8 +34,8 @@ import java.util.function.Supplier;
 public class BlockStalagmite extends CompatBlock {
 
     /** Face the spike hangs from: {@code DOWN} for a stalagmite (stands on the floor), {@code UP} for a stalactite. */
-    private final Direction anchor;
-    private final Supplier<ItemStack> drop;
+    protected final Direction anchor;
+    protected final Supplier<ItemStack> drop;
 
     public BlockStalagmite(Properties properties, Direction anchor, Supplier<ItemStack> drop) {
         super(properties);

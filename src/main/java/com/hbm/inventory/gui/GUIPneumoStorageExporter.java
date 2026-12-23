@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 /** 1.7 {@code GUIPneumoStorageExporter}: nine filters, nine outputs and the three mode buttons at the right. */
 public class GUIPneumoStorageExporter extends PneumaticScreenBase<ContainerPneumoStorageExporter> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_exporter.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/storage/gui_pneumatic_exporter.png");
 
     public GUIPneumoStorageExporter(ContainerPneumoStorageExporter menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 185);

@@ -36,14 +36,14 @@ import com.hbm.tileentity.TilePort.PortDef;
  */
 public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidStandardReceiverMK2 {
 
-    private static final EquipmentSlot[] FILLED_SLOTS = {
+    protected static final EquipmentSlot[] FILLED_SLOTS = {
             EquipmentSlot.MAINHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
     public double fillLevel;
     public double prevFillLevel;
 
     public boolean isOperating = false;
-    private int operatingTime;
+    protected int operatingTime;
 
     public FluidTankNTM tank;
 
@@ -52,7 +52,7 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
         tank = new FluidTankNTM(Fluids.KEROSENE, 100);
     }
 
-    private ForgeDirection portDir() {
+    protected ForgeDirection portDir() {
         Direction facing = getBlockState().hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 ? getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
         return ForgeDirection.getOrientation(facing.get3DDataValue()).getOpposite();
@@ -130,7 +130,7 @@ public class TileEntityRefueler extends TileEntityLoadedBase implements IFluidSt
         te.fillLevel += (target - te.fillLevel) * speed;
     }
 
-    private boolean fillFillable(ItemStack stack) {
+    protected boolean fillFillable(ItemStack stack) {
         if (stack.getItem() instanceof IFillableItem fillable && fillable.acceptsFluid(tank.getTankType(), stack)) {
             int offered = tank.getFill();
             int remainder = fillable.tryFill(tank.getTankType(), offered, stack);

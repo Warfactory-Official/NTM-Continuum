@@ -30,7 +30,7 @@ public class TrainCargoTramTrailer extends EntityRailCarCargo {
     public static final int SLOT_COUNT = 45;
 
     // constants, not per-tick garbage: the base walks getDummies() every tick
-    private static final DummyConfig[] DUMMIES = {
+    protected static final DummyConfig[] DUMMIES = {
             new DummyConfig(2F, 1F, 0, 0, 1.5),
             new DummyConfig(2F, 1F, 0, 0, 0),
             new DummyConfig(2F, 1F, 0, 0, -1.5)

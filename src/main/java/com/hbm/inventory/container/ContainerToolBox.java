@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class ContainerToolBox extends CompatContainerMenu {
 
-    private final InventoryToolBox box;
+    protected final InventoryToolBox box;
 
     public ContainerToolBox(MenuType<?> type, int containerId, Inventory invPlayer, InventoryToolBox box) {
         super(type, containerId);

@@ -85,7 +85,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase
 
     public boolean autolaunch = false;
 
-    private final @Nullable AudioWrapper[] audios = new AudioWrapper[4];
+    protected final @Nullable AudioWrapper[] audios = new AudioWrapper[4];
 
     public static final int COUNTDOWN_DURATION = 200;
     public int countdown;
@@ -132,7 +132,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase
         return true;
     }
 
-    private static final int[] ACCESS = {0, 1};
+    protected static final int[] ACCESS = {0, 1};
 
     @Override
     public int[] getAccessibleSlotsFromSide(int side) {
@@ -158,7 +158,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase
         if (level instanceof ServerLevel server) pad.updateServer(server);
     }
 
-    private void updateServer(ServerLevel level) {
+    protected void updateServer(ServerLevel level) {
         this.setupAllPorts(getPorts());
         this.updatePortPIFIFO();
 
@@ -190,7 +190,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase
         pad.updateClient(level);
     }
 
-    private void updateClient(Level level) {
+    protected void updateClient(Level level) {
         for (int i = 0; i < this.positions.length; i++) {
             this.prevPositions[i] = this.positions[i];
             if (this.turnProgress > 0) {
@@ -276,7 +276,7 @@ public class TileEntityLaunchpadLambda extends TileEntityMachineBase
                 worldPosition.getZ() + 0.5F, volume, range, pitch, keepAlive);
     }
 
-    private float soundY(int index) {
+    protected float soundY(int index) {
         return worldPosition.getY() + 3 + (index == 2 ? 12 : 0);
     }
 

@@ -112,7 +112,7 @@ public class PistonInserter extends CompatBlock implements TickingBlock, IToolti
         return use(state, level, pos, player, InteractionHand.MAIN_HAND, ItemStack.EMPTY, hit);
     }
 
-    private InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+    protected InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                   ItemStack held, BlockHitResult hit) {
         if (hit.getDirection() != state.getValue(FACING)) return InteractionResult.TRY_WITH_EMPTY_HAND;
 

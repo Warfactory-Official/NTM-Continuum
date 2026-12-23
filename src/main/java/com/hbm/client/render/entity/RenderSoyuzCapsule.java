@@ -19,9 +19,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  */
 public class RenderSoyuzCapsule extends CompatEntityRenderer<EntitySoyuzCapsule, RenderSoyuzCapsule.State> {
 
-    private static final RenderType LANDER = CompatRenderTypes.entityCutout(ResourceManager.soyuz_lander_tex);
-    private static final RenderType CHUTE = CompatRenderTypes.entityCutout(ResourceManager.soyuz_chute_tex);
-    private static final int PIVOT = 7;
+    protected static final RenderType LANDER = CompatRenderTypes.entityCutout(ResourceManager.soyuz_lander_tex);
+    protected static final RenderType CHUTE = CompatRenderTypes.entityCutout(ResourceManager.soyuz_chute_tex);
+    protected static final int PIVOT = 7;
 
     public RenderSoyuzCapsule(EntityRendererProvider.Context context) {
         super(context);

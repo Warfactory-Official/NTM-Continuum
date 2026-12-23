@@ -15,10 +15,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class EntityAIMaskmanLasergun extends Goal {
 
-    private final PathfinderMob owner;
-    private Attack attack;
-    private int timer;
-    private int attackCount;
+    protected final PathfinderMob owner;
+    protected Attack attack;
+    protected int timer;
+    protected int attackCount;
 
     public EntityAIMaskmanLasergun(PathfinderMob owner) {
         this.owner = owner;
@@ -63,7 +63,7 @@ public class EntityAIMaskmanLasergun extends Goal {
         }
     }
 
-    private void fire(LivingEntity target) {
+    protected void fire(LivingEntity target) {
 
         switch (this.attack) {
 
@@ -98,12 +98,12 @@ public class EntityAIMaskmanLasergun extends Goal {
         }
     }
 
-    private void play(SoundEvent sound) {
+    protected void play(SoundEvent sound) {
         this.owner.level().playSound(null, this.owner.getX(), this.owner.getY(), this.owner.getZ(),
                 sound, SoundSource.HOSTILE, 1F, 1F);
     }
 
-    private enum Attack {
+    protected enum Attack {
 
         ORB(60, 5),
         MISSILE(10, 10),

@@ -46,7 +46,7 @@ public class BlockSpinnyLight extends CompatBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
         SHAPES.put(Direction.UP, Shapes.box(0.3, 0, 0.3, 0.7, 0.4, 0.7));
@@ -115,7 +115,7 @@ public class BlockSpinnyLight extends CompatBlock implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    private static @Nullable DyeColor dyeOf(ItemStack stack) {
+    protected static @Nullable DyeColor dyeOf(ItemStack stack) {
         if (stack.isEmpty()) return null;
         for (DyeColor color : DyeColor.values()) {
             TagKey<Item> tag = TagKey.create(Registries.ITEM, Ids.of("c", "dyes/" + color.getName()));

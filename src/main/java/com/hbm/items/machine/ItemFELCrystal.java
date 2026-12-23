@@ -173,7 +173,7 @@ public class ItemFELCrystal extends CompatItem {
     }
 
     public final EnumWavelengths wavelength;
-    private final boolean digamma;
+    protected final boolean digamma;
 
     public ItemFELCrystal(Properties properties, EnumWavelengths wavelength, boolean digamma) {
         super(properties.stacksTo(1));

@@ -29,7 +29,6 @@ import com.hbm.tileentity.machine.TileEntityMachineTurbineGas;
 import com.hbm.tileentity.network.TileEntityFluidPipeAnchor;
 import dev.golem.core.gametest.GameTestHelpers;
 import dev.golem.core.gametest.GameTests;
-import dev.golem.core.gui.Menus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -164,7 +163,7 @@ public final class Gh191To197GameTests {
 
         HbmPackets.handleControl(player, engine.getBlockPos(), tag("setting", 30));
         helper.assertTrue(engine.setting == 0, "a control packet without the engine's menu changed the throttle");
-        Menus.openWithPos(player, engine, engine.getBlockPos());
+        player.containerMenu = engine.createMenu(0, player.getInventory(), player);
         boolean on = engine.isOn;
         HbmPackets.handleControl(player, engine.getBlockPos(), tag("setting", 30));
         helper.assertTrue(engine.setting == 30, "throttle 30 arrived as " + engine.setting);
@@ -174,13 +173,13 @@ public final class Gh191To197GameTests {
                 "a 1000+ button still sets the throttle");
         player.closeContainer();
 
-        Menus.openWithPos(player, burner, burner.getBlockPos());
+        player.containerMenu = burner.createMenu(0, player.getInventory(), player);
         HbmPackets.handleControl(player, burner.getBlockPos(), tag("burnRate", TileEntityHeaterOilburner.MAX_SLIDER_RATE));
         helper.assertTrue(burner.burnRate == TileEntityHeaterOilburner.MAX_SLIDER_RATE, "burn rate arrived as " + burner.burnRate);
         player.closeContainer();
 
         turbine.state = 1;
-        Menus.openWithPos(player, turbine, turbine.getBlockPos());
+        player.containerMenu = turbine.createMenu(0, player.getInventory(), player);
         HbmPackets.handleControl(player, turbine.getBlockPos(), tag("slidPos", 60));
         helper.assertTrue(turbine.powerSliderPos == 60 && turbine.state == 1, "slider 60 arrived as " + turbine.powerSliderPos);
         player.closeContainer();

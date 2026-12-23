@@ -22,16 +22,16 @@ import net.minecraft.world.phys.Vec3;
 public class RefuelerRenderer extends GemBER<TileEntityRefueler, RefuelerRenderState> {
 
     /** The "Fluid" part's y range in refueler.obj. */
-    private static final double FLUID_BOTTOM = 0.12D;
-    private static final double FLUID_TOP = 0.821132D;
-    private static final double CLIP_Y = 0.125D;
+    protected static final double FLUID_BOTTOM = 0.12D;
+    protected static final double FLUID_TOP = 0.821132D;
+    protected static final double CLIP_Y = 0.125D;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/refueler.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/refueler.png");
     /** The old pass disabled texturing and used SRC_ALPHA/ONE additive blending. */
-    private final RenderType fluidType = CompatRenderTypes.lightning();
+    protected final RenderType fluidType = CompatRenderTypes.lightning();
 
     @Override
     protected void setup(Gem.Model<RefuelerRenderState> declaration) {

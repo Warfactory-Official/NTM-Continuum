@@ -330,7 +330,7 @@ public final class GunAnimations {
     }
 
     private static BusAnimation tesla(ItemStack stack, GunAnimation type, int rail) {
-        int amount = loaded(stack, rail);
+        int amount = heldAmmo(stack, rail);
         return switch (type) {
             case EQUIP -> new BusAnimation().addBus("EQUIP", seq().addPos(60, 0, 0, 0)
                     .addPos(0, 0, 0, 1000, IType.SIN_DOWN));

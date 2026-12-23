@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ForeignEnergyBridge implements EnergySource {
 
+    // Foreign capability calls arrive from any region worker: their mutators are synchronized. The round runs quiesced.
+
     /**
      * How long a face stays latched after our capability accepted a push from it - two push-based networks aimed at each other would bill both distributors and inflate the flow meters; the latch breaks the loop, first-mover-wins.
      */
@@ -85,7 +87,7 @@ public final class ForeignEnergyBridge implements EnergySource {
 
     /** The plain diagnostic snapshot stays pure; only a loader journal acquires tentative ownership. */
     @Override
-    public Object snapshot(ServerLevel level, BlockPos pos) {
+    public synchronized Object snapshot(ServerLevel level, BlockPos pos) {
         var state = snapshot();
         openSnapshots++;
         return state;
@@ -94,7 +96,7 @@ public final class ForeignEnergyBridge implements EnergySource {
     @Override public void restore(ServerLevel level, BlockPos pos, Object state) { restore((State) state); }
 
     @Override
-    public void releaseSnapshot(ServerLevel level, BlockPos pos, Object state) {
+    public synchronized void releaseSnapshot(ServerLevel level, BlockPos pos, Object state) {
         if (openSnapshots == 0) throw new IllegalStateException("Cable snapshot released without an owner");
         openSnapshots--;
         var survivor = this;
@@ -104,12 +106,12 @@ public final class ForeignEnergyBridge implements EnergySource {
 
     private boolean tentative() { return openSnapshots != 0 || pendingAbsorptions != null; }
 
-    public State snapshot() {
+    public synchronized State snapshot() {
         return new State(injectedHe, insertBudgetHe, extractBudgetHe, owedHe, carry.heToFeRemainder(),
                 carry.feToHeRemainder(), new Long2LongOpenHashMap(latchByNeighbour));
     }
 
-    public void restore(State state) {
+    public synchronized void restore(State state) {
         injectedHe = state.injected();
         insertBudgetHe = state.insertBudget();
         extractBudgetHe = state.extractBudget();
@@ -136,7 +138,7 @@ public final class ForeignEnergyBridge implements EnergySource {
     /**
      * @param neighbourKey the block pushing at us - the latch key, one foreign block on several faces is one peer. @return FE actually accepted.
      */
-    public long insertFe(long fe, long neighbourKey, long gameTime) {
+    public synchronized long insertFe(long fe, long neighbourKey, long gameTime) {
         if (fe <= 0 || distributing) return 0;
         long accepted = Math.min(fe, EnergyConversion.feFromHe(insertBudgetHe));
         if (accepted <= 0) return 0;
@@ -164,7 +166,7 @@ public final class ForeignEnergyBridge implements EnergySource {
      *
      * @return HE actually accepted.
      */
-    public long insertHe(long he) {
+    public synchronized long insertHe(long he) {
         if (he <= 0 || distributing || tentative()) return 0;
         long accepted = Math.min(he, insertBudgetHe);
         if (accepted <= 0) return 0;
@@ -176,7 +178,7 @@ public final class ForeignEnergyBridge implements EnergySource {
     /**
      * @return FE actually given up; the matching HE is charged to this net's providers on its next round.
      */
-    public long extractFe(long fe) {
+    public synchronized long extractFe(long fe) {
         if (fe <= 0 || distributing) return 0;
         long given = Math.min(fe, EnergyConversion.feFromHe(extractBudgetHe));
         if (given <= 0) return 0;

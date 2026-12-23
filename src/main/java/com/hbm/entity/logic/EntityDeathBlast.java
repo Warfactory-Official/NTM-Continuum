@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 public class EntityDeathBlast extends CompatEntity {
 
     public static final int maxAge = 60;
-    private static final long NONE = Long.MIN_VALUE;
-    private long anchorChunk = NONE;
+    protected static final long NONE = Long.MIN_VALUE;
+    protected long anchorChunk = NONE;
 
     public EntityDeathBlast(EntityType<? extends EntityDeathBlast> type, Level level) {
         super(type, level);
@@ -84,13 +84,13 @@ public class EntityDeathBlast extends CompatEntity {
         ChunkUtil.loadEntityTickingChunk(level, chunk);
     }
 
-    private void ensureAnchor() {
+    protected void ensureAnchor() {
         if (level() instanceof ServerLevel server) {
             moveAnchor(server, ChunkPos.pack(getBlockX() >> 4, getBlockZ() >> 4));
         }
     }
 
-    private void moveAnchor(ServerLevel level, long chunk) {
+    protected void moveAnchor(ServerLevel level, long chunk) {
         if (anchorChunk == chunk) return;
         ChunkUtil.addAnchor(level, chunk);
         if (anchorChunk != NONE) ChunkUtil.releaseAnchor(level, anchorChunk);

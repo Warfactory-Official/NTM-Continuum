@@ -68,7 +68,7 @@ public final class Fix4Drops implements Scenario {
                 if (e.getAsJsonObject().get("type").getAsString().equals("minecraft:item")) loose++;
             }
             int got = k.drop == null ? countAllBut(c, "minecraft:diamond_pickaxe")
-                    : k.drop.equals("*") ? stacksBut(c, "minecraft:diamond_pickaxe") : count(c, k.drop);
+                    : k.drop.equals("*") ? stacksBut(c, "minecraft:diamond_pickaxe") : c.count(k.drop);
             int others = k.drop == null || k.drop.equals("*") ? 0
                     : countAllBut(c, "minecraft:diamond_pickaxe") - got;
             Expect.that(loose == 0 && others == 0 && got >= k.min && got <= k.max,
@@ -81,20 +81,11 @@ public final class Fix4Drops implements Scenario {
         c.cmd("clear");
         for (int i = 0; i < 60; i++) c.cmd("loot give @s loot minecraft:chests/simple_dungeon");
         c.waitTicks(10);
-        int keys = count(c, "hbm:key_red_cracked");
+        int keys = c.count("hbm:key_red_cracked");
         c.screenshot("99-dungeon-loot");
         Expect.that(keys > 0, "60 vanilla dungeon chests must include HBM's 1.7 key_red_cracked injection, got " + keys);
         c.cmd("clear");
         Expect.logCleanSinceMark(c, "/(ERROR|FATAL)[]]");
-    }
-
-    private static int count(Client c, String itemId) {
-        int count = 0;
-        for (var e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 
     private static int countAllBut(Client c, String except) {

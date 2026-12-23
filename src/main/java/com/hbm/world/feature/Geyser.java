@@ -43,7 +43,7 @@ public class Geyser extends Feature<Geyser.Config> {
      * {@code s} wall, {@code w} fluid, {@code y} ore, {@code a} air, {@code G} cap, {@code g} cap_alt,
      * {@code c} the vent, space: not written.
      */
-    private static final String[][] LAYERS = {
+    protected static final String[][] LAYERS = {
             {" sss ", "sssss", "sssss", "sssss", " sss "},
             {" sss ", "sssss", "sssss", "sssss", " sss "},
             {" sss ", "swyws", "sywws", "swyys", " sss "},

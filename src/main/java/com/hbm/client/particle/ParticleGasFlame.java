@@ -15,7 +15,7 @@ import java.awt.Color;
  */
 public class ParticleGasFlame extends ParticleRotating {
 
-    private final float colorMod;
+    protected final float colorMod;
 
     protected ParticleGasFlame(ClientLevel level, double x, double y, double z,
                                double mx, double my, double mz, float scale) {
@@ -56,7 +56,7 @@ public class ParticleGasFlame extends ParticleRotating {
         return this.quadSize() * Mth.clamp((this.age + partialTicks) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
-    private void updateColor() {
+    protected void updateColor() {
         float time = (float) this.age / (float) this.lifetime;
         Color color = Color.getHSBColor(Math.max((60 - time * 100) / 360F, 0.0F), 1 - time * 0.25F, 1 - time * 0.5F);
         this.setColor((color.getRed() / 255F) * colorMod, (color.getGreen() / 255F) * colorMod,

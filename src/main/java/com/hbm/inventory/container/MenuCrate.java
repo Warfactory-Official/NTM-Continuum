@@ -22,8 +22,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class MenuCrate extends CompatContainerMenu {
 
-    private final CrateType type;
-    private final Container container;
+    protected final CrateType type;
+    protected final Container container;
 
     public MenuCrate(int containerId, Inventory playerInv) {
         this(containerId, playerInv, CrateType.STEEL, new SimpleContainer(CrateType.STEEL.slots));

@@ -51,7 +51,7 @@ public class CoreCore extends CompatBlock implements TickingBlock {
     }
 
     @SuppressWarnings("unchecked")
-    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
+    protected static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
             BlockEntityType<A> actual, BlockEntityType<E> expected, BlockEntityTicker<? super E> ticker) {
         return expected == actual ? (BlockEntityTicker<A>) ticker : null;
     }

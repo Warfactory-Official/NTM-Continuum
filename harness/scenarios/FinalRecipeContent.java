@@ -61,9 +61,9 @@ public final class FinalRecipeContent implements Scenario {
         c.screenshot("10-assembly-watzcasing-running");
         int made = waitFor(c, ASM_X, L, Z, "hbm:watz_casing", 3, 300);
         c.screenshot("11-assembly-watzcasing-done");
-        close(c);
-        Expect.that(made >= 3, "ass.watzcasing made 3 watz casings from a welded TC-alloy plate; nbt " + nbt(c, ASM_X, L, Z));
-        Expect.that(count(nbt(c, ASM_X, L, Z), "hbm:plate_welded_tcalloy") == 0, "the TC-alloy plate was consumed");
+        c.closeScreen();
+        Expect.that(made >= 3, "ass.watzcasing made 3 watz casings from a welded TC-alloy plate; nbt " + c.nbt(ASM_X, L, Z));
+        Expect.that(count(c.nbt(ASM_X, L, Z), "hbm:plate_welded_tcalloy") == 0, "the TC-alloy plate was consumed");
         c.cmd("item replace block " + ASM_X + " " + L + " " + Z + " container.16 with minecraft:air");
 
         selectRecipe(c, ASM_X, Z + 1, 0, 2.5, "GUIMachineAssemblyMachine", "nuka", "ass.capnuka", ASM_X, Z);
@@ -74,8 +74,8 @@ public final class FinalRecipeContent implements Scenario {
         open(c, ASM_X, L + 1, Z + 1, 0, 2.5, "GUIMachineAssemblyMachine");
         c.waitTicks(5);
         c.screenshot("12-assembly-capnuka-done");
-        close(c);
-        Expect.that(caps >= 1, "ass.capnuka pressed 128 Nuka caps into a cap block; nbt " + nbt(c, ASM_X, L, Z));
+        c.closeScreen();
+        Expect.that(caps >= 1, "ass.capnuka pressed 128 Nuka caps into a cap block; nbt " + c.nbt(ASM_X, L, Z));
     }
 
     // ------------------------------------------------------------------ chemical plant
@@ -91,8 +91,8 @@ public final class FinalRecipeContent implements Scenario {
         c.screenshot("20-chemplant-meat-running");
         int sulfur = waitFor(c, CHEM_X, L, Z, "hbm:sulfur", 4, 400);
         c.screenshot("21-chemplant-meat-done");
-        close(c);
-        String n = nbt(c, CHEM_X, L, Z);
+        c.closeScreen();
+        String n = c.nbt(CHEM_X, L, Z);
         Expect.that(sulfur >= 4 && count(n, "hbm:niter") >= 3,
                 "chem.meatprocessing turned 3 glyphid meat + water into 4 sulfur and 3 niter; nbt " + n);
     }
@@ -121,8 +121,8 @@ public final class FinalRecipeContent implements Scenario {
         c.screenshot("30-soldering-controller-running");
         int made = waitFor(c, sx, sy, sz, "hbm:circuit_controller", 1, 600);
         c.screenshot("31-soldering-controller-done");
-        close(c);
-        Expect.that(made >= 1, "the soldering station made a control unit (1.7 CONTROLLER); nbt " + nbt(c, sx, sy, sz));
+        c.closeScreen();
+        Expect.that(made >= 1, "the soldering station made a control unit (1.7 CONTROLLER); nbt " + c.nbt(sx, sy, sz));
     }
 
     // ------------------------------------------------------------------ anvil recycling
@@ -163,7 +163,7 @@ public final class FinalRecipeContent implements Scenario {
         c.click(left + 61, top + 62);          // the craft button
         c.waitTicks(6);
         c.screenshot(shot + "-crafted");
-        close(c);
+        c.closeScreen();
     }
 
     // ------------------------------------------------------------------ storage drum
@@ -175,7 +175,7 @@ public final class FinalRecipeContent implements Scenario {
         int mercury = 0;
         for (int t = 0; t < 900; t += 20) {
             c.waitTicks(20);
-            mercury = count(nbt(c, DRUM_X, L, Z), "hbm:nugget_mercury");
+            mercury = count(c.nbt(DRUM_X, L, Z), "hbm:nugget_mercury");
         }
         c.hotbar(9);
         c.teleport(DRUM_X + 2.5, L, Z + 0.5);
@@ -184,11 +184,11 @@ public final class FinalRecipeContent implements Scenario {
         c.waitScreen("GUIStorageDrum", 5_000L);
         c.waitTicks(3);
         c.screenshot("50-drum-au198-decayed");
-        close(c);
+        c.closeScreen();
         // 1.7: nextInt(15 min / 20 = 900 ticks) per slot and tick, so after 900 ticks 1 - (899/900)^900 = 63 % of the
         // slots (~15 of 24) hold a mercury droplet; the old table (2,160 ticks, into bottle_mercury) gave ~8.6 bottles.
         Expect.that(mercury >= 10, "Au-198 in the drum decayed into mercury droplets (" + mercury + "/24 slots); nbt "
-                + nbt(c, DRUM_X, L, Z));
+                + c.nbt(DRUM_X, L, Z));
     }
 
     // ------------------------------------------------------------------ products
@@ -206,7 +206,7 @@ public final class FinalRecipeContent implements Scenario {
         c.waitScreen("Inventory", 5_000L);
         c.waitTicks(5);
         c.screenshot("60-products");
-        close(c);
+        c.closeScreen();
         c.cmd("gamemode creative");
         c.cmd("clear");
     }
@@ -222,16 +222,11 @@ public final class FinalRecipeContent implements Scenario {
     private static int waitFor(Client c, int x, int y, int z, String id, int want, int ticks) {
         int have = 0;
         for (int t = 0; t <= ticks; t += 10) {
-            have = count(nbt(c, x, y, z), id);
+            have = count(c.nbt(x, y, z), id);
             if (have >= want) break;
             c.waitTicks(10);
         }
         return have;
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     /** Items of exactly {@code id} in an SNBT inventory (26.1 {@code count:3}, 1.20.1 {@code Count:3b}). */
@@ -257,7 +252,7 @@ public final class FinalRecipeContent implements Scenario {
     /** The multiblock core near a placed position: the one block entity whose NBT carries {@code key}. */
     private static int[] findCore(Client c, int x, int y, int z, String key) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 1; dy++) {
-            if (nbt(c, x + dx, y + dy, z + dz).contains(key + ":")) return new int[]{x + dx, y + dy, z + dz};
+            if (c.nbt(x + dx, y + dy, z + dz).contains(key + ":")) return new int[]{x + dx, y + dy, z + dz};
         }
         throw new IllegalStateException("no block entity with " + key + " near " + x + " " + y + " " + z);
     }
@@ -283,12 +278,6 @@ public final class FinalRecipeContent implements Scenario {
         Fixtures.interact(c, x, y, z);
         c.waitScreen(screen, 5_000L);
         Expect.screenStaysOpen(c, screen, 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static JsonObject editBox(Client c) {
@@ -320,7 +309,7 @@ public final class FinalRecipeContent implements Scenario {
             c.waitTicks(2);
             c.click(gl + 160, gt + 98);
             c.waitTicks(4);
-            if (nbt(c, coreX, L, coreZ).contains(want)) break;
+            if (c.nbt(coreX, L, coreZ).contains(want)) break;
             if (c.screenClass() == null) open(c, x, L + 1, z, dx, dz, screen);
             if (!c.screenClass().contains("RecipeSelector")) {
                 c.click(left + 16, top + 134);
@@ -331,7 +320,7 @@ public final class FinalRecipeContent implements Scenario {
             c.type(term);
             c.waitTicks(2);
         }
-        if (c.screenClass() != null) close(c);
-        Expect.that(nbt(c, coreX, L, coreZ).contains(want), recipe + " picked in the selector; " + nbt(c, coreX, L, coreZ));
+        if (c.screenClass() != null) c.closeScreen();
+        Expect.that(c.nbt(coreX, L, coreZ).contains(want), recipe + " picked in the selector; " + c.nbt(coreX, L, coreZ));
     }
 }

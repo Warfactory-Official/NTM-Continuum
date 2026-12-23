@@ -36,13 +36,13 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class TurretBaseArtillery extends BlockMultiblockCore implements IEnergyConnectorBlock {
 
-    private static final int[] DIMENSIONS = {1, 0, 2, 1, 2, 1};
+    protected static final int[] DIMENSIONS = {1, 0, 2, 1, 2, 1};
 
-    private static final int MIN_X = -2;
-    private static final int MAX_X = 1;
-    private static final int MIN_Z = -2;
-    private static final int MAX_Z = 1;
-    private static final int MAX_Y = 1;
+    protected static final int MIN_X = -2;
+    protected static final int MAX_X = 1;
+    protected static final int MIN_Z = -2;
+    protected static final int MAX_Z = 1;
+    protected static final int MAX_Y = 1;
 
     protected TurretBaseArtillery(Properties properties) {
         super(properties);

@@ -15,7 +15,7 @@ import java.util.Optional;
 /** The Gadget schematic screen and its four lens/ready overlays. */
 public class GUINukeGadget extends CompatContainerScreen<ContainerNukeGadget> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gadgetschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/gadgetschematic.png");
 
     public GUINukeGadget(ContainerNukeGadget menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);

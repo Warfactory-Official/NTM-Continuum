@@ -1,5 +1,7 @@
 package com.hbm.blocks.machine;
 
+import com.hbm.tileentity.TilePort.PortDef;
+import net.minecraft.server.level.ServerLevel;
 import com.hbm.blocks.ModIcfBlocks;
 import com.hbm.interfaces.ILookOverlay;
 import com.hbm.lib.ForgeDirection;
@@ -50,7 +52,7 @@ import java.util.Map;
 public class MachineICFController extends CompatBlock implements TickingBlock, ILookOverlay {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final int MAX_SIZE = 1024;
+    protected static final int MAX_SIZE = 1024;
 
     public MachineICFController(Properties properties) {
         super(properties);
@@ -96,7 +98,7 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
     }
 
     /** 1.7 {@code onBlockActivated}: true on the client, false (falls through) sneaking, else assemble if needed. */
-    private InteractionResult activate(BlockState state, Level level, BlockPos pos, Player player) {
+    protected InteractionResult activate(BlockState state, Level level, BlockPos pos, Player player) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.getBlockEntity(pos) instanceof TileEntityICFController controller && !controller.assembled) {
@@ -107,14 +109,14 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
 
     // --- the array scan ---
 
-    private final Map<BlockPos, Block> assembly = new HashMap<>();
-    private final HashSet<BlockPos> casings = new HashSet<>();
-    private final HashSet<BlockPos> ports = new HashSet<>();
-    private final HashSet<BlockPos> cells = new HashSet<>();
-    private final HashSet<BlockPos> emitters = new HashSet<>();
-    private final HashSet<BlockPos> capacitors = new HashSet<>();
-    private final HashSet<BlockPos> turbochargers = new HashSet<>();
-    private boolean errored;
+    protected final Map<BlockPos, Block> assembly = new HashMap<>();
+    protected final HashSet<BlockPos> casings = new HashSet<>();
+    protected final HashSet<BlockPos> ports = new HashSet<>();
+    protected final HashSet<BlockPos> cells = new HashSet<>();
+    protected final HashSet<BlockPos> emitters = new HashSet<>();
+    protected final HashSet<BlockPos> capacitors = new HashSet<>();
+    protected final HashSet<BlockPos> turbochargers = new HashSet<>();
+    protected boolean errored;
 
     public void assemble(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
         clearScan();
@@ -127,6 +129,7 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
         assembly.remove(pos);
 
         TileEntityICFController controller = (TileEntityICFController) level.getBlockEntity(pos);
+        PortDef[] before = controller == null ? new PortDef[0] : controller.ports;
 
         if (!errored && controller != null) {
             Block shell = ModIcfBlocks.icf_block.get();
@@ -146,12 +149,18 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
             controller.setup(ports, cells, emitters, capacitors, turbochargers);
             controller.setChanged();
         }
-        if (controller != null) controller.assembled = !errored;
+        if (controller != null) {
+            controller.assembled = !errored;
+            if (level instanceof ServerLevel server) {
+                PortDef.invalidate(server, before);
+                PortDef.invalidate(server, controller.ports);
+            }
+        }
 
         clearScan();
     }
 
-    private void clearScan() {
+    protected void clearScan() {
         assembly.clear();
         casings.clear();
         ports.clear();
@@ -161,7 +170,7 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
         turbochargers.clear();
     }
 
-    private void floodFill(Level level, BlockPos pos, @Nullable Player player) {
+    protected void floodFill(Level level, BlockPos pos, @Nullable Player player) {
         if (assembly.containsKey(pos)) return;
         if (assembly.size() >= MAX_SIZE) {
             errored = true;
@@ -202,7 +211,7 @@ public class MachineICFController extends CompatBlock implements TickingBlock, I
     }
 
     /** 1.7 sent a red, labelled marker particle to the player who ran the scan. */
-    private static void sendError(BlockPos pos, String message, @Nullable Player player) {
+    protected static void sendError(BlockPos pos, String message, @Nullable Player player) {
         // 1.7: a red RenderOverhead marker on the offending block, labelled, for five seconds within 128 blocks (G-C)
         if (player instanceof ServerPlayer serverPlayer) {
             OverheadMarkers.send(serverPlayer, pos, 0xff0000, message, 5_000, 128D);

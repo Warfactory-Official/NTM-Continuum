@@ -25,9 +25,9 @@ public class OfficeFeatures {
 	
 	public static class LargeOffice extends Component {
 		
-		private static ConcreteBricks ConcreteBricks = new ConcreteBricks();
+		protected static ConcreteBricks ConcreteBricks = new ConcreteBricks();
 		
-		private boolean[] hasPlacedLoot = new boolean[2];
+		protected boolean[] hasPlacedLoot = new boolean[2];
 		
 		public LargeOffice(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTM_LARGE_OFFICE.get(), nbt);
@@ -235,7 +235,7 @@ public class OfficeFeatures {
 	//bob i could kiss you
 	public static class LargeOfficeCorner extends Component {
 		
-		private static ConcreteBricks ConcreteBricks = new ConcreteBricks();
+		protected static ConcreteBricks ConcreteBricks = new ConcreteBricks();
 		
 		//no placed loot? it's because i would've had to do fucking 12 of them and i don't have an easy standardized system for that
 		

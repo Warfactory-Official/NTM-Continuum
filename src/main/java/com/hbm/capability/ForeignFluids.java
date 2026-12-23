@@ -122,13 +122,18 @@ public final class ForeignFluids {
         return null;
     }
 
-    /** The same three routes as the duct's own face probe, without the fluid: endpoint registry, block entity, folded cell. */
+    /**
+     * The routes a duct reaches a machine by, without the fluid: endpoint registry, block entity, a machine port whose
+     * connection is the cell the foreign pipe stands in, folded connector cell.
+     */
     private static @Nullable BlockEntity candidate(ServerLevel level, BlockPos pos, @Nullable Direction side) {
         BlockEntity declared = EndpointRegistry.of(level).resolve(level, pos.asLong(), side, FLUID);
         if (isUser(declared)) return declared;
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof IFluidUserMK2) return isUser(be) ? be : null;
         if (side == null) return null;
+        if (PortNodes.fluidPortOwner(level, pos.relative(side).asLong(), ForgeDirection.getOrientation(side), null)
+                instanceof BlockEntity port) return isUser(port) ? port : null;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof IFluidConnectorBlockMK2)) return null;
         BlockEntity core = MachineCore.at(level, pos, state);
@@ -145,7 +150,10 @@ public final class ForeignFluids {
         return false;
     }
 
-    /** One face of one HBM machine. Everything is read live; nothing is cached but the owner. */
+    /**
+     * One face of one HBM machine. Everything is read live; nothing is cached but the owner, and the face serves only
+     * while its position and side still lead to that owner (a reassembled or retired machine refuses held faces).
+     */
     private static final class Face implements FluidMachine {
 
         private final ServerLevel level;
@@ -162,9 +170,12 @@ public final class ForeignFluids {
             this.user = user;
         }
 
-        /** Whether a duct carrying {@code type} would connect to this machine through this face. */
+        /** Whether a duct carrying {@code type} would connect to this machine through this face, by its faces or a port. */
         boolean connects(FluidType type) {
-            return side != null && type != Fluids.NONE && FluidNetwork.userAtFace(level, pos, side, type) == be;
+            if (side == null || type == Fluids.NONE) return false;
+            if (FluidNetwork.userAtFace(level, pos, side, type) == be) return true;
+            Object port = PortNodes.fluidPortOwner(level, pos.relative(side).asLong(), forgeSide(), FluidNetProvider.of(type));
+            return port != null && (port == be || port == PortNodes.owner(user));
         }
 
         private @Nullable ForgeDirection forgeSide() {
@@ -196,41 +207,51 @@ public final class ForeignFluids {
             return tanks == null || index < 0 || index >= tanks.length ? null : tanks[index];
         }
 
-        @Override public Object owner() { return be; }
+        /**
+         * The user whose tanks this face reaches, the machine a fronting port stands for, or the staging owner the user
+         * names: two ports of one machine (PWR members, a custom machine's ports, ports that are users of their own)
+         * share one staging and are not each promised the whole demand. Golem stages each tank through one face, so
+         * when two such ports stage the same tank in one transaction, both crossings commit through the last one.
+         */
+        @Override public Object owner() {
+            Object staging = user.fluidStagingOwner();
+            return staging != null ? staging : PortNodes.owner(user);
+        }
 
         @Override
         public boolean valid() {
-            return !be.isRemoved() && user.isLoaded();
+            return !be.isRemoved() && user.isLoaded() && level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                    && candidate(level, pos, side) == be && IFluidMultiUserMK2.resolve(be, pos, side) == user;
         }
 
         @Override
         public int tanks() {
-            FluidTankNTM[] tanks = user.getAllTanks();
+            FluidTankNTM[] tanks = valid() ? user.getAllTanks() : null;
             return tanks == null ? 0 : tanks.length;
         }
 
         @Override
         public Fluid fluid(int index) {
-            FluidTankNTM tank = tank(index);
+            FluidTankNTM tank = valid() ? tank(index) : null;
             if (tank == null || tank.getFill() <= 0) return net.minecraft.world.level.material.Fluids.EMPTY;
             return Fluids.toOtherMods(tank.getFluid());
         }
 
         @Override
         public long amount(int index) {
-            FluidTankNTM tank = tank(index);
+            FluidTankNTM tank = valid() ? tank(index) : null;
             return tank == null || tank.getTankType() == Fluids.NONE ? 0L : Math.max(0, tank.getFill());
         }
 
         @Override
         public long capacity(int index) {
-            FluidTankNTM tank = tank(index);
+            FluidTankNTM tank = valid() ? tank(index) : null;
             return tank == null ? 0L : Math.max(0, tank.getMaxFill());
         }
 
         @Override
         public boolean accepts(int index, Fluid fluid) {
-            FluidTankNTM tank = tank(index);
+            FluidTankNTM tank = valid() ? tank(index) : null;
             FluidType type = Fluids.fromOtherMods(fluid);
             if (tank == null || type == Fluids.NONE || !tank.accepts(type) || tank.getPressure() != PRESSURE) return false;
             IFluidReceiverMK2 receiver = receiver(type);
@@ -240,7 +261,7 @@ public final class ForeignFluids {
 
         @Override
         public boolean provides(int index, Fluid fluid) {
-            FluidTankNTM tank = tank(index);
+            FluidTankNTM tank = valid() ? tank(index) : null;
             FluidType type = Fluids.fromOtherMods(fluid);
             if (tank == null || type == Fluids.NONE || !tank.provides(type) || tank.getPressure() != PRESSURE) return false;
             IFluidProviderMK2 provider = provider(type);
@@ -268,7 +289,7 @@ public final class ForeignFluids {
         public long receive(Fluid fluid, long mb) {
             FluidType type = Fluids.fromOtherMods(fluid);
             IFluidReceiverMK2 receiver = receiver(type);
-            if (receiver == null || type == Fluids.NONE || mb <= 0L) return 0L;
+            if (receiver == null || type == Fluids.NONE || mb <= 0L || !valid()) return 0L;
             return mb - receiver.transferFluid(type, PRESSURE, mb);
         }
 
@@ -276,15 +297,28 @@ public final class ForeignFluids {
         public long give(Fluid fluid, long mb) {
             FluidType type = Fluids.fromOtherMods(fluid);
             IFluidProviderMK2 provider = provider(type);
-            if (provider == null || type == Fluids.NONE || mb <= 0L) return 0L;
+            if (provider == null || type == Fluids.NONE || mb <= 0L || !valid()) return 0L;
             long given = Math.min(mb, provider.getFluidAvailable(type, PRESSURE));
             if (given > 0L) provider.useUpFluid(type, PRESSURE, given);
             return Math.max(0L, given);
         }
 
+        /**
+         * Dirties this face's block entity and the ones its tanks are saved with: a fronting port's commit moves its
+         * owner's tanks, and one call covers every face of the shared staging.
+         */
         @Override
         public void changed() {
             be.setChanged();
+            FluidTankNTM[] tanks = user.getAllTanks();
+            if (tanks == null) return;
+            BlockEntity previous = be;
+            for (FluidTankNTM tank : tanks) {
+                BlockEntity owner = tank.owner();
+                if (owner == null || owner == previous) continue;
+                owner.setChanged();
+                previous = owner;
+            }
         }
     }
 

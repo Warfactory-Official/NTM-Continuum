@@ -31,9 +31,9 @@ public class ContainerSoyuzLauncher extends AbstractContainerMenu {
     public static final int BUTTON_MODE_SATELLITE = 1;
     public static final int BUTTON_MODE_CARGO = 2;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntitySoyuzLauncher launcher;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntitySoyuzLauncher launcher;
 
     public ContainerSoyuzLauncher(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -45,7 +45,7 @@ public class ContainerSoyuzLauncher extends AbstractContainerMenu {
                 ContainerLevelAccess.create(launcher.getLevel(), launcher.getBlockPos()));
     }
 
-    private ContainerSoyuzLauncher(int containerId, Inventory playerInventory,
+    protected ContainerSoyuzLauncher(int containerId, Inventory playerInventory,
                                    @Nullable TileEntitySoyuzLauncher launcher, ContainerLevelAccess access) {
         super(ModMenus.SOYUZ_LAUNCHER.get(), containerId);
         this.launcher = launcher;
@@ -71,7 +71,7 @@ public class ContainerSoyuzLauncher extends AbstractContainerMenu {
         Compat.addPlayerInventory(this::addSlot, playerInventory, 17, 162);
     }
 
-    private static @Nullable TileEntitySoyuzLauncher resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntitySoyuzLauncher resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntitySoyuzLauncher launcher ? launcher : null;
     }

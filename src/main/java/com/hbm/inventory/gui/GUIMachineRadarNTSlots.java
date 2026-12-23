@@ -27,13 +27,13 @@ import java.util.Optional;
  */
 public class GUIMachineRadarNTSlots extends CompatContainerScreen<ContainerMachineRadarNT> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_radar_link.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_radar_link.png");
 
     public GUIMachineRadarNTSlots(ContainerMachineRadarNT menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 184);
     }
 
-    private boolean checkClick(double x, double y, int left, int top, int sizeX, int sizeY) {
+    protected boolean checkClick(double x, double y, int left, int top, int sizeX, int sizeY) {
         return leftPos + left <= x && leftPos + left + sizeX > x && topPos + top < y && topPos + top + sizeY >= y;
     }
 

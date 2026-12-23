@@ -67,10 +67,10 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
     public int instantPowerOutput;
     public double waterToBoil;
 
-    private int rpmLast;
-    private int tempLast;
-    private double fuelToConsume;
-    private long powerBeforeNet;
+    protected int rpmLast;
+    protected int tempLast;
+    protected double fuelToConsume;
+    protected long powerBeforeNet;
 
     /**
      * 1.7 {@code fuelMaxCons}: mB burned per tick at full throttle, now the value map
@@ -131,7 +131,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         GasTurbineSoundHandler.tickLoop(turbine);
     }
 
-    private void updateFuelType() {
+    protected void updateFuelType() {
         ItemStack id = inventory.getStackInSlot(1);
         if (!(id.getItem() instanceof IItemFluidId identifier)) return;
         FluidType type = identifier.getType(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), id);
@@ -139,7 +139,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         if (fuel != null && fuel.grade() == FluidCombustion.FuelGrade.GAS) tanks[0].setTankType(type);
     }
 
-    private void stopIfNotReady() {
+    protected void stopIfNotReady() {
         if (tanks[0].getFill() == 0 || tanks[1].getFill() == 0 || !hasAcceptableFuel()) state = 0;
     }
 
@@ -176,7 +176,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         setChanged();
     }
 
-    private void startup(Level level) {
+    protected void startup(Level level) {
         // hbm-space: no air, no ignition; the turbine drops straight back to off (com.hbm.api.environment.Environment)
         if (!Environment.breatheAir(level, worldPosition, 0)) {
             state = 0;
@@ -198,7 +198,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         }
     }
 
-    private void shutdown() {
+    protected void shutdown() {
         autoMode = false;
         instantPowerOutput = 0;
         if (powerSliderPos > 0) powerSliderPos--;
@@ -228,7 +228,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         return (int) Math.floor(800D - Math.exp(-energy / 100_000D) * 300D);
     }
 
-    private void run(Level level) {
+    protected void run(Level level) {
         if ((int) (throttle * 0.9D) > rpm - rpmIdle) {
             if (TickPhase.every(level, worldPosition, 5)) rpm++;
         } else if ((int) (throttle * 0.9D) < rpm - rpmIdle && TickPhase.every(level, worldPosition, 2)) {
@@ -242,7 +242,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
         makePower(level, maxFuelConsumption(tanks[0].getTankType()), throttle);
     }
 
-    private void makePower(Level level, double maxConsumption, int throttle) {
+    protected void makePower(Level level, double maxConsumption, int throttle) {
         double consumption = maxConsumption * 0.05D + maxConsumption * throttle / 100D;
         if (TickPhase.every(level, worldPosition, 5)) pollute(tanks[0].getTankType(), FluidReleaseType.BURN, (float) consumption * 0.5F);
         fuelToConsume += consumption;
@@ -328,7 +328,7 @@ public class TileEntityMachineTurbineGas extends TileEntityMachinePolluting
     public DirPos[] getFuelPos() { return getInputPair(2, 1); }
     public DirPos[] getLubePos() { return getInputPair(2, 1); }
 
-    private DirPos[] getInputPair(int distance, int rotationDistance) {
+    protected DirPos[] getInputPair(int distance, int rotationDistance) {
         ForgeDirection dir = getFacing();
         ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
         return new DirPos[]{

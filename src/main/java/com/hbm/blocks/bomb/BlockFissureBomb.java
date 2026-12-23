@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockFissureBomb extends BlockTNTBase {
 
     public static final int KIND = 4;
-    private static final int RANGE = 5;
+    protected static final int RANGE = 5;
 
     public BlockFissureBomb(Properties properties) {
         super(properties);

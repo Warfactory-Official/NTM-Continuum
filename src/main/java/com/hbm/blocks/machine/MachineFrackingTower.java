@@ -44,11 +44,11 @@ public class MachineFrackingTower extends BlockMultiblockMachine implements IEne
     }
 
     /** 1.7: the platform, the four legs, the two drill shafts and the crown, all beyond getDimensions. */
-    private static final int[] PLATFORM = {1, 0, 3, 3, 3, 3};
-    private static final int[] LEG = {-1, 2, 0, 1, 0, 1};
-    private static final int[] SHAFT_UPPER = {10, -4, 2, 2, 2, 2};
-    private static final int[] SHAFT_LOWER = {24, -9, 1, 1, 1, 1};
-    private static final int[] CROWN = {1, 0, 1, 1, -2, 3};
+    protected static final int[] PLATFORM = {1, 0, 3, 3, 3, 3};
+    protected static final int[] LEG = {-1, 2, 0, 1, 0, 1};
+    protected static final int[] SHAFT_UPPER = {10, -4, 2, 2, 2, 2};
+    protected static final int[] SHAFT_LOWER = {24, -9, 1, 1, 1, 1};
+    protected static final int[] CROWN = {1, 0, 1, 1, -2, 3};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {
@@ -60,7 +60,7 @@ public class MachineFrackingTower extends BlockMultiblockMachine implements IEne
                 && super.checkRequirement(level, core, facing, clicked);
     }
 
-    private static boolean legsFree(Level level, BlockPos core, BlockPos clicked, Direction facing) {
+    protected static boolean legsFree(Level level, BlockPos core, BlockPos clicked, Direction facing) {
         for (BlockPos leg : legs(core)) {
             if (!MultiblockHandlerXR.checkSpace(level, leg, LEG, clicked, Direction.NORTH)) return false;
         }
@@ -81,7 +81,7 @@ public class MachineFrackingTower extends BlockMultiblockMachine implements IEne
         MultiblockHandlerXR.visitBox(core.above(15), CROWN, Direction.WEST, visitor);
     }
 
-    private static BlockPos[] legs(BlockPos core) {
+    protected static BlockPos[] legs(BlockPos core) {
         return new BlockPos[]{
                 core.offset(-2, 2, -2), core.offset(-2, 2, 3),
                 core.offset(3, 2, -2), core.offset(3, 2, 3)};

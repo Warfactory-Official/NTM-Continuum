@@ -28,8 +28,8 @@ public abstract class DataGenericRecipes<T extends GenericRecipe> extends Generi
 
     public final RecipeTables.Table<T> table;
     /** {@link RecipeConditions#fingerprint} of the last build; null before the first. */
-    private volatile String builtFlags;
-    private volatile long builtInputRevision;
+    protected volatile String builtFlags;
+    protected volatile long builtInputRevision;
 
     /**
      * A table of {@code codec}'s rows; its script fields ({@link RecipeTables.Table#fields}) are the generic schema's
@@ -57,7 +57,7 @@ public abstract class DataGenericRecipes<T extends GenericRecipe> extends Generi
         this(namespace, name, () -> (MapCodec<T>) (MapCodec<?>) GenericRecipeCodec.codec());
     }
 
-    private synchronized void reload() {
+    protected synchronized void reload() {
         boolean expensive = GeneralConfig.enableExpensiveMode;
         boolean mode528 = GeneralConfig.enable528;
         String flags = RecipeConditions.fingerprint();

@@ -54,10 +54,10 @@ import java.util.List;
 public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationImmune {
 
     /** 1.7 dataWatcher 16: gun spun up, for the renderer. */
-    private static final EntityDataAccessor<Byte> ATTACKING =
+    protected static final EntityDataAccessor<Byte> ATTACKING =
             SynchedEntityData.defineId(EntityHunterChopper.class, EntityDataSerializers.BYTE);
     /** 1.7 dataWatcher 23: crashing, read by the client-side rotor sound. */
-    private static final EntityDataAccessor<Byte> DYING =
+    protected static final EntityDataAccessor<Byte> DYING =
             SynchedEntityData.defineId(EntityHunterChopper.class, EntityDataSerializers.BYTE);
 
     /**
@@ -65,24 +65,24 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
      * line later - so tau and subatomic, both of which are indirect entity sources, never actually got through.
      * The list matters only for a non-entity source of these types, which lands at full damage.
      */
-    private static final List<ResourceKey<DamageType>> FULL_DAMAGE = List.of(
+    protected static final List<ResourceKey<DamageType>> FULL_DAMAGE = List.of(
             ModDamageSources.SHRAPNEL, ModDamageSources.NUCLEAR_BLAST, ModDamageSources.BLACKHOLE,
             ModDamageSources.TAU, ModDamageSources.SUBATOMIC);
 
-    private static final double TARGET_RANGE = 250D;
-    private static final double GUN_RANGE = 64D;
+    protected static final double TARGET_RANGE = 250D;
+    protected static final double GUN_RANGE = 64D;
 
 
-    private double waypointX;
-    private double waypointY;
-    private double waypointZ;
+    protected double waypointX;
+    protected double waypointY;
+    protected double waypointZ;
 
-    private int courseChangeCooldown;
-    private int attackCounter;
-    private int mineDropCounter;
-    private @Nullable Entity targetedEntity;
-    private @Nullable AudioWrapper flyingLoop;
-    private @Nullable AudioWrapper crashingLoop;
+    protected int courseChangeCooldown;
+    protected int attackCounter;
+    protected int mineDropCounter;
+    protected @Nullable Entity targetedEntity;
+    protected @Nullable AudioWrapper flyingLoop;
+    protected @Nullable AudioWrapper crashingLoop;
 
     public EntityHunterChopper(EntityType<? extends EntityHunterChopper> type, Level level) {
         super(type, level);
@@ -128,7 +128,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         return entityData.get(DYING) == 1;
     }
 
-    private void setDying(boolean dying) {
+    protected void setDying(boolean dying) {
         entityData.set(DYING, (byte) (dying ? 1 : 0));
     }
 
@@ -188,7 +188,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
      * living (creeper, this chopper), or a primed TNT's igniter. Redstone TNT, dispensed TNT and HBM's own
      * entity-less or projectile-borne blasts were plain sources and did full damage.
      */
-    private static boolean isEntitySource(DamageSource source) {
+    protected static boolean isEntitySource(DamageSource source) {
         if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             Entity direct = source.getDirectEntity();
             return source.getEntity() instanceof LivingEntity
@@ -214,7 +214,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         aimAt(this.targetedEntity);
     }
 
-    private void flyStep(ServerLevel level) {
+    protected void flyStep(ServerLevel level) {
         double dx = this.waypointX - getX();
         double dy = this.waypointY - getY();
         double dz = this.waypointZ - getZ();
@@ -247,7 +247,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
     }
 
     /** 1.7: the cannon spins up over 120 ticks, then fires every other tick until the 200-tick cycle wraps. */
-    private void engage(ServerLevel level, Entity target) {
+    protected void engage(ServerLevel level, Entity target) {
         Vec3 look = getLookAngle();
         double startX = getX() + look.x * 2D;
         double startY = getY() - 0.5D;
@@ -290,13 +290,13 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         }
     }
 
-    private void dropMine(ServerLevel level, double motionX, double motionZ) {
+    protected void dropMine(ServerLevel level, double motionX, double motionZ) {
         level.addFreshEntity(new EntityChopperMine(level, getX(), getY() - 0.5D, getZ(),
                 motionX, -0.3D, motionZ, this));
     }
 
     /** 1.7: gravity comes back, the nose whips around and it detonates on contact. */
-    private void crashStep(ServerLevel level) {
+    protected void crashStep(ServerLevel level) {
         setDeltaMovement(getDeltaMovement().add(0D, -0.08D, 0D));
 
         Vec3 motion = getDeltaMovement();
@@ -328,7 +328,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
      * 1.7 {@code Library.getClosestEntityForChopper}: nearest living thing that is not another chopper, with a
      * sneaking target counting as 20% further away.
      */
-    private @Nullable Entity findTarget() {
+    protected @Nullable Entity findTarget() {
         // 1.7 walked world.loadedEntityList with a spherical range test; a full-height box covers the same set
         AABB box = getBoundingBox().inflate(TARGET_RANGE);
         Entity closest = null;
@@ -350,7 +350,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         return closest;
     }
 
-    private void pickWaypoint(@Nullable Entity around) {
+    protected void pickWaypoint(@Nullable Entity around) {
         double originX = around != null ? around.getX() : getX();
         double originZ = around != null ? around.getZ() : getZ();
 
@@ -361,7 +361,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
     }
 
     /** 1.7: walks the bounding box along the course a block at a time and fails on the first collision. */
-    private boolean isCourseTraversable(double distance) {
+    protected boolean isCourseTraversable(double distance) {
         Vec3 step = new Vec3(this.waypointX - getX(), this.waypointY - getY(), this.waypointZ - getZ())
                 .scale(1 / distance);
         AABB box = getBoundingBox();
@@ -378,7 +378,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
      * 1.7 turned toward its heading - or toward its victim once it had one - at up to 10 degrees a tick, and
      * pitched along its own vertical motion.
      */
-    private void aimAt(@Nullable Entity target) {
+    protected void aimAt(@Nullable Entity target) {
         Vec3 motion = getDeltaMovement();
         double bearing = target != null
                 ? Math.atan2(getX() - target.getX(), getZ() - target.getZ())
@@ -400,20 +400,20 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         if (getXRot() <= 330F && getXRot() >= 30F) setXRot(getXRot() < 180F ? 30F : 330F);
     }
 
-    private void initDeath(ServerLevel level) {
+    protected void initDeath(ServerLevel level) {
         Explosions.explode(level, this, getX(), getY(), getZ(), 10F, Level.ExplosionInteraction.MOB);
         if (!isDying()) {
             level.playSound(null, this, ModSounds.CHOPPER_DAMAGE.get(), SoundSource.HOSTILE, 10.0F, 1.0F);
         }
     }
 
-    private void dropDamageItem(ServerLevel level) {
+    protected void dropDamageItem(ServerLevel level) {
         spawnAtLocation(level, new ItemStack(random.nextInt(10) < 6
                 ? ModItems.combine_scrap.get()
                 : ModItems.plate_combine_steel.get()));
     }
 
-    private void dropItems(ServerLevel level) {
+    protected void dropItems(ServerLevel level) {
         spawnAtLocation(level, new ItemStack(ModItems.combine_scrap.get(), random.nextInt(8) + 1));
         spawnAtLocation(level, new ItemStack(ModItems.plate_combine_steel.get(), random.nextInt(5) + 1));
     }
@@ -432,7 +432,7 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
 
     // 1.7: silent misc.nullChopper / misc.nullCrashing trigger, caught in ModEventHandlerClient.onPlaySound;
     // started here directly. range 160 = 1.7 linear attenuation max(volume, 1) * 16.
-    private @Nullable AudioWrapper updateLoop(@Nullable AudioWrapper audio, SoundEvent sound, boolean wanted) {
+    protected @Nullable AudioWrapper updateLoop(@Nullable AudioWrapper audio, SoundEvent sound, boolean wanted) {
         if (!wanted) {
             if (audio != null) audio.stopSound();
             return null;

@@ -28,11 +28,11 @@ import java.util.Locale;
  */
 public class GUIOilburner extends CompatContainerScreen<ContainerOilburner> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_oilburner.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_oilburner.png");
 
     /** The slider's own value, sent on change; the knob follows it rather than the synced rate. */
-    private int burnRate;
-    private boolean usingSlider = false;
+    protected int burnRate;
+    protected boolean usingSlider = false;
 
     public GUIOilburner(ContainerOilburner menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 203);
@@ -136,7 +136,7 @@ public class GUIOilburner extends CompatContainerScreen<ContainerOilburner> impl
         return false;
     }
 
-    private void applySlider(TileEntityHeaterOilburner te, int mouseX) {
+    protected void applySlider(TileEntityHeaterOilburner te, int mouseX) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.gameMode == null) return;
         int rate = Mth.clamp((mouseX - this.leftPos - 70) * te.maxBurnRate / 32, 1, te.maxBurnRate);

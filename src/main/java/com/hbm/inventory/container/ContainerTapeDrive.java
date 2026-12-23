@@ -18,8 +18,8 @@ public class ContainerTapeDrive extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 12;
 
-    private final Container machine;
-    private final @Nullable TileEntityMachineTapeDrive tapeDrive;
+    protected final Container machine;
+    protected final @Nullable TileEntityMachineTapeDrive tapeDrive;
 
     public ContainerTapeDrive(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,

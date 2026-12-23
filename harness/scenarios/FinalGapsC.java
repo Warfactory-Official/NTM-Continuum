@@ -257,9 +257,9 @@ public final class FinalGapsC implements Scenario {
             c.cmd("data merge block " + x + " " + (Y + 1) + " " + (gz - 4) + " {item:{id:\"" + items[i] + "\"," + count(c) + "}}");
         }
         c.waitTicks(20);
-        worldShot(c, "30-pedestals", X + 0.5, Y + 4, gz + 7.5, X + 0.5, Y + 1.5, gz + 0.5);
-        worldShot(c, "31-skeleton-holders", X + 0.5, Y + 3.5, gz + 3.5, X + 0.5, Y + 1.2, gz - 3.5);
-        worldShot(c, "32-pedestal-radar-close", X - 9 + 0.5, Y + 3, gz + 3.5, X - 9 + 0.5, Y + 1.8, gz + 0.5);
+        Fixtures.worldShot(c, "30-pedestals", X + 0.5, Y + 4, gz + 7.5, X + 0.5, Y + 1.5, gz + 0.5);
+        Fixtures.worldShot(c, "31-skeleton-holders", X + 0.5, Y + 3.5, gz + 3.5, X + 0.5, Y + 1.2, gz - 3.5);
+        Fixtures.worldShot(c, "32-pedestal-radar-close", X - 9 + 0.5, Y + 3, gz + 3.5, X - 9 + 0.5, Y + 1.8, gz + 0.5);
     }
 
     private static int held(Client c, String id) {
@@ -292,10 +292,10 @@ public final class FinalGapsC implements Scenario {
         Fixtures.setBlock(c, X - 12 + 3 * 5 + 1, Y + 2, wz, "hbm:icf_block[port=true]");
         Fixtures.setBlock(c, X - 12 + 4 * 5 + 1, Y + 2, wz, "hbm:pwr_block[port=true]");
         c.waitTicks(20);
-        worldShot(c, "40-ct-walls", X + 0.5, Y + 4, wz - 12.5, X + 0.5, Y + 2, wz);
-        worldShot(c, "41-ct-coils-close", X - 10.5, Y + 2.5, wz - 4.5, X - 7.5, Y + 2, wz);
-        worldShot(c, "42-ct-icf-pwr-close", X + 5.5, Y + 2.5, wz - 5.5, X + 5.5, Y + 2, wz);
-        worldShot(c, "43-ct-top", X + 0.5, Y + 9, wz - 3.5, X + 0.5, Y + 3, wz + 0.5);
+        Fixtures.worldShot(c, "40-ct-walls", X + 0.5, Y + 4, wz - 12.5, X + 0.5, Y + 2, wz);
+        Fixtures.worldShot(c, "41-ct-coils-close", X - 10.5, Y + 2.5, wz - 4.5, X - 7.5, Y + 2, wz);
+        Fixtures.worldShot(c, "42-ct-icf-pwr-close", X + 5.5, Y + 2.5, wz - 5.5, X + 5.5, Y + 2, wz);
+        Fixtures.worldShot(c, "43-ct-top", X + 0.5, Y + 9, wz - 3.5, X + 0.5, Y + 3, wz + 0.5);
         JsonObject after = q(c);
         Expect.that(after.get("ct_wrapped").getAsInt() > 0, "block-state models wrapped: " + after.get("ct_wrapped"));
     }
@@ -331,9 +331,9 @@ public final class FinalGapsC implements Scenario {
         int sparks = q(c).get("sparks_spawned").getAsInt() - before;
         Expect.that(sparks >= 10, "lever arc: two bursts of five sparks spawned: " + sparks);
         c.waitTicks(30);
-        worldShot(c, "51-rbmk-panels", X + 2.5, Y + 2.5, pz + 4.5, X + 2.5, Y + 1.5, pz + 0.5);
-        worldShot(c, "52-rbmk-numitron-close", X + 2.5, Y + 1.8, pz + 1.35, X + 2.5, Y + 1.55, pz + 0.5);
-        worldShot(c, "53-rbmk-graph-close", X + 4.5, Y + 1.6, pz + 1.6, X + 4.5, Y + 1.5, pz + 0.5);
+        Fixtures.worldShot(c, "51-rbmk-panels", X + 2.5, Y + 2.5, pz + 4.5, X + 2.5, Y + 1.5, pz + 0.5);
+        Fixtures.worldShot(c, "52-rbmk-numitron-close", X + 2.5, Y + 1.8, pz + 1.35, X + 2.5, Y + 1.55, pz + 0.5);
+        Fixtures.worldShot(c, "53-rbmk-graph-close", X + 4.5, Y + 1.6, pz + 1.6, X + 4.5, Y + 1.5, pz + 0.5);
     }
 
     // ------------------------------------------------------------------ 7: power net tool
@@ -533,20 +533,6 @@ public final class FinalGapsC implements Scenario {
     }
 
     // ------------------------------------------------------------------ helpers
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
-    }
 
     private static void worldShotNoWait(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
         c.teleport(x, y, z);

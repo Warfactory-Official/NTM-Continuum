@@ -145,11 +145,11 @@ public class TileEntityMachineWoodBurner extends TileEntityMachineBase
         return cachedPorts;
     }
 
-    private ForgeDirection facing(BlockState state) {
+    protected ForgeDirection facing(BlockState state) {
         return MachineCore.facing(state);
     }
 
-    private boolean processAsh(int level, EnumAshType type, int threshold) {
+    protected boolean processAsh(int level, EnumAshType type, int threshold) {
         if (level < threshold) return false;
         ItemStack ash = new ItemStack(ModIngredientItems.ash(type));
         ItemStack existing = inventory.getStackInSlot(1);

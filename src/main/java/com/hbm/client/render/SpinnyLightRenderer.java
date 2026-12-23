@@ -39,23 +39,23 @@ public class SpinnyLightRenderer extends GemBER<TileEntitySpinnyLight, SpinnyLig
         public float angle;
     }
 
-    private static final String TEXTURE = Constants.MOD_ID + ":textures/blocks/spinnylight.png";
+    protected static final String TEXTURE = Constants.MOD_ID + ":textures/blocks/spinnylight.png";
     /** 1.12.2 {@code EnumDyeColor.colorValue}, by {@code DyeColor} order; red is drawn pure red. */
-    private static final int[] RGB = {0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
+    protected static final int[] RGB = {0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
             0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xFF0000, 0x1D1D21};
     /** The cone: 12 sides, 5 long, radius 3, from the bulb 0.1708 above the base. */
-    private static final float BULB_Y = 0.1708F;
-    private static final float CONE_LENGTH = 5F;
-    private static final float CONE_RADIUS = 3F;
-    private static final int CONE_SIDES = 12;
-    private static final float CONE_DEGREES = (float) Math.toDegrees(Math.atan2(CONE_RADIUS, CONE_LENGTH));
-    private static final double LIGHT_REACH = 96D;
+    protected static final float BULB_Y = 0.1708F;
+    protected static final float CONE_LENGTH = 5F;
+    protected static final float CONE_RADIUS = 3F;
+    protected static final int CONE_SIDES = 12;
+    protected static final float CONE_DEGREES = (float) Math.toDegrees(Math.atan2(CONE_RADIUS, CONE_LENGTH));
+    protected static final double LIGHT_REACH = 96D;
 
     /** For the harness: spot lights handed to GemRender last frame, and fallback cone pairs drawn so far. */
-    private static int spotsLastFrame;
-    private static int conesDrawn;
+    protected static int spotsLastFrame;
+    protected static int conesDrawn;
 
-    private WavefrontObj model;
+    protected WavefrontObj model;
 
     public static void registerLights() {
         DynamicLights.register(SpinnyLightRenderer::collect);
@@ -66,7 +66,7 @@ public class SpinnyLightRenderer extends GemBER<TileEntitySpinnyLight, SpinnyLig
     }
 
     /** 1.12.2's metadata switch: centre, turn onto the mounting face, drop to the face. */
-    private static Matrix4f orient(Direction facing) {
+    protected static Matrix4f orient(Direction facing) {
         Matrix4f m = new Matrix4f().translate(0.5F, 0.5F, 0.5F);
         float quarter = (float) Math.PI / 2;
         switch (facing) {
@@ -80,11 +80,11 @@ public class SpinnyLightRenderer extends GemBER<TileEntitySpinnyLight, SpinnyLig
         return m.translate(0F, -0.5F, 0F);
     }
 
-    private static Matrix4f lamp(Direction facing, float angle) {
+    protected static Matrix4f lamp(Direction facing, float angle) {
         return orient(facing).rotateY((float) Math.toRadians(angle));
     }
 
-    private static float angle(TileEntitySpinnyLight light, boolean powered, float partialTicks) {
+    protected static float angle(TileEntitySpinnyLight light, boolean powered, float partialTicks) {
         if (!powered || light.getLevel() == null) return 0F;
         float time = (light.getLevel().getGameTime() - light.timeAdded) % 10000 + partialTicks;
         return time * 7 % 360;
@@ -131,7 +131,7 @@ public class SpinnyLightRenderer extends GemBER<TileEntitySpinnyLight, SpinnyLig
     }
 
     /** A rim vertex at full transparency: 1.12.2 rotates (0, radius, 0) about x by the side's angle. */
-    private static void rim(VertexConsumer buffer, PoseStack.Pose pose, int side, double angle, int rgb) {
+    protected static void rim(VertexConsumer buffer, PoseStack.Pose pose, int side, double angle, int rgb) {
         float y = (float) (CONE_RADIUS * Math.cos(angle)) + BULB_Y;
         float z = (float) (CONE_RADIUS * Math.sin(angle));
         Vertexes.color(buffer, pose, side * CONE_LENGTH, y, z, rgb);
@@ -160,7 +160,7 @@ public class SpinnyLightRenderer extends GemBER<TileEntitySpinnyLight, SpinnyLig
         return json;
     }
 
-    private static void collect(DynamicLights.Sink sink, float partialTick) {
+    protected static void collect(DynamicLights.Sink sink, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
         spotsLastFrame = 0;
         if (mc.level == null || mc.getCameraEntity() == null) return;

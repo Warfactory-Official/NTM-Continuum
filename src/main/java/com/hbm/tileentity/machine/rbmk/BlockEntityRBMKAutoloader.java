@@ -44,17 +44,17 @@ public class BlockEntityRBMKAutoloader extends TileEntityMachineBase implements 
         ICopiable, WorldlyContainer, IRBMKTicking {
 
     public static final int SLOTS = 18;
-    private static final int[] ALL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
-    private static final int[] NO_SLOTS = {};
+    protected static final int[] ALL_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
+    protected static final int[] NO_SLOTS = {};
     public static double speed = 0.005D;
 
     public double piston, renderPiston, lastPiston;
-    private double syncPiston;
-    private int turnProgress;
-    private boolean isRetracting = true;
-    private int delay = 0;
+    protected double syncPiston;
+    protected int turnProgress;
+    protected boolean isRetracting = true;
+    protected int delay = 0;
     public int cycle = 50;
-    private @Nullable AudioWrapper audioLift;
+    protected @Nullable AudioWrapper audioLift;
 
     public BlockEntityRBMKAutoloader(BlockPos pos, BlockState state) {
         super(ModRBMKBlockEntities.RBMK_AUTOLOADER.get(), pos, state, SLOTS);
@@ -166,12 +166,12 @@ public class BlockEntityRBMKAutoloader extends TileEntityMachineBase implements 
     }
 
     /** 1.7 {@code TileEntityRBMKRod.coldEnoughForAutoloader}: a loaded rod's hull must be at or below 1000°C. */
-    private static boolean coldEnoughForAutoloader(BlockEntityRBMKRod rod) {
+    protected static boolean coldEnoughForAutoloader(BlockEntityRBMKRod rod) {
         ItemStack stack = rod.inventory.getStackInSlot(0);
         return !(stack.getItem() instanceof ItemRBMKRod) || ItemRBMKRod.getHullHeat(stack) <= 1_000;
     }
 
-    private @Nullable BlockEntityRBMKRod rodBelow() {
+    protected @Nullable BlockEntityRBMKRod rodBelow() {
         BlockPos below = worldPosition.below();
         if (!(level.getBlockState(below).getBlock() instanceof RBMKBase)) return null;
         BlockPos core = MultiblockSurface.coreOfAny(level, below);

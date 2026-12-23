@@ -16,11 +16,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Screen for the launch pad: 1.7's {@code GUILaunchPadLarge} ({@code gui_launch_pad_large.png},
@@ -42,7 +44,7 @@ import org.joml.Vector3f;
  */
 public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/weapon/gui_launch_pad_large.png");
 
     /**
@@ -53,10 +55,10 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
      * <em>upward</em> from that point to fill the bay. Reading 120 as a centre drops the missile half
      * its own length out of the panel.
      */
-    private static final int PREVIEW_X0 = 52;
-    private static final int PREVIEW_X1 = 87;
-    private static final int PREVIEW_Y0 = 17;
-    private static final int PREVIEW_Y1 = 124;
+    protected static final int PREVIEW_X0 = 52;
+    protected static final int PREVIEW_X1 = 87;
+    protected static final int PREVIEW_Y0 = 17;
+    protected static final int PREVIEW_Y1 = 124;
 
     /**
      * Drawn height of the body, in GUI pixels, whatever the airframe.
@@ -66,11 +68,11 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
      * against the bodies they scale to 98, 99, 99.9, 101.1, 98.6 and 99.2 pixels: a normalisation to this
      * bay. Using the bay height needs no table and cannot go stale when a model changes.
      */
-    private static final float PREVIEW_HEIGHT = 100F;
+    protected static final float PREVIEW_HEIGHT = 100F;
 
     /** The preview's entity, rebuilt only when the loaded missile changes. */
-    private ItemStack previewFor = ItemStack.EMPTY;
-    private net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity previewEntity;
+    protected ItemStack previewFor = ItemStack.EMPTY;
+    protected @Nullable Entity previewEntity;
 
     public GUILaunchPad(ContainerLaunchPad menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 236);
@@ -110,13 +112,13 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
         drawStatus(graphics, pad);
     }
 
-    private void drawLamp(GuiGraphicsExtractor graphics, int x, int gaugeState) {
+    protected void drawLamp(GuiGraphicsExtractor graphics, int x, int gaugeState) {
         if (gaugeState == 0) return;
         GuiDraw.blit(graphics, TEXTURE, this.leftPos + x, this.topPos + 23,
                 gaugeState == 1 ? 192.0F : 198.0F, 0.0F, 6, 8, 256, 256);
     }
 
-    private void drawStatus(GuiGraphicsExtractor graphics, TileEntityLaunchPadBase pad) {
+    protected void drawStatus(GuiGraphicsExtractor graphics, TileEntityLaunchPadBase pad) {
         String text;
         int colour;
         switch (pad.state) {
@@ -145,7 +147,7 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
      * to a level and cached until the slot changes; 26.1 draws 3D in a screen only through an entity
      * render state, see {@code GuiEntities}.
      */
-    private void drawMissile(GuiGraphicsExtractor graphics, ItemStack stack) {
+    protected void drawMissile(GuiGraphicsExtractor graphics, ItemStack stack) {
         if (stack.isEmpty()) {
             this.previewFor = ItemStack.EMPTY;
             this.previewEntity = null;
@@ -198,7 +200,7 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
     }
 
     /** 1.7's list: the designators that fit slot 1, one marked per second while hovering the empty slot. */
-    private static final List<Supplier<? extends Item>> DESIGNATORS =
+    protected static final List<Supplier<? extends Item>> DESIGNATORS =
             List.of(ModMissileItems.designator, ModMissileItems.designator_range,
                     ModMissileItems.designator_manual);
 
@@ -227,7 +229,7 @@ public class GUILaunchPad extends CompatContainerScreen<ContainerLaunchPad> {
     }
 
     /** 1.7: the three designators with this second's one marked, and its name. */
-    private void drawDesignatorPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void drawDesignatorPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         List<ItemStack> stacks = new ArrayList<>();
         for (Supplier<? extends Item> designator : DESIGNATORS) stacks.add(new ItemStack(designator.get()));
         GuiUtil.cycledStackText(graphics, this.font, this.width, this.height, null, stacks, mouseX, mouseY);

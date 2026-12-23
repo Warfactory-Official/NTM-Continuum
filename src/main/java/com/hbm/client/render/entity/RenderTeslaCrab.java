@@ -32,13 +32,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RenderTeslaCrab<T extends Mob> extends CompatEntityRenderer<T, RenderTeslaCrab.State> {
 
-    private final WavefrontObj model;
-    private final RenderType type;
-    private final String body;
-    private final String legsLeft;
-    private final String legsRight;
-    private final float baseYaw;
-    private final double arcHeight;
+    protected final WavefrontObj model;
+    protected final RenderType type;
+    protected final String body;
+    protected final String legsLeft;
+    protected final String legsRight;
+    protected final float baseYaw;
+    protected final double arcHeight;
 
     protected RenderTeslaCrab(EntityRendererProvider.Context context, WavefrontObj model, Identifier texture,
                               String left, String right, float baseYaw, double arcHeight) {
@@ -63,7 +63,7 @@ public class RenderTeslaCrab<T extends Mob> extends CompatEntityRenderer<T, Rend
                 "Legs1", "Legs2", 90F, 1.25D);
     }
 
-    private static List<Vec3> arcsOf(Mob entity) {
+    protected static List<Vec3> arcsOf(Mob entity) {
         if (entity instanceof EntityTeslaCrab crab) return crab.targets;
         if (entity instanceof EntityTaintCrab crab) return crab.targets;
         return List.of();
@@ -124,7 +124,7 @@ public class RenderTeslaCrab<T extends Mob> extends CompatEntityRenderer<T, Rend
         }
     }
 
-    private void part(PoseStack poseStack, SubmitSink sink, int light, int overlay, String part) {
+    protected void part(PoseStack poseStack, SubmitSink sink, int light, int overlay, String part) {
         sink.submitCustomGeometry(poseStack, type,
                 (pose, buffer) -> model.renderPart(part, pose, buffer, light, overlay));
     }

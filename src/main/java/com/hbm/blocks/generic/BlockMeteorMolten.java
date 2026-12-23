@@ -3,6 +3,7 @@ package com.hbm.blocks.generic;
 import com.hbm.blocks.ModBlocks;
 import dev.golem.core.world.CompatBlock;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.Regions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -53,9 +54,9 @@ public class BlockMeteorMolten extends CompatBlock {
     @Override
     protected void onPlayerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel server) {
-            server.getServer().execute(() -> {
+            server.getServer().execute(() -> Regions.onOwner(server, pos, () -> {
                 if (server.getBlockState(pos).isAir()) server.setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
-            });
+            }));
         }
     }
 }

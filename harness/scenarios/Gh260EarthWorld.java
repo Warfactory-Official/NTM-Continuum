@@ -1,19 +1,21 @@
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 260: in Earth Platform's Earth world blocks live outside the chunk sections, at any height. A nuclear
  * charge bound with the detonator must fire and carve its crater there. Needs a client started with
- * {@code ORG_GRADLE_PROJECT_earthplatform.run=true} (1.21.1 NeoForge).
+ * {@code up --with earthplatform} (1.21.1 NeoForge).
  */
+@Runs(on = "1.21.1-neoforge", with = "earthplatform")
 public final class Gh260EarthWorld implements Scenario {
 
     @Override
     public void run(Client c) throws Exception {
         c.waitInWorld(180_000L);
-        Expect.that(!c.log(4000, "Earth Platform loaded").isEmpty(), "Earth Platform is loaded (earthplatform.run=true)");
+        Expect.that(!c.log(4000, "Earth Platform loaded").isEmpty(), "Earth Platform is loaded (--with earthplatform)");
         c.cmd("gamemode creative");
         c.cmd("earth visit everest");
         JsonObject player = null;

@@ -76,7 +76,7 @@ public class TileEntityLanternBehemoth extends TileEntityLoadedBase implements I
         lantern.networkPackNT();
     }
 
-    private void horn(SoundEvent sound, float volume) {
+    protected void horn(SoundEvent sound, float volume) {
         level.playSound(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), sound,
                 SoundSource.BLOCKS, volume, 1F);
     }
@@ -113,7 +113,7 @@ public class TileEntityLanternBehemoth extends TileEntityLoadedBase implements I
         return isBroken;
     }
 
-    private final List<AStack> repair = new ArrayList<>();
+    protected final List<AStack> repair = new ArrayList<>();
 
     public List<AStack> getRepairMaterials() {
         if (!repair.isEmpty()) return repair;

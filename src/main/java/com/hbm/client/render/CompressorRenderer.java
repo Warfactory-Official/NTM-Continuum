@@ -22,9 +22,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CompressorRenderer extends GemBER<TileEntityMachineCompressor, CompressorRenderState> {
 
-    private final WavefrontObj model =
+    protected final WavefrontObj model =
             WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/machines/compressor.obj"));
-    private final Surface surface =
+    protected final Surface surface =
             Surface.cutout(Constants.MOD_ID + ":textures/models/machines/compressor.png");
 
     @Override

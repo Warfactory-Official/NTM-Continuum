@@ -20,7 +20,7 @@ import net.minecraft.world.entity.Mob;
  */
 public class RenderHumanoidMob<T extends Mob> extends CompatHumanoidMobRenderer<T> {
 
-    private static final LayerDefinition BIPED_64X32 =
+    protected static final LayerDefinition BIPED_64X32 =
             LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0F), 64, 32);
 
     private RenderHumanoidMob(EntityRendererProvider.Context context, Identifier texture, boolean translucent) {

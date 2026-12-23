@@ -42,12 +42,12 @@ public class ExplosionTom {
     public int radius2;
     public Level level;
     public @Nullable UUID detonator;
-    private Protection.Gate gate;
-    private int n = 1;
-    private int nlimit;
-    private int shell;
-    private int leg;
-    private int element;
+    protected Protection.Gate gate;
+    protected int n = 1;
+    protected int nlimit;
+    protected int shell;
+    protected int leg;
+    protected int element;
 
     public ExplosionTom(int x, int y, int z, Level level, int rad) {
         this.posX = x;
@@ -104,16 +104,16 @@ public class ExplosionTom {
         return this.n > this.nlimit;
     }
 
-    private Protection.Gate gate() {
+    protected Protection.Gate gate() {
         if (gate == null) gate = Protection.gate(level, Protection.Source.ofPlayer(detonator), Protection.Cause.EXPLOSION);
         return gate;
     }
 
-    private void put(BlockPos pos, BlockState state, int flags) {
+    protected void put(BlockPos pos, BlockState state, int flags) {
         if (gate().mayAlter(pos)) level.setBlock(pos, state, flags);
     }
 
-    private void breakColumn(int x, int z) {
+    protected void breakColumn(int x, int z) {
         int dist = this.radius2 - (x * x + z * z);
 
         if (dist <= 0) return;
@@ -219,7 +219,7 @@ public class ExplosionTom {
      * 1.7 tested Material water/ice/snow plus {@code getCanBurn()}. 26.1 has no Material, so the three are
      * tags and burnability is the flammability the fire block already reads.
      */
-    private static boolean isWashedAway(BlockState state) {
+    protected static boolean isWashedAway(BlockState state) {
         return state.is(Blocks.WATER)
                 || state.is(BlockTags.ICE)
                 || state.is(Blocks.SNOW)

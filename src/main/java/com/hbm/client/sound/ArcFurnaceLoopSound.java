@@ -10,7 +10,7 @@ import net.minecraft.sounds.SoundSource;
 /** The old electric-hum loop while the Arc Furnace consumes power. */
 public class ArcFurnaceLoopSound extends AbstractTickableSoundInstance {
 
-    private final TileEntityMachineArcFurnaceLarge furnace;
+    protected final TileEntityMachineArcFurnaceLarge furnace;
 
     public ArcFurnaceLoopSound(TileEntityMachineArcFurnaceLarge furnace) {
         super(ModSounds.ELECTRIC_HUM.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
@@ -31,7 +31,7 @@ public class ArcFurnaceLoopSound extends AbstractTickableSoundInstance {
 
     public void shutdown() { stop(); }
 
-    private void updateProperties() {
+    protected void updateProperties() {
         this.volume = 1.5F * furnace.getVolume(1);
         this.pitch = 0.75F;
     }

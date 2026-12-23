@@ -28,14 +28,14 @@ public class LanternRenderer extends GemBER<TileEntityLantern, LanternRenderer.S
         public int glowTint = 0xFFFFFFFF;
     }
 
-    private static final String BODY = "Lantern";
-    private static final String LAMP = "Light";
+    protected static final String BODY = "Lantern";
+    protected static final String LAMP = "Light";
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/deco/lantern.obj"));
-    private final Surface skin = Surface.cutoutNoCull(
+    protected final Surface skin = Surface.cutoutNoCull(
             Constants.MOD_ID + ":textures/models/deco/lantern.png");
-    private final Surface lamp = Surface.emissive(
+    protected final Surface lamp = Surface.emissive(
             Constants.MOD_ID + ":textures/models/misc/white.png");
 
     @Override

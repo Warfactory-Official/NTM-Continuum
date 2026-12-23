@@ -76,14 +76,14 @@ public final class FinalCustomMissiles implements Scenario {
         // --- the two core components forming their launchers ---
         int sx = X + 18;
         Fixtures.setBlock(c, sx, Y + 1, Z - 12, "hbm:struct_launcher_core");
-        worldShot(c, "20-struct-core-preview", sx + 4.5, Y + 4, Z - 8.5, sx + 0.5, Y + 1, Z - 11.5);
+        Fixtures.worldShot(c, "20-struct-core-preview", sx + 4.5, Y + 4, Z - 8.5, sx + 0.5, Y + 1, Z - 11.5);
         c.cmd("fill " + (sx - 1) + " " + (Y + 1) + " " + (Z - 13) + " " + (sx + 1) + " " + (Y + 1) + " " + (Z - 11)
                 + " hbm:struct_launcher replace minecraft:air");
         c.waitTicks(10);
         Expect.block(c, sx, Y + 1, Z - 12, "hbm:compact_launcher");
 
         Fixtures.setBlock(c, sx, Y + 1, Z + 12, "hbm:struct_launcher_core_large");
-        worldShot(c, "21-struct-core-large-preview", sx + 9.5, Y + 9, Z + 20.5, sx + 0.5, Y + 3, Z + 12.5);
+        Fixtures.worldShot(c, "21-struct-core-large-preview", sx + 9.5, Y + 9, Z + 20.5, sx + 0.5, Y + 3, Z + 12.5);
         c.cmd("fill " + (sx - 4) + " " + (Y + 1) + " " + (Z + 8) + " " + (sx + 4) + " " + (Y + 1) + " " + (Z + 16)
                 + " hbm:struct_launcher replace minecraft:air");
         c.cmd("fill " + (sx + 3) + " " + (Y + 2) + " " + (Z + 12) + " " + (sx + 3) + " " + (Y + 12) + " " + (Z + 12)
@@ -91,7 +91,7 @@ public final class FinalCustomMissiles implements Scenario {
         c.waitTicks(10);
         Expect.block(c, sx, Y + 1, Z + 12, "hbm:launch_table");
         Expect.block(c, sx + 3, Y + 5, Z + 12, "minecraft:air");
-        worldShot(c, "22-formed-launchers", sx + 12.5, Y + 8, Z + 0.5, sx + 0.5, Y + 1, Z + 0.5);
+        Fixtures.worldShot(c, "22-formed-launchers", sx + 12.5, Y + 8, Z + 0.5, sx + 0.5, Y + 1, Z + 0.5);
 
         // --- every block placed by hand, every GUI opened by a real right-click ---
         c.cmd("gamemode creative");
@@ -108,7 +108,7 @@ public final class FinalCustomMissiles implements Scenario {
         Expect.block(c, X, Y + 1, Z, "hbm:launch_table");
         place(c, "hbm:launch_pad_large", X, Y, Z + 14, 5.4, 0.8, 0.999); // its core collision reaches 4.5 blocks out
         place(c, "hbm:launch_pad_rusted", X, Y, Z + 24);
-        worldShot(c, "30-placed-blocks", X + 16.5, Y + 12, Z + 6.5, X - 2.5, Y + 1, Z + 4.5);
+        Fixtures.worldShot(c, "30-placed-blocks", X + 16.5, Y + 12, Z + 6.5, X - 2.5, Y + 1, Z + 4.5);
 
         open(c, X, Z - 22, "Missile Assembly");
         c.screenshot("40-gui-missile-assembly");
@@ -158,7 +158,7 @@ public final class FinalCustomMissiles implements Scenario {
         JsonObject compactNbt = c.blockEntity(X, Y + 1, Z - 12);
         close(c);
         Expect.that(compactNbt.toString().contains("solidfuel"), "compact launcher block entity: " + compactNbt);
-        worldShot(c, "51-compact-missile-on-pad", X + 5.5, Y + 4, Z - 7.5, X + 0.5, Y + 2.5, Z - 11.5);
+        Fixtures.worldShot(c, "51-compact-missile-on-pad", X + 5.5, Y + 4, Z - 7.5, X + 0.5, Y + 2.5, Z - 11.5);
 
         c.cmd("gamemode creative");
         Fixtures.setBlock(c, X + 2, Y + 1, Z - 12, "minecraft:redstone_block");
@@ -169,7 +169,7 @@ public final class FinalCustomMissiles implements Scenario {
         JsonObject later = missile(c);
         Expect.that(later != null && later.get("y").getAsDouble() > flying.get("y").getAsDouble(),
                 "the launched missile climbs: " + flying + " -> " + later);
-        worldShot(c, "52-compact-missile-flying", X + 14.5, Y + 6, Z - 4.5,
+        Fixtures.worldShot(c, "52-compact-missile-flying", X + 14.5, Y + 6, Z - 4.5,
                 later.get("x").getAsDouble(), later.get("y").getAsDouble(), later.get("z").getAsDouble());
         c.cmd("gamemode creative");
         Fixtures.setBlock(c, X + 2, Y + 1, Z - 12, "minecraft:air");
@@ -183,7 +183,7 @@ public final class FinalCustomMissiles implements Scenario {
         c.waitTicks(20);
         c.screenshot("60-gui-table-loaded");
         close(c);
-        worldShot(c, "61-table-missile-on-pad", X + 8.5, Y + 6, Z + 8.5, X + 0.5, Y + 3, Z + 0.5);
+        Fixtures.worldShot(c, "61-table-missile-on-pad", X + 8.5, Y + 6, Z + 8.5, X + 0.5, Y + 3, Z + 0.5);
         c.cmd("gamemode creative");
         Fixtures.setBlock(c, X + 5, Y + 1, Z + 3, "minecraft:redstone_block");
         c.waitTicks(3);
@@ -192,7 +192,7 @@ public final class FinalCustomMissiles implements Scenario {
         c.waitTicks(15);
         JsonObject tableLater = missile(c);
         Expect.that(tableLater != null, "the table's missile is still flying");
-        worldShot(c, "62-table-missile-flying", X + 14.5, Y + 6, Z + 10.5,
+        Fixtures.worldShot(c, "62-table-missile-flying", X + 14.5, Y + 6, Z + 10.5,
                 tableLater.get("x").getAsDouble(), tableLater.get("y").getAsDouble(), tableLater.get("z").getAsDouble());
         c.cmd("gamemode creative");
         Fixtures.setBlock(c, X + 5, Y + 1, Z + 3, "minecraft:air");
@@ -368,19 +368,5 @@ public final class FinalCustomMissiles implements Scenario {
             if (o.get("type").getAsString().equals("hbm:entity_custom_missile")) return o;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

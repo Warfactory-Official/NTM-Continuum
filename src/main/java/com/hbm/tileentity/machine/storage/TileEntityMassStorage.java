@@ -39,9 +39,9 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
     public static final int OUTPUT_SLOT = 2;
 
     public final MassStorageType storageType;
-    private final Supplier<MenuType<ContainerMassStorage>> menuType;
-    private int capacity;
-    private int stockpile;
+    protected final Supplier<MenuType<ContainerMassStorage>> menuType;
+    protected int capacity;
+    protected int stockpile;
     public boolean output;
     public int redstone;
 
@@ -92,7 +92,7 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
         storage.networkPackNT();
     }
 
-    private int pushOutput(int requested) {
+    protected int pushOutput(int requested) {
         if (requested <= 0) return 0;
         ItemStack type = getFilterType();
         ItemStack existing = inventory.getStackInSlot(OUTPUT_SLOT);
@@ -159,7 +159,7 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
         return slot == INPUT_SLOT && canPlaceItem(slot, stack) || slot == FILTER_SLOT;
     }
 
-    private boolean matchesFilter(ItemStack stack) {
+    protected boolean matchesFilter(ItemStack stack) {
         ItemStack type = getFilterType();
         return type.isEmpty() || ItemStacks.sameItemAndData(stack, type);
     }
@@ -201,7 +201,7 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
         return changeTotalStockpile(amount, actually, -1);
     }
 
-    private int changeTotalStockpile(int amount, boolean actually, int sign) {
+    protected int changeTotalStockpile(int amount, boolean actually, int sign) {
         ItemStack type = getFilterType();
         if (type.isEmpty()) return amount;
 
@@ -217,7 +217,7 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
         return amount;
     }
 
-    private int changeSlot(int slot, ItemStack type, int amount, boolean actually, int sign) {
+    protected int changeSlot(int slot, ItemStack type, int amount, boolean actually, int sign) {
         ItemStack stack = inventory.getStackInSlot(slot);
         int avail = 0;
         if (ItemStacks.sameItemAndData(type, stack)) {
@@ -358,7 +358,7 @@ public class TileEntityMassStorage extends TileEntityCrateBase implements IRORVa
         // The contents and stockpile travel with the block item; do not spill a second copy.
     }
 
-    private void loadItemState(CompoundTag data) {
+    protected void loadItemState(CompoundTag data) {
         stockpile = Math.max(0, Math.min(Tags.getIntOr(data, "stack", 0), capacity));
         output = Tags.getBooleanOr(data, "output", false);
         int carriedCapacity = Tags.getIntOr(data, "capacity", 0);

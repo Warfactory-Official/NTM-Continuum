@@ -40,7 +40,7 @@ import com.hbm.tileentity.network.TileEntityCranePartitioner;
 public class CranePartitioner extends CompatBlock implements TickingBlock, IConveyorBelt, IEnterableBlock, ITooltipProvider {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Shapes.box(0D, 0D, 0D, 1D, 0.75D, 1D);
+    protected static final VoxelShape SHAPE = Shapes.box(0D, 0D, 0D, 1D, 0.75D, 1D);
 
     public CranePartitioner(Properties properties) {
         super(properties);
@@ -118,13 +118,13 @@ public class CranePartitioner extends CompatBlock implements TickingBlock, IConv
         return snap(pos, clamp(pos, itemPos), getTravelDirection(level, pos, itemPos));
     }
 
-    private static Vec3 snap(BlockPos pos, Vec3 clamped, Direction dir) {
+    protected static Vec3 snap(BlockPos pos, Vec3 clamped, Direction dir) {
         double posX = dir.getStepX() != 0 ? clamped.x : pos.getX() + 0.5;
         double posZ = dir.getStepZ() != 0 ? clamped.z : pos.getZ() + 0.5;
         return new Vec3(posX, pos.getY() + 0.25, posZ);
     }
 
-    private static Vec3 clamp(BlockPos pos, Vec3 itemPos) {
+    protected static Vec3 clamp(BlockPos pos, Vec3 itemPos) {
         return new Vec3(Mth.clamp(itemPos.x, pos.getX(), pos.getX() + 1D), itemPos.y,
                 Mth.clamp(itemPos.z, pos.getZ(), pos.getZ() + 1D));
     }

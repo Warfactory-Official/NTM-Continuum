@@ -68,7 +68,7 @@ public class BlockSeal extends CompatBlock implements IBomb {
     }
 
     /** Closes an open seal or opens a closed one; returns the ring size, 0 for no ring. */
-    private static int toggle(Level level, BlockPos pos) {
+    protected static int toggle(Level level, BlockPos pos) {
         int i = getFrameSize(level, pos);
         if (i != 0) {
             if (isSealClosed(level, pos, i)) openSeal(level, pos, i);
@@ -78,12 +78,12 @@ public class BlockSeal extends CompatBlock implements IBomb {
     }
 
     /** The direction the ring lies in from the controller. */
-    private static Direction ringSide(Level level, BlockPos pos) {
+    protected static Direction ringSide(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.hasProperty(FACING) ? state.getValue(FACING).getOpposite() : Direction.SOUTH;
     }
 
-    private static boolean isFrame(Level level, int x, int y, int z) {
+    protected static boolean isFrame(Level level, int x, int y, int z) {
         Block b = level.getBlockState(new BlockPos(x, y, z)).getBlock();
         return b == ModBlocks.seal_frame.get() || b == ModRadarUtilityBlocks.seal_controller.get();
     }

@@ -27,7 +27,7 @@ public class GUIMachineChemicalFactory
         extends CompatContainerScreen<ContainerMachineChemicalFactory>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of(
+    protected static final Identifier TEXTURE = Ids.of(
             "hbm", "textures/gui/processing/gui_chemical_factory.png");
 
     public GUIMachineChemicalFactory(ContainerMachineChemicalFactory menu, Inventory playerInventory,
@@ -106,11 +106,11 @@ public class GUIMachineChemicalFactory
     }
 
     /** 1.7 {@code renderTank(guiLeft + x, guiTop + y + height, ...)}: the 1.7 call passes the bottom edge. */
-    private void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
+    protected void drawTank(GuiGraphicsExtractor graphics, FluidTankNTM tank, int x, int y, int width, int height) {
         GuiUtil.tank(graphics, tank, leftPos + x, topPos + y + height, width, height);
     }
 
-    private void led(GuiGraphicsExtractor graphics, int x, int sourceX, int lane) {
+    protected void led(GuiGraphicsExtractor graphics, int x, int sourceX, int lane) {
         GuiDraw.blit(graphics, TEXTURE, leftPos + x, topPos + 21 + lane * 22,
                 sourceX, 222F, 4, 4, 256, 256);
     }
@@ -154,7 +154,7 @@ public class GUIMachineChemicalFactory
         }
     }
 
-    private void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
+    protected void tankTooltip(GuiGraphicsExtractor graphics, FluidTankNTM tank, int mouseX, int mouseY) {
         GuiUtil.tooltip(graphics, font, GuiUtil.tankTooltip(tank), mouseX, mouseY);
     }
 

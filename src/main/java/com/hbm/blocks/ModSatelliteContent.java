@@ -3,10 +3,11 @@ package com.hbm.blocks;
 import com.hbm.commands.CommandSatellites;
 import com.hbm.entity.ModSatelliteEntities;
 import com.hbm.inventory.ModSatelliteMenus;
+import com.hbm.saveddata.SavedDataPriming;
 import com.hbm.saveddata.satellites.SatelliteSystems;
+import com.hbm.uninos.NetInbox;
 import com.hbm.tileentity.ModSatelliteBlockEntities;
 import dev.golem.core.command.CompatCommands;
-import dev.golem.core.platform.Lifecycle;
 
 /**
  * One bootstrap hook for the satellite family's blocks, block entities, menus, entities and Dejson declarations
@@ -24,7 +25,9 @@ public final class ModSatelliteContent {
         ModSatelliteEntities.init();
         SatelliteDeclarations.declare();
 
-        Lifecycle.onServerTick(SatelliteSystems::tickServer);
+        SavedDataPriming.install();
+        NetInbox.install();
+        NetInbox.exclusive(SatelliteSystems::tickServer, SatelliteSystems::due, server -> {});
         CompatCommands.server(CommandSatellites::register);
     }
 }

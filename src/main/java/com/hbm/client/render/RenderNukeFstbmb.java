@@ -30,16 +30,16 @@ import com.hbm.blocks.bomb.NukeBalefire;
  */
 public class RenderNukeFstbmb extends GemBER<TileEntityNukeBalefire, RenderNukeFstbmb.State> {
 
-    private static final WavefrontObj MODEL = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/bombs/fstbmb.obj"));
-    private static final Identifier TEXTURE = Ids.of(Constants.MOD_ID, "textures/models/bombs/fstbmb.png");
+    protected static final WavefrontObj MODEL = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/bombs/fstbmb.obj"));
+    protected static final Identifier TEXTURE = Ids.of(Constants.MOD_ID, "textures/models/bombs/fstbmb.png");
     /**
      * Legacy facing 2..5 in the port's numbering. 1.7 RenderNukeFstbmb: meta 2 -> 90, 4 -> 180, 3 -> 270,
      * 5 -> 0. Unlike the BlockContainer bombs, NukeBalefire was a rotatable BlockMachineBase whose 1.7
      * placement map (S -> 2, W -> 5, N -> 3, E -> 4) already equals the port's numbering, so no remap.
      */
-    private static final float[] YAWS = {90F, 270F, 180F, 0F};
+    protected static final float[] YAWS = {90F, 270F, 180F, 0F};
 
-    private final Font font;
+    protected final Font font;
 
     public RenderNukeFstbmb() {
         font = Minecraft.getInstance().font;

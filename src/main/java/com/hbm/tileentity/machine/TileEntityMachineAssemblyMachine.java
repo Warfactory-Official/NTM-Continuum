@@ -67,7 +67,7 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
     public static final int SLOT_COUNT = SLOT_OUTPUT + 1;
 
     /** Slots a hopper/pipe may touch: the 12 inputs (insert) + the output (extract). */
-    private static final int[] IO_SLOTS = IntStream.range(SLOT_INPUT_START, SLOT_COUNT).toArray();
+    protected static final int[] IO_SLOTS = IntStream.range(SLOT_INPUT_START, SLOT_COUNT).toArray();
 
     public long power;
     public long maxPower = 100_000;
@@ -88,8 +88,8 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
     public double ringSpeed;
     public int ringDelay;
     /** Client-only: whether the machine was processing last client tick (drives the "stop" sound). */
-    private boolean clientWasProcessing = false;
-    private final Random rand = new Random();
+    protected boolean clientWasProcessing = false;
+    protected final Random rand = new Random();
 
     public TileEntityMachineAssemblyMachine(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_ASSEMBLY_MACHINE.get(), pos, state, SLOT_COUNT);
@@ -369,11 +369,11 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
         public final double[] targetAngles = new double[4];
         public final double[] speed = new double[4];
 
-        private final Random rand = new Random();
-        private ArmActionState state = ArmActionState.ASSUME_POSITION;
-        private int actionDelay = 0;
+        protected final Random rand = new Random();
+        protected ArmActionState state = ArmActionState.ASSUME_POSITION;
+        protected int actionDelay = 0;
 
-        private static final double[][] POSITIONS = {
+        protected static final double[][] POSITIONS = {
                 {45, -15, -5}, {15, 15, -15}, {25, 10, -15}, {30, 0, -10}, {70, -10, -25},
         };
 
@@ -387,7 +387,7 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
             System.arraycopy(angles, 0, prevAngles, 0, angles.length);
         }
 
-        private void returnToNullPos() {
+        protected void returnToNullPos() {
             for (int i = 0; i < 4; i++) targetAngles[i] = 0;
             for (int i = 0; i < 3; i++) speed[i] = 3;
             speed[3] = 0.25;
@@ -395,7 +395,7 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
             move();
         }
 
-        private void resetSpeed() {
+        protected void resetSpeed() {
             speed[0] = 15; speed[1] = 15; speed[2] = 15; speed[3] = 0.5;
         }
 
@@ -416,14 +416,14 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
             }
         }
 
-        private void chooseNewArmPosition() {
+        protected void chooseNewArmPosition() {
             double[] chosen = POSITIONS[rand.nextInt(POSITIONS.length)];
             targetAngles[0] = chosen[0];
             targetAngles[1] = chosen[1];
             targetAngles[2] = chosen[2];
         }
 
-        private boolean move() {
+        protected boolean move() {
             boolean didMove = false;
             for (int i = 0; i < angles.length; i++) {
                 if (angles[i] == targetAngles[i]) continue;
@@ -444,7 +444,7 @@ public class TileEntityMachineAssemblyMachine extends TileEntityMachineBase impl
             };
         }
 
-        private static double lerp(double prev, double now, float f) {
+        protected static double lerp(double prev, double now, float f) {
             return prev + (now - prev) * f;
         }
     }

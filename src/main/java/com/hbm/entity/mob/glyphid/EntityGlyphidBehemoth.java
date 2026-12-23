@@ -128,7 +128,7 @@ public class EntityGlyphidBehemoth extends EntityGlyphid {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
     }
 
-    private static ItemStack glandStack(FluidType fluid) {
+    protected static ItemStack glandStack(FluidType fluid) {
         ItemDisperser gland = ModEntityItems.glyphid_gland.get();
         return gland.make(fluid, gland.capacity);
     }

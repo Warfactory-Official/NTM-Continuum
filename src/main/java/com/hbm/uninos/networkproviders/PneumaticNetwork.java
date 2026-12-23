@@ -1,5 +1,6 @@
 package com.hbm.uninos.networkproviders;
 
+import com.hbm.blocks.ModPneumaticContent;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.capability.ForeignItems;
 import com.hbm.tileentity.TileEntityMachineBase;
@@ -9,13 +10,13 @@ import com.hbm.uninos.graph.GraphNode;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.BobMathUtil;
-import dev.golem.core.platform.Lifecycle;
 import dev.golem.core.world.ItemStacks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -29,12 +30,13 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import java.util.WeakHashMap;
 import com.hbm.inventory.ISlotMonitorProvider;
 import com.hbm.inventory.StackCache;
 import com.hbm.tileentity.network.pneumatic.TileEntityPneumoTube;
 import com.hbm.uninos.PneumaticData;
+import com.hbm.uninos.NetInbox;
 import com.hbm.uninos.PneumaticGraph;
+import com.hbm.uninos.WeakIdentitySet;
 
 /**
  * 1.7 {@code com.hbm.uninos.networkproviders.PneumaticNetwork}. Transfer is source-initiated by the compressor
@@ -53,15 +55,16 @@ public final class PneumaticNetwork {
 
     public final RandomSource rand = RandomSource.create();
 
-    public final Set<StackCache> accessors = Collections.newSetFromMap(new WeakHashMap<>());
-    public final Set<ISlotMonitorProvider> storages = Collections.newSetFromMap(new WeakHashMap<>());
+    public final Set<StackCache> accessors = new WeakIdentitySet<>();
+    public final Set<ISlotMonitorProvider> storages = new WeakIdentitySet<>();
 
     private static boolean initialised;
 
     public static void init() {
         if (initialised) return;
         initialised = true;
-        Lifecycle.onServerTick(PneumaticNetwork::onServerTick);
+        NetInbox.install();
+        NetInbox.exclusive(PneumaticNetwork::onServerTick, PneumaticNetwork::due, server -> {});
     }
 
     /** The net at pos and its derived index, minted on demand into the kernel attachment slot. */
@@ -69,9 +72,14 @@ public final class PneumaticNetwork {
         NodeNetwork<PneumaticData> net = PneumaticGraph.netAt(level, pos);
         if (net == null) return null;
         if (net.attachment instanceof PneumaticNetwork state) return state;
-        PneumaticNetwork state = new PneumaticNetwork();
-        net.attachment = state;
-        return state;
+        return (PneumaticNetwork) net.attachIfAbsent(new PneumaticNetwork());
+    }
+
+    private static boolean due(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (PneumaticGraph.get(level).nodeCount() != 0) return true;
+        }
+        return false;
     }
 
     /** 1.7 {@code UniNodespace.updateNodespace}: every net's {@code update()} once per server tick. */
@@ -150,13 +158,22 @@ public final class PneumaticNetwork {
         return slotAccess;
     }
 
+    /** Pairing touches caches of other regions, so a region worker's join waits for the window. */
     public void addStackCache(StackCache accessor) {
+        if (NetInbox.deferring()) {
+            if (!accessors.contains(accessor)) NetInbox.defer(() -> addStackCache(accessor));
+            return;
+        }
         if (accessors.add(accessor)) {
             for (ISlotMonitorProvider storage : List.copyOf(storages)) storage.onNewCacheHasJoined(accessor, this);
         }
     }
 
     public void addStorage(ISlotMonitorProvider storage) {
+        if (NetInbox.deferring()) {
+            if (!storages.contains(storage)) NetInbox.defer(() -> addStorage(storage));
+            return;
+        }
         if (storages.add(storage)) {
             for (StackCache accessor : List.copyOf(accessors)) storage.onNewCacheHasJoined(accessor, this);
         }
@@ -170,7 +187,15 @@ public final class PneumaticNetwork {
     /** {@code sourcePos} is where {@code source} was looked up: a holder's wrapper has no position of its own. */
     public boolean send(ServerLevel level, Container source, BlockPos sourcePos, TileEntityPneumoTube tube,
                         Direction accessDir, int sendOrder, int receiveOrder, int maxRange, int nextReceiver) {
-
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> {
+                if (tube.isRemoved() || isBadLink(source)) return;
+                if (send(level, source, sourcePos, tube, accessDir, sendOrder, receiveOrder, maxRange, nextReceiver)) {
+                    chargeSend(level, tube);
+                }
+            });
+            return false;
+        }
         LevelNodeGraph<PneumaticData> graph = PneumaticGraph.get(level);
         NodeNetwork<PneumaticData> net = graph.networkAt(tube.getBlockPos().asLong());
         if (net == null) return false;
@@ -318,6 +343,16 @@ public final class PneumaticNetwork {
             attempts++;
         }
         return false;
+    }
+
+    /** The tube's own success branch, which cannot see a send that completed in the window. */
+    private static void chargeSend(ServerLevel level, TileEntityPneumoTube tube) {
+        tube.compair.setFill(tube.compair.getFill() - 50);
+        if (tube.soundDelay <= 0 && !tube.muffled) {
+            level.playSound(null, tube.getBlockPos(), ModPneumaticContent.TUBE_FWOOMP.get(), SoundSource.BLOCKS,
+                    0.25F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+            tube.soundDelay = 20;
+        }
     }
 
     /**

@@ -12,7 +12,7 @@ import java.nio.file.Path;
  * Material.rock), steel blocks (iron), sandbags (ground), crates (wood) and boron glass (glass, which 1.7 maps skip),
  * steel scaffolds and a cooling tower; a second row holds blocks only their renderer draws (a bomb, a machine core,
  * barbed wire, a crashed bomb). A vanilla map made over them is held up and its pixels are read from the screenshot: each HBM
- * square must differ from the grass around it, the glass square must not. With {@code -Pxaero.run=true} (1.21.1
+ * square must differ from the grass around it, the glass square must not. With {@code up --with xaero} (1.21.1
  * NeoForge) the same shots show Xaero's minimap, and Xaero's world map is opened with M.
  */
 public final class Gh144MapColors implements Scenario {

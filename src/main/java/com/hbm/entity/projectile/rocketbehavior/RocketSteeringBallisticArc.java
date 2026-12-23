@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class RocketSteeringBallisticArc implements IRocketSteeringBehavior {
 
-    private static final double TURN_SPEED = 45D;
+    protected static final double TURN_SPEED = 45D;
 
     @Override
     public void adjustCourse(EntityArtilleryRocket rocket, double speed, double maxTurn) {
@@ -42,11 +42,11 @@ public class RocketSteeringBallisticArc implements IRocketSteeringBehavior {
         rocket.setXRot(rocket.getXRot() + (float) turnPitch);
     }
 
-    private static double yaw(Vec3 vec) {
+    protected static double yaw(Vec3 vec) {
         return Math.toDegrees(Math.atan(vec.x / vec.z)) + (vec.z >= 0D ? 180D : 0D);
     }
 
-    private static double pitch(Vec3 vec) {
+    protected static double pitch(Vec3 vec) {
         return Math.toDegrees(Math.atan(vec.y / Math.sqrt(vec.x * vec.x + vec.z * vec.z)));
     }
 }

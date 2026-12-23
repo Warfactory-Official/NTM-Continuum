@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * GitHub issue 32: HBM's modelled armour on a player animated by Mo' Bends. Run with and without Mo' Bends
- * (`ORG_GRADLE_PROJECT_mobends.run=true`, 1.21.1 NeoForge and 1.20.1 Forge) and compare the sheets: each row is one
+ * (`up --with mobends`, 1.21.1 NeoForge and 1.20.1 Forge) and compare the sheets: each row is one
  * suit standing, walking and crouching, seen from behind and in front. The suit must stay on the bent body.
  */
 public final class MoBendsArmor implements Scenario {
@@ -44,7 +44,7 @@ public final class MoBendsArmor implements Scenario {
         c.cmd("time set noon");
         c.cmd("gamerule doDaylightCycle false");
         c.key("f1");
-        boolean mobends = "true".equals(System.getenv("ORG_GRADLE_PROJECT_mobends.run"));
+        boolean mobends = c.launchedWith("mobends");
         List<List<BufferedImage>> rows = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (String[] set : SETS) {

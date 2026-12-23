@@ -10,10 +10,12 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
+import dev.golem.core.world.Regions;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -83,13 +85,16 @@ public class ItemDropDetonator extends CompatItem {
 
         if (item.kind == Kind.DEADMAN) {
             BlockPos pos = ModDataComponents.DETONATOR_TARGET.get(stack).orElse(null);
-            IBomb bomb = pos == null ? null : IBomb.at(level, pos, level.getBlockState(pos));
-            if (bomb != null) {
-                HbmEvents.detonate(bomb, level, pos, entity);
-                if (GeneralConfig.enableExtendedLogging) {
-                    Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by dead man's switch!",
-                            pos.getX(), pos.getY(), pos.getZ());
-                }
+            if (pos != null) {
+                Regions.onOwner((ServerLevel) level, pos, () -> {
+                    IBomb bomb = IBomb.at(level, pos, level.getBlockState(pos));
+                    if (bomb == null) return;
+                    HbmEvents.detonate(bomb, level, pos, entity);
+                    if (GeneralConfig.enableExtendedLogging) {
+                        Constants.LOG.info("[DET] Tried to detonate block at {} / {} / {} by dead man's switch!",
+                                pos.getX(), pos.getY(), pos.getZ());
+                    }
+                });
             }
             Explosions.explode(level, entity, entity.getX(), entity.getY(), entity.getZ(), 0.0F, Level.ExplosionInteraction.TNT);
             entity.discard();

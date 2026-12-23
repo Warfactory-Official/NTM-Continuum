@@ -23,13 +23,23 @@ on:
       golem_ref:
         description: Golem Core branch, tag or commit to build against
         default: main
+  # prerelease-permanent.yml: the same build, kept instead of replaced by the next one.
+  workflow_call:
+    inputs:
+      permanent:
+        type: boolean
+        default: false
+      golem_ref:
+        type: string
+        default: main
 
 permissions:
   contents: write
 
+# A permanent run neither cancels nor is cancelled by the automatic builds.
 concurrency:
-  group: prerelease-${{ github.ref }}
-  cancel-in-progress: true
+  group: prerelease-${{ github.ref }}${{ inputs.permanent && '-permanent' || '' }}
+  cancel-in-progress: ${{ !inputs.permanent }}
 
 jobs:
   build:
@@ -110,14 +120,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          PERMANENT: ${{ inputs.permanent }}
         run: |
+          # A permanent pre-release is named by its commit, so the automatic cleanup never matches it.
+          if [ "$PERMANENT" = true ]; then
+            echo "suffix=pre.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "label=pre-release ${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           version=$(grep -E '^mod.version=' NTM-Continuum/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           last=$(gh release list --repo "$REPO" --limit 200 --json tagName,isPrerelease \
             --jq '.[] | select(.isPrerelease) | .tagName' \
             | awk -v p="v${version}-build." 'index($0, p) == 1 && substr($0, length(p) + 1) ~ /^[0-9]+$/ { print substr($0, length(p) + 1) }' \
             | sort -n | tail -n 1)
-          echo "number=$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
-          echo "Build $(( ${last:-0} + 1 )) of $version"
+          echo "suffix=build.$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
+          echo "label=build $(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
 
       - name: Collect release jars
         id: jars
@@ -134,12 +151,12 @@ jobs:
           # Tag every jar with this build's number, so jars from different builds never share a file name:
           # hbm-fabric-0.1.0+1.20.1.jar -> hbm-fabric-0.1.0+1.20.1-build.42.jar
           for jar in dist/*.jar; do
-            mv "$jar" "${jar%.jar}-build.${{ steps.build.outputs.number }}.jar"
+            mv "$jar" "${jar%.jar}-${{ steps.build.outputs.suffix }}.jar"
           done
           ls -l dist
           ls dist | grep -q '^hbm-' || { echo "No HBM jars produced"; exit 1; }
           version=$(grep -E '^mod.version=' NTM-Continuum/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
-          echo "tag=v${version}-build.${{ steps.build.outputs.number }}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}-${{ steps.build.outputs.suffix }}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "golem=$(git -C Golem-Core rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
@@ -149,11 +166,11 @@ jobs:
           repository: ${{ github.repository }}
           tag_name: ${{ steps.jars.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: NTM - Continuum ${{ steps.jars.outputs.version }} build ${{ steps.build.outputs.number }}
+          name: NTM - Continuum ${{ steps.jars.outputs.version }} ${{ steps.build.outputs.label }}
           prerelease: true
           generate_release_notes: true
           body: |
-            Automated pre-release build. Not for general use.
+            ${{ inputs.permanent && 'Manual pre-release, kept until deleted by hand. Not for general use.' || 'Automated pre-release build. Not for general use.' }}
 
             Each `hbm-<loader>-<version>+<mc>` jar needs the `golemcore-<loader>` jar for the same `<mc>` (included,
             built from Golem Core `${{ steps.jars.outputs.golem }}`).
@@ -162,6 +179,7 @@ jobs:
       # Keep only the newest automated build: delete every older pre-release this workflow made (its tags
       # end in -build.<build number>) along with its tag. Real releases and beta/alpha tags never match.
       - name: Delete previous pre-releases
+        if: ${{ !inputs.permanent }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

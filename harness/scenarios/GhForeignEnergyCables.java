@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /**
  * Another mod's power cable between two HBM machines: a charged diesel generator, the foreign cable, an electric furnace.
  * The cable must draw its arms to both and carry the generator's power into the furnace. The cable is Mekanism's
- * universal cable where Mekanism is loaded (1.21.1 NeoForge with -Pmekanism.run), else Pipez's energy pipe (the
+ * universal cable where Mekanism is loaded (1.21.1 NeoForge --with mekanism), else Pipez's energy pipe (the
  * forge-like nodes). Fabric has no foreign cable mod on disk: there the furnace and generator faces are asked through
  * Team Reborn Energy, and a Team Reborn store beside the generator must fill.
  */

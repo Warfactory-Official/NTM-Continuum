@@ -28,9 +28,9 @@ public class CivilianFeatures {
 	/** Sandstone Ruin 1 */
 	public static class NTMHouse1 extends Component {
 
-		private boolean hasPlacedChest;
+		protected boolean hasPlacedChest;
 
-		private static Sandstone RandomSandstone = new Sandstone();
+		protected static Sandstone RandomSandstone = new Sandstone();
 
 		public NTMHouse1(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTM_HOUSE_1.get(), nbt);
@@ -128,9 +128,9 @@ public class CivilianFeatures {
 
 	public static class NTMHouse2 extends Component {
 
-		private static Sandstone RandomSandstone = new Sandstone();
+		protected static Sandstone RandomSandstone = new Sandstone();
 
-		private boolean[] hasPlacedLoot = new boolean[2];
+		protected boolean[] hasPlacedLoot = new boolean[2];
 
 		public NTMHouse2(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTM_HOUSE_2.get(), nbt);
@@ -269,10 +269,10 @@ public class CivilianFeatures {
 
 	public static class NTMLab1 extends Component {
 
-		private static ConcreteBricks RandomConcreteBricks = new ConcreteBricks();
-		private static LabTiles RandomLabTiles = new LabTiles();
+		protected static ConcreteBricks RandomConcreteBricks = new ConcreteBricks();
+		protected static LabTiles RandomLabTiles = new LabTiles();
 
-		private boolean[] hasPlacedLoot = new boolean[2];
+		protected boolean[] hasPlacedLoot = new boolean[2];
 
 		public NTMLab1(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTM_LAB_1.get(), nbt);
@@ -398,11 +398,11 @@ public class CivilianFeatures {
 
 	public static class NTMLab2 extends Component {
 
-		private static SuperConcrete RandomSuperConcrete = new SuperConcrete();
-		private static ConcreteBricks RandomConcreteBricks = new ConcreteBricks();
-		private static LabTiles RandomLabTiles = new LabTiles();
+		protected static SuperConcrete RandomSuperConcrete = new SuperConcrete();
+		protected static ConcreteBricks RandomConcreteBricks = new ConcreteBricks();
+		protected static LabTiles RandomLabTiles = new LabTiles();
 
-		private boolean[] hasPlacedLoot = new boolean[2];
+		protected boolean[] hasPlacedLoot = new boolean[2];
 
 		public NTMLab2(StructurePieceSerializationContext context, CompoundTag nbt) {
 			super(NTMComponentStructures.NTM_LAB_2.get(), nbt);

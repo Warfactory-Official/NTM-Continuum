@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ArmorEnvsuit extends ArmorFSBPowered {
 
-    private static final String SPEED = "hbm:envsuit_squirrel_speed";
+    protected static final String SPEED = "hbm:envsuit_squirrel_speed";
 
     public ArmorEnvsuit(GolemArmorMaterial material, ArmorSlot slot, Properties properties, long maxPower,
                         long chargeRate, long consumption, long drain) {

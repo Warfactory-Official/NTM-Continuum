@@ -72,8 +72,8 @@ public final class FinalRecipeNames implements Scenario {
         c.screenshot(shot + "-selector-selected-tooltip");
         c.click(gl + 160, gt + 98);            // confirm and close
         c.waitTicks(6);
-        if (c.screenClass() != null && c.screenClass().contains("RecipeSelector")) close(c);
-        String nbt = nbt(c, coreX, L, Z);
+        if (c.screenClass() != null && c.screenClass().contains("RecipeSelector")) c.closeScreen();
+        String nbt = c.nbt(coreX, L, Z);
         Expect.that(nbt.contains("recipe0:\"" + recipe + "\""),
                 "searching '" + term + "' (1.7 name only) found and picked " + recipe + "; nbt " + nbt);
         if (c.screenClass() == null) open(c, coreX, Z + 1, screen);
@@ -83,7 +83,7 @@ public final class FinalRecipeNames implements Scenario {
         c.mouseMove(left + 16, top + 134);     // the machine's selector button shows the active recipe's print()
         c.waitTicks(4);
         c.screenshot(shot + "-machine-tooltip");
-        close(c);
+        c.closeScreen();
     }
 
     /** JEI: R on the atomic clock, then a hover sweep over the recipe column for the alt blueprint. */
@@ -119,11 +119,6 @@ public final class FinalRecipeNames implements Scenario {
 
     // ------------------------------------------------------------------ helpers
 
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
-    }
-
     private static int playerSlot(Client c, String id) {
         for (JsonElement e : c.screen().getAsJsonArray("slots")) {
             JsonObject s = e.getAsJsonObject();
@@ -155,12 +150,6 @@ public final class FinalRecipeNames implements Scenario {
         Fixtures.interact(c, x, L + 1, z);
         c.waitScreen(screen, 5_000L);
         Expect.screenStaysOpen(c, screen, 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     /** Escape only while a screen is open: an escape in the world opens the pause menu. */

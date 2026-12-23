@@ -26,9 +26,9 @@ public class ContainerMachineShredder extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 30;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineShredder shredder;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineShredder shredder;
 
     public ContainerMachineShredder(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos),
@@ -40,7 +40,7 @@ public class ContainerMachineShredder extends AbstractContainerMenu {
                 ContainerLevelAccess.create(shredder.getLevel(), shredder.getBlockPos()));
     }
 
-    private ContainerMachineShredder(int containerId, Inventory playerInventory,
+    protected ContainerMachineShredder(int containerId, Inventory playerInventory,
                                      @Nullable TileEntityMachineShredder shredder, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_SHREDDER.get(), containerId);
         this.shredder = shredder;
@@ -63,7 +63,7 @@ public class ContainerMachineShredder extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142 + 67));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return ContainerMachineShredder.this.machine.canPlaceItem(getContainerSlot(), stack);
@@ -71,13 +71,13 @@ public class ContainerMachineShredder extends AbstractContainerMenu {
         };
     }
 
-    private Slot takeOnly(int index, int x, int y) {
+    protected Slot takeOnly(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         };
     }
 
-    private static @Nullable TileEntityMachineShredder resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineShredder resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineShredder s ? s : null;
     }

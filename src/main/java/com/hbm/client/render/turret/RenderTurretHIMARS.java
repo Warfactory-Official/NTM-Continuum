@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
  */
 public class RenderTurretHIMARS extends RenderTurretBase<TileEntityTurretHIMARS> {
 
-    private static final String[] CAPS_STANDARD = {"CapStandard6", "CapStandard5", "CapStandard4",
+    protected static final String[] CAPS_STANDARD = {"CapStandard6", "CapStandard5", "CapStandard4",
             "CapStandard3", "CapStandard2", "CapStandard1"};
 
     public static final TurretState.Emitter<TileEntityTurretHIMARS> EMITTER = (turret, state, frame) -> {

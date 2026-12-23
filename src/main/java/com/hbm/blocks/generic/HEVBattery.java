@@ -27,7 +27,7 @@ import com.hbm.sound.EnergyNetSounds;
  */
 public class HEVBattery extends CompatBlock {
 
-    private static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 6, 10);
+    protected static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 6, 10);
 
     public HEVBattery(Properties properties) {
         super(properties);
@@ -43,7 +43,7 @@ public class HEVBattery extends CompatBlock {
         return SHAPE;
     }
 
-    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    protected static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     @Override
     protected InteractionResult onUseWithoutItem(BlockState state, Level level, BlockPos pos, Player player,

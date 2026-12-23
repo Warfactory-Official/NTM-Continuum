@@ -1,5 +1,6 @@
 package com.hbm.blocks.machine;
 
+import java.util.Arrays;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
 import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
@@ -57,13 +58,24 @@ public class MachineArcWelder extends BlockMultiblockMachine
     }
 
     /** A vanilla WorldlyContainer adapter that preserves the old proxy-relative hopper routing. */
-    private static final class SidedContainer implements WorldlyContainer {
+    protected static final class SidedContainer implements WorldlyContainer {
         private final TileEntityMachineArcWelder machine;
         private final int[] slots;
 
         private SidedContainer(TileEntityMachineArcWelder machine, BlockPos accessor) {
             this.machine = machine;
             this.slots = machine.getAccessibleSlotsFromSide(accessor);
+        }
+
+        // value equality: an item view held by another mod checks that the holder still answers this container
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof SidedContainer other && other.machine == machine && Arrays.equals(other.slots, slots);
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * System.identityHashCode(machine) + Arrays.hashCode(slots);
         }
 
         @Override public int[] getSlotsForFace(Direction side) { return slots; }

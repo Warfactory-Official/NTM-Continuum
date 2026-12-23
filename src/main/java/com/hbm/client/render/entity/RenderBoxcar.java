@@ -19,9 +19,9 @@ import net.minecraft.world.entity.Entity;
  */
 public class RenderBoxcar<T extends Entity> extends CompatEntityRenderer<T, RenderBoxcar.State> {
 
-    private final Kind kind;
-    private final RenderType body;
-    private final WavefrontObj model;
+    protected final Kind kind;
+    protected final RenderType body;
+    protected final WavefrontObj model;
 
     public RenderBoxcar(EntityRendererProvider.Context context, Kind kind) {
         super(context);

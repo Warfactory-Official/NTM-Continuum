@@ -15,8 +15,8 @@ import java.util.Optional;
 /** Tsar Bomba schematic, including the optional sixth-stage core overlay. */
 public class GUINukeTsar extends CompatContainerScreen<ContainerNukeTsar> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/tsarbombaschematic.png");
-    private static final Identifier MIKE_TEXTURE = Ids.of("hbm", "textures/gui/weapon/ivymikeschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/tsarbombaschematic.png");
+    protected static final Identifier MIKE_TEXTURE = Ids.of("hbm", "textures/gui/weapon/ivymikeschematic.png");
 
     public GUINukeTsar(ContainerNukeTsar menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 256, 233);

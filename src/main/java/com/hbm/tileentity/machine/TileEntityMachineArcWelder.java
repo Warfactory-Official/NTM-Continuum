@@ -50,7 +50,7 @@ public class TileEntityMachineArcWelder extends TileEntityMachineBase
         IUpgradeInfoProvider {
 
     public static final int SLOTS = 8;
-    private static final int[] IO_SLOTS = {0, 1, 2, 3};
+    protected static final int[] IO_SLOTS = {0, 1, 2, 3};
 
     public long power;
     public long maxPower = 2_000;
@@ -61,7 +61,7 @@ public class TileEntityMachineArcWelder extends TileEntityMachineBase
     public ItemStack display = ItemStack.EMPTY;
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
 
-    private ArcWelderRecipe recipe;
+    protected ArcWelderRecipe recipe;
 
     public TileEntityMachineArcWelder(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_ARC_WELDER.get(), pos, state, SLOTS);

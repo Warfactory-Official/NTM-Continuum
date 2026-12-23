@@ -45,17 +45,17 @@ import java.util.List;
  */
 public class ItemCMStructure extends CompatItem implements IItemLookOverlay {
 
-    private static final int RED = 0xFF5555, GOLD = 0xFFAA00, YELLOW = 0xFFFF55;
+    protected static final int RED = 0xFF5555, GOLD = 0xFFAA00, YELLOW = 0xFFFF55;
 
     public ItemCMStructure(Properties properties) {
         super(properties);
     }
 
-    private static Path file() {
+    protected static Path file() {
         return CustomMachineConfigJSON.configHbmDir().resolve("CMstructureOutput.txt");
     }
 
-    private static CompoundTag data(ItemStack stack) {
+    protected static CompoundTag data(ItemStack stack) {
         return ModDataComponents.PERSISTENT_DATA.get(stack).map(CompoundTag::copy).orElse(new CompoundTag());
     }
 

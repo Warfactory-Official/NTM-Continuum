@@ -25,6 +25,13 @@ public final class TankDisplay {
         return new Fill(x, top + height - fill, width, top + height, tint(tank, client));
     }
 
+    /** The flat fill of a fluid without a GUI texture: its declared GUI tint, else its map colour, fully opaque. */
+    public static int color(FluidTankNTM tank) {
+        var metadata = tank.getTankType().clientMetadata();
+        Integer tint = metadata.properties().tint();
+        return 0xFF000000 | ((tint != null ? tint : metadata.getColor()) & 0xFFFFFF);
+    }
+
     /** The tank fluid's tint, forced fully opaque. */
     public static int tint(FluidTankNTM tank, boolean client) {
         var type = tank.getTankType();

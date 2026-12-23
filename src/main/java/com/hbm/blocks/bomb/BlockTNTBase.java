@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class BlockTNTBase extends CompatBlock implements IToolable, IBlockExplodedVNT {
 
     public static final BooleanProperty ARMED = BooleanProperty.create("armed");
-    private static final int POP_FUSE = 20;
+    protected static final int POP_FUSE = 20;
 
     protected BlockTNTBase(Properties properties) {
         super(properties);
@@ -66,7 +66,7 @@ public abstract class BlockTNTBase extends CompatBlock implements IToolable, IBl
         reactToEnvironment(level, pos, state);
     }
 
-    private void reactToEnvironment(Level level, BlockPos pos, BlockState state) {
+    protected void reactToEnvironment(Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide()) return;
         if (level.hasNeighborSignal(pos)) {
             prime(level, pos, state.setValue(ARMED, true), null);
@@ -81,7 +81,7 @@ public abstract class BlockTNTBase extends CompatBlock implements IToolable, IBl
         }
     }
 
-    private static boolean hasAdjacentFire(Level level, BlockPos pos) {
+    protected static boolean hasAdjacentFire(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             if (level.getBlockState(pos.relative(direction)).is(Blocks.FIRE)) return true;
         }
@@ -149,7 +149,7 @@ public abstract class BlockTNTBase extends CompatBlock implements IToolable, IBl
         return prime(level, pos, state, owner, true);
     }
 
-    private EntityPrimedExplosive prime(Level level, BlockPos pos, BlockState state,
+    protected EntityPrimedExplosive prime(Level level, BlockPos pos, BlockState state,
                                         @Nullable LivingEntity owner, boolean playSound) {
         EntityPrimedExplosive primed = new EntityPrimedExplosive(level,
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, owner, state);

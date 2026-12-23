@@ -21,7 +21,7 @@ public abstract class TileEntityPneumaticMachineBase extends TileEntityMachineBa
 
     public @Nullable StackCache cache;
     /** The net this cache was built against; 1.7 dissolved the cache whenever its node's net was destroyed. */
-    private @Nullable PneumaticNetwork lastNet;
+    protected @Nullable PneumaticNetwork lastNet;
 
     protected TileEntityPneumaticMachineBase(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state, slots);

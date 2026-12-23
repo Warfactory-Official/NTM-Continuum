@@ -88,7 +88,7 @@ public class TileEntityFusionTorus extends TileEntityCooledBase implements MenuP
 
     /** Klystron energy handed to us this tick; reset every tick after it is consumed. */
     public long klystronEnergy;
-    private long klystronEnergySync;
+    protected long klystronEnergySync;
 
     /** Last tick's klystron energy, as the client sees it. */
     public long klystronEnergySync() { return klystronEnergySync; }
@@ -210,7 +210,7 @@ public class TileEntityFusionTorus extends TileEntityCooledBase implements MenuP
         te.klystronEnergy = 0;
     }
 
-    private AudioWrapper audio;
+    protected AudioWrapper audio;
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileEntityFusionTorus te) {
         double powerFactor = getSpeedScaled(te.getMaxPower(), te.power);
@@ -257,13 +257,13 @@ public class TileEntityFusionTorus extends TileEntityCooledBase implements MenuP
 
     // --- network nodes: one per arm, seven blocks out at the torus's mid height ---
 
-    private BlockPos nodePos(ForgeDirection dir) {
+    protected BlockPos nodePos(ForgeDirection dir) {
         return new BlockPos(worldPosition.getX() + dir.offsetX * 7, worldPosition.getY() + 2,
                 worldPosition.getZ() + dir.offsetZ * 7);
     }
 
     /** Where a klystron or a consumer meets this arm: one block beyond the position this torus claims. */
-    private BlockPos linkPos(ForgeDirection dir) {
+    protected BlockPos linkPos(ForgeDirection dir) {
         return new BlockPos(worldPosition.getX() + dir.offsetX * 8, worldPosition.getY() + 2,
                 worldPosition.getZ() + dir.offsetZ * 8);
     }

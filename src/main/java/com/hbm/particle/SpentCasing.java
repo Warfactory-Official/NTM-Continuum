@@ -20,17 +20,17 @@ public class SpentCasing implements Cloneable {
     public static final String PLINK_LARGE = "weapon.casing.large";
     public static final HashMap<String, SpentCasing> casingMap = new HashMap<>();
 
-    private String registryName = "CHANGEME";
-    private float scaleX = 1F, scaleY = 1F, scaleZ = 1F;
-    private int[] colors;
-    private final CasingType type;
-    private String bounceSound;
-    private float bounceYaw = 1F, bouncePitch = 1F;
-    private int maxAge = 240;
-    private float smokeChance;
-    private double smokeLift;
-    private int smokeDuration;
-    private int smokeNodeLife;
+    protected String registryName = "CHANGEME";
+    protected float scaleX = 1F, scaleY = 1F, scaleZ = 1F;
+    protected int[] colors;
+    protected final CasingType type;
+    protected String bounceSound;
+    protected float bounceYaw = 1F, bouncePitch = 1F;
+    protected int maxAge = 240;
+    protected float smokeChance;
+    protected double smokeLift;
+    protected int smokeDuration;
+    protected int smokeNodeLife;
 
     public SpentCasing(CasingType type) {
         this.type = type;

@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  */
 public class BlockCluster extends CompatDropExperienceBlock {
 
-    private final Supplier<ItemStack> drop;
+    protected final Supplier<ItemStack> drop;
 
     public BlockCluster(Properties properties, Supplier<ItemStack> drop) {
         super(ConstantInt.of(0), properties); // 1.7 plain Block: no experience

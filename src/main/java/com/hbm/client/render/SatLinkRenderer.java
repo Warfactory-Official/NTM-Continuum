@@ -21,11 +21,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public class SatLinkRenderer extends GemBER<TileEntityMachineSatLink, SatLinkRenderState> {
 
-    private static final float PIVOT = 7.375F;
+    protected static final float PIVOT = 7.375F;
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of(Constants.MOD_ID, "models/machines/satlink.obj"));
-    private final Surface surface = Surface.cutout(
+    protected final Surface surface = Surface.cutout(
             Constants.MOD_ID + ":textures/models/machines/satlink.png");
 
     @Override

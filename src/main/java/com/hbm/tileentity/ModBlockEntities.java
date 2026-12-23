@@ -490,7 +490,7 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<TileEntityMachineDrain>> MACHINE_DRAIN =
             REG.blockEntity("machine_drain",
-                    () -> BlockEntities.serverTicking(TileEntityMachineDrain::new, TileEntityMachineDrain::serverTick, ModMachineBlocks.machine_drain.get()));
+                    () -> BlockEntities.ticking(TileEntityMachineDrain::new, TileEntityMachineDrain::clientTick, TileEntityMachineDrain::serverTick, ModMachineBlocks.machine_drain.get()));
 
     public static final RegistryObject<BlockEntityType<TileEntityTurretChekhov>> TURRET_CHEKHOV =
             REG.blockEntity("turret_chekhov",

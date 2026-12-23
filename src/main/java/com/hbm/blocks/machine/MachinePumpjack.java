@@ -43,8 +43,8 @@ public class MachinePumpjack extends BlockMultiblockMachine implements IEnergyCo
         return 0;
     }
 
-    private static final int[] RAIL_NEAR = {0, 0, -1, 1, 1, 1};
-    private static final int[] RAIL_FAR = {0, 0, 1, -1, 2, 2};
+    protected static final int[] RAIL_NEAR = {0, 0, -1, 1, 1, 1};
+    protected static final int[] RAIL_FAR = {0, 0, 1, -1, 2, 2};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {
@@ -82,7 +82,7 @@ public class MachinePumpjack extends BlockMultiblockMachine implements IEnergyCo
         visitor.passiveCell(head.offset(-1, 0, -1), MASK_ALL, domains);
     }
 
-    private static BlockPos wellHead(BlockPos core, Direction facing) {
+    protected static BlockPos wellHead(BlockPos core, Direction facing) {
         Direction rot = facing.getCounterClockWise();
         return core.offset(rot.getStepX() * 3, 0, rot.getStepZ() * 3);
     }

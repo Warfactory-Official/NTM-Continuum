@@ -174,7 +174,7 @@ public class ActorFancyPanel implements ISpecialActor {
     }
 
     int blockHeight = 0;
-    private int getBlockHeight() {
+    protected int getBlockHeight() {
 
         if(this.blockHeight > 0) {
             return this.blockHeight;
@@ -204,7 +204,7 @@ public class ActorFancyPanel implements ISpecialActor {
     }
 
     int blockWidth = 0;
-    private int getBlockWidth() {
+    protected int getBlockWidth() {
 
         if(this.blockWidth > 0) {
             return this.blockWidth;
@@ -316,14 +316,14 @@ public class ActorFancyPanel implements ISpecialActor {
         }
     }
 
-    private void drawArrow(GuiGraphicsExtractor graphics, int posX, int posY, int sourceX, int sourceY, int sizeX, int sizeY) {
+    protected void drawArrow(GuiGraphicsExtractor graphics, int posX, int posY, int sourceX, int sourceY, int sizeX, int sizeY) {
         this.drawTexturedModalRect(graphics, posX, posY, sourceX + 28 * 0, sourceY, sizeX, sizeY, this.colorBrighter);
         this.drawTexturedModalRect(graphics, posX, posY, sourceX + 28 * 1, sourceY, sizeX, sizeY, this.colorFrame);
         this.drawTexturedModalRect(graphics, posX, posY, sourceX + 28 * 2, sourceY, sizeX, sizeY, this.colorDarker);
         this.drawTexturedModalRect(graphics, posX, posY, sourceX + 28 * 3, sourceY, sizeX, sizeY, this.colorBg);
     }
 
-    private void drawElement(GuiGraphicsExtractor graphics, int x, int y, Object element) {
+    protected void drawElement(GuiGraphicsExtractor graphics, int x, int y, Object element) {
 
         if(element instanceof String text) {
             GuiDraw.text(graphics, this.font, text, x, y - this.font.lineHeight / 2, 0xFFFFFFFF, false);

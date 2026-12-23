@@ -67,7 +67,7 @@ public class ItemPACoil extends CompatItem {
         tooltip.add(Component.literal("Particles will crash in dipoles if both penalties take effect!").withStyle(ChatFormatting.RED));
     }
 
-    private static String range(int min, int max) {
+    protected static String range(int min, int max) {
         return String.format(Locale.US, "%,d", min) + " - " + String.format(Locale.US, "%,d", max);
     }
 

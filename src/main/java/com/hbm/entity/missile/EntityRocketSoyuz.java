@@ -13,12 +13,14 @@ import com.hbm.lib.ModDamageSources;
 import com.hbm.saveddata.satellites.Satellite;
 import com.hbm.sound.ModSounds;
 import com.hbm.util.ChunkUtil;
+import com.hbm.world.chunk.ChunkLoadingManager;
 import com.hbm.util.SavedIds;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import dev.golem.core.data.SynchedData;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Effects;
+import dev.golem.core.world.Regions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -41,16 +43,16 @@ import java.util.List;
  */
 public class EntityRocketSoyuz extends EntityRocketBase {
 
-    private static final EntityDataAccessor<Integer> SKIN =
+    protected static final EntityDataAccessor<Integer> SKIN =
             SynchedEntityData.defineId(EntityRocketSoyuz.class, EntityDataSerializers.INT);
-    private static final long NONE = Long.MIN_VALUE;
+    protected static final long NONE = Long.MIN_VALUE;
 
     public int mode;
     public int targetX;
     public int targetZ;
     boolean memed = false;
     // 1.7 loaded the landing chunk once before the drop; the forced chunk is released on removal
-    private long forcedChunk = NONE;
+    protected long forcedChunk = NONE;
 
     public EntityRocketSoyuz(EntityType<? extends EntityRocketSoyuz> type, Level level) {
         super(type, level, 18);
@@ -98,7 +100,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
     }
 
     // 1.7 effectNT "exhaust"/"soyuz": one rocket flame per nozzle per tick, washed downward
-    private void spawnExhaust(double x, double y, double z) {
+    protected void spawnExhaust(double x, double y, double z) {
         double width = random.nextDouble() * 0.25 - 0.5;
         ClientEffects.spawnRocketFlame(level(), x + random.nextGaussian() * width, y,
                 z + random.nextGaussian() * width, 1.0F, 0.0D, -0.75D + random.nextDouble() * 0.5D, 0.0D,
@@ -110,9 +112,9 @@ public class EntityRocketSoyuz extends EntityRocketBase {
 
         if (mode == 0) {
             ItemStack load = this.payload[0];
-
-            if (!load.isEmpty()) {
-
+            if (load.isEmpty()) return;
+            // SavedData + world-wide player scan: server thread only.
+            Regions.onMain(level, null, () -> {
                 if (load.is(ModItems.flame_pony.get())) {
                     ExplosionLarge.spawnTracers(level, getX(), getY(), getZ(), 25);
                     // 1.7 achSpace, awarded to every player in the world; the trigger keys on the rocket
@@ -123,7 +125,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
                 if (load.getItem() instanceof ISatChip) {
                     Satellite.orbit(level, load, ISatChip.getFreqS(load), getX(), getY(), getZ());
                 }
-            }
+            });
         }
 
         if (mode == 1) {
@@ -133,11 +135,11 @@ public class EntityRocketSoyuz extends EntityRocketBase {
             capsule.setPos(targetX + 0.5, 600, targetZ + 0.5);
 
             forcePayloadChunk(level, targetX >> 4, targetZ >> 4);
-            level.addFreshEntity(capsule);
+            ChunkLoadingManager.onMain(() -> level.addFreshEntity(capsule));
         }
     }
 
-    private void forcePayloadChunk(ServerLevel server, int cx, int cz) {
+    protected void forcePayloadChunk(ServerLevel server, int cx, int cz) {
         long key = ChunkPos.pack(cx, cz);
         if (key == forcedChunk) return;
         releaseForcedChunk();
@@ -145,7 +147,7 @@ public class EntityRocketSoyuz extends EntityRocketBase {
         forcedChunk = key;
     }
 
-    private void releaseForcedChunk() {
+    protected void releaseForcedChunk() {
         if (forcedChunk != NONE && level() instanceof ServerLevel server) {
             ChunkUtil.releaseForced(server, forcedChunk);
         }

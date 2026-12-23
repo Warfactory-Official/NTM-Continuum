@@ -14,7 +14,7 @@ import com.hbm.tileentity.bomb.TileEntityNukeSolinium;
 /** The Blue Rinse menu: two rows of igniter/propellant pairs around the central core; player inventory at y = 140. */
 public class ContainerNukeSolinium extends ContainerNukeBomb {
 
-    private static final int[][] POSITIONS = {
+    protected static final int[][] POSITIONS = {
             {26, 18}, {53, 18}, {107, 18}, {134, 18},
             {80, 36},
             {26, 54}, {53, 54}, {107, 54}, {134, 54}
@@ -28,7 +28,7 @@ public class ContainerNukeSolinium extends ContainerNukeBomb {
         this(containerId, playerInventory, bomb, bomb.getBlockPos());
     }
 
-    private ContainerNukeSolinium(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
+    protected ContainerNukeSolinium(int containerId, Inventory playerInventory, @Nullable TileEntityNukeBomb bomb, BlockPos pos) {
         super(ModBombs2Menus.NUKE_SOLINIUM.get(), containerId, playerInventory, bomb, pos,
                 ModBombs2Blocks.nuke_solinium.get(), 9, POSITIONS, 140);
     }

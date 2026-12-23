@@ -32,10 +32,10 @@ import java.util.Optional;
  */
 public class GUICrucible extends CompatContainerScreen<ContainerCrucible> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_crucible.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_crucible.png");
 
     // Selector button (GUI-relative), matching the old click region.
-    private static final int BTN_X = 106, BTN_Y = 80, BTN_W = 18, BTN_H = 18;
+    protected static final int BTN_X = 106, BTN_Y = 80, BTN_W = 18, BTN_H = 18;
 
     public GUICrucible(ContainerCrucible menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 214);
@@ -77,7 +77,7 @@ public class GUICrucible extends CompatContainerScreen<ContainerCrucible> {
      * molten-liquid texture, bottom-anchored at v=89 so it fills upward as material accumulates. Additives sample
      * the second molten texture (u=176+34).
      */
-    private void drawStack(GuiGraphicsExtractor graphics, List<Mats.MaterialStack> stack, int capacity, int x, int y) {
+    protected void drawStack(GuiGraphicsExtractor graphics, List<Mats.MaterialStack> stack, int capacity, int x, int y) {
         if (stack.isEmpty()) return;
 
         int lastHeight = 0;
@@ -123,7 +123,7 @@ public class GUICrucible extends CompatContainerScreen<ContainerCrucible> {
         }
     }
 
-    private static List<Component> stackInfo(List<Mats.MaterialStack> stack) {
+    protected static List<Component> stackInfo(List<Mats.MaterialStack> stack) {
         List<Component> list = new ArrayList<>();
         if (stack.isEmpty()) list.add(Component.literal("Empty").withStyle(ChatFormatting.RED));
         for (Mats.MaterialStack sta : stack) {

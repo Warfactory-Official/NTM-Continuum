@@ -23,9 +23,9 @@ public class RenderLanternBehemoth extends GemBER<TileEntityLanternBehemoth, Ren
         public int glowTint = 0xFF00FF00;
     }
 
-    private final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/deco/lantern.obj"));
-    private final Surface skin = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/deco/lantern_rusty.png");
-    private final Surface lamp = Surface.emissive(Constants.MOD_ID + ":textures/models/misc/white.png");
+    protected final WavefrontObj model = WavefrontObj.load(Ids.of(Constants.MOD_ID, "models/deco/lantern.obj"));
+    protected final Surface skin = Surface.cutoutNoCull(Constants.MOD_ID + ":textures/models/deco/lantern_rusty.png");
+    protected final Surface lamp = Surface.emissive(Constants.MOD_ID + ":textures/models/misc/white.png");
 
     @Override
     protected void setup(Gem.Model<State> declaration) {

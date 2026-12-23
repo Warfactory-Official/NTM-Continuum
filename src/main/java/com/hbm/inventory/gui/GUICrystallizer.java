@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class GUICrystallizer extends CompatContainerScreen<ContainerCrystallizer> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_crystallizer_alt.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_crystallizer_alt.png");
 
     public GUICrystallizer(ContainerCrystallizer menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

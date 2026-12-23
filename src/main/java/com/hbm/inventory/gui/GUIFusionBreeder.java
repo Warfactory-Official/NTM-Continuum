@@ -18,7 +18,7 @@ import java.util.Optional;
 /** Fusion breeder control panel, ported from 1.7 {@code GUIFusionBreeder} (176 x 200). */
 public class GUIFusionBreeder extends CompatContainerScreen<ContainerFusionBreeder> {
 
-    private static final Identifier TEXTURE =
+    protected static final Identifier TEXTURE =
             Ids.of("hbm", "textures/gui/reactors/gui_fusion_breeder.png");
 
     public GUIFusionBreeder(ContainerFusionBreeder menu, Inventory playerInventory, Component title) {
@@ -70,7 +70,7 @@ public class GUIFusionBreeder extends CompatContainerScreen<ContainerFusionBreed
         }
     }
 
-    private void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
+    protected void tooltip(GuiGraphicsExtractor graphics, List<Component> text, int mouseX, int mouseY) {
         GuiDraw.tooltip(graphics, font, text, Optional.empty(), mouseX, mouseY);
     }
 }

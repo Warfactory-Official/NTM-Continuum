@@ -55,7 +55,7 @@ import static com.hbm.world.feature.FeatureCodecs.lazy;
 public abstract class DungeonBlockFeature<C extends FeatureConfiguration> extends Feature<C> {
 
     /** The {@code WorldgenKeys} that must all be above 0 for the feature to place anything. */
-    private final String[] keys;
+    protected final String[] keys;
 
     protected DungeonBlockFeature(Codec<C> codec, String... keys) {
         super(codec);

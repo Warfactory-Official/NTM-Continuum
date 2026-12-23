@@ -1,4 +1,3 @@
-import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
@@ -62,9 +61,9 @@ public final class FixGunDisplayScale implements Scenario {
         for (int i = 0; i < ITEMS.length; i++) {
             int x = -10 + i * 3;
             String id = ITEMS[i].substring(ITEMS[i].indexOf(':') + 1);
-            Expect.that(nbt(c, x, G, 0).contains(id), "pedestal holds " + id + ": " + nbt(c, x, G, 0));
-            Expect.that(nbt(c, x, G, -6).contains(id), "skeleton holder holds " + id + ": " + nbt(c, x, G, -6));
-            Expect.that(nbt(c, x, G, -12).contains(id), "loot pile holds " + id + ": " + nbt(c, x, G, -12));
+            Expect.that(c.nbt(x, G, 0).contains(id), "pedestal holds " + id + ": " + c.nbt(x, G, 0));
+            Expect.that(c.nbt(x, G, -6).contains(id), "skeleton holder holds " + id + ": " + c.nbt(x, G, -6));
+            Expect.that(c.nbt(x, G, -12).contains(id), "loot pile holds " + id + ": " + c.nbt(x, G, -12));
         }
         c.cmd("gamemode spectator"); // keeps the player's own shadow and hand out of the pictures
         c.waitTicks(2);
@@ -88,11 +87,6 @@ public final class FixGunDisplayScale implements Scenario {
         c.cmd("gamemode creative");
         // /summon item_frame reads its NBT before it is positioned, so vanilla logs a BlockAttachedEntity (HangingEntity on 1.20.1) error
         Expect.logCleanSinceMark(c, "/(ERROR|FATAL)[]](?! \\[(BlockAttachedEntity|HangingEntity)\\]: [A-Za-z-]+ entity at invalid position)|Failed to load texture|Missing model|Unable to load model");
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     private static void shot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {

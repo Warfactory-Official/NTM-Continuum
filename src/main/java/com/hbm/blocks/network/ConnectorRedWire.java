@@ -38,7 +38,7 @@ public class ConnectorRedWire extends CompatBlock implements TickingBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
+    protected static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
         for (Direction facing : Direction.values()) SHAPES.put(facing, shapeFor(facing, false));

@@ -13,10 +13,10 @@ import net.minecraft.world.phys.Vec3;
 /** Ammo press: the frame, the descending press, and the shell tray that rises to meet it. */
 public class AmmoPressRenderer extends GemBER<TileEntityMachineAmmoPress, AmmoPressRenderState> {
 
-    private final WavefrontObj model = WavefrontObj.load(
+    protected final WavefrontObj model = WavefrontObj.load(
             Ids.of("hbm", "models/machines/ammo_press.obj"));
     /** The legacy TESR explicitly disabled face culling for this model. */
-    private final Surface surface = Surface.cutoutNoCull("hbm:textures/models/machines/ammo_press.png");
+    protected final Surface surface = Surface.cutoutNoCull("hbm:textures/models/machines/ammo_press.png");
 
     @Override
     protected void setup(Gem.Model<AmmoPressRenderState> declaration) {

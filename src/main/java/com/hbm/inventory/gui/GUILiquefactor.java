@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUILiquefactor extends CompatContainerScreen<ContainerLiquefactor> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_liquefactor.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_liquefactor.png");
 
     public GUILiquefactor(ContainerLiquefactor menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 204);

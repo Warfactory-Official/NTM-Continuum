@@ -33,13 +33,13 @@ public class TrainCargoTram extends EntityRailCarElectric {
     public static final int SLOT_COUNT = 29;
     public static final int SLOT_CHARGE = 28;
 
-    private static final DummyConfig[] DUMMIES = {
+    protected static final DummyConfig[] DUMMIES = {
             new DummyConfig(2F, 1F, 0, 0, 1.5),
             new DummyConfig(2F, 1F, 0, 0, 0),
             new DummyConfig(2F, 1F, 0, 0, -1.5)
     };
-    private static final Vec3 RIDER_SEAT = new Vec3(0.375, 2.375, 0.5);
-    private static final Vec3[] SEATS = {
+    protected static final Vec3 RIDER_SEAT = new Vec3(0.375, 2.375, 0.5);
+    protected static final Vec3[] SEATS = {
             new Vec3(0.5, 1.75, -1.5),
             new Vec3(-0.5, 1.75, -1.5)
     };

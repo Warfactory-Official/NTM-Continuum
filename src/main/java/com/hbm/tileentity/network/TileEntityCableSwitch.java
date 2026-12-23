@@ -41,15 +41,17 @@ public class TileEntityCableSwitch extends CompatBlockEntity implements IEnergyC
         syncCell();
     }
 
-    private void syncCell() {
+    protected void syncCell() {
         if (!(level instanceof ServerLevel server)) return;
         LevelNodeGraph<CableData> graph = PowerGraph.get(server);
         long key = getBlockPos().asLong();
-        if (!isOn()) {
-            if (graph.containsCell(key)) graph.removeNode(key);
-        } else if (!graph.containsCell(key)) {
-            graph.addNode(key, PowerGraphProvider.INSTANCE.createData(getBlockState()), MachineCaps.FACE_MASK_ALL);
-        }
+        graph.edit(() -> {
+            if (!isOn()) {
+                if (graph.containsCell(key)) graph.removeNode(key);
+            } else if (!graph.containsCell(key)) {
+                graph.addNode(key, PowerGraphProvider.INSTANCE.createData(getBlockState()), MachineCaps.FACE_MASK_ALL);
+            }
+        });
     }
 
     @Override

@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityBulletBaseMK4CL extends EntityBulletBaseMK4 implements IChunkLoader {
 
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
 
     public EntityBulletBaseMK4CL(EntityType<? extends EntityBulletBaseMK4CL> type, Level level) {
         super(type, level);

@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class GUIMachineRefinery extends CompatContainerScreen<ContainerMachineRefinery> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_refinery.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/processing/gui_refinery.png");
 
     public GUIMachineRefinery(ContainerMachineRefinery menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 182, 240);
@@ -62,7 +62,7 @@ public class GUIMachineRefinery extends CompatContainerScreen<ContainerMachineRe
         GuiUtil.tank(graphics, refinery.tanks[4], guiLeft + 118, guiTop + 88, 16, 52);
     }
 
-    private static int tint(int rgb) {
+    protected static int tint(int rgb) {
         return 0xFF000000 | (rgb & 0xFFFFFF);
     }
 

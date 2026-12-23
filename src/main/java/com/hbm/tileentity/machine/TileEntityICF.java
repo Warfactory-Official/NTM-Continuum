@@ -56,8 +56,8 @@ public class TileEntityICF extends TileEntityMachineBase
 
     public long laser;
     public long maxLaser;
-    private long laserSync;
-    private long maxLaserSync;
+    protected long laserSync;
+    protected long maxLaserSync;
     public long heat;
     public static final long maxHeat = 1_000_000_000_000L;
 
@@ -90,7 +90,7 @@ public class TileEntityICF extends TileEntityMachineBase
         return Component.translatable(getName());
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         BlockState state = getBlockState();
         return state.hasProperty(BlockMultiblockCore.FACING)
                 ? ForgeDirection.getOrientation(state.getValue(BlockMultiblockCore.FACING)) : ForgeDirection.NORTH;

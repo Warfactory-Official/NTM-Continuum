@@ -69,7 +69,7 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase
         IUpgradeInfoProvider, WorldlyContainer, IRORValueProvider, ModuleMachineBase.Holder {
 
     /** Slots automation may touch: the three item inputs and the six outputs. */
-    private static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9, 10, 11, 12};
+    protected static final int[] IO_SLOTS = {4, 5, 6, 7, 8, 9, 10, 11, 12};
     public static final long BASE_MAX_POWER = 1_000_000L;
 
     public final FluidTankNTM[] inputTanks = {
@@ -84,7 +84,7 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase
     // --- client-only animation state (advanced while didProcess, like the 1.12.2 anim) ---
     public int anim;
     public int prevAnim;
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public final ModuleMachinePUREX purexModule;
     public final UpgradeManagerNT upgradeManager = new UpgradeManagerNT(this);
@@ -131,7 +131,7 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase
         te.tickAudio(pos);
     }
 
-    private void tickAudio(BlockPos pos) {
+    protected void tickAudio(BlockPos pos) {
         // LocalPlayer, not Player: the verifier would otherwise load the client class on a dedicated server
         LocalPlayer me = Minecraft.getInstance().player;
         if (didProcess && me != null && me.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < 25 * 25) {
@@ -164,7 +164,7 @@ public class TileEntityMachinePUREX extends TileEntityMachineBase
      * The original's dynamic ceiling: 100 ticks' worth of the selected recipe's draw, never below the
      * current buffer (so downgrading a recipe can't break the power bar) nor below 1,000,000.
      */
-    private void updateMaxPower() {
+    protected void updateMaxPower() {
         if (maxPower <= 0) maxPower = BASE_MAX_POWER;
         GenericRecipe recipe = purexModule.getRecipe();
         if (recipe != null) maxPower = recipe.power * 100L;

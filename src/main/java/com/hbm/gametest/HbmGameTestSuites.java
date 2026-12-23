@@ -64,7 +64,12 @@ public final class HbmGameTestSuites {
             list.add(Gh256GameTests.TESTS);
             list.add(Gh276GameTests.TESTS);
             list.add(Gh278GameTests.TESTS);
+            list.add(Gh289To291GameTests.TESTS);
             list.add(Gh283GameTests.TESTS);
+            list.add(Gh288To297GameTests.TESTS);
+            list.add(Gh301To302GameTests.TESTS);
+            list.add(AddonLinkGraphGameTests.TESTS);
+            list.add(GunTimerGameTests.TESTS);
             list.add(Gh266GameTests.TESTS);
             list.add(Gh267GameTests.TESTS);
             list.add(Gh268GameTests.TESTS);
@@ -75,6 +80,7 @@ public final class HbmGameTestSuites {
             list.add(Gh155GameTests.TESTS);
             list.add(X5894GameTests.TESTS);
             list.add(X5896GameTests.TESTS);
+            list.add(X5911GameTests.TESTS);
             list.add(Gh159To160GameTests.TESTS);
             list.add(DerrickBlastGameTests.TESTS);
             list.add(ArmorSightGameTests.TESTS);
@@ -147,6 +153,7 @@ public final class HbmGameTestSuites {
             list.add(AE2GameTests.TESTS);
             list.add(TelexGameTests.TESTS);
             list.add(AutocalGameTests.TESTS);
+            list.add(ShredderGameTests.TESTS);
             list.add(RadioProviderGameTests.TESTS);
             list.add(RtgGameTests.TESTS);
             list.add(SingularityGameTests.TESTS);
@@ -223,7 +230,12 @@ public final class HbmGameTestSuites {
         Gh256GameTests.init();
         Gh276GameTests.init();
         Gh278GameTests.init();
+        Gh289To291GameTests.init();
         Gh283GameTests.init();
+        Gh288To297GameTests.init();
+        Gh301To302GameTests.init();
+        AddonLinkGraphGameTests.init();
+        GunTimerGameTests.init();
         Gh266GameTests.init();
         Gh267GameTests.init();
         Gh268GameTests.init();
@@ -233,6 +245,7 @@ public final class HbmGameTestSuites {
         Gh155GameTests.init();
         X5894GameTests.init();
         X5896GameTests.init();
+        X5911GameTests.init();
         Gh159To160GameTests.init();
         DerrickBlastGameTests.init();
         ArmorSightGameTests.init();
@@ -306,6 +319,7 @@ public final class HbmGameTestSuites {
         TelexGameTests.init();
         FlywheelGameTests.init();
         AutocalGameTests.init();
+        ShredderGameTests.init();
         RadioProviderGameTests.init();
         RtgGameTests.init();
         SingularityGameTests.init();

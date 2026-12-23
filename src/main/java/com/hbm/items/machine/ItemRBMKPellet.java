@@ -41,7 +41,7 @@ public class ItemRBMKPellet extends ItemNuclearWaste implements ModelState {
         }
     }
     public final String fullName;
-    private boolean xenon = true;
+    protected boolean xenon = true;
     public ItemRBMKPellet(Properties properties, String fullName) { super(properties); this.fullName = fullName; }
     public static int rectify(int meta) { return Math.abs(meta) % 10; }
     public static boolean hasXenon(int meta) { return rectify(meta) >= 5; }

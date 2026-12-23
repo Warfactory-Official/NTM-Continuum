@@ -28,8 +28,8 @@ import org.joml.Quaternionf;
  */
 public class RenderUFO extends CompatEntityRenderer<EntityUFO, RenderUFO.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.ufo_tex);
-    private static final double SCALE = 2D;
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.ufo_tex);
+    protected static final double SCALE = 2D;
 
     public RenderUFO(EntityRendererProvider.Context context) {
         super(context);
@@ -58,7 +58,7 @@ public class RenderUFO extends CompatEntityRenderer<EntityUFO, RenderUFO.State> 
     }
 
     /** 1.7 walked down from the saucer looking for the first non-air block; the beam stops there. */
-    private static int groundBelow(EntityUFO entity) {
+    protected static int groundBelow(EntityUFO entity) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int x = Mth.floor(entity.getX());
         int z = Mth.floor(entity.getZ());

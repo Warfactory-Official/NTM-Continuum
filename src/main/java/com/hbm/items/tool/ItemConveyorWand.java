@@ -50,7 +50,7 @@ import com.hbm.util.ConveyorRoute;
 public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
 
     /** 1.7 {@code breakExtra}: the creative line break walks at most this far from the block struck. */
-    private static final int BREAK_DEPTH = 32;
+    protected static final int BREAK_DEPTH = 32;
 
     public final ConveyorType type;
 
@@ -111,15 +111,15 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
                 SavedIds.getEnum(run, "run_side", Direction.UP), Tags.getIntOr(run, "run_count", 0));
     }
 
-    private static final String[] RUN_KEYS = {"run_x", "run_y", "run_z", "run_side", "run_count"};
+    protected static final String[] RUN_KEYS = {"run_x", "run_y", "run_z", "run_side", "run_count"};
 
-    private static @Nullable CompoundTag run(ItemStack stack) {
+    protected static @Nullable CompoundTag run(ItemStack stack) {
         CompoundTag data = ModDataComponents.PERSISTENT_DATA.get(stack).orElse(null);
         if (data == null || !data.contains("run_x")) return null;
         return data;
     }
 
-    private static void setRun(ItemStack stack, @Nullable CompoundTag run) {
+    protected static void setRun(ItemStack stack, @Nullable CompoundTag run) {
         CompoundTag data = ModDataComponents.PERSISTENT_DATA.get(stack).map(CompoundTag::copy).orElse(new CompoundTag());
         for (String key : RUN_KEYS) data.remove(key);
         // run_side is the side's name, so the keys are copied as they are, not as ints
@@ -147,7 +147,7 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
         return true;
     }
 
-    private static void breakExtra(ServerLevel level, Player player, BlockPos pos, int depth) {
+    protected static void breakExtra(ServerLevel level, Player player, BlockPos pos, int depth) {
         if (--depth <= 0) return;
 
         BlockState state = level.getBlockState(pos);
@@ -206,7 +206,7 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
     }
 
     /** 1.7: the sneak arm places one belt against the clicked face, walking the lift/chute ring on the way. */
-    private void placeSingle(ServerLevel level, Player player, ItemStack stack, BlockPos pos, Direction side) {
+    protected void placeSingle(ServerLevel level, Player player, ItemStack stack, BlockPos pos, Direction side) {
         ConveyorType type = getType(stack);
         BlockState onState = level.getBlockState(pos);
         Block onBlock = onState.getBlock();
@@ -240,7 +240,7 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
     }
 
     /** 1.7: creative carries 256, survival the wands of this exact type held in the main inventory. */
-    private static int budget(Player player, ItemStack stack) {
+    protected static int budget(Player player, ItemStack stack) {
         if (player.getAbilities().instabuild) return 256;
 
         int count = 0;
@@ -250,7 +250,7 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
         return count;
     }
 
-    private void buildRun(ServerLevel level, Player player, ItemStack stack, BlockPos end, Direction endSide) {
+    protected void buildRun(ServerLevel level, Player player, ItemStack stack, BlockPos end, Direction endSide) {
         ConveyorType type = getType(stack);
         Run pending = pendingRun(stack);
         if (pending == null) return;

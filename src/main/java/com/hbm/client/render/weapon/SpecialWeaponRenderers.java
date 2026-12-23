@@ -8,6 +8,7 @@ import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
 import dev.golem.core.Ids;
 import dev.golem.core.render.gem.Surface;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -94,10 +95,12 @@ public final class SpecialWeaponRenderers {
         return Surface.cutoutNoCull("hbm:textures/models/weapons/" + path + ".png");
     }
 
+    /** Rounds the gun can fire. A belt counts the holder's inventory, and reads 1 without one. */
     static int amount(WeaponPose state) {
         if (!(state.stack.getItem() instanceof ItemGunBaseNT gun)) return 0;
         if (!gun.isValidConfigIndex(0) || gun.getPrimaryMagazine(state.stack, 0) == null) return 0;
-        return gun.getPrimaryMagazine(state.stack, 0).getAmount(state.stack, null);
+        return gun.getPrimaryMagazine(state.stack, 0).getAmount(state.stack,
+                state.owner instanceof Player player ? player.getInventory() : null);
     }
 
     /** Loaded round's casing colour {@code index} (the last if it has fewer) as opaque ARGB, {@code fallback} without one. */

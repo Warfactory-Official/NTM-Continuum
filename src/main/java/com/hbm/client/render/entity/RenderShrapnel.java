@@ -20,8 +20,8 @@ import org.joml.Vector3f;
  */
 public class RenderShrapnel<T extends Entity> extends CompatEntityRenderer<T, RenderShrapnel.State> {
 
-    private static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.shrapnel_tex);
-    private static final Vector3f TUMBLE = new Vector3f(1F, 1F, 1F).normalize();
+    protected static final RenderType TYPE = CompatRenderTypes.entityCutout(ResourceManager.shrapnel_tex);
+    protected static final Vector3f TUMBLE = new Vector3f(1F, 1F, 1F).normalize();
 
     public RenderShrapnel(EntityRendererProvider.Context context) {
         super(context);

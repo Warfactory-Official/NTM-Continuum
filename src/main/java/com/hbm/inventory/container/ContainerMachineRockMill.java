@@ -24,9 +24,9 @@ public class ContainerMachineRockMill extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 8;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineRockMill mill;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineRockMill mill;
 
     public ContainerMachineRockMill(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory,
@@ -38,7 +38,7 @@ public class ContainerMachineRockMill extends AbstractContainerMenu {
         this(containerId, playerInventory, machine, ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()));
     }
 
-    private ContainerMachineRockMill(int containerId, Inventory playerInventory, @Nullable TileEntityMachineRockMill machine, ContainerLevelAccess access) {
+    protected ContainerMachineRockMill(int containerId, Inventory playerInventory, @Nullable TileEntityMachineRockMill machine, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_ROCKMILL.get(), containerId);
         this.mill = machine;
         this.machine = machine != null ? machine : new SimpleContainer(MACHINE_SLOTS);
@@ -85,7 +85,7 @@ public class ContainerMachineRockMill extends AbstractContainerMenu {
     }
 
     /** 1.7 {@code SlotNonRetarded}: a slot that asks the machine what it accepts. */
-    private static class MachineSlot extends Slot {
+    protected static class MachineSlot extends Slot {
         MachineSlot(Container container, int index, int x, int y) { super(container, index, x, y); }
         @Override public boolean mayPlace(ItemStack stack) { return this.container.canPlaceItem(this.getContainerSlot(), stack); }
     }

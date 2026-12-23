@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -10,8 +11,9 @@ import dev.golem.harness.api.Scenario;
  * world). The scenario takes screenshot pairs a few ticks apart, empty-handed and then holding a conveyor; compare the
  * belt region of each pair (identical = frozen). Golem Core's Sable root marks the sprites of visible sub-levels.
  *
- * <p>1.21.1 NeoForge with Sable and Sodium: {@code ${env:ORG_GRADLE_PROJECT_sable.run}="true"} and {@code up --rebuild}.
+ * <p>1.21.1 NeoForge with Sable and Sodium: {@code up --with sable}.
  */
+@Runs(on = "1.21.1-neoforge", with = "sable")
 public class SableShipAnimation implements Scenario {
 
     private static final int X = 0;
@@ -23,7 +25,7 @@ public class SableShipAnimation implements Scenario {
         c.key("escape");
         c.waitTicks(2);
         c.cmd("sable paused false");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         // marked after the cleanup: removing an earlier run's ship makes Sable's client log an ERROR for movement
         // packets still in flight for it

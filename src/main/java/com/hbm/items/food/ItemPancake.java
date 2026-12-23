@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
  */
 public class ItemPancake extends ItemModFood {
 
-    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
+    protected static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
             EquipmentSlot.HEAD};
 
     public ItemPancake(Properties properties) {

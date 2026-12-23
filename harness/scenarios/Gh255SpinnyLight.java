@@ -5,7 +5,7 @@ import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 255: a floor and a ceiling spinny light in a dark stone room, unpowered, powered white, red and orange (two frames apart to
- * show the turn). With GemRender shading the beams are spot lights; with {@code -Pgemrender.run=false} they are the
+ * show the turn). With GemRender shading the beams are spot lights; with {@code up --without gemrender} they are the
  * additive cones. Compare {@code off}, {@code white}, {@code red-a}/{@code red-b} and {@code orange}; {@code held} and
  * {@code icons} show the item next to the other lights.
  */

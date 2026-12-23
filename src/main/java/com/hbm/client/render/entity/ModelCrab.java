@@ -16,11 +16,11 @@ import net.minecraft.util.Mth;
  */
 public class ModelCrab extends CompatEntityModel<CompatLivingRenderState> {
 
-    private static final float[] LEG_YAW = {0.78539816F, -0.78539816F, -2.35619449F, 2.35619449F};
-    private static final int[] LEG_SWING = {1, -1, -1, 1};
+    protected static final float[] LEG_YAW = {0.78539816F, -0.78539816F, -2.35619449F, 2.35619449F};
+    protected static final int[] LEG_SWING = {1, -1, -1, 1};
 
-    private final ModelPart[] legs = new ModelPart[4];
-    private final ModelPart[] feet = new ModelPart[4];
+    protected final ModelPart[] legs = new ModelPart[4];
+    protected final ModelPart[] feet = new ModelPart[4];
 
     public ModelCrab(ModelPart root) {
         super(root);
@@ -66,7 +66,7 @@ public class ModelCrab extends CompatEntityModel<CompatLivingRenderState> {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
-    private static void shell(PartDefinition root, String name, int u, int v, int w, int h, int d,
+    protected static void shell(PartDefinition root, String name, int u, int v, int w, int h, int d,
                               float x, float y, float z) {
         root.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(0F, 0F, 0F, w, h, d),
                 PartPose.offset(x, y, z));

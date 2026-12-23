@@ -73,8 +73,8 @@ public class TileEntityHeatBoiler extends TileEntityLoadedBase implements IFluid
     public int heat;
     public boolean isOn;
     public boolean hasExploded = false;
-    private AudioWrapper audio;
-    private int audioTime;
+    protected AudioWrapper audio;
+    protected int audioTime;
 
     public TileEntityHeatBoiler(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HEAT_BOILER.get(), pos, state);

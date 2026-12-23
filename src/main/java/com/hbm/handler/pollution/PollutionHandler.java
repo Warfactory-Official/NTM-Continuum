@@ -83,8 +83,10 @@ public final class PollutionHandler {
         PollutionSavedData ppw = PollutionSavedData.get(server);
         ChunkPos region = PollutionSavedData.region(pos.getX(), pos.getZ());
         PollutionData data = ppw.pollution.computeIfAbsent(region, k -> new PollutionData());
-        data.pollution[type.ordinal()] = Mth.clamp(
-                (float) (data.pollution[type.ordinal()] + amount * MobConfig.pollutionMult), 0F, MAX_POLLUTION);
+        synchronized (data) {
+            data.pollution[type.ordinal()] = Mth.clamp(
+                    (float) (data.pollution[type.ordinal()] + amount * MobConfig.pollutionMult), 0F, MAX_POLLUTION);
+        }
         ppw.setDirty();
     }
 
@@ -99,7 +101,10 @@ public final class PollutionHandler {
 
         PollutionSavedData ppw = PollutionSavedData.get(server);
         ChunkPos region = PollutionSavedData.region(pos.getX(), pos.getZ());
-        ppw.pollution.computeIfAbsent(region, k -> new PollutionData()).pollution[type.ordinal()] = amount;
+        PollutionData data = ppw.pollution.computeIfAbsent(region, k -> new PollutionData());
+        synchronized (data) {
+            data.pollution[type.ordinal()] = amount;
+        }
         ppw.setDirty();
     }
 
@@ -119,6 +124,22 @@ public final class PollutionHandler {
     }
 
     // The loop
+
+    /** Any level holds pollution; the destruction and diffusion passes have nothing to read otherwise. */
+    public static boolean due(MinecraftServer server) {
+        if (!RadiationConfig.enablePollution) return false;
+        for (ServerLevel world : server.getAllLevels()) {
+            PollutionSavedData ppw = PollutionSavedData.getExisting(world);
+            if (ppw != null && !ppw.pollution.isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** The counter step of an {@link #updateSystem} over empty fields. */
+    public static void idle(MinecraftServer server) {
+        if (!RadiationConfig.enablePollution) return;
+        if (++eggTimer >= DIFFUSION_INTERVAL) eggTimer = 0;
+    }
 
     public static void updateSystem(MinecraftServer server) {
         if (!RadiationConfig.enablePollution) return;

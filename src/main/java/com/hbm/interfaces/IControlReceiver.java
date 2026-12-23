@@ -32,4 +32,9 @@ public interface IControlReceiver {
     default boolean hasPermission(Player player) {
         return false;
     }
+
+    /** The largest control tag this receiver takes, by {@code CompoundTag.sizeInBytes}. */
+    default long maxControlBytes() {
+        return 16 * 1024;
+    }
 }

@@ -23,8 +23,8 @@ import java.util.Locale;
  */
 public class GUIFirebox extends CompatContainerScreen<ContainerFirebox> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_firebox.png");
-    private static final Identifier OVEN_TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_heating_oven.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_firebox.png");
+    protected static final Identifier OVEN_TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_heating_oven.png");
 
     public GUIFirebox(ContainerFirebox menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 168);

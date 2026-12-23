@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class RBMKDebrisBurning extends RBMKDebrisBlock {
     protected static final int FLAME_CHANCE = 5;
-    private static final int VENT_CHANCE = 10, QUENCH_CHANCE_SMOTHERED = 10, QUENCH_CHANCE_BARE = 100;
+    protected static final int VENT_CHANCE = 10, QUENCH_CHANCE_SMOTHERED = 10, QUENCH_CHANCE_BARE = 100;
 
     public RBMKDebrisBurning(BlockBehaviour.Properties props) { super(props); }
     protected int tickRate(RandomSource rand) { return 100 + rand.nextInt(20); }

@@ -41,7 +41,7 @@ public class ItemModShackles extends ItemArmorMod {
         tooltip.add(modLine(ChatFormatting.GOLD, stack, " (∞ revives left)"));
     }
 
-    private static final String USES = "shackle_revives";
+    protected static final String USES = "shackle_revives";
 
     /** The number of revives so far - upstream's item damage. */
     public static int revives(ItemStack stack) {

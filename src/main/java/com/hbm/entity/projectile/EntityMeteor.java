@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 public class EntityMeteor extends CompatEntity implements IRadarDetectableNT {
 
     public boolean safe = false;
-    private AudioWrapper audioFly;
+    protected AudioWrapper audioFly;
 
     // 1.7: ignoreFrustumCheck is renderer-side in 26.1
     public EntityMeteor(EntityType<? extends EntityMeteor> type, Level level) {
@@ -124,7 +124,7 @@ public class EntityMeteor extends CompatEntity implements IRadarDetectableNT {
         }
     }
 
-    private void tickClientAudio() {
+    protected void tickClientAudio() {
         if (isRemoved()) {
             if (audioFly != null) audioFly.stopSound();
             return;
@@ -149,7 +149,7 @@ public class EntityMeteor extends CompatEntity implements IRadarDetectableNT {
     }
 
     // 1.7: getBlocksInRadius(5); walk order load-bearing (entity RNG)
-    private void clearMeteorPath(ServerLevel level, int x, int y, int z) {
+    protected void clearMeteorPath(ServerLevel level, int x, int y, int z) {
         int radius = 5;
         int rSq = radius * radius;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -165,7 +165,7 @@ public class EntityMeteor extends CompatEntity implements IRadarDetectableNT {
         }
     }
 
-    private void damageOrDestroyBlock(ServerLevel level, BlockPos pos) {
+    protected void damageOrDestroyBlock(ServerLevel level, BlockPos pos) {
         if (safe || !Protection.mayAlter(level, pos, Protection.Source.NONE, Protection.Cause.EXPLOSION)) return;
 
         BlockState state = level.getBlockState(pos);

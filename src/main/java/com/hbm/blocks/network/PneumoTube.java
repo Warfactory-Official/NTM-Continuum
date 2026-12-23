@@ -72,9 +72,9 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
     public static final double LOWER = 5 / 16D;
     public static final double UPPER = 11 / 16D;
 
-    private static final VoxelShape CORE = Shapes.box(LOWER, LOWER, LOWER, UPPER, UPPER, UPPER);
-    private static final VoxelShape[] ARMS = buildArms();
-    private static final VoxelShape[] COLLISION = buildCollisionShapes();
+    protected static final VoxelShape CORE = Shapes.box(LOWER, LOWER, LOWER, UPPER, UPPER, UPPER);
+    protected static final VoxelShape[] ARMS = buildArms();
+    protected static final VoxelShape[] COLLISION = buildCollisionShapes();
 
     public PneumoTube(Properties properties) {
         super(properties);
@@ -83,7 +83,7 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
         this.registerDefaultState(def);
     }
 
-    private static VoxelShape[] buildArms() {
+    protected static VoxelShape[] buildArms() {
         VoxelShape[] arm = new VoxelShape[6];
         arm[Direction.DOWN.ordinal()] = Shapes.box(LOWER, 0, LOWER, UPPER, LOWER, UPPER);
         arm[Direction.UP.ordinal()] = Shapes.box(LOWER, UPPER, LOWER, UPPER, 1, UPPER);
@@ -95,7 +95,7 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
     }
 
     /** 1.7 addCollisionBoxesToList: the core cube plus one box per connected face. */
-    private static VoxelShape[] buildCollisionShapes() {
+    protected static VoxelShape[] buildCollisionShapes() {
         VoxelShape[] shapes = new VoxelShape[64];
         shapes[0] = CORE;
         for (int mask = 1; mask < 64; mask++) {
@@ -115,7 +115,7 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
         return mask;
     }
 
-    private static boolean bit(int mask, Direction dir) {
+    protected static boolean bit(int mask, Direction dir) {
         return (mask & (1 << dir.ordinal())) != 0;
     }
 
@@ -232,7 +232,7 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
      * hbm-space {@code PneumoTube.onBlockActivated}: a fluid identifier on a compressor picks its gas, any gas that is
      * neither antimatter nor corrosive ({@link TileEntityPneumoTube#anyGas}, V-177).
      */
-    private static void setGas(Level level, BlockPos pos, Player player, TileEntityPneumoTube tube, FluidType type) {
+    protected static void setGas(Level level, BlockPos pos, Player player, TileEntityPneumoTube tube, FluidType type) {
         boolean canUse = !type.hasTrait(FluidTraitSimple.FT_Amat.class)
                 && !type.hasTrait(FT_Corrosive.class)
                 && FluidTraitSimple.isGaseousAny(type);

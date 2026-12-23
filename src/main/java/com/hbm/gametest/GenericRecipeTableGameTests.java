@@ -130,10 +130,10 @@ public final class GenericRecipeTableGameTests {
         EXPECTED_COUNTS.put("purex.ex_no528", 50);
         EXPECTED_COUNTS.put("purex.noex_528", 50);
         EXPECTED_COUNTS.put("purex.ex_528", 50);
-        EXPECTED_COUNTS.put("plasma_forge.noex_no528", 47);
-        EXPECTED_COUNTS.put("plasma_forge.ex_no528", 47);
-        EXPECTED_COUNTS.put("plasma_forge.noex_528", 47);
-        EXPECTED_COUNTS.put("plasma_forge.ex_528", 47);
+        EXPECTED_COUNTS.put("plasma_forge.noex_no528", 51);
+        EXPECTED_COUNTS.put("plasma_forge.ex_no528", 51);
+        EXPECTED_COUNTS.put("plasma_forge.noex_528", 51);
+        EXPECTED_COUNTS.put("plasma_forge.ex_528", 51);
         EXPECTED_COUNTS.put("precision_assembler.noex_no528", 10);
         EXPECTED_COUNTS.put("precision_assembler.ex_no528", 10);
         EXPECTED_COUNTS.put("precision_assembler.noex_528", 50);

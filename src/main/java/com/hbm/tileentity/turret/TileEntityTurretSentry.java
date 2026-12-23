@@ -27,9 +27,9 @@ import com.hbm.tileentity.TilePort.PortDef;
  */
 public class TileEntityTurretSentry extends TileEntityTurretBaseNT {
 
-    private static final Identifier GUI = turretGui("sentry");
+    protected static final Identifier GUI = turretGui("sentry");
 
-    private static @Nullable List<BulletConfig> configs;
+    protected static @Nullable List<BulletConfig> configs;
 
     public double barrelLeftPos;
     public double lastBarrelLeftPos;
@@ -198,7 +198,7 @@ public class TileEntityTurretSentry extends TileEntityTurretBaseNT {
     }
 
     /** 1.7 declares motion (-0.3, 0.6, 0) and then sets (0.2, 0.2, 0) on every read; the second is what flies. */
-    private static final CasingEjector EJECTOR = new CasingEjector().setMotion(0.2, 0.2, 0).setAngleRange(0.01F, 0.01F);
+    protected static final CasingEjector EJECTOR = new CasingEjector().setMotion(0.2, 0.2, 0).setAngleRange(0.01F, 0.01F);
 
     @Override
     protected CasingEjector getEjector() {

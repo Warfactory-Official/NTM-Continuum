@@ -8,6 +8,7 @@ import com.hbm.tileentity.network.RequestNetwork.PathNode;
 import com.hbm.tileentity.network.RequestNetwork.RequestNode;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
+import dev.golem.core.world.SubLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -38,9 +39,9 @@ public class TileEntityDroneRequester extends TileEntityRequestNetwork
     public static final int FILTER_COUNT = 9;
     public static final int SLOT_COUNT = 18;
 
-    private static final int[] SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
+    protected static final int[] SLOTS = {9, 10, 11, 12, 13, 14, 15, 16, 17};
     /** 1.7 hasPermission: a plain radius, not the machine base's own reach. */
-    private static final double CONTROL_RANGE = 20;
+    protected static final double CONTROL_RANGE = 20;
 
     public final ModulePatternMatcher matcher = new ModulePatternMatcher(FILTER_COUNT);
 
@@ -98,7 +99,7 @@ public class TileEntityDroneRequester extends TileEntityRequestNetwork
 
     @Override
     public boolean hasPermission(Player player) {
-        return player.position().distanceTo(Vec3.atLowerCornerOf(worldPosition)) < CONTROL_RANGE;
+        return SubLevels.distanceSq(level, player.position(), Vec3.atLowerCornerOf(worldPosition)) < CONTROL_RANGE * CONTROL_RANGE;
     }
 
     /** The delivery bank alone answers automation; the filters are not items. */
@@ -157,7 +158,7 @@ public class TileEntityDroneRequester extends TileEntityRequestNetwork
     }
 
     /** 1.7 EntityRequestDrone unloads into slots 9..17 alone - the filters are not cargo space. */
-    private record DeliveryBank(TileEntityDroneRequester requester) implements Container {
+    protected record DeliveryBank(TileEntityDroneRequester requester) implements Container {
 
         @Override
         public int getContainerSize() {

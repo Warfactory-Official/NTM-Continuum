@@ -88,7 +88,7 @@ public final class FinalArmorMods implements Scenario {
                 batch.add("hbm:" + IDS[i]);
             }
             c.waitTicks(5);
-            for (String id : batch) Expect.that(count(c, id) == 1, id + " was given and is in the inventory");
+            for (String id : batch) Expect.that(c.count(id) == 1, id + " was given and is in the inventory");
             c.key("e");
             c.waitTicks(10);
             c.screenshot("0" + page + "-inventory-page-" + page);
@@ -222,7 +222,7 @@ public final class FinalArmorMods implements Scenario {
         Expect.that(!hasEffect(a, "poison", -1), "spider milk removed poison, got " + a.get("effects"));
 
         // Scrumpy: /damage far beyond max health revives with full health and Resistance C, spending it.
-        c.cmd("damage @s 1000");
+        c.tryCmd("damage @s 1000");
         c.waitTicks(10);
         a = armor(c);
         Expect.that(a.get("alive").getAsBoolean(), "scrumpy revive kept the player alive");
@@ -249,7 +249,7 @@ public final class FinalArmorMods implements Scenario {
         // A flask-infused base shield (from other scenarios in this world) would soak the hit too; skip the
         // pad check's shield by spending it first.
         while (armor(c).get("shield").getAsDouble() > 0) {
-            c.cmd("damage @s 10");
+            c.tryCmd("damage @s 10");
             c.waitTicks(11);
         }
         // 16 points of fall damage with the pads, then the same in plain hazmat boots. The rest of the
@@ -269,7 +269,7 @@ public final class FinalArmorMods implements Scenario {
         c.cmd("effect give @s minecraft:instant_health 1 10 true");
         c.waitTicks(15);
         double before = armor(c).get("health").getAsDouble();
-        c.cmd("damage @s 16 " + type);
+        c.tryCmd("damage @s 16 " + type);
         c.waitTicks(15);
         return before - armor(c).get("health").getAsDouble();
     }
@@ -277,7 +277,7 @@ public final class FinalArmorMods implements Scenario {
     /** A hit the shield fully soaks leaves health untouched and the shield lower. */
     private void shieldSoaks(Client c) {
         JsonObject before = armor(c);
-        c.cmd("damage @s 10");
+        c.tryCmd("damage @s 10");
         c.waitTicks(3);
         JsonObject after = armor(c);
         Expect.that(after.get("health").getAsDouble() == before.get("health").getAsDouble()
@@ -453,15 +453,5 @@ public final class FinalArmorMods implements Scenario {
             if (id.endsWith("." + name) && (amplifier < 0 || amp == amplifier)) return true;
         }
         return false;
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int n = 0;
-        for (JsonElement e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(itemId)) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

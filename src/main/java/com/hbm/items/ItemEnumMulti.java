@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public class ItemEnumMulti extends CompatItem implements LegacyMeta {
 
     public final Class<? extends Enum<?>> theEnum;
-    private final Enum<?> type;
+    protected final Enum<?> type;
 
     public ItemEnumMulti(Class<? extends Enum<?>> theEnum, Enum<?> type, Properties properties) {
         super(properties);

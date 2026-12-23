@@ -1,5 +1,6 @@
 package com.hbm.items.armor.jetpack;
 
+import com.hbm.extprop.HbmPlayerProps;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +38,8 @@ public abstract class JetpackFlightModelBase {
     }
 
     public void wingedGlide(Player player) {
+        if (player.onGround() || player.getAbilities().flying) return;
+
         Vec3 vel = player.getDeltaMovement();
         Vec3 heading = facing(player, -90F);
 
@@ -48,7 +51,14 @@ public abstract class JetpackFlightModelBase {
         double y = vel.y * (1D - glide) + heading.y * velocity * glide;
         double z = vel.z * (1D - glide) + heading.z * velocity * glide;
 
-        player.setDeltaMovement(x / 0.95D, y / (0.95D + speedLimit * 0.15D), z / 0.95D);
+        player.setDeltaMovement(x / 0.925D, y / (0.95D + speedLimit * 0.15D), z / 0.925D);
+
+        HbmPlayerProps.getData(player).wasFlying = true;
+    }
+
+    /** 1.7 {@code handleRotationRendering}: whether the client tilts the player along the glide while flying. */
+    public boolean tiltsPlayer() {
+        return false;
     }
 
     /** 1.7 {@code Vec3NT(0, 1, 0).rotateAroundZDeg(-pitch + offset).rotateAroundYDeg(-yaw + 90)}. */

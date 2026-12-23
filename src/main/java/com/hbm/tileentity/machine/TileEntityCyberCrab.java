@@ -30,15 +30,15 @@ import java.util.List;
 public class TileEntityCyberCrab extends CompatBlockEntity {
 
     /** 1.7 spawns no more often than once per 200 ticks. */
-    private static final int SPAWN_INTERVAL = 200;
+    protected static final int SPAWN_INTERVAL = 200;
     /** How far a player may be and still wake the nest. */
-    private static final double PLAYER_RANGE = 25D;
+    protected static final double PLAYER_RANGE = 25D;
     /** Crabs already within the census box that stop another from being added. */
-    private static final int POPULATION_CAP = 5;
+    protected static final int POPULATION_CAP = 5;
     /** One spawn in this many is the tesla variant. */
-    private static final int TESLA_CHANCE = 5;
+    protected static final int TESLA_CHANCE = 5;
 
-    private int age = 0;
+    protected int age = 0;
 
     public TileEntityCyberCrab(BlockPos pos, BlockState state) {
         super(ModBlockEntities.METEOR_SPAWNER.get(), pos, state);

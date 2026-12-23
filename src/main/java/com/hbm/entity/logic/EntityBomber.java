@@ -13,6 +13,7 @@ import dev.golem.core.hook.Hook;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
@@ -20,36 +21,37 @@ import net.minecraft.world.level.Level;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 1.7 EntityBomber.
  */
 public class EntityBomber extends EntityPlaneBase {
 
-    private static final EntityDataAccessor<Byte> STYLE =
+    protected static final EntityDataAccessor<Byte> STYLE =
             SynchedEntityData.defineId(EntityBomber.class, EntityDataSerializers.BYTE);
     /**
      * An addon's airframe by name (ADDON-API-INVENTORY H-72, C-25): empty for HBM's numbered styles; otherwise the
      * renderer draws the skin registered under this name ({@code RenderBomber.registerSkin}) and {@link #LOOP_SOUND}
      * may give it its own engine loop. Synced, saved as {@code skin}.
      */
-    private static final EntityDataAccessor<String> SKIN =
+    protected static final EntityDataAccessor<String> SKIN =
             SynchedEntityData.defineId(EntityBomber.class, EntityDataSerializers.STRING);
 
     /** The engine loop a bomber plays (client); the first non-null answer wins, else 1.7's by style. HBM registers none. */
     @FunctionalInterface
     public interface LoopSound {
-        net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent sound(EntityBomber bomber);
+        @Nullable SoundEvent sound(EntityBomber bomber);
     }
 
     public static final Hook<LoopSound> LOOP_SOUND = Hook.notifying();
 
-    private int bombStart = 75;
-    private int bombStop = 125;
-    private int bombRate = 3;
+    protected int bombStart = 75;
+    protected int bombStop = 125;
+    protected int bombRate = 3;
     /** The {@link BomberPayload} name, saved as such (1.7 saved the numeric {@code type}). */
-    private String payload = BomberPayload.CARPET.name();
-    private AudioWrapper audio;
+    protected String payload = BomberPayload.CARPET.name();
+    protected AudioWrapper audio;
 
     public EntityBomber(EntityType<? extends EntityBomber> type, Level level) {
         super(type, level);
@@ -139,7 +141,7 @@ public class EntityBomber extends EntityPlaneBase {
         }
     }
 
-    private void tickClientAudio() {
+    protected void tickClientAudio() {
         if (health > 0) {
             if (audio == null || !audio.isPlaying()) {
                 net.minecraft.sounds.SoundEvent loop = null;
@@ -164,7 +166,7 @@ public class EntityBomber extends EntityPlaneBase {
         }
     }
 
-    private void bomb() {
+    protected void bomb() {
         BomberPayload drop = BomberPayload.byName(payload);
         if (drop != null) drop.drop().drop(this);
     }
@@ -204,7 +206,7 @@ public class EntityBomber extends EntityPlaneBase {
                 5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F);
     }
 
-    private void fac(double x, double y, double z) {
+    protected void fac(double x, double y, double z) {
         Vec3 vector = new Vec3(random.nextDouble() - 0.5D, 0D, random.nextDouble() - 0.5D).normalize();
         vector = vector.scale(GeneralConfig.enableBomberShortMode ? 1D : 2D);
         setPos(x - vector.x * 100D, y + 50D, z - vector.z * 100D);

@@ -29,17 +29,17 @@ public class FoundryTankRenderer extends GemBER<TileEntityFoundryTank, FoundryTa
         public boolean[] side = new boolean[4]; // east, west, south, north
     }
 
-    private static final Surface MELT = Surface.emissive(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
+    protected static final Surface MELT = Surface.emissive(Constants.MOD_ID + ":textures/models/machines/lava_gray.png");
 
-    private static final Geometry TOP = Quads.named("foundry_tank_melt_top").normal(0, 1, 0)
+    protected static final Geometry TOP = Quads.named("foundry_tank_melt_top").normal(0, 1, 0)
             .vertex(0, 1, 0, 0, 0).vertex(0, 1, 1, 0, 1).vertex(1, 1, 1, 1, 1).vertex(1, 1, 0, 1, 0).build();
-    private static final Geometry EAST = Quads.named("foundry_tank_melt_e").normal(1, 0, 0)
+    protected static final Geometry EAST = Quads.named("foundry_tank_melt_e").normal(1, 0, 0)
             .vertex(1, 1, 1, 0, 0).vertex(1, 0, 1, 0, 1).vertex(1, 0, 0, 1, 1).vertex(1, 1, 0, 1, 0).build();
-    private static final Geometry WEST = Quads.named("foundry_tank_melt_w").normal(-1, 0, 0)
+    protected static final Geometry WEST = Quads.named("foundry_tank_melt_w").normal(-1, 0, 0)
             .vertex(0, 1, 0, 0, 0).vertex(0, 0, 0, 0, 1).vertex(0, 0, 1, 1, 1).vertex(0, 1, 1, 1, 0).build();
-    private static final Geometry SOUTH = Quads.named("foundry_tank_melt_s").normal(0, 0, 1)
+    protected static final Geometry SOUTH = Quads.named("foundry_tank_melt_s").normal(0, 0, 1)
             .vertex(0, 1, 1, 0, 0).vertex(0, 0, 1, 0, 1).vertex(1, 0, 1, 1, 1).vertex(1, 1, 1, 1, 0).build();
-    private static final Geometry NORTH = Quads.named("foundry_tank_melt_n").normal(0, 0, -1)
+    protected static final Geometry NORTH = Quads.named("foundry_tank_melt_n").normal(0, 0, -1)
             .vertex(1, 1, 0, 0, 0).vertex(1, 0, 0, 0, 1).vertex(0, 0, 0, 1, 1).vertex(0, 1, 0, 1, 0).build();
 
     @Override

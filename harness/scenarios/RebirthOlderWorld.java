@@ -12,9 +12,9 @@ import java.util.stream.Stream;
  * {@code .port-import/audit/rebirth/prepare_worlds.py}. Both import: machines keep their stacks and energy, and the
  * 0.5.0-only fan is 1.7's fan (0.5.6 removed it from the upgraded copy). 1.20.1 Forge.
  */
+@Runs(on = "1.20.1-forge", env = {"REBIRTH_WORLD_OLDER", "REBIRTH_WORLD_OLDER_UPGRADED"}, tags = "import")
 public class RebirthOlderWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         check(c, "REBIRTH_WORLD_OLDER", "rebirth_older");
         check(c, "REBIRTH_WORLD_OLDER_UPGRADED", "rebirth_older_upgraded");
         c.leaveWorld(60000);

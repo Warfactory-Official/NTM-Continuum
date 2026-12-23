@@ -18,7 +18,7 @@ public abstract class BlockRailWaypointSystem extends BlockRailNTM {
     /**
      * [facing.ordinal()][def][3 * node] - core-relative node offsets, baked on first use
      */
-    private volatile double[][][] baked;
+    protected volatile double[][][] baked;
 
     public BlockRailWaypointSystem(Properties props) {
         super(props);
@@ -36,7 +36,7 @@ public abstract class BlockRailWaypointSystem extends BlockRailNTM {
     }
 
 
-    private double[][] nodesFor(Direction facing) {
+    protected double[][] nodesFor(Direction facing) {
         double[][][] table = baked;
         if (table == null) {
             table = new double[Direction.values().length][][];

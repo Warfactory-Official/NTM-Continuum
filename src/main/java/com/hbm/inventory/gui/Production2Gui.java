@@ -27,7 +27,7 @@ public final class Production2Gui {
             }
             graphics.disableScissor();
         } else {
-            graphics.fill(x, top, x + width, yBottom, tint);
+            graphics.fill(x, top, x + width, yBottom, TankDisplay.color(tank));
         }
     }
 

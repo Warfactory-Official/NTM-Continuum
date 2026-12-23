@@ -33,8 +33,8 @@ public class MachineCompressor extends BlockMultiblockMachine implements IEnergy
     @Override public int[] getDimensions() { return new int[]{2, 0, 1, 2, 1, 1}; }
     @Override public int getOffset() { return 2; }
 
-    private static final int[] FAN_PLATFORM = {3, -3, 1, 1, 1, 1};
-    private static final int[] CHIMNEY = {8, -4, 0, 0, 1, 1};
+    protected static final int[] FAN_PLATFORM = {3, -3, 1, 1, 1, 1};
+    protected static final int[] CHIMNEY = {8, -4, 0, 0, 1, 1};
 
     @Override
     protected boolean checkRequirement(Level level, BlockPos core, Direction facing, BlockPos clicked) {

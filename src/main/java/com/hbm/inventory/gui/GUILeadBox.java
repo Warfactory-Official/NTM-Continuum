@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUILeadBox}: {@code gui_containment.png}, 176x186, the box's name centred at y 6. */
 public class GUILeadBox extends CompatContainerScreen<ContainerLeadBox> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_containment.png");
-    private static final int X_SIZE = 176;
-    private static final int Y_SIZE = 186;
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_containment.png");
+    protected static final int X_SIZE = 176;
+    protected static final int Y_SIZE = 186;
 
     public GUILeadBox(ContainerLeadBox menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, X_SIZE, Y_SIZE);

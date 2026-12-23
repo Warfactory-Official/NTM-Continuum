@@ -50,7 +50,7 @@ public class ItemBoltgun extends CompatItem implements IAnimatedItem {
     }
 
     /** 1.7 order of {@code ItemBoltgun.onLeftClickEntity}'s bolt table. */
-    private static final String[] BOLTS = {"bolt_spike", "bolt_steel", "bolt_tungsten", "bolt_dura_steel"};
+    protected static final String[] BOLTS = {"bolt_spike", "bolt_steel", "bolt_tungsten", "bolt_dura_steel"};
 
     /** Hooks the melee replacement; called once from {@code ModAdvancementContent}. */
     public static void installAttack() {

@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public class RenderMovingPackage extends CompatEntityRenderer<EntityMovingPackage, RenderMovingPackage.State> {
 
-    private static final float SCALE = 2F;
-    private static final float DROP = 0.0125F;
+    protected static final float SCALE = 2F;
+    protected static final float DROP = 0.0125F;
 
     public RenderMovingPackage(EntityRendererProvider.Context context) {
         super(context);

@@ -4,6 +4,7 @@ import com.hbm.Constants;
 import dev.golem.core.registry.BlockEntities;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
+import dev.golem.core.world.Capabilities;
 import dev.golem.core.world.CompatBlock;
 import dev.golem.core.world.EnergyExposure;
 import dev.golem.core.world.EnergySource;
@@ -47,16 +48,19 @@ public final class ForeignEnergyFixture {
         cell.capacity = capacity;
         cell.faceMask = faceMask;
         cell.exposed = true;
+        Capabilities.invalidate(level, pos);
     }
 
     public static void removeEnergy(ServerLevel level, BlockPos pos) {
         ((CellEntity) level.getBlockEntity(pos)).exposed = false;
+        Capabilities.invalidate(level, pos);
     }
 
     public static void forget(ServerLevel level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof CellEntity cell) {
             cell.exposed = false;
             cell.stored = 0;
+            Capabilities.invalidate(level, pos);
         }
     }
 

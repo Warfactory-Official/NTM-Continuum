@@ -28,17 +28,17 @@ import java.util.Optional;
  */
 public class GUIMachineMiningLaser extends CompatContainerScreen<ContainerMachineMiningLaser> implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_laser_miner.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_laser_miner.png");
 
     // On/off button hot-zone (GUI-relative), matching the 1.12.2 click region.
-    private static final int BTN_X = 61, BTN_Y = 17, BTN_W = 18, BTN_H = 18;
+    protected static final int BTN_X = 61, BTN_Y = 17, BTN_W = 18, BTN_H = 18;
     // Oil tank column: 7×52, bottom at y=124 (old renderTank(35, 124, …, 7, 52) draws upward).
-    private static final int FLUID_X = 35, FLUID_TOP = 72, FLUID_W = 7, FLUID_H = 52;
+    protected static final int FLUID_X = 35, FLUID_TOP = 72, FLUID_W = 7, FLUID_H = 52;
     // "Acceptable upgrades" info glyph (old drawInfoPanel(87, 31, …, 8)).
-    private static final int INFO_X = 87, INFO_Y = 31;
+    protected static final int INFO_X = 87, INFO_Y = 31;
 
     /** 1.7's hard-coded acceptable-upgrades text block, verbatim (1.7 does not list the Scream upgrade it accepts). */
-    private static final List<Component> UPGRADE_TEXT = List.of(
+    protected static final List<Component> UPGRADE_TEXT = List.of(
             Component.literal("Acceptable upgrades:"),
             Component.literal(" -Speed (stacks to level 12)"),
             Component.literal(" -Effectiveness (stacks to level 12)"),

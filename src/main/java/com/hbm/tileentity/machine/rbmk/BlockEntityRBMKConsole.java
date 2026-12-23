@@ -36,16 +36,16 @@ public class BlockEntityRBMKConsole extends TileEntityMachineBase implements ICo
 
 
     public static final int FLUX_BUFFER = 60;
-    private static final int[] EMPTY_INT = new int[0];
+    protected static final int[] EMPTY_INT = new int[0];
 
     public final RBMKColumn[] columns = new RBMKColumn[15 * 15];
     public final RBMKScreen[] screens = new RBMKScreen[6];
     public final int[] fluxBuffer = new int[FLUX_BUFFER];
-    private int targetX;
-    private int targetY;
-    private int targetZ;
-    private byte rotation;
-    private int cadence;
+    protected int targetX;
+    protected int targetY;
+    protected int targetZ;
+    protected byte rotation;
+    protected int cadence;
 
     public BlockEntityRBMKConsole(BlockPos pos, BlockState state) {
         super(ModRBMKBlockEntities.RBMK_CONSOLE.get(), pos, state, 0);
@@ -75,7 +75,7 @@ public class BlockEntityRBMKConsole extends TileEntityMachineBase implements ICo
         networkPackNT();
     }
 
-    private void rescan() {
+    protected void rescan() {
         double flux = 0;
         for (int index = 0; index < columns.length; index++) {
             BlockEntity blockEntity = level.getBlockEntity(columnPos(index));
@@ -92,7 +92,7 @@ public class BlockEntityRBMKConsole extends TileEntityMachineBase implements ICo
         fluxBuffer[fluxBuffer.length - 1] = (int) flux;
     }
 
-    private void prepareScreenInfo() {
+    protected void prepareScreenInfo() {
         for (RBMKScreen screen : screens) {
             if (screen.type == ScreenType.NONE) {
                 screen.display = null;
@@ -205,15 +205,15 @@ public class BlockEntityRBMKConsole extends TileEntityMachineBase implements ICo
         }
     }
 
-    private @Nullable BlockEntity columnAt(int index) {
+    protected @Nullable BlockEntity columnAt(int index) {
         return index < 0 || index >= columns.length ? null : level.getBlockEntity(columnPos(index));
     }
 
-    private BlockPos columnPos(int index) {
+    protected BlockPos columnPos(int index) {
         return new BlockPos(targetX + getXFromIndex(index), targetY, targetZ + getZFromIndex(index));
     }
 
-    private static Integer[] boxed(int[] values) {
+    protected static Integer[] boxed(int[] values) {
         Integer[] result = new Integer[values.length];
         for (int i = 0; i < values.length; i++) {
             result[i] = values[i];

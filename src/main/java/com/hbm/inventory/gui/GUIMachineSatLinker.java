@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 public class GUIMachineSatLinker extends CompatContainerScreen<ContainerMachineSatLinker> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_sat_linker.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/machine/gui_sat_linker.png");
 
     public GUIMachineSatLinker(ContainerMachineSatLinker menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 186);
@@ -55,7 +55,7 @@ public class GUIMachineSatLinker extends CompatContainerScreen<ContainerMachineS
     }
 
     /** 1.7 {@code I18nUtil.resolveKeyArray}: the string split on {@code $}. */
-    private static List<Component> lines(String text) {
+    protected static List<Component> lines(String text) {
         List<Component> lines = new ArrayList<>();
         for (String line : text.split("\\$")) lines.add(Component.literal(line));
         return lines;

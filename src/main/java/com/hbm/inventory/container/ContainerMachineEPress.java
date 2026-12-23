@@ -23,9 +23,9 @@ public class ContainerMachineEPress extends AbstractContainerMenu {
 
     public static final int MACHINE_SLOTS = 5;
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final @Nullable TileEntityMachineEPress press;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final @Nullable TileEntityMachineEPress press;
 
     public ContainerMachineEPress(int containerId, Inventory playerInventory, BlockPos pos) {
         this(containerId, playerInventory, resolve(playerInventory, pos), ContainerLevelAccess.create(playerInventory.player.level(), pos));
@@ -35,7 +35,7 @@ public class ContainerMachineEPress extends AbstractContainerMenu {
         this(containerId, playerInventory, press, ContainerLevelAccess.create(press.getLevel(), press.getBlockPos()));
     }
 
-    private ContainerMachineEPress(int containerId, Inventory playerInventory, @Nullable TileEntityMachineEPress press, ContainerLevelAccess access) {
+    protected ContainerMachineEPress(int containerId, Inventory playerInventory, @Nullable TileEntityMachineEPress press, ContainerLevelAccess access) {
         super(ModMenus.MACHINE_EPRESS.get(), containerId);
         this.press = press;
         this.machine = press != null ? press : new SimpleContainer(MACHINE_SLOTS);
@@ -55,13 +55,13 @@ public class ContainerMachineEPress extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 162));
     }
 
-    private Slot validated(int index, int x, int y) {
+    protected Slot validated(int index, int x, int y) {
         return new Slot(this.machine, index, x, y) {
             @Override public boolean mayPlace(ItemStack stack) { return ContainerMachineEPress.this.machine.canPlaceItem(getContainerSlot(), stack); }
         };
     }
 
-    private static @Nullable TileEntityMachineEPress resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityMachineEPress resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityMachineEPress p ? p : null;
     }

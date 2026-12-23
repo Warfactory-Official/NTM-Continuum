@@ -7,13 +7,16 @@ import com.hbm.blocks.machine.MachineDrain;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.blocks.network.BlockFluidDuct;
 import com.hbm.blocks.network.FluidValve;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.lib.DirPos;
 import com.hbm.lib.ForgeDirection;
+import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.tileentity.machine.TileEntityMachineDrain;
 import com.hbm.tileentity.network.TileEntityFluidDuctNT;
 import com.hbm.tileentity.network.TileEntityFluidValve;
 import com.hbm.uninos.graph.LevelNodeGraph;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -116,6 +119,26 @@ public final class FluidValveDrainGameTests {
         drain.tank.setFill(1);
         TileEntityMachineDrain.serverTick(helper.getLevel(), drain.getBlockPos(), drain.getBlockState(), drain);
         helper.assertTrue(drain.tank.getFill() == 0, "Drain must remove the final 1 mB");
+        helper.succeed();
+    }
+
+    /** Every fluid 1.7 marks gaseous leaves the outlet as a puff; every other one, oxygen and vitriol included, splashes. */
+    public static void drainOutletEffects(GameTestHelper helper) {
+        Set<FluidType> gaseous = Set.of(
+                Fluids.STEAM, Fluids.HOTSTEAM, Fluids.SUPERHOTSTEAM, Fluids.ULTRAHOTSTEAM, Fluids.DEUTERIUM,
+                Fluids.TRITIUM, Fluids.GAS, Fluids.PETROLEUM, Fluids.BIOGAS, Fluids.UF6, Fluids.PUF6, Fluids.AMAT,
+                Fluids.ASCHRAB, Fluids.XENON, Fluids.WASTEGAS, Fluids.SPENTSTEAM, Fluids.CARBONDIOXIDE, Fluids.HELIUM3,
+                Fluids.UNSATURATEDS, Fluids.SYNGAS, Fluids.OXYHYDROGEN, Fluids.CHLORINE, Fluids.SOURGAS,
+                Fluids.REFORMGAS, Fluids.PHOSGENE, Fluids.MUSTARDGAS, Fluids.GAS_COKER, Fluids.SMOKE,
+                Fluids.SMOKE_LEADED, Fluids.SMOKE_POISON, Fluids.HELIUM4, Fluids.STELLAR_FLUX, Fluids.AIR, Fluids.DHC,
+                Fluids.AIRBLAST, Fluids.FLUE);
+        for (FluidType type : Fluids.getInNiceOrder()) {
+            HbmEffectNT expected = gaseous.contains(type) ? HbmEffectNT.Tower : HbmEffectNT.Splash;
+            helper.assertTrue(TileEntityMachineDrain.outletEffect(type) == expected,
+                    type.getName() + " leaves the drain as " + TileEntityMachineDrain.outletEffect(type));
+        }
+        helper.assertTrue(TileEntityMachineDrain.outletEffect(Fluids.OXYGEN) == HbmEffectNT.Splash
+                && TileEntityMachineDrain.outletEffect(Fluids.VITRIOL) == HbmEffectNT.Splash, "Oxygen and vitriol splash");
         helper.succeed();
     }
 

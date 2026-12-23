@@ -40,19 +40,19 @@ import net.minecraft.world.phys.Vec3;
  */
 public class EntityArtilleryShell extends EntityThrowableInterp implements IChunkLoader, IRadarDetectableNT {
 
-    private static final EntityDataAccessor<Integer> TYPE =
+    protected static final EntityDataAccessor<Integer> TYPE =
             SynchedEntityData.defineId(EntityArtilleryShell.class, EntityDataSerializers.INT);
 
     /** @see EntityArtilleryRocket#chunkLoader */
-    private final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
+    protected final EntityChunkLoader chunkLoader = new EntityChunkLoader(this, 1);
 
-    private double targetX;
-    private double targetY;
-    private double targetZ;
-    private boolean shouldWhistle;
-    private boolean didWhistle;
+    protected double targetX;
+    protected double targetY;
+    protected double targetZ;
+    protected boolean shouldWhistle;
+    protected boolean didWhistle;
 
-    private ItemStack cargo = ItemStack.EMPTY;
+    protected ItemStack cargo = ItemStack.EMPTY;
     public int health = 50;
 
     public EntityArtilleryShell(EntityType<? extends EntityArtilleryShell> type, Level level) {
@@ -144,7 +144,7 @@ public class EntityArtilleryShell extends EntityThrowableInterp implements IChun
     }
 
     /** Roughly eighteen ticks out, measured horizontally: the shell is still above, the sound is not. */
-    private void whistle() {
+    protected void whistle() {
         if (this.didWhistle || !this.shouldWhistle) return;
 
         Vec3 motion = getDeltaMovement();

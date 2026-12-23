@@ -31,11 +31,11 @@ import com.hbm.tileentity.ModProduction2BlockEntities;
 public class TileEntityDiFurnaceRTG extends TileEntityMachineBase implements MenuProvider, WorldlyContainer {
 
     public short progress;
-    private short processSpeed = 0;
+    protected short processSpeed = 0;
     // Edit as needed
-    private static final short timeRequired = 1200;
-    private static final int[] rtgIn = new int[] {3, 4, 5, 6, 7, 8};
-    private static final int[] ALL_SLOTS = new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    protected static final short timeRequired = 1200;
+    protected static final int[] rtgIn = new int[] {3, 4, 5, 6, 7, 8};
+    protected static final int[] ALL_SLOTS = new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
     public byte sideUpper = 1;
     public byte sideLower = 1;
 
@@ -109,7 +109,7 @@ public class TileEntityDiFurnaceRTG extends TileEntityMachineBase implements Men
         sideLower = buf.readByte();
     }
 
-    private void processItem() {
+    protected void processItem() {
         if (canProcess()) {
             ItemStack first = inventory.getStackInSlot(0);
             ItemStack second = inventory.getStackInSlot(1);

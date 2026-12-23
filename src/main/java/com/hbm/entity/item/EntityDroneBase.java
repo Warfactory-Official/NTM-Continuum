@@ -34,10 +34,10 @@ import net.minecraft.world.phys.Vec3;
 public abstract class EntityDroneBase extends CompatEntity {
 
     // 1.7 dataWatcher id 10
-    private static final EntityDataAccessor<Byte> APPEARANCE =
+    protected static final EntityDataAccessor<Byte> APPEARANCE =
             SynchedEntityData.defineId(EntityDroneBase.class, EntityDataSerializers.BYTE);
 
-    private final EntityInterpolation interpolation = new EntityInterpolation(this);
+    protected final EntityInterpolation interpolation = new EntityInterpolation(this);
 
     public double targetX = -1;
     public double targetY = -1;
@@ -145,7 +145,7 @@ public abstract class EntityDroneBase extends CompatEntity {
                 drone -> drone.relativeMotion().length() < slack);
     }
 
-    private static final Vec3[] ROTOR_OFFSETS = {
+    protected static final Vec3[] ROTOR_OFFSETS = {
             new Vec3(1.125, 0, 0), new Vec3(-1.125, 0, 0),
             new Vec3(0, 0, 1.125), new Vec3(0, 0, -1.125)
     };

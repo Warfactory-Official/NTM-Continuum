@@ -25,11 +25,11 @@ import org.jspecify.annotations.Nullable;
  */
 public class ContainerCrate extends AbstractContainerMenu {
 
-    private final Container machine;
-    private final ContainerLevelAccess access;
-    private final CrateType type;
-    private final int crateSlots;
-    private final @Nullable Block crateBlock;
+    protected final Container machine;
+    protected final ContainerLevelAccess access;
+    protected final CrateType type;
+    protected final int crateSlots;
+    protected final @Nullable Block crateBlock;
 
     /** Client-side: resolve the BlockEntity by position to learn the crate type + bind its inventory. */
     public ContainerCrate(int containerId, Inventory playerInventory, BlockPos pos) {
@@ -42,9 +42,9 @@ public class ContainerCrate extends AbstractContainerMenu {
         this(containerId, playerInventory, crate, ContainerLevelAccess.create(crate.getLevel(), crate.getBlockPos()));
     }
 
-    private final @Nullable TileEntityCrate crate;
+    protected final @Nullable TileEntityCrate crate;
 
-    private ContainerCrate(int containerId, Inventory playerInventory, @Nullable TileEntityCrate crate, ContainerLevelAccess access) {
+    protected ContainerCrate(int containerId, Inventory playerInventory, @Nullable TileEntityCrate crate, ContainerLevelAccess access) {
         super(ModMenus.CRATE.get(), containerId);
         this.type = crate != null ? crate.crateType : CrateType.IRON;
         this.crateSlots = type.slots;
@@ -81,12 +81,12 @@ public class ContainerCrate extends AbstractContainerMenu {
         if (crate != null) crate.closeInventory();
     }
 
-    private static @Nullable TileEntityCrate resolve(Inventory playerInventory, BlockPos pos) {
+    protected static @Nullable TileEntityCrate resolve(Inventory playerInventory, BlockPos pos) {
         BlockEntity be = playerInventory.player.level().getBlockEntity(pos);
         return be instanceof TileEntityCrate crate ? crate : null;
     }
 
-    private static @Nullable Block crateBlockFor(CrateType type) {
+    protected static @Nullable Block crateBlockFor(CrateType type) {
         return switch (type) {
             case IRON -> ModStorageBlocks.crate_iron.get();
             case STEEL -> ModStorageBlocks.crate_steel.get();

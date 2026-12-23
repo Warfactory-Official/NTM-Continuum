@@ -132,7 +132,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
     public @Nullable PileChannel getVentilationChannel(int x, int y, int z) { return getChannel(x, y, z, ventilationChannels); }
     public @Nullable PileChannel getControlChannel(int x, int y, int z) { return getChannel(x, y, z, controlChannels); }
 
-    private @Nullable PileChannel getChannel(int x, int y, int z, List<PileChannel> list) {
+    protected @Nullable PileChannel getChannel(int x, int y, int z, List<PileChannel> list) {
         for (PileChannel channel : list) {
             BlockPos p = channel.entry.getPos();
             if (p.getX() == x && p.getY() == y && p.getZ() == z) return channel;
@@ -144,12 +144,12 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
     public int getVentilationChannelNum(PileChannel chan) { return ventilationChannels.indexOf(chan); }
     public int getControlChannelNum(PileChannel chan) { return controlChannels.indexOf(chan); }
 
-    private int getMeta(int x, int y, int z) {
+    protected int getMeta(int x, int y, int z) {
         BlockState state = level.getBlockState(new BlockPos(x, y, z));
         return state.hasProperty(BlockPile.META) ? state.getValue(BlockPile.META) : -1;
     }
 
-    private void setMeta(int x, int y, int z, int meta) {
+    protected void setMeta(int x, int y, int z, int meta) {
         BlockPos target = new BlockPos(x, y, z);
         level.setBlock(target, level.getBlockState(target).setValue(BlockPile.META, meta), 3);
     }
@@ -239,7 +239,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         return true;
     }
 
-    private int channelLength(PileChannelType type) {
+    protected int channelLength(PileChannelType type) {
         return switch (type) {
             case CONTROL -> height;
             case FUEL -> depth;
@@ -263,7 +263,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
 
     // --- simulation ---
 
-    private void runSimulation() {
+    protected void runSimulation() {
         for (PileChannel chan : this.fuelChannels) {
             if (chan.length <= 0) continue;
             double producedNeutrons = 0D;
@@ -300,7 +300,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
     }
 
     /** Walks outward from segment {@code from} in one direction, attenuating through control slices. */
-    private void spread(int from, int step, double outgoing) {
+    protected void spread(int from, int step, double outgoing) {
         double mult = 1D;
         for (int j = from + step; j >= 1 && j < this.segments.length - 1; j += step) {
             PileSegment neighbor = this.segments[j];
@@ -312,7 +312,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         }
     }
 
-    private void handleVentilation(Level level) {
+    protected void handleVentilation(Level level) {
         for (PileChannel chan : this.ventilationChannels) {
             if (chan.air <= 0) continue;
 
@@ -349,7 +349,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         }
     }
 
-    private void handleMeltdown(Level level) {
+    protected void handleMeltdown(Level level) {
         this.highestHeat = 0D;
         for (PileChannel chan : this.fuelChannels) {
             if (chan.heat > this.highestHeat) this.highestHeat = chan.heat;
@@ -381,13 +381,13 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         }
     }
 
-    private void recalculateSegments() {
+    protected void recalculateSegments() {
         this.segments = new PileSegment[width];
         assignSegments(fuelChannels, PileChannelType.FUEL);
         assignSegments(controlChannels, PileChannelType.CONTROL);
     }
 
-    private void assignSegments(List<PileChannel> channels, PileChannelType type) {
+    protected void assignSegments(List<PileChannel> channels, PileChannelType type) {
         for (PileChannel chan : channels) {
             int index = getChannelVerticalIndex(chan);
             if (index < 0 || index >= this.segments.length) continue;
@@ -400,7 +400,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         }
     }
 
-    private int getChannelVerticalIndex(PileChannel chan) {
+    protected int getChannelVerticalIndex(PileChannel chan) {
         BlockPos entry = chan.entry.getPos();
         ForgeDirection right = chan.entry.getDir().getRotation(ForgeDirection.UP);
         int deltaX = (entry.getX() - worldPosition.getX()) * right.offsetX;
@@ -438,7 +438,7 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         writeChannels(output, "controlChannels", controlChannels);
     }
 
-    private static void writeChannels(DataOut output, String name, List<PileChannel> channels) {
+    protected static void writeChannels(DataOut output, String name, List<PileChannel> channels) {
         DataOut.ChildList list = output.childrenList(name);
         for (PileChannel chan : channels) chan.write(list.addChild());
     }
@@ -466,13 +466,13 @@ public class TileEntityPileCore extends TileEntityLoadedBase {
         recalculateSegments();
     }
 
-    private void readChannels(DataIn input, String name, List<PileChannel> channels) {
+    protected void readChannels(DataIn input, String name, List<PileChannel> channels) {
         for (DataIn child : input.childrenListOrEmpty(name)) {
             channels.add(readChannel(child));
         }
     }
 
-    private PileChannel readChannel(DataIn input) {
+    protected PileChannel readChannel(DataIn input) {
         PileChannel chan = new PileChannel(
                 input.getIntOr("x", 0), input.getIntOr("y", 0), input.getIntOr("z", 0),
                 SavedIds.getEnum(input, "dir", ForgeDirection.DOWN));

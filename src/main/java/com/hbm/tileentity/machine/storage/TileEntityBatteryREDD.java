@@ -31,7 +31,7 @@ import java.math.BigInteger;
 public class TileEntityBatteryREDD extends TileEntityBatteryBase implements MenuProvider, WorldlyContainer {
 
     public static final long MAX_POWER = Long.MAX_VALUE / 100L;
-    private static final BigInteger TWO = BigInteger.valueOf(2L);
+    protected static final BigInteger TWO = BigInteger.valueOf(2L);
 
     public BigInteger power = BigInteger.ZERO;
     public BigInteger delta = BigInteger.ZERO;
@@ -136,7 +136,7 @@ public class TileEntityBatteryREDD extends TileEntityBatteryBase implements Menu
         return false;
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 
@@ -200,13 +200,13 @@ public class TileEntityBatteryREDD extends TileEntityBatteryBase implements Menu
         delta = readBigInteger(buf);
     }
 
-    private static void writeBigInteger(RegistryFriendlyByteBuf buf, BigInteger value) {
+    protected static void writeBigInteger(RegistryFriendlyByteBuf buf, BigInteger value) {
         byte[] bytes = value.toByteArray();
         buf.writeInt(bytes.length);
         buf.writeBytes(bytes);
     }
 
-    private static BigInteger readBigInteger(RegistryFriendlyByteBuf buf) {
+    protected static BigInteger readBigInteger(RegistryFriendlyByteBuf buf) {
         int length = buf.readInt();
         if (length < 1 || length > 4096) return BigInteger.ZERO;
         byte[] bytes = new byte[length];

@@ -13,10 +13,10 @@ import net.minecraft.world.entity.player.Inventory;
 /** 1.7 {@code GUINukeFleija}: the schematic with one overlay per correctly filled slot. */
 public class GUINukeFleija extends CompatContainerScreen<ContainerNukeFleija> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fleijaschematic.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/weapon/fleijaschematic.png");
 
     /** Per slot: destination x, y, source u, v, width, height. */
-    private static final int[][] OVERLAYS = {
+    protected static final int[][] OVERLAYS = {
             {7, 88, 176, 0, 30, 20},
             {139, 88, 206, 0, 30, 20},
             {57, 77, 176, 62, 18, 14},

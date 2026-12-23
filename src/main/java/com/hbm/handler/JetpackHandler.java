@@ -578,10 +578,27 @@ public final class JetpackHandler {
                 info.headToggleKeyDown = state;
                 info.dirty = true;
             }
+            case RELOAD -> { info.reloadKeyDown = state; return; }
+            case THROTTLE_UP_JETPACK -> { info.throttleUpKeyDown = state; return; }
+            case THROTTLE_DOWN_JETPACK -> { info.throttleDownKeyDown = state; return; }
+            case GUN_JETPACK -> { info.fireKeyDown = state; return; }
             default -> { return; }
         }
         info.dirty = true;
         if (player instanceof ServerPlayer serverPlayer) sendState(serverPlayer, info);
+    }
+
+    /** 1.7 {@code HbmPlayerProps.getKeyPressed} for the modular jetpack's reload, throttle and fire keys. */
+    public static boolean isKeyDown(Player player, HbmKeybinds.EnumKeybind keybind) {
+        JetpackInfo info = getState(player);
+        if (info == null) return false;
+        return switch (keybind) {
+            case RELOAD -> info.reloadKeyDown;
+            case THROTTLE_UP_JETPACK -> info.throttleUpKeyDown;
+            case THROTTLE_DOWN_JETPACK -> info.throttleDownKeyDown;
+            case GUN_JETPACK -> info.fireKeyDown;
+            default -> false;
+        };
     }
 
     /** 1.7 {@code HbmPlayerProps.setKeyPressed}: "X ON" green or "X OFF" red for one second. */
@@ -879,6 +896,11 @@ public final class JetpackHandler {
         private boolean hudKeyDown;
         private boolean backpackToggleKeyDown;
         private boolean headToggleKeyDown;
+        /** 1.7 {@code HbmPlayerProps.getKeyPressed} for the modular jetpack's keys; server only. */
+        public boolean reloadKeyDown;
+        public boolean throttleUpKeyDown;
+        public boolean throttleDownKeyDown;
+        public boolean fireKeyDown;
         private float forward;
         private float strafe;
         private boolean jump;

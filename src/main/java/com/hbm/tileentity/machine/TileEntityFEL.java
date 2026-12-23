@@ -95,9 +95,9 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     public int distance;
 
     // client-only
-    private int prevDistance;
+    protected int prevDistance;
     public int audioDuration;
-    private @Nullable AudioWrapper audio;
+    protected @Nullable AudioWrapper audio;
 
     public TileEntityFEL(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MACHINE_FEL.get(), pos, state, 2);
@@ -139,7 +139,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     }
 
     /** Everything living between the emitter and the beam's end takes the wavelength's effect. */
-    private void hurtEntitiesInBeam(Level level, ForgeDirection dir) {
+    protected void hurtEntitiesInBeam(Level level, ForgeDirection dir) {
         double x = worldPosition.getX(), y = worldPosition.getY(), z = worldPosition.getZ();
         int reach = distance - 1;
 
@@ -164,7 +164,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     }
 
     /** Walks the beam from 3 blocks out to {@link #RANGE}, driving SILEX chambers and burning blocks. */
-    private void trace(Level level, ForgeDirection dir) {
+    protected void trace(Level level, ForgeDirection dir) {
         boolean silexSpacing = false;
         int felMeta = MachineCore.facingOrdinal(getBlockState(), 2);
 
@@ -222,10 +222,10 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     }
 
     /** A block the beam meets: its position in its own block grid and the beam's nearest axis there. */
-    private record BeamHit(BlockPos pos, BlockState state, ForgeDirection along, boolean square) {}
+    protected record BeamHit(BlockPos pos, BlockState state, ForgeDirection along, boolean square) {}
 
     /** port: the laser's own grid first, then the world and other moving sub-levels (Create Aeronautics) there. */
-    private BeamHit meet(Level level, BlockPos beam, ForgeDirection dir) {
+    protected BeamHit meet(Level level, BlockPos beam, ForgeDirection dir) {
         BeamHit own = new BeamHit(beam, level.getBlockState(beam), dir, true);
         if (stopsBeam(level, own)) return own;
 
@@ -247,7 +247,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
     }
 
     /** The horizontal axis nearest {@code direction}; square when within 10 degrees of it. */
-    private static BeamHit axisHit(BlockPos pos, BlockState state, Vec3 direction) {
+    protected static BeamHit axisHit(BlockPos pos, BlockState state, Vec3 direction) {
         Vec3 unit = direction.normalize();
         ForgeDirection along = Math.abs(unit.x) > Math.abs(unit.z)
                 ? (unit.x > 0 ? ForgeDirection.EAST : ForgeDirection.WEST)
@@ -256,7 +256,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
         return new BeamHit(pos, state, along, square);
     }
 
-    private static boolean stopsBeam(Level level, BeamHit hit) {
+    protected static boolean stopsBeam(Level level, BeamHit hit) {
         return hit.state().is(ModMachineBlocks.machine_silex.get()) || isOpaque(hit.state(), level, hit.pos())
                 || hit.state().is(Blocks.TNT);
     }
@@ -267,7 +267,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
      * air do not. As upstream does, the beam passes straight through glass and liquids (which
      * makes 1.7's liquid branch in {@link #burn} unreachable; kept for fidelity).
      */
-    private static boolean isOpaque(BlockState state, Level level, BlockPos pos) {
+    protected static boolean isOpaque(BlockState state, Level level, BlockPos pos) {
         return state.canOcclude() && state.isCollisionShapeFullBlock(level, pos);
     }
 
@@ -277,7 +277,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
      * digamma matter on the polaroid-11 world plus digamma ash below). "Hardness" is the block's
      * <b>explosion resistance</b>, matching the old {@code getExplosionResistance(null)}.
      */
-    private void burn(Level level, BlockPos pos, BlockState b) {
+    protected void burn(Level level, BlockPos pos, BlockState b) {
         if (!Protection.mayAlter(level, pos, Owners.source(this), Protection.Cause.FIRE)) return;
         if (!b.getFluidState().isEmpty() && b.getBlock() instanceof LiquidBlock) {
             lavaHiss(level, pos);
@@ -297,7 +297,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
         }
     }
 
-    private static void lavaHiss(Level level, BlockPos pos) {
+    protected static void lavaHiss(Level level, BlockPos pos) {
         level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
@@ -312,7 +312,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
         return silexDir == felDir || silexDir == felDir.getOpposite();
     }
 
-    private ForgeDirection facing() {
+    protected ForgeDirection facing() {
         return MachineCore.facing(getBlockState());
     }
 
@@ -368,7 +368,7 @@ public class TileEntityFEL extends TileEntityMachineBase implements MenuProvider
         };
     }
 
-    private static final int[] IO_SLOTS = {0, 1};
+    protected static final int[] IO_SLOTS = {0, 1};
 
     @Override public int[] getSlotsForFace(Direction side) { return IO_SLOTS; }
     @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {

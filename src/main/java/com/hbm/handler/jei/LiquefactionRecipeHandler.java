@@ -35,7 +35,7 @@ public class LiquefactionRecipeHandler extends JEIUniversalHandler<LiquefactionR
         return list;
     }
 
-    private static List<ItemStack> itemsOfTag(TagKey<Item> tag) {
+    protected static List<ItemStack> itemsOfTag(TagKey<Item> tag) {
         List<ItemStack> stacks = new ArrayList<>();
         stacks.addAll(Compat.itemsInTag(tag));
         return stacks;

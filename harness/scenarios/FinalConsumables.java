@@ -96,7 +96,7 @@ public final class FinalConsumables implements Scenario {
                 batch.add("hbm:" + IDS[i]);
             }
             c.waitTicks(5);
-            for (String id : batch) Expect.that(count(c, id) == 1, id + " was given and is in the inventory");
+            for (String id : batch) Expect.that(c.count(id) == 1, id + " was given and is in the inventory");
             c.key("e");
             c.waitTicks(10);
             c.screenshot("0" + page + "-inventory-page-" + page);
@@ -147,8 +147,8 @@ public final class FinalConsumables implements Scenario {
         eat(c, "canned_conserve_beef", 45);
         int after = foodLevel(c);
         Expect.that(after == Math.min(20, before + 8), "canned beef feeds 8: " + before + " -> " + after);
-        Expect.that(count(c, "hbm:can_key") == 1, "the can hands back a winding key");
-        Expect.that(count(c, "hbm:canned_conserve_beef") == 0, "the can was eaten");
+        Expect.that(c.count("hbm:can_key") == 1, "the can hands back a winding key");
+        Expect.that(c.count("hbm:canned_conserve_beef") == 0, "the can was eaten");
         c.screenshot("10-after-canned-beef");
 
         // always edible (full or not): the schrabidium apple's regeneration, resistance and fire resistance
@@ -169,18 +169,18 @@ public final class FinalConsumables implements Scenario {
         // the glowing stew hands back its bowl
         starve(c);
         eat(c, "glowing_stew", 45);
-        Expect.that(count(c, "minecraft:bowl") == 1 && count(c, "hbm:glowing_stew") == 0, "the stew leaves a bowl");
+        Expect.that(c.count("minecraft:bowl") == 1 && c.count("hbm:glowing_stew") == 0, "the stew leaves a bowl");
 
         // the pancake refuses anyone without the lunar set
         Fixtures.giveOnly(c, "hbm:pancake", 1);
         c.use(45);
         c.waitTicks(5);
-        Expect.that(count(c, "hbm:pancake") == 1, "the pancake cannot be eaten without the BJ set");
+        Expect.that(c.count("hbm:pancake") == 1, "the pancake cannot be eaten without the BJ set");
         Expect.that(!c.logSinceMark("Your teeth are too soft to eat this").isEmpty(), "the teeth message appears in chat");
         c.screenshot("12-pancake-teeth");
 
         eat(c, "tem_flakes", 45);
-        Expect.that(count(c, "hbm:tem_flakes") == 0, "tem flakes are always edible");
+        Expect.that(c.count("hbm:tem_flakes") == 0, "tem flakes are always edible");
     }
 
     private void drinks(Client c) {
@@ -202,18 +202,18 @@ public final class FinalConsumables implements Scenario {
         Fixtures.giveOnly(c, "hbm:cigarette", 16);
         c.use(40);
         c.waitTicks(5);
-        Expect.that(count(c, "hbm:cigarette") == 15, "one cigarette was smoked, " + count(c, "hbm:cigarette") + " left");
+        Expect.that(c.count("hbm:cigarette") == 15, "one cigarette was smoked, " + c.count("hbm:cigarette") + " left");
 
         eat(c, "bdcl", 45);
-        Expect.that(count(c, "hbm:bdcl") == 0, "the BDCL was drunk");
+        Expect.that(c.count("hbm:bdcl") == 0, "the BDCL was drunk");
         eat(c, "flask_infusion_shield", 45);
-        Expect.that(count(c, "hbm:flask_infusion_shield") == 0, "the shield infusion was drunk");
+        Expect.that(c.count("hbm:flask_infusion_shield") == 0, "the shield infusion was drunk");
         eat(c, "mucho_mango", 210);
-        Expect.that(count(c, "hbm:mucho_mango") == 0 && hasEffect(c, "speed"), "Mucho Mango drunk over 200 ticks gives speed");
+        Expect.that(c.count("hbm:mucho_mango") == 0 && hasEffect(c, "speed"), "Mucho Mango drunk over 200 ticks gives speed");
         Fixtures.giveOnly(c, "hbm:rag", 1);
         c.use(2);
         c.waitTicks(3);
-        Expect.that(count(c, "hbm:rag_piss") == 1 && count(c, "hbm:rag") == 0, "right-clicking the cloth soils it");
+        Expect.that(c.count("hbm:rag_piss") == 1 && c.count("hbm:rag") == 0, "right-clicking the cloth soils it");
         c.cmd("effect clear @s");
         c.cmd("effect give @s minecraft:resistance 900 4 true");
     }
@@ -235,7 +235,7 @@ public final class FinalConsumables implements Scenario {
                 "the jukebox holds the disc: " + block);
         String be = nbt(c, jx, Y + 1, jz);
         Expect.that(be.contains("record_lc"), "the jukebox block entity holds hbm:record_lc: " + be);
-        Expect.that(count(c, "hbm:record_lc") == 0, "the disc left the hand");
+        Expect.that(c.count("hbm:record_lc") == 0, "the disc left the hand");
         c.screenshot("20-jukebox-record-lc");
         Fixtures.setBlock(c, jx, Y + 1, jz, "minecraft:air");
     }
@@ -324,7 +324,7 @@ public final class FinalConsumables implements Scenario {
         // 1.7 forces one bone-meal growth on the clicked crop: +2..5 stages, never a fail roll
         int age = Integer.parseInt(c.block(gx, Y + 1, gz).getAsJsonObject("properties").get("age").getAsString());
         Expect.that(age >= 2, "the clicked wheat was forced to grow: " + crop);
-        Expect.that(count(c, "hbm:powder_fertilizer") == 3, "one fertilizer was spent");
+        Expect.that(c.count("hbm:powder_fertilizer") == 3, "one fertilizer was spent");
         c.screenshot("50-fertilizer-wheat");
     }
 
@@ -345,12 +345,12 @@ public final class FinalConsumables implements Scenario {
         c.waitTicks(5);
         String after = nbt(c, FX, Y + 1, FZ);
         Expect.that(after.contains("muffled:1b") || after.contains("muffled:true"), "the muffler muffled the furnace: " + after);
-        Expect.that(count(c, "hbm:upgrade_muffler") == 1, "one muffler was fitted");
+        Expect.that(c.count("hbm:upgrade_muffler") == 1, "one muffler was fitted");
         c.use(2);
         c.waitTicks(5);
         c.keyUp("key.sneak");
         c.waitTicks(2);
-        Expect.that(count(c, "hbm:upgrade_muffler") == 1, "a muffled machine takes no second muffler");
+        Expect.that(c.count("hbm:upgrade_muffler") == 1, "a muffled machine takes no second muffler");
         c.screenshot("55-muffled-furnace");
     }
 
@@ -366,7 +366,7 @@ public final class FinalConsumables implements Scenario {
         c.use(2);
         c.waitTicks(3);
         Expect.that(c.block(mx, Y + 1, mz).toString().contains("minecraft:fire"), "the matchstick lit a fire");
-        Expect.that(count(c, "hbm:matchstick") == 1, "one matchstick was spent");
+        Expect.that(c.count("hbm:matchstick") == 1, "one matchstick was spent");
         c.screenshot("60-matchstick-fire");
         Fixtures.setBlock(c, mx, Y + 1, mz, "minecraft:air");
 
@@ -389,14 +389,5 @@ public final class FinalConsumables implements Scenario {
     private static String nbt(Client c, int x, int y, int z) {
         JsonObject be = c.blockEntity(x, y, z);
         return be.has("nbt") ? be.get("nbt").getAsString().replaceAll("\\s", "") : be.toString();
-    }
-
-    private static int count(Client c, String itemId) {
-        int count = 0;
-        for (var e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 }

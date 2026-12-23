@@ -74,21 +74,21 @@ public class TileEntityWatz extends TileEntityMachineBase
         implements IFluidStandardTransceiverMK2, WorldlyContainer, MenuProvider, IControlReceiver, IRORValueProvider {
 
     public static final int SLOTS = 24;
-    private static final int[] ALL_SLOTS = IntStream.range(0, SLOTS).toArray();
+    protected static final int[] ALL_SLOTS = IntStream.range(0, SLOTS).toArray();
     /** Vertical spacing between the cores of stacked segments. */
-    private static final int SEGMENT_HEIGHT = 3;
+    protected static final int SEGMENT_HEIGHT = 3;
 
     public final FluidTankNTM[] tanks;
     /** The merged column tanks, rebuilt every tick by the bottom segment. */
-    private FluidTankNTM[] sharedTanks;
+    protected FluidTankNTM[] sharedTanks;
     /** A copy of the shared tanks kept purely so the GUI can show column-wide totals. */
-    private final FluidTankNTM[] sharedTanksSync;
+    protected final FluidTankNTM[] sharedTanksSync;
 
     public int heat;
     /** Flux from the previous passive emission; display only. */
-    private double fluxLastBase;
+    protected double fluxLastBase;
     /** Flux from the previous reaction; feeds the next one. */
-    private double fluxLastReaction;
+    protected double fluxLastReaction;
     /** Client-side total flux, straight off the wire. */
     public double fluxDisplay;
     public boolean isOn;
@@ -100,7 +100,7 @@ public class TileEntityWatz extends TileEntityMachineBase
      */
     public boolean isLocked = false;
     /** Per slot, the fresh pellet item locked there (saved by item name). */
-    private final Item[] locks = new Item[SLOTS];
+    protected final Item[] locks = new Item[SLOTS];
 
     /** 1.7 {@code fluxLastBase + fluxLastReaction}, what its OpenComputers {@code getFlux} answered. */
     public double getFluxLast() {
@@ -135,7 +135,7 @@ public class TileEntityWatz extends TileEntityMachineBase
         return new ContainerWatz(containerId, playerInventory, this);
     }
 
-    private void resetSharedTanks() {
+    protected void resetSharedTanks() {
         this.sharedTanks = new FluidTankNTM[]{
                 new FluidTankNTM(Fluids.COOLANT, 64_000),
                 new FluidTankNTM(Fluids.COOLANT_HOT, 64_000),
@@ -219,20 +219,20 @@ public class TileEntityWatz extends TileEntityMachineBase
     }
 
     /** Adds reaction mud, answering what did not fit: 1.7's unclamped setFill left that in the shared tank. */
-    private static int addMud(FluidTankNTM mud, double amount) {
+    protected static int addMud(FluidTankNTM mud, double amount) {
         int total = mud.getFill() + (int) Math.round(amount);
         mud.setFill(total);
         return Math.max(total - mud.getMaxFill(), 0);
     }
 
     /** Basic sanity checking; usually a no-op except when NBT loading borks. */
-    private void setupCoolant() {
+    protected void setupCoolant() {
         tanks[0].setTankType(Fluids.COOLANT);
         HeatRecipes.HeatStep step = HeatRecipes.getReactorStep(tanks[0].getTankType());
         if (step != null) tanks[1].setTankType(step.output());
     }
 
-    private void updateCoolant(FluidTankNTM[] shared) {
+    protected void updateCoolant(FluidTankNTM[] shared) {
         HeatRecipes.HeatStep step = HeatRecipes.getReactorStep(shared[0].getTankType());
         if (step == null) return;
 
@@ -256,7 +256,7 @@ public class TileEntityWatz extends TileEntityMachineBase
      * @param above the segment directly above, or null for the topmost one
      * @return the mud this segment made that the shared tank could not hold
      */
-    private int updateReaction(TileEntityWatz above, FluidTankNTM[] shared, boolean turnedOn) {
+    protected int updateReaction(TileEntityWatz above, FluidTankNTM[] shared, boolean turnedOn) {
         int mudOverflow = 0;
         if (turnedOn) {
             List<ItemStack> pellets = new ArrayList<>();
@@ -330,20 +330,20 @@ public class TileEntityWatz extends TileEntityMachineBase
         return mudOverflow;
     }
 
-    private static boolean isFreshPellet(ItemStack stack) {
+    protected static boolean isFreshPellet(ItemStack stack) {
         return stack.getItem() instanceof ItemWatzPellet pellet && !pellet.depleted && ItemWatzPellet.stats(pellet) != null;
     }
 
-    private static boolean isDepletedPellet(ItemStack stack) {
+    protected static boolean isDepletedPellet(ItemStack stack) {
         return stack.getItem() instanceof ItemWatzPellet pellet && pellet.depleted;
     }
 
-    private static ReactorDataMaps.WatzPellet typeOf(ItemStack stack) {
+    protected static ReactorDataMaps.WatzPellet typeOf(ItemStack stack) {
         return ItemWatzPellet.stats(stack.getItem());
     }
 
     /** True when another segment sits directly above, which means that one drives the column. */
-    private boolean updateLock() {
+    protected boolean updateLock() {
         return level != null
                 && level.getBlockEntity(worldPosition.above(SEGMENT_HEIGHT)) instanceof TileEntityWatz;
     }
@@ -407,7 +407,7 @@ public class TileEntityWatz extends TileEntityMachineBase
                 ModSounds.RBMK_EXPLOSION.get(), SoundSource.BLOCKS, 50.0F, 1.0F);
     }
 
-    private void disassemble(Level level, BlockPos pos) {
+    protected void disassemble(Level level, BlockPos pos) {
         // 1.7 overwrites the core with mud through setBlock, which runs its breakBlock: the kit and the fuel drop.
         BlockMultiblockCore.withoutTeardown(() -> {
             Block mud = ModHazardBlocks.mud_block.get();
@@ -444,7 +444,7 @@ public class TileEntityWatz extends TileEntityMachineBase
     }
 
     /** A three-tall column that survives to a random height and is mud above that. */
-    private void setBrokenColumn(Level level, BlockPos pos, int minHeight, Block block, int x, int z) {
+    protected void setBrokenColumn(Level level, BlockPos pos, int minHeight, Block block, int x, int z) {
         int height = minHeight + level.getRandom().nextInt(3 - minHeight);
         for (int i = 0; i < 3; i++) {
             level.setBlock(pos.offset(x, i, z),

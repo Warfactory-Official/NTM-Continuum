@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class GUIMachineExposureChamber extends CompatContainerScreen<ContainerMachineExposureChamber>
         implements IUpgradeInfoProviderSource {
 
-    private static final Identifier TEXTURE = Ids.of("hbm",
+    protected static final Identifier TEXTURE = Ids.of("hbm",
             "textures/gui/processing/gui_exposure_chamber.png");
 
     public GUIMachineExposureChamber(ContainerMachineExposureChamber menu, Inventory playerInventory, Component title) {

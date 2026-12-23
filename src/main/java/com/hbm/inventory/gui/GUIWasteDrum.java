@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** Spent-fuel pool drum screen, a straight port of 1.7 {@code GUIWasteDrum} ({@code gui_waste_drum.png}, 176x189). */
 public class GUIWasteDrum extends CompatContainerScreen<ContainerWasteDrum> {
 
-    private static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_waste_drum.png");
+    protected static final Identifier TEXTURE = Ids.of("hbm", "textures/gui/gui_waste_drum.png");
 
     public GUIWasteDrum(ContainerWasteDrum menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 189);

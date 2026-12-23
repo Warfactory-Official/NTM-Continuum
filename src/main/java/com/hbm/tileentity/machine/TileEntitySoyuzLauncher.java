@@ -74,8 +74,8 @@ public class TileEntitySoyuzLauncher extends TileEntityMachineBase
     public int countdown = maxCount;
     public int rocketType = -1;
 
-    private List<DirPos> conPos;
-    private com.hbm.sound.@Nullable AudioWrapper audio;
+    protected List<DirPos> conPos;
+    protected com.hbm.sound.@Nullable AudioWrapper audio;
 
     public TileEntitySoyuzLauncher(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SOYUZ_LAUNCHER.get(), pos, state, 27);
@@ -261,7 +261,7 @@ public class TileEntitySoyuzLauncher extends TileEntityMachineBase
         return 0;
     }
 
-    private net.minecraft.world.phys.@Nullable Vec3 designatorTarget() {
+    protected net.minecraft.world.phys.@Nullable Vec3 designatorTarget() {
         ItemStack stack = inventory.getStackInSlot(SLOT_DESIGNATOR);
         if (level == null || !(stack.getItem() instanceof IDesignatorItem designator)) return null;
         return designator.getCoords(level, stack, getBlockPos());
@@ -305,7 +305,7 @@ public class TileEntitySoyuzLauncher extends TileEntityMachineBase
         return 0;
     }
 
-    private int rocketType() {
+    protected int rocketType() {
         ItemStack stack = inventory.getStackInSlot(SLOT_ROCKET);
         if (!(stack.getItem() instanceof ItemSoyuz rocket)) return -1;
         var type = rocket.typeOf(stack);
