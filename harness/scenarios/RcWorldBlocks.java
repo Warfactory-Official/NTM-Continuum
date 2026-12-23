@@ -32,7 +32,7 @@ public final class RcWorldBlocks implements Scenario {
         c.useFlatWorld();
         c.cmd("gamemode creative");
         Fixtures.platform(c, 0, 100, 0, 24, "minecraft:grass_block");
-        c.cmd("fill -24 101 -24 24 125 24 minecraft:air");
+        Fixtures.fill(c, -24, 101, -24, 24, 125, 24, "minecraft:air");
         c.markLog();
         List<String> failed = new ArrayList<>();
         for (int r = 0; r < ROWS.length; r++) {

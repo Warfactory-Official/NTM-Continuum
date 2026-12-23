@@ -42,39 +42,39 @@ public final class Gh251RorPanelSounds implements Scenario {
             click(c, gui[0] + 137, gui[1] + 98, "gauge polling on", 0.75F, failures);
             click(c, gui[0] + 218, gui[1] + 26, "gauge save", 1.0F, failures);
             c.screenshot("gh251-gauge");
-            close(c);
+            c.closeScreen();
 
             open(c, X - 3, "Keypad");
             gui = gui(c, 256, 204);
             click(c, gui[0] + 119, gui[1] + 62, "keypad active on", 0.75F, failures);
             click(c, gui[0] + 137, gui[1] + 62, "keypad polling on", 0.75F, failures);
             click(c, gui[0] + 218, gui[1] + 26, "keypad save", 1.0F, failures);
-            close(c);
+            c.closeScreen();
 
             open(c, X - 1, "Lever");
             gui = gui(c, 256, 150);
             click(c, gui[0] + 119, gui[1] + 62, "lever active on", 0.75F, failures);
             click(c, gui[0] + 218, gui[1] + 26, "lever save", 1.0F, failures);
-            close(c);
+            c.closeScreen();
 
             open(c, X + 1, "Numeric Display");
             gui = gui(c, 256, 150);
             click(c, gui[0] + 132, gui[1] + 62, "numitron active on", 0.75F, failures);
             click(c, gui[0] + 204, gui[1] + 62, "numitron shorten off (1.7 default on)", 0.5F, failures);
             click(c, gui[0] + 218, gui[1] + 26, "numitron save", 1.0F, failures);
-            close(c);
+            c.closeScreen();
 
             open(c, X + 3, "Graph");
             gui = gui(c, 256, 150);
             click(c, gui[0] + 119, gui[1] + 62, "graph active on", 0.75F, failures);
             click(c, gui[0] + 218, gui[1] + 26, "graph save", 1.0F, failures);
-            close(c);
+            c.closeScreen();
 
             open(c, X + 5, "Indicator Lights");
             gui = gui(c, 256, 258);
             click(c, gui[0] + 119, gui[1] + 44, "indicator active on", 0.75F, failures);
             click(c, gui[0] + 218, gui[1] + 17, "indicator save", 1.0F, failures);
-            close(c);
+            c.closeScreen();
         } finally {
             c.setOption("sound_capture", previous);
             if (c.screenClass() != null) c.key("escape");
@@ -116,12 +116,6 @@ public final class Gh251RorPanelSounds implements Scenario {
         c.keyUp("key.sneak");
         c.waitScreen(title, 5000);
         c.waitTicks(3);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5000);
-        c.waitTicks(2);
     }
 
     /** {guiLeft, guiTop} for a centred sheet of the given size. */

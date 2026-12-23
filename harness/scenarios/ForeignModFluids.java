@@ -6,7 +6,7 @@ import dev.golem.harness.api.Scenario;
 
 /**
  * HBM fluids with other mods' real pipes and tanks: Pipez fluid pipes (NeoForge and Forge dev runs) and, where the run
- * has Create ({@code -Psable.run=true} on 1.21.1 NeoForge), Create fluid tanks.
+ * has Create ({@code up --with sable} on 1.21.1 NeoForge), Create fluid tanks.
  * <ol>
  *   <li>Pipez between two HBM barrels: diesel leaves the output barrel and arrives in the input barrel, none lost;</li>
  *   <li>with Create: HBM barrel, pipe, Create tank, pipe, HBM barrel; the Create tank holds {@code hbm:diesel} on the

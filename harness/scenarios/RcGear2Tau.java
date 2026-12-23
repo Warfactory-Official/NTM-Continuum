@@ -1,5 +1,3 @@
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
@@ -32,7 +30,7 @@ public final class RcGear2Tau implements Scenario {
         c.look(0, -10);
         c.keyDown("mouse.right");
         c.waitTicks(75);
-        int mid = count(c, AMMO);
+        int mid = c.count(AMMO);
         System.out.println("[RcGear2Tau] " + c.node() + " rounds after 75 ticks of charge: " + mid);
         Expect.that(mid == 30 - 8, "charge spends one round per 10 ticks (8 after 75 ticks), got " + (30 - mid) + " spent");
         c.keyUp("mouse.right");
@@ -65,14 +63,5 @@ public final class RcGear2Tau implements Scenario {
             c.clickWidget("Respawn");
             c.waitTicks(60);
         }
-    }
-
-    private static int count(Client c, String id) {
-        int n = 0;
-        for (JsonElement e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(id)) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

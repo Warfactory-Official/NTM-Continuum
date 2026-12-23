@@ -1,5 +1,6 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
@@ -8,8 +9,9 @@ import java.util.List;
  * GitHub issue 151 with the reporter's world: join it, list Sable's sub-levels, then save and quit and rejoin several
  * times. The reporter's game aborted in Sable's native physics while it saved the overworld's sub-levels on quit. Needs
  * the world copied to the run's {@code saves} as {@code GH151_WORLD} (default {@code gh151}) and Sable
- * ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable", manual = "needs the reporter's world in the run's saves (GH151_WORLD)")
 public final class Gh151WorldQuit implements Scenario {
 
     @Override

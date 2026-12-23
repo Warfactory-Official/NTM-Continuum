@@ -8,7 +8,7 @@ import dev.golem.harness.api.Scenario;
 /**
  * GitHub issue 290: a demon lamp on a Sable sub-level froze the server in its ray to the first living thing near it.
  * The server keeps ticking and the lamp kills a pig in the world beside the ship. Needs a client started with
- * {@code ORG_GRADLE_PROJECT_sable.run=true} (1.21.1); without Sable it checks a lamp in the world.
+ * {@code up --with sable} (1.21.1); without Sable it checks a lamp in the world.
  */
 public final class Gh290DemonLampOnShip implements Scenario {
 
@@ -54,7 +54,7 @@ public final class Gh290DemonLampOnShip implements Scenario {
         c.screenshot("lamp");
         int left = pigs(c);
         System.out.println("[Gh290] " + passed + " server ticks passed, pigs left " + left);
-        if (sable) c.cmd("sable remove @e");
+        if (sable) c.tryCmd("sable remove @e");
         Expect.that(passed >= 60, "the server kept ticking: " + passed);
         Expect.that(left == 0, "the lamp killed the pig eight blocks away");
     }

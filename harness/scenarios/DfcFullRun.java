@@ -50,7 +50,7 @@ public class DfcFullRun implements Scenario {
         insert(c, CX, CZ, "GUICore", "hbm:ams_catalyst_iron", 2);
         open(c, CX, CZ, "GUICore");
         c.screenshot("20-core-loaded");
-        close(c);
+        c.closeScreen();
 
         // --- the lens, through the stabiliser's menu ---
         insert(c, CX, STABILIZER_Z, "GUICoreStabilizer", "hbm:ams_lens", 0);
@@ -74,10 +74,10 @@ public class DfcFullRun implements Scenario {
         c.waitTicks(15);
         open(c, EMITTER_X, CZ, "GUICoreEmitter");
         c.screenshot("30-emitter-running");
-        close(c);
+        c.closeScreen();
         open(c, CX, CZ, "GUICore");
         c.screenshot("40-core-running");
-        close(c);
+        c.closeScreen();
 
         String receiver = nbt(c, RECEIVER_X, CZ);
         String batteryAfter = nbt(c, RECEIVER_X, CZ + 1);
@@ -147,12 +147,6 @@ public class DfcFullRun implements Scenario {
         Expect.screenStaysOpen(c, screen, 5);
     }
 
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
-    }
-
     private static void insert(Client c, int x, int z, String screen, String item, int slot) {
         Fixtures.giveOnly(c, item, 1);
         open(c, x, z, screen);
@@ -163,7 +157,7 @@ public class DfcFullRun implements Scenario {
         c.waitTicks(5);
         Expect.slotHolds(c, slot, item, 1);
         Expect.slotEmpty(c, source);
-        close(c);
+        c.closeScreen();
     }
 
     private static int hotbarSlotWith(Client c, String itemId) {

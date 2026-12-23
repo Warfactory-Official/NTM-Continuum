@@ -11,9 +11,9 @@ import java.util.stream.Stream;
  * copied into the harness saves as {@code de_real}. Checks what came across, that a powered launch pad holds its missile
  * through a neighbour update, the airship, and that a second start does no import work. 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD", tags = "import")
 public class DeRealWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         try (Stream<Path> old = Files.list(saves)) {

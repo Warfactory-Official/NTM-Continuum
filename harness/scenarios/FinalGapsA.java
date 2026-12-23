@@ -212,7 +212,7 @@ public final class FinalGapsA implements Scenario {
         int dropped = 0;
         for (JsonElement e : items) if (e.getAsJsonObject().get("type").getAsString().equals("minecraft:item")) dropped++;
         Expect.that(dropped == 0, "makeAmat drops nothing (and the cell is gone): " + items);
-        worldShot(c, "11-amat-crater", ax + 4.5, Y + 4, az - 3.5, ax + 0.5, Y, az + 2.5);
+        Fixtures.worldShot(c, "11-amat-crater", ax + 4.5, Y + 4, az - 3.5, ax + 0.5, Y, az + 2.5);
     }
 
     private static void aschrabDrop(Client c) {
@@ -371,7 +371,7 @@ public final class FinalGapsA implements Scenario {
         c.waitTicks(10);
         String nbt = c.blockEntity(core[0], core[1], core[2]).toString();
         Expect.that(nbt.contains("battery_sc_po210"), "the socket holds the Po-210 battery: " + nbt);
-        worldShot(c, "34-socket-po210", core[0] + 3.5, Y + 2.5, core[2] + 3.5, core[0] + 0.5, Y + 1, core[2] + 0.5);
+        Fixtures.worldShot(c, "34-socket-po210", core[0] + 3.5, Y + 2.5, core[2] + 3.5, core[0] + 0.5, Y + 1, core[2] + 0.5);
     }
 
     // ============================================================== 3b: orbus drop from any cell
@@ -429,7 +429,7 @@ public final class FinalGapsA implements Scenario {
         Expect.that(placed != null, "the dropped orbus could be placed again");
         String nbt = c.blockEntity(placed[0], placed[1], placed[2]).toString().replaceAll("\\s", "");
         Expect.that(nbt.contains("tank:384000"), "the tank's 384,000 mB came back with the item (1.7 IPersistentNBT): " + nbt);
-        worldShot(c, "35-orbus-replaced", placed[0] + 8.5, Y + 4, placed[2] + 6.5, placed[0] + 0.5, Y + 2.5, placed[2] + 0.5);
+        Fixtures.worldShot(c, "35-orbus-replaced", placed[0] + 8.5, Y + 4, placed[2] + 6.5, placed[0] + 0.5, Y + 2.5, placed[2] + 0.5);
         c.cmd("clear");
         c.cmd("gamemode creative");
     }
@@ -629,7 +629,7 @@ public final class FinalGapsA implements Scenario {
         c.screenshot("84-cm-heat-gui");
         c.key("escape");
         c.waitTicks(3);
-        worldShot(c, "85-cm-heat-world", cx - 3.5, Y + 4, cz - 4.5, fire[0] + 0.5, Y + 1, cz + 0.5);
+        Fixtures.worldShot(c, "85-cm-heat-world", cx - 3.5, Y + 4, cz - 4.5, fire[0] + 0.5, Y + 1, cz + 0.5);
         c.cmd("clear");
     }
 
@@ -757,7 +757,7 @@ public final class FinalGapsA implements Scenario {
         c.waitTicks(25);
         String nbt = c.blockEntity(ex, Y + 1, ez).toString().replaceAll("\\s", "");
         Expect.that(!nbt.contains("color:0,") && !nbt.contains("color:0}"), "the dye recoloured the emitter: " + nbt);
-        worldShot(c, "A0-emitter-beam", ex + 6.5, Y + 3, ez + 8.5, ex + 0.5, Y + 3, ez + 0.5);
+        Fixtures.worldShot(c, "A0-emitter-beam", ex + 6.5, Y + 3, ez + 8.5, ex + 0.5, Y + 3, ez + 0.5);
         c.cmd("clear");
     }
 
@@ -816,7 +816,7 @@ public final class FinalGapsA implements Scenario {
         c.waitTicks(5);
         StringBuilder types = new StringBuilder();
         for (int i = 0; i < 6; i++) types.append(ductType(c, dx + i, dz)).append(' ');
-        worldShot(c, "B1-ducts-ctrl-pasted", dx + 3, Y + 4, dz + 5.5, dx + 3, Y + 1, dz + 0.5);
+        Fixtures.worldShot(c, "B1-ducts-ctrl-pasted", dx + 3, Y + 4, dz + 5.5, dx + 3, Y + 1, dz + 0.5);
         Expect.that(ductType(c, dx, dz).equals("hbm:steam"), "the steam duct kept its type (a different type ends the run): " + types);
         for (int i = 1; i < 6; i++) Expect.that(ductType(c, dx + i, dz).equals(WATER), "Ctrl pasted water along the run: " + types);
         c.cmd("clear");
@@ -963,7 +963,7 @@ public final class FinalGapsA implements Scenario {
         c.screenshot("C2-ror-reader-gui");
         c.key("escape");
         c.waitTicks(3);
-        worldShot(c, "C3-satlink-reader", rx + 5.5, Y + 4, rz + 5.5, link[0] + 0.5, Y + 2, link[2] + 0.5);
+        Fixtures.worldShot(c, "C3-satlink-reader", rx + 5.5, Y + 4, rz + 5.5, link[0] + 0.5, Y + 2, link[2] + 0.5);
         c.cmd("ntmsatellites descend " + freq);
         c.cmd("clear");
     }
@@ -1166,19 +1166,5 @@ public final class FinalGapsA implements Scenario {
             if (Files.isDirectory(runs.resolve(name).resolve("config/hbmConfig"))) return runs.resolve(name);
         }
         return runs.resolve("client");
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

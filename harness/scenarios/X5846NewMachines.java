@@ -57,8 +57,8 @@ public final class X5846NewMachines implements Scenario {
         c.waitTicks(3);
         c.click(gl + 160, gt + 98);
         c.waitTicks(6);
-        if (c.screenClass() != null && c.screenClass().contains("RecipeSelector")) close(c);
-        Expect.that(nbt(c, MILL_X, L, coreZ).contains("recipe0:\"rock.cobble\""), "the selector set rock.cobble: " + nbt(c, MILL_X, L, coreZ));
+        if (c.screenClass() != null && c.screenClass().contains("RecipeSelector")) c.closeScreen();
+        Expect.that(c.nbt(MILL_X, L, coreZ).contains("recipe0:\"rock.cobble\""), "the selector set rock.cobble: " + c.nbt(MILL_X, L, coreZ));
 
         c.cmd("data merge block " + MILL_X + " " + L + " " + coreZ + " {i0:4000,i0_max:4000,i0_type:\"minecraft:water\"}");
         if (c.screenClass() == null) open(c, MILL_X, "GUIMachineRockMill");
@@ -70,7 +70,7 @@ public final class X5846NewMachines implements Scenario {
         Expect.that(out.has("id") && (out.get("id").getAsString().equals("minecraft:gravel")
                         || out.get("id").getAsString().equals("hbm:powder_quartz")),
                 "the mill crushed cobblestone into gravel or quartz: " + out);
-        close(c);
+        c.closeScreen();
 
         c.cmd("setblock " + MILL_X + " " + (L + 3) + " " + coreZ + " minecraft:stone");
         c.waitTicks(30);
@@ -88,7 +88,7 @@ public final class X5846NewMachines implements Scenario {
                 {152, 81}, {35, 80}, {8, 27}, {26, 27}, {44, 27}, {80, 27}, {98, 27}, {116, 27}});
         give(c, "hbm:drive_flash_empty", 1, -1);
         c.screenshot("10-supercomputer-gui");
-        close(c);
+        c.closeScreen();
 
         c.teleport(COMPUTER_X + 12.5, L + 4, coreZ + 10.5);
         c.lookAt(COMPUTER_X + 0.5, L + 3, coreZ + 0.5);
@@ -108,7 +108,7 @@ public final class X5846NewMachines implements Scenario {
         give(c, "hbm:drive_flash_flightsim", 1, 1);
         give(c, "hbm:drive_disk_broken", 1, 2);
         c.screenshot("20-tape-drive-gui");
-        close(c);
+        c.closeScreen();
 
         view(c, DRIVE_X, Z + 1, 3);
         c.screenshot("21-tape-drive-model");
@@ -135,12 +135,6 @@ public final class X5846NewMachines implements Scenario {
         Fixtures.interact(c, x, L, Z + 1);
         c.waitScreen(screen, 5_000L);
         Expect.screenStaysOpen(c, screen, 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static void view(Client c, int x, int z, int distance) {
@@ -188,11 +182,6 @@ public final class X5846NewMachines implements Scenario {
             Expect.that(x == expected[i][0] && y == expected[i][1],
                     name + " slot " + i + " must sit at " + expected[i][0] + "," + expected[i][1] + " but is at " + x + "," + y);
         }
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     private static JsonObject editBox(Client c) {

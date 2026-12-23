@@ -18,7 +18,7 @@ public final class FlareFog implements Scenario {
         String hideGui = null;
         try {
             Fixtures.platform(c, 0, Y, 0, 12);
-            c.cmd("fill -12 " + (Y + 1) + " -12 12 " + (Y + 30) + " 40 minecraft:air");
+            Fixtures.fill(c, -12, Y + 1, -12, 12, Y + 30, 40, "minecraft:air");
             c.cmd("difficulty peaceful");
             c.cmd("time set 18000");
             c.cmd("gamerule doDaylightCycle false");

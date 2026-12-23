@@ -119,7 +119,7 @@ public final class FinalDungeonRails implements Scenario {
                 hover(c, "hbm:rail_wood");
                 c.screenshot("06-rail-wood-tooltip");
             }
-            close(c);
+            c.closeScreen();
         }
         c.cmd("clear");
         c.cmd("gamemode creative");
@@ -166,7 +166,7 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(1);
         c.use(1);
         c.waitTicks(4);
-        Expect.that(nbt(c, x, G, z).contains("plate_steel"), "the plate sits on the pedestal: " + nbt(c, x, G, z));
+        Expect.that(c.nbt(x, G, z).contains("plate_steel"), "the plate sits on the pedestal: " + c.nbt(x, G, z));
         Expect.that(!c.inventory().toString().contains("plate_steel"), "the plate left the hand");
         Fixtures.setBlock(c, x + 3, G, z, "hbm:pedestal");
         c.cmd("give @s minecraft:gold_block 1");
@@ -192,7 +192,7 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(1);
         c.use(1);
         c.waitTicks(4);
-        Expect.that(nbt(c, x + 6, G, z).contains("iron_sword"), "the skeleton holds the sword: " + nbt(c, x + 6, G, z));
+        Expect.that(c.nbt(x + 6, G, z).contains("iron_sword"), "the skeleton holds the sword: " + c.nbt(x + 6, G, z));
         worldShot(c, "21-skeleton-holder", x + 8.5, G + 1.5, z + 2.5, x + 6.5, G + 0.5, z + 0.5);
         // take it back with an empty hand
         c.cmd("clear");
@@ -205,7 +205,7 @@ public final class FinalDungeonRails implements Scenario {
         c.use(1);
         c.waitTicks(3);
         Expect.that(c.inventory().toString().contains("iron_sword"), "the sword came back to the hand");
-        Expect.that(!nbt(c, x + 6, G, z).contains("iron_sword"), "the holder is empty again");
+        Expect.that(!c.nbt(x + 6, G, z).contains("iron_sword"), "the holder is empty again");
 
         // loot pile, filled the way a structure would
         String count = "count:1,Count:1b"; // 26.1 and 1.20.1 spell the stack count differently; each ignores the other
@@ -221,7 +221,7 @@ public final class FinalDungeonRails implements Scenario {
                 + "{item:{id:\"hbm:gun_maresleg\"," + count + "},x:0.2d,y:0d,z:0.3d},"
                 + "{item:{id:\"minecraft:diamond\"," + count + "},x:0.4d,y:0d,z:0.5d}]}");
         c.waitTicks(4);
-        System.out.println("[FinalDungeonRails] loot piles: " + nbt(c, x + 10, G, z) + " / " + nbt(c, x + 13, G, z));
+        System.out.println("[FinalDungeonRails] loot piles: " + c.nbt(x + 10, G, z) + " / " + c.nbt(x + 13, G, z));
         worldShot(c, "22-loot-piles", x + 11.5, G + 2.5, z + 4.5, x + 11.5, G + 0.8, z + 0.5);
         // right-click the second pile: it is picked up, the stacks drop
         c.cmd("clear");
@@ -363,7 +363,7 @@ public final class FinalDungeonRails implements Scenario {
         // the centre revolver goes on by data (a gun's right-click fires it); the plates by hand
         c.cmd("data merge block " + x + " " + G + " " + z + " {item:{id:\"hbm:gun_light_revolver\"," + "count:1,Count:1b" + "}}");
         c.waitTicks(2);
-        Expect.that(nbt(c, x, G, z).contains("gun_light_revolver"), "the revolver is on the centre pedestal: " + nbt(c, x, G, z));
+        Expect.that(c.nbt(x, G, z).contains("gun_light_revolver"), "the revolver is on the centre pedestal: " + c.nbt(x, G, z));
         put(c, "hbm:plate_lead", x, z - 3);
         put(c, "hbm:plate_lead", x, z + 3);
         put(c, "hbm:plate_gold", x - 3, z);
@@ -372,10 +372,10 @@ public final class FinalDungeonRails implements Scenario {
         c.cmd("clear");
         Fixtures.setBlock(c, x, G, z + 1, "minecraft:redstone_block");
         c.waitTicks(5);
-        String center = nbt(c, x, G, z);
+        String center = c.nbt(x, G, z);
         Expect.that(center.contains("gun_light_revolver_dani"), "the ritual made Dani's revolver: " + center);
-        Expect.that(!nbt(c, x, G, z - 3).contains("plate_lead"), "the north lead plate was consumed");
-        Expect.that(!nbt(c, x + 3, G, z).contains("plate_gold"), "the east gold plate was consumed");
+        Expect.that(!c.nbt(x, G, z - 3).contains("plate_lead"), "the north lead plate was consumed");
+        Expect.that(!c.nbt(x + 3, G, z).contains("plate_gold"), "the east gold plate was consumed");
         worldShot(c, "51-ritual-done", x + 0.5, G + 5, z + 7.5, x + 0.5, G, z + 0.5);
         c.cmd("fill " + (x - 3) + " " + G + " " + (z - 3) + " " + (x + 3) + " " + G + " " + (z + 3) + " minecraft:air");
         c.cmd("kill @e[type=minecraft:item]");
@@ -389,7 +389,7 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(1);
         c.use(1);
         c.waitTicks(3);
-        Expect.that(nbt(c, x, G, z).contains(item.substring(4)), item + " on the pedestal at " + x + "," + z + ": " + nbt(c, x, G, z));
+        Expect.that(c.nbt(x, G, z).contains(item.substring(4)), item + " on the pedestal at " + x + "," + z + ": " + c.nbt(x, G, z));
     }
 
     private void keyholes(Client c) {
@@ -559,7 +559,7 @@ public final class FinalDungeonRails implements Scenario {
         c.mouseMove(c.slot(0).get("center_x").getAsInt(), c.slot(0).get("center_y").getAsInt());
         c.waitTicks(4);
         c.screenshot("81-rebar-placer-gui-tooltip");
-        close(c);
+        c.closeScreen();
 
         // two clicks span a 3x1x2 box on the platform
         c.teleport(x + 0.5, G, z - 2.5);
@@ -593,14 +593,14 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(1);
         c.use(1);
         c.waitTicks(1);
-        System.out.println("[FinalDungeonRails] duct: " + nbt(c, x - 1, G, z) + " barrel: " + nbt(c, x - 2, G, z));
+        System.out.println("[FinalDungeonRails] duct: " + c.nbt(x - 1, G, z) + " barrel: " + c.nbt(x - 2, G, z));
         List<Integer> progress = new ArrayList<>();
         boolean shot = false;
         for (int t = 0; t < 60; t++) {
             c.waitTicks(1);
             JsonObject b = c.block(x, G, z);
             if (!b.get("block").getAsString().equals("hbm:rebar")) break;
-            String n = nbt(c, x, G, z);
+            String n = c.nbt(x, G, z);
             int p = (int) longOf(n, "progress");
             progress.add(p);
             if (!shot && p >= 100 && p <= 800) {
@@ -641,7 +641,7 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(1);
         c.use(1);
         c.waitTicks(4);
-        String n = nbt(c, x, G, z);
+        String n = c.nbt(x, G, z);
         Expect.that(n.contains("isBroken:0b"), "the blowtorch repaired the lantern: " + n);
         Expect.that(longOf(n, "comTimer") > 300, "the call for help started: " + n);
         Expect.that(!c.inventory().toString().contains("plate_steel"), "the steel plates were spent");
@@ -713,17 +713,6 @@ public final class FinalDungeonRails implements Scenario {
         c.waitTicks(3);
         c.cmd("clear");
         c.waitTicks(2);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     private static long longOf(String nbt, String key) {

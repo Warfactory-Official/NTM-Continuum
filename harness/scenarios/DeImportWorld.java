@@ -6,9 +6,9 @@ import dev.golem.harness.api.*;
  * entities, rebuilt multiblocks, refunds, DE components and the player, opens converted machines, then rejoins to prove
  * the second start does nothing.
  */
+@Runs(on = "1.21.1-neoforge", tags = "import")
 public class DeImportWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         String world = "de_fixture_" + System.currentTimeMillis();
         Fixtures.platform(c, 8, 100, 8, 9);
         c.cmd("hbm deimport_fixture " + world + " 2 101 2");

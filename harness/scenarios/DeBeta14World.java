@@ -15,9 +15,9 @@ import java.util.zip.GZIPInputStream;
  * {@code de_beta14} from {@code DE_WORLD_14}: throttled and classic turbofans at (1000|1030, 64, 1000), a chest of fuses
  * and Create motors at (1060, 64, 1000), placed motors at (1070|1072, 64, 1000). 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD_14", tags = "import")
 public class DeBeta14World implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         Path world = saves.resolve("de_beta14");

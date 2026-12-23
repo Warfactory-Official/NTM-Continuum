@@ -112,8 +112,8 @@ public final class Pt1012Soyuz implements Scenario {
         Expect.that(fuel == 128_000, "kerosene filled through the duct to 128,000 mB: " + fuel);
         Expect.that(oxy == 128_000, "oxygen filled through the duct to 128,000 mB: " + oxy);
         Expect.that(power == 1_000_000L, "power filled through the cable to 1,000,000 HE: " + power);
-        worldShot(c, "11-supply-east", 20.5, CY + 6, 0.5, 8.5, CY - 1, 0.5);
-        worldShot(c, "12-supply-west", -20.5, CY + 6, -3.5, -8.5, CY - 1, -3.5);
+        Fixtures.worldShot(c, "11-supply-east", 20.5, CY + 6, 0.5, 8.5, CY - 1, 0.5);
+        Fixtures.worldShot(c, "12-supply-west", -20.5, CY + 6, -3.5, -8.5, CY - 1, -3.5);
 
         // --- SATELLITE launch ----------------------------------------------------------------------------------------
         // cut the lines (barrels to "none", one cable broken) so the drain at liftoff can be read exactly
@@ -134,7 +134,7 @@ public final class Pt1012Soyuz implements Scenario {
         c.waitTicks(40);
         c.screenshot("21-gui-satellite-counting");
         close(c);
-        worldShot(c, "22-rocket-on-pad", 22.5, CY + 10, -22.5, 0.5, CY + 14, 0.5);
+        Fixtures.worldShot(c, "22-rocket-on-pad", 22.5, CY + 10, -22.5, 0.5, CY + 14, 0.5);
         Expect.that(nbt(c, 0, CY, 0).contains("missile_soyuz_0"), "the rocket still sits on the pad during the countdown");
         JsonObject rocket = awaitRocket(c);
         long countdown = gameTime(c) - clicked;
@@ -252,7 +252,7 @@ public final class Pt1012Soyuz implements Scenario {
                 && landed.contains("missile_soyuz_2"), "the capsule holds the cargo and the skin-2 rocket: " + landed);
         c.cmd("gamemode creative");
         c.waitTicks(2);
-        worldShot(c, "41-capsule-landed", TX + 4.5, G + 2, TZ - 3.5, TX + 0.5, G + 0.5, TZ + 0.5);
+        Fixtures.worldShot(c, "41-capsule-landed", TX + 4.5, G + 2, TZ - 3.5, TX + 0.5, G + 0.5, TZ + 0.5);
         c.cmd("clear");
         c.teleport(TX + 2.5, G, TZ + 0.5);
         c.waitTicks(3);
@@ -454,7 +454,7 @@ public final class Pt1012Soyuz implements Scenario {
             if (prev >= 0) Expect.that(y > prev, "the rocket rises: " + prev + " -> " + y);
             prev = y;
             if (!shotTaken && y > CY + 15) {
-                worldShot(c, shot, 40.5, CY + 30, -40.5, 0.5, y + 10, 0.5);
+                Fixtures.worldShot(c, shot, 40.5, CY + 30, -40.5, 0.5, y + 10, 0.5);
                 shotTaken = true;
             }
             c.waitTicks(10);
@@ -547,19 +547,5 @@ public final class Pt1012Soyuz implements Scenario {
     private static void close(Client c) {
         c.key("escape");
         c.waitTicks(5);
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

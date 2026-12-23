@@ -2,12 +2,14 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 266: Jade asks for energy side-less like Energy Control, yet must show only HBM's HE readout, no FE bar.
- * Run with Jade ({@code ORG_GRADLE_PROJECT_jade.run=true}, {@code up --rebuild}); the screenshots are the check.
+ * Run with Jade ({@code up --with jade}); the screenshots are the check.
  */
+@Runs(with = "jade")
 public final class Gh266JadeEnergy implements Scenario {
 
     private static final int Y = 100;

@@ -6,7 +6,7 @@ import dev.golem.harness.api.Scenario;
 /**
  * The 1.7 NEIUniversalHandler tabs (UniversalRecipeHandler): opens each in JEI through Core's {@code jei} query, checks
  * 1.7's title and that it holds recipes, and screenshots it for comparison with 1.7's NEI page. The annihilator tab is
- * empty outside 528 mode, as in 1.7. With {@code -Prei.run=true} it also opens two of them in REI.
+ * empty outside 528 mode, as in 1.7. With {@code up --with rei} it also opens two of them in REI.
  */
 public final class UniversalRecipeTabs implements Scenario {
 

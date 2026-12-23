@@ -7,7 +7,7 @@ import dev.golem.harness.api.Scenario;
 /**
  * GitHub issue 291: with an empty main hand the Large Mining Drill's toggles and the klystron's number field take
  * effect and the menu stays the one that was opened. Fails before the fix with TerraFirmaCraft in the client
- * ({@code ORG_GRADLE_PROJECT_terrafirmacraft.run=true}, 1.21.1 NeoForge); passes without it either way.
+ * ({@code up --with terrafirmacraft}, 1.21.1 NeoForge); passes without it either way.
  */
 public final class Gh291ControlsEmptyHand implements Scenario {
 

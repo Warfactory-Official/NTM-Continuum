@@ -79,7 +79,7 @@ public final class FinalAbilityTools implements Scenario {
             }
             c.waitTicks(5);
             for (String id : batch) {
-                Expect.that(count(c, id) == 1, id + " was given and is in the inventory");
+                Expect.that(c.count(id) == 1, id + " was given and is in the inventory");
             }
             c.key("e");
             c.waitTicks(10);
@@ -145,7 +145,7 @@ public final class FinalAbilityTools implements Scenario {
         mine(c, X, T, 3, 16);
         for (int z = 3; z <= 6; z++) Expect.block(c, X, T, z, "minecraft:air");
         collect(c, X, 3);
-        Expect.that(count(c, "minecraft:coal") == 4, "vein miner yields 4 coal, got " + count(c, "minecraft:coal"));
+        Expect.that(c.count("minecraft:coal") == 4, "vein miner yields 4 coal, got " + c.count("minecraft:coal"));
         c.screenshot("11-vein-miner-result");
     }
 
@@ -199,8 +199,8 @@ public final class FinalAbilityTools implements Scenario {
         mine(c, X, T, 3, 8);
         Expect.block(c, X, T, 3, "minecraft:air");
         collect(c, X, 3);
-        Expect.that(count(c, "minecraft:stone") == 1 && count(c, "minecraft:cobblestone") == 0,
-                "silk touch yields stone, got stone " + count(c, "minecraft:stone") + " cobble " + count(c, "minecraft:cobblestone"));
+        Expect.that(c.count("minecraft:stone") == 1 && c.count("minecraft:cobblestone") == 0,
+                "silk touch yields stone, got stone " + c.count("minecraft:stone") + " cobble " + c.count("minecraft:cobblestone"));
         c.screenshot("30-silk-result");
     }
 
@@ -215,8 +215,8 @@ public final class FinalAbilityTools implements Scenario {
         mine(c, X, T, 3, 6);
         Expect.block(c, X, T, 3, "minecraft:air");
         collect(c, X, 3);
-        Expect.that(count(c, "minecraft:iron_ingot") == 1 && count(c, "minecraft:raw_iron") == 0,
-                "auto-smelter yields an iron ingot, got ingot " + count(c, "minecraft:iron_ingot") + " raw " + count(c, "minecraft:raw_iron"));
+        Expect.that(c.count("minecraft:iron_ingot") == 1 && c.count("minecraft:raw_iron") == 0,
+                "auto-smelter yields an iron ingot, got ingot " + c.count("minecraft:iron_ingot") + " raw " + c.count("minecraft:raw_iron"));
         c.screenshot("40-smelter-result");
     }
 
@@ -231,8 +231,8 @@ public final class FinalAbilityTools implements Scenario {
         mine(c, X, T, 3, 9);
         Expect.block(c, X, T, 3, "minecraft:air");
         collect(c, X, 3);
-        Expect.that(count(c, "minecraft:gravel") == 1 && count(c, "minecraft:cobblestone") == 0,
-                "auto-shredder yields gravel, got gravel " + count(c, "minecraft:gravel"));
+        Expect.that(c.count("minecraft:gravel") == 1 && c.count("minecraft:cobblestone") == 0,
+                "auto-shredder yields gravel, got gravel " + c.count("minecraft:gravel"));
         c.screenshot("50-shredder-result");
     }
 
@@ -283,15 +283,5 @@ public final class FinalAbilityTools implements Scenario {
                     && fx.get("duration").getAsInt() > 0) slowed = true;
         }
         Expect.that(slowed, "the stun hit left the pig with slowness V: " + pigs);
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int count = 0;
-        for (var e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.has("id") && itemId.equals(s.get("id").getAsString())) count += s.get("count").getAsInt();
-        }
-        return count;
     }
 }

@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
  * GitHub issue 293 over a real connection: a dedicated server sends JEI each Core component recipe type, again after
  * {@code /reload}. Needs a client joined to a dedicated server (harness up --server, player RcServer).
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class Gh293ServerRecipes implements Scenario {
 
     private static final String[][] MADE = {

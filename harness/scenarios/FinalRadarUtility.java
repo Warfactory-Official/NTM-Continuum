@@ -87,8 +87,8 @@ public final class FinalRadarUtility implements Scenario {
                 if (edge && !(x == 0 && z == 0)) Fixtures.setBlock(c, CX + x, Y + 1, CZ + z, "hbm:seal_frame");
             }
         }
-        worldShot(c, "10-placed-north", X + 2.5, Y + 12, Z + 6.5, X - 8.5, Y + 1, Z - 10.5);
-        worldShot(c, "11-placed-south", X - 6.5, Y + 10, Z - 2.5, X + 6.5, Y + 1, Z + 14.5);
+        Fixtures.worldShot(c, "10-placed-north", X + 2.5, Y + 12, Z + 6.5, X - 8.5, Y + 1, Z - 10.5);
+        Fixtures.worldShot(c, "11-placed-south", X - 6.5, Y + 10, Z - 2.5, X + 6.5, Y + 1, Z + 14.5);
 
         // --- small radar: map GUI, link-slot GUI, battery by clicks ----------------------------------------
         c.cmd("clear");
@@ -168,10 +168,10 @@ public final class FinalRadarUtility implements Scenario {
         c.cmd("kill @e[type=hbm:entity_missile_ab]");
         close(c);
 
-        worldShot(c, "25-radar-and-screen", RX + 4.5, Y + 3.5, RZ + 9.5, RX - 1.5, Y + 1.5, RZ - 0.5);
-        worldShot(c, "26-radar-screen-front", screenCore[0] + 0.5, Y + 2, screenCore[2] + 4.5,
+        Fixtures.worldShot(c, "25-radar-and-screen", RX + 4.5, Y + 3.5, RZ + 9.5, RX - 1.5, Y + 1.5, RZ - 0.5);
+        Fixtures.worldShot(c, "26-radar-screen-front", screenCore[0] + 0.5, Y + 2, screenCore[2] + 4.5,
                 screenCore[0] + 0.5, Y + 2, screenCore[2] + 0.5);
-        worldShot(c, "26b-radar-screen-east", screenCore[0] + 4.5, Y + 2, screenCore[2] + 0.5,
+        Fixtures.worldShot(c, "26b-radar-screen-east", screenCore[0] + 4.5, Y + 2, screenCore[2] + 0.5,
                 screenCore[0] + 0.5, Y + 2, screenCore[2] + 0.5);
         String screenNbt = c.blockEntity(screenCore[0], screenCore[1], screenCore[2]).toString();
 
@@ -186,7 +186,7 @@ public final class FinalRadarUtility implements Scenario {
         close(c);
         String largeNbt = c.blockEntity(largeCore[0], largeCore[1], largeCore[2]).toString().replaceAll("\s", "");
         Expect.that(largeNbt.contains("power:") && !largeNbt.contains("power:0L"), "the large radar took power through its proxy cell: " + largeNbt);
-        worldShot(c, "28-radar-large", largeCore[0] + 7.5, Y + 6, largeCore[2] + 7.5, largeCore[0] + 0.5, Y + 3, largeCore[2] + 0.5);
+        Fixtures.worldShot(c, "28-radar-large", largeCore[0] + 7.5, Y + 6, largeCore[2] + 7.5, largeCore[0] + 0.5, Y + 3, largeCore[2] + 0.5);
         c.cmd("kill @e[type=hbm:entity_missile_generic]");
 
         // --- forcefield: battery by click, button by click, the sphere ------------------------------------------
@@ -201,8 +201,8 @@ public final class FinalRadarUtility implements Scenario {
         close(c);
         String ffNbt = c.blockEntity(FX, Y + 1, FZ).toString().replaceAll("\s", "");
         Expect.that(ffNbt.contains("isOn:1b") || ffNbt.contains("isOn:true"), "the forcefield is on: " + ffNbt);
-        worldShot(c, "31-forcefield-sphere", FX - 20.5, Y + 14, FZ - 20.5, FX + 0.5, Y + 4, FZ + 0.5);
-        worldShot(c, "32-forcefield-close", FX + 4.5, Y + 3, FZ + 0.5, FX + 0.5, Y + 1.5, FZ + 0.5);
+        Fixtures.worldShot(c, "31-forcefield-sphere", FX - 20.5, Y + 14, FZ - 20.5, FX + 0.5, Y + 4, FZ + 0.5);
+        Fixtures.worldShot(c, "32-forcefield-close", FX + 4.5, Y + 3, FZ + 0.5, FX + 0.5, Y + 1.5, FZ + 0.5);
 
         // --- teleporter: exit linked with the telelinker, powered by a generator, ridden -----------------------
         Fixtures.setBlock(c, TX + 1, Y + 1, TZ, "hbm:creative_generator");
@@ -221,7 +221,7 @@ public final class FinalRadarUtility implements Scenario {
         c.waitTicks(40);
         String teleNbt = c.blockEntity(TX, Y + 1, TZ).toString().replaceAll("\s", "");
         Expect.that(teleNbt.contains("x1:20") && teleNbt.contains("y1:" + Y), "the teleporter took the exit: " + teleNbt);
-        worldShot(c, "40-teleporter", TX + 3.5, Y + 3, TZ + 3.5, TX + 0.5, Y + 1.5, TZ + 0.5);
+        Fixtures.worldShot(c, "40-teleporter", TX + 3.5, Y + 3, TZ + 3.5, TX + 0.5, Y + 1.5, TZ + 0.5);
         c.cmd("gamemode survival");
         // a raw /tp: the harness teleport waits to arrive, and the teleporter moves the player on at once
         c.cmd("tp @s " + (TX + 0.5) + " " + (Y + 2) + " " + (TZ + 0.5));
@@ -261,14 +261,14 @@ public final class FinalRadarUtility implements Scenario {
         c.waitTicks(5);
         c.screenshot("51-gui-orbus-filled");
         close(c);
-        worldShot(c, "52-orbus", orbusCore[0] + 8.5, Y + 4, orbusCore[2] + 6.5, orbusCore[0] + 0.5, Y + 2.5, orbusCore[2] + 0.5);
+        Fixtures.worldShot(c, "52-orbus", orbusCore[0] + 8.5, Y + 4, orbusCore[2] + 6.5, orbusCore[0] + 0.5, Y + 2.5, orbusCore[2] + 0.5);
 
         // --- silo hatch: redstone closes it, redstone again opens it, a click closes it -------------------------
         Fixtures.setBlock(c, CX, Y + 1, CZ - 1, "minecraft:redstone_block");
         c.waitTicks(5);
         Expect.block(c, CX, Y + 1, CZ + 2, "hbm:seal_hatch");
         Expect.block(c, CX + 1, Y + 1, CZ + 3, "hbm:seal_hatch");
-        worldShot(c, "60-seal-closed", CX + 0.5, Y + 6, CZ - 3.5, CX + 0.5, Y + 1, CZ + 2.5);
+        Fixtures.worldShot(c, "60-seal-closed", CX + 0.5, Y + 6, CZ - 3.5, CX + 0.5, Y + 1, CZ + 2.5);
         Fixtures.setBlock(c, CX, Y + 1, CZ - 1, "minecraft:air");
         c.waitTicks(3);
         Fixtures.setBlock(c, CX, Y + 1, CZ - 1, "minecraft:redstone_block");
@@ -281,7 +281,7 @@ public final class FinalRadarUtility implements Scenario {
         Fixtures.interact(c, CX, Y + 1, CZ);
         c.waitTicks(3);
         Expect.block(c, CX, Y + 1, CZ + 2, "hbm:seal_hatch");
-        worldShot(c, "61-seal-closed-by-click", CX + 0.5, Y + 6, CZ - 3.5, CX + 0.5, Y + 1, CZ + 2.5);
+        Fixtures.worldShot(c, "61-seal-closed-by-click", CX + 0.5, Y + 6, CZ - 3.5, CX + 0.5, Y + 1, CZ + 2.5);
 
         // --- soyuz capsule: the placed block's menu, and a lander capsule touching down ------------------------
         openAt(c, KX + 3.5, KZ + 0.5, KX + 0.5, KZ + 0.5, "Cargo Landing Capsule");
@@ -297,7 +297,7 @@ public final class FinalRadarUtility implements Scenario {
         openAt(c, lx + 3.5, lz + 0.5, lx + 0.5, lz + 0.5, "Cargo Landing Capsule");
         c.screenshot("71-gui-landed-capsule");
         close(c);
-        worldShot(c, "72-landed-capsule", lx + 4.5, Y + 3.5, lz + 3.5, lx + 0.5, Y + 1, lz + 0.5);
+        Fixtures.worldShot(c, "72-landed-capsule", lx + 4.5, Y + 3.5, lz + 3.5, lx + 0.5, Y + 1, lz + 0.5);
 
         Expect.that(screenNbt.length() > 0, "radar screen block entity present");
         Expect.logCleanSinceMark(c, "/(ERROR|FATAL)[]]|Failed to load texture|Missing model|Unable to load model");
@@ -448,19 +448,5 @@ public final class FinalRadarUtility implements Scenario {
             if (o.get("type").getAsString().equals(type)) return o;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

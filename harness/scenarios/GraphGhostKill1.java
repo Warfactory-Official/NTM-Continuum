@@ -1,6 +1,7 @@
 import dev.golem.harness.api.*;
 
 /** Part 1 of the ghost-cell check: cables saved by leaving the world, then removed without a full save. Kill the client afterwards. */
+@Runs(manual = "part 1 of 2: kill the client after it, start it again, then GraphGhostKill2")
 public class GraphGhostKill1 implements Scenario {
     static final int[][] CELLS = {{0, 0}, {3, 0}, {6, 0}, {0, 4}, {1, 4}, {2, 4}};
 

@@ -1,5 +1,4 @@
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
@@ -61,7 +60,7 @@ public final class GluonGun implements Scenario {
         Expect.that(firing.get("sparks_spawned").getAsInt() > 0, "muzzle sparks were spawned: " + firing);
         Expect.that(firing.get("trail_nodes").getAsInt() > 1, "the beam burned a trail on the wall: " + firing);
         Expect.that(after.get("active_ticks").getAsInt() == 0, "the ramp fell back after release: " + after);
-        int ammo = count(c, "hbm:ammo_standard_tau_uranium");
+        int ammo = c.count("hbm:ammo_standard_tau_uranium");
         Expect.that(ammo < 64 && ammo % 2 == 0, "two rounds a time were used: " + ammo + " left");
 
         // a pig in the beam: hit flashes, then it falls apart
@@ -101,16 +100,6 @@ public final class GluonGun implements Scenario {
         JsonObject req = new JsonObject();
         req.addProperty("mode", "gluon");
         return c.query("hbm_reloaded_guns", req);
-    }
-
-    private static int count(Client c, String item) {
-        JsonObject inventory = c.inventory();
-        int n = 0;
-        for (JsonElement e : inventory.getAsJsonArray("slots")) {
-            JsonObject slot = e.getAsJsonObject();
-            if (item.equals(slot.get("id").getAsString())) n += slot.get("count").getAsInt();
-        }
-        return n;
     }
 
     private static int pigs(Client c) {

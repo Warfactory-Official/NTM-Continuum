@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -9,8 +10,9 @@ import dev.golem.harness.api.Scenario;
  * sub-levels (a Rapier panic, "no entry found for key"). Builds a deck with machines, cables, ducts and a turbofan,
  * assembles it and lifts it, then leaves and rejoins the world three times, once while the
  * ship's chunk is unloaded. The client must survive
- * each save and find the ships again. Needs Sable ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * each save and find the ships again. Needs Sable ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class Gh151SableQuit implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -22,7 +24,7 @@ public final class Gh151SableQuit implements Scenario {
         c.key("escape");
         c.waitTicks(2);
         c.resetWorld();
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         Fixtures.platform(c, 0, Y, 0, 24);
         c.cmd("gamemode creative");
         c.cmd("fill -12 " + D + " 2 12 " + D + " 18 minecraft:iron_block");
@@ -75,6 +77,6 @@ public final class Gh151SableQuit implements Scenario {
             c.screenshot(String.format("3%d-rejoined", round));
         }
         System.out.println("[Gh151] " + c.query("gem", new JsonObject()));
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
     }
 }

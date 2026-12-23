@@ -12,9 +12,9 @@ import java.util.stream.Stream;
  * After the import the machines keep their stacks, fluids and energy, the multiblocks stand whole, a machine's screen
  * opens, and the Fixture player (join with {@code --username Fixture}) keeps its inventory and radiation. 1.20.1 Forge.
  */
+@Runs(on = "1.20.1-forge", env = "REBIRTH_WORLD_FACTORY", tags = "import")
 public class RebirthFactoryWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.20.1-forge/runs/harness/saves");
         Path world = saves.resolve("rebirth_factory");

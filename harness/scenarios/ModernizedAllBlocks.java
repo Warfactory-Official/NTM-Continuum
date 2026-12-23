@@ -20,9 +20,9 @@ import java.util.zip.GZIPOutputStream;
  * {@code MODERNIZED_FIXTURES}, copied to {@code mod_all}): the import finishes, cells are left out only where 1.7's footprint
  * meets a neighbour, every machine stands as the table says and a converted machine's screen opens. 1.20.1 Forge only.
  */
+@Runs(on = "1.20.1-forge", env = "MODERNIZED_FIXTURES", tags = "import")
 public class ModernizedAllBlocks implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         c.leaveWorld(60000);
         Path world = Path.of("versions/1.20.1-forge/runs/harness/saves/mod_all");
         if (Files.exists(world)) delete(world);

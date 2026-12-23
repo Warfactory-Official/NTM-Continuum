@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -11,10 +12,11 @@ import dev.golem.harness.api.Scenario;
  * the world, not at the plot where Sable keeps the blocks), and the machine's blocks must have left the world grid.
  *
  * <p>1.21.1 NeoForge only, and needs Sable in the run: start the client with
- * {@code ORG_GRADLE_PROJECT_sable.run=true} in the environment and {@code up --rebuild --nodes 1.21.1-neoforge}.
+ * {@code up --with sable}.
  * The GameTests ({@code hbm:sable_*}) cover inventories, cell indexes, cables, pylons, missiles and the radar
  * through Sable's assembly and disassembly; this covers a placed machine, a real client and its menu.
  */
+@Runs(on = "1.21.1-neoforge", with = "sable")
 public class SableShip implements Scenario {
 
     private static final int X = 0;
@@ -26,7 +28,7 @@ public class SableShip implements Scenario {
         // a sub-level left by an earlier run sits where the deck goes and is not cleared by the platform's fill
         c.key("escape");
         c.waitTicks(2);
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         // marked after the cleanup: removing an earlier run's ship makes Sable's client log an ERROR for movement
         // packets still in flight for it

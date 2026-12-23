@@ -17,9 +17,9 @@ import java.util.zip.GZIPInputStream;
  * shulker boxes of port stacks, a player's inventory and radiation, and that a second start does no import work.
  * 1.21.1 NeoForge only; these worlds hold no space content, so NTM: Space is not needed.
  */
+@Runs(on = "1.21.1-neoforge", tags = "import")
 public class ReinhardtRealWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         Path fixtures = fixtures();
         older(c, saves, fixtures);

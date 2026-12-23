@@ -112,7 +112,7 @@ public final class X5894Content implements Scenario {
         JsonElement pedestal = c.block(-2, G, 4).get("block_entity");
         if (pedestal == null || pedestal.isJsonNull()) bad.add("the pedestal has no block entity");
         if (!bobble.get("block").getAsString().equals("hbm:bobblehead")) bad.add("the WOLF bobblehead was not placed: " + bobble);
-        String data = nbt(c, 0, G, 4);
+        String data = c.nbt(0, G, 4);
         System.out.println("[X5894Content] " + c.node() + " bobblehead " + data);
         if (!data.toUpperCase().contains("WOLF")) bad.add("the placed bobblehead is not WOLF: " + data);
         c.cmd("clear");
@@ -173,7 +173,7 @@ public final class X5894Content implements Scenario {
             close(c);
         }
         c.waitTicks(10);
-        String data = nbt(c, x, G, z);
+        String data = c.nbt(x, G, z);
         if (data.contains("survivalpool")) bad.add("a survival player changed the jigsaw: " + data);
 
         for (int dx : new int[] {0, 3}) {
@@ -202,7 +202,7 @@ public final class X5894Content implements Scenario {
         c.screenshot("06-jigsaw-creative-edit");
         close(c);
         c.waitTicks(10);
-        data = nbt(c, x, G, z);
+        data = c.nbt(x, G, z);
         if (!data.contains("pool:\"creativepool\"")) bad.add("a creative player could not set the jigsaw pool: " + data);
     }
 
@@ -308,10 +308,5 @@ public final class X5894Content implements Scenario {
     private static int diff(int a, int b) {
         return Math.abs((a >> 16 & 255) - (b >> 16 & 255)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255))
                 + Math.abs((a & 255) - (b & 255));
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

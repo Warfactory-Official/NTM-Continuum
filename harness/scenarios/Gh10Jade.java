@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
@@ -10,9 +11,10 @@ import java.util.List;
  * GitHub issue 10: HBM buffers in Jade's HUD through Golem Core's block-info adapter. Places a machine battery (HE),
  * a steel barrel with kerosene (fluid), a chemical plant with power and a filled tank (a folded multiblock: its
  * cells must show the core) and a firebox with heat (TU), looks at each and screenshots the HUD; the pictures are
- * the check. With Jade in the run ({@code ORG_GRADLE_PROJECT_jade.run=true} and {@code up --rebuild}) the log must
+ * the check. With Jade in the run ({@code up --with jade}) the log must
  * show Golem Core's plugin loading; without it the same steps must run clean.
  */
+@Runs(with = "jade")
 public final class Gh10Jade implements Scenario {
 
     private static final int Y = 100;

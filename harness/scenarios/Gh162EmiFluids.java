@@ -1,14 +1,16 @@
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 162: looking up an HBM fluid in EMI found none of HBM's recipes, because HBM's slots held fluid icon items,
  * and EMI listed the fluid with its tank texture. The slots are EMI fluid stacks drawn as the 1.7 droplet now, and the
- * droplet takes the fluid's place in the list. Needs {@code ORG_GRADLE_PROJECT_emi.run=true harness up --rebuild}
+ * droplet takes the fluid's place in the list. Needs {@code harness up --with emi}
  * (1.21.1 and 1.20.1).
  */
+@Runs(on = {"1.21.1", "1.20.1"}, with = "emi")
 public final class Gh162EmiFluids implements Scenario {
 
     private static JsonObject emi(Client c, String... kv) {

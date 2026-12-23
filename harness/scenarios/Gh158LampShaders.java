@@ -1,14 +1,16 @@
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * GitHub issue 158: under a shader pack the mining helmet lit nothing on 1.20.1 Forge. GemRender's lights are off under
  * a pack, but its 1.20.1 Forge build cannot see Oculus, so HBM skipped the 1.7 block-light fallback as well. Under a
- * pack the lamp must be the fallback. Needs {@code ORG_GRADLE_PROJECT_shaders.run=true harness up --rebuild} and the
+ * pack the lamp must be the fallback. Needs {@code harness up --with shaders} and the
  * pack selected in the run's {@code config/oculus.properties} (Forge) or {@code config/iris.properties}.
  */
+@Runs(with = "shaders")
 public final class Gh158LampShaders implements Scenario {
 
     private static final int X = 1300;

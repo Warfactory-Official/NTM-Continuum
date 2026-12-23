@@ -1,12 +1,14 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * Player report: with GemRender installed, blocks on a Sable sub-level lose their per-face shading. Builds a stepped
  * gold deck, screenshots it in the world, assembles it and screenshots it again from the same spot. Run once with and
- * once without GemRender ({@code ORG_GRADLE_PROJECT_gemrender.run=false}) and compare. Needs Sable (1.21.1 nodes).
+ * once without GemRender ({@code up --without gemrender}) and compare. Needs Sable (1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class SableShading implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -15,7 +17,7 @@ public final class SableShading implements Scenario {
     public void run(Client c) throws Exception {
         c.key("escape");
         c.waitTicks(2);
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         Fixtures.platform(c, 0, Y, 0, 16);
         c.cmd("gamemode creative");

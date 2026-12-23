@@ -6,7 +6,7 @@ import dev.golem.harness.api.Scenario;
 /**
  * GitHub issue 162 in JEI and REI: an HBM fluid's JEI or REI entry found none of HBM's recipes, because HBM's slots
  * hold fluid icon items. Each such slot now files its fluid beside the icon. JEI runs on every node; REI only with
- * {@code ORG_GRADLE_PROJECT_rei.run=true harness up --rebuild}, which keeps JEI in the run.
+ * {@code harness up --with rei}, which keeps JEI in the run.
  */
 public final class Gh162JeiReiFluids implements Scenario {
 

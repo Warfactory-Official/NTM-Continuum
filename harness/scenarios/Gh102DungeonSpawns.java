@@ -1,5 +1,6 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -11,6 +12,7 @@ import java.util.regex.Pattern;
  * generate around a fixed spot and counts both blocks there (each fill replaces them with air and reports the count).
  * Run once per {@code hbm.cfg} setting and compare the printed counts.
  */
+@Runs(manual = "counts to compare between hbm.cfg settings")
 public final class Gh102DungeonSpawns implements Scenario {
 
     private static final Pattern FILLED = Pattern.compile("(?:Successfully filled|filled) (\\d+) block");

@@ -118,20 +118,6 @@ public final class FinalGapsB implements Scenario {
         c.waitTicks(5);
     }
 
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
-    }
-
     // ============================================================== 4: /ntmserver keys
 
     private static void serverKeys(Client c) {
@@ -162,7 +148,7 @@ public final class FinalGapsB implements Scenario {
                 if (c.block(tx + dx, Y, tz + dz).get("block").getAsString().equals("hbm:taint")) taint++;
             }
         }
-        worldShot(c, "40-taint-trail", tx + 3.5, Y + 3, tz + 3.5, tx + 0.5, Y, tz + 0.5);
+        Fixtures.worldShot(c, "40-taint-trail", tx + 3.5, Y + 3, tz + 3.5, tx + 0.5, Y, tz + 0.5);
         Expect.that(taint > 0, "ENTITY_TAINT_TRAILS: the tainted cow left taint on the stone");
         c.cmd("ntmserver set ENTITY_TAINT_TRAILS false");
         c.cmd("kill @e[type=minecraft:cow]");
@@ -289,7 +275,7 @@ public final class FinalGapsB implements Scenario {
         c.waitTicks(40);
         int fill = q(c, "machine", "x", tx, "y", Y + 1, "z", tz).get("fill").getAsInt();
         Expect.that(fill < 200000, "the torn tank leaks: " + fill);
-        worldShot(c, "30-tank-burning", tx + 7.5, Y + 5, tz - 6.5, tx + 0.5, Y + 1.5, tz + 0.5);
+        Fixtures.worldShot(c, "30-tank-burning", tx + 7.5, Y + 5, tz - 6.5, tx + 0.5, Y + 1.5, tz + 0.5);
         // no GUI while torn
         // the blast tore the platform beside the tank open and left fire on it: floor and air again where the player stands
         c.cmd("fill " + (tx + 2) + " " + Y + " " + (tz - 3) + " " + (tx + 5) + " " + Y + " " + (tz + 3) + " minecraft:stone");
@@ -332,7 +318,7 @@ public final class FinalGapsB implements Scenario {
         Expect.that(ref.get("exploded").getAsBoolean() && ref.get("onFire").getAsBoolean(), "the refinery blew open: " + ref);
         Expect.that(q(c, "advancement", "id", "hbm:inferno").get("done").getAsBoolean(), "inferno granted (refinery)");
         c.waitTicks(20);
-        worldShot(c, "32-refinery-burning", rx + 8.5, Y + 6, rz - 8.5, rx + 0.5, Y + 4, rz + 0.5);
+        Fixtures.worldShot(c, "32-refinery-burning", rx + 8.5, Y + 6, rz - 8.5, rx + 0.5, Y + 4, rz + 0.5);
         c.cmd("advancement grant @s only hbm:inferno");
         c.key("l");
         c.waitTicks(20);
@@ -368,7 +354,7 @@ public final class FinalGapsB implements Scenario {
         Expect.that(props.get("reputation").getAsInt() == 1, "a repair earns one reputation: " + props);
         JsonObject after = q(c, "lantern", "x", lx, "y", Y + 1, "z", lz);
         Expect.that(!after.get("broken").getAsBoolean() && after.get("comTimer").getAsInt() > 0, "repaired and calling: " + after);
-        worldShot(c, "21-lantern-repaired", lx + 4.5, Y + 3, lz - 3.5, lx + 0.5, Y + 3, lz + 0.5);
+        Fixtures.worldShot(c, "21-lantern-repaired", lx + 4.5, Y + 3, lz - 3.5, lx + 0.5, Y + 3, lz + 0.5);
 
         // good reputation: the supplies bring alexandrite
         q(c, "set", "reputation", 12);
@@ -414,7 +400,7 @@ public final class FinalGapsB implements Scenario {
         c.waitTicks(5);
         String center = q(c, "pedestal", "x", px, "y", Y + 1, "z", pz).get("center").getAsString();
         Fixtures.setBlock(c, px, Y + 2, pz, "minecraft:air");
-        worldShot(c, "22-karma-pedestal", px + 5.5, Y + 4, pz + 6.5, px + 0.5, Y + 1.5, pz + 0.5);
+        Fixtures.worldShot(c, "22-karma-pedestal", px + 5.5, Y + 4, pz + 6.5, px + 0.5, Y + 1.5, pz + 0.5);
         Expect.that(center.contains("gun_aberrator_eott"), "reputation 12: the GOOD_KARMA ritual forges the EOTT: " + center);
     }
 
@@ -447,7 +433,7 @@ public final class FinalGapsB implements Scenario {
         Expect.that(b.get("fluid").getAsString().equals("WATER"), "the fluid-less anchor took water: " + b);
         Expect.that(a.get("network").getAsInt() != 0 && a.get("network").getAsInt() == b.get("network").getAsInt(),
                 "one fluid network over the pipe: " + a + b);
-        worldShot(c, "50-pipeline", ax + 3.5, Y + 3, az - 5.5, ax + 3.5, Y + 2, az + 0.5);
+        Fixtures.worldShot(c, "50-pipeline", ax + 3.5, Y + 3, az - 5.5, ax + 3.5, Y + 2, az + 0.5);
         // a second anchor 12 m away is out of reach
         Fixtures.setBlock(c, ax, Y + 1, az + 12, "hbm:pipe_anchor[facing=up]");
         // worldShot left the empty slot 9 selected, and a slot change made while the switch back from spectator is still
@@ -698,8 +684,7 @@ public final class FinalGapsB implements Scenario {
         c.waitTicks(400);
         c.teleport(0.5, 200, 0.5);
         c.waitTicks(200);
-        // a fresh snapshot has no other saved terrain: write the chunks the visit generated (unloaded ones included)
-        c.cmd("save-all flush");
+        // unloading writes the chunks the visit generated
         c.waitTicks(40);
         JsonObject far = q(c, "saved", "cx", 600 >> 4, "cz", 0);
         Expect.that(!far.get("loaded").getAsBoolean() && far.get("saved").getAsBoolean(),

@@ -62,7 +62,7 @@ public final class Fix3Recipes implements Scenario {
         c.click(left + 61, top + 62);          // the craft button
         c.waitTicks(6);
         c.screenshot("11-anvil-arc-welder-crafted");
-        close(c);
+        c.closeScreen();
         Expect.that(inventoryCount(c, "hbm:machine_arc_welder") == 1 && inventoryCount(c, "hbm:plate_cast_steel") == 0
                         && inventoryCount(c, "hbm:ingot_tungsten") == 0 && inventoryCount(c, "hbm:arc_electrode") == 0
                         && inventoryCount(c, "hbm:machine_transformer") == 0,
@@ -79,7 +79,7 @@ public final class Fix3Recipes implements Scenario {
         for (int t = 0; t <= 600 && made < 7; t += 10) {
             c.waitTicks(10);
             c.cmd("data merge block " + cx + " " + cy + " " + cz + " {power:100000L}");
-            made = count(nbt(c, cx, cy, cz), "hbm:nugget_euphemium");
+            made = count(c.nbt(cx, cy, cz), "hbm:nugget_euphemium");
         }
         c.hotbar(9);
         c.teleport(CENT_X + 2.5, L, Z + 0.5);
@@ -88,8 +88,8 @@ public final class Fix3Recipes implements Scenario {
         c.waitScreen("GUICentrifuge", 5_000L);
         c.waitTicks(3);
         c.screenshot("20-centrifuge-euphemium-cluster");
-        close(c);
-        String n = nbt(c, cx, cy, cz);
+        c.closeScreen();
+        String n = c.nbt(cx, cy, cz);
         Expect.that(made == 7 && count(n, "hbm:powder_schrabidium") == 4 && count(n, "hbm:ingot_starmetal") == 2
                         && count(n, "hbm:nugget_solinium") == 2 && count(n, "hbm:block_euphemium_cluster") == 0,
                 "the centrifuge split the euphemium cluster into 7/4/2/2; nbt " + n);
@@ -100,11 +100,6 @@ public final class Fix3Recipes implements Scenario {
     private static void put(Client c, int x, int y, int z, int slot, String item, int n) {
         c.cmd("item replace block " + x + " " + y + " " + z + " container." + slot + " with " + item + " " + n);
         c.waitTicks(1);
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 
     private static int count(String nbt, String id) {
@@ -128,15 +123,9 @@ public final class Fix3Recipes implements Scenario {
 
     private static int[] findCore(Client c, int x, int y, int z, String key) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy <= 2; dy++) {
-            if (nbt(c, x + dx, y + dy, z + dz).contains(key + ":")) return new int[]{x + dx, y + dy, z + dz};
+            if (c.nbt(x + dx, y + dy, z + dz).contains(key + ":")) return new int[]{x + dx, y + dy, z + dz};
         }
         throw new IllegalStateException("no block entity with " + key + " near " + x + " " + y + " " + z);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static JsonObject editBox(Client c) {

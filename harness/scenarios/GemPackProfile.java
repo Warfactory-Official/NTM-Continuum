@@ -1,5 +1,6 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -7,6 +8,7 @@ import dev.golem.harness.api.Scenario;
  * capture each, written to the run's {@code golem} folder in that order. Meant for a shader pack with a Flywheel compat
  * mod (Colorwheel) installed, against the CPU path the pack otherwise forces; it asserts nothing.
  */
+@Runs(tags = "profile", manual = "measures frame cost, checks nothing")
 public final class GemPackProfile implements Scenario {
 
     private static final int X = 1500;

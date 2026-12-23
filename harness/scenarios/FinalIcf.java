@@ -142,7 +142,7 @@ public final class FinalIcf implements Scenario {
         Expect.slotHolds(c, 1, "hbm:icf_pellet", 1);
         Expect.slotHolds(c, 3, "hbm:particle_empty", 1);
         takeToInventory(c, 1);
-        close(c);
+        c.closeScreen();
         String pressNbt = nbt(c, PX, G, PZ);
         Expect.that(pressNbt.contains("muon:15b"), "one muon charge used; nbt " + pressNbt);
 
@@ -156,7 +156,7 @@ public final class FinalIcf implements Scenario {
         c.screenshot("33-pellet-dt-tooltip");
         hoverFirst(c, "hbm:icf_pellet", 1);
         c.screenshot("34-pellet-muon-tooltip");
-        close(c);
+        c.closeScreen();
         c.cmd("gamemode creative");
 
         // --- the reactor's menu: the plain D/T pellet goes in by clicks, sodium in, the laser on ---------------
@@ -167,7 +167,7 @@ public final class FinalIcf implements Scenario {
         c.waitTicks(2);
         c.clickSlot(0);
         c.waitTicks(4);
-        close(c);
+        c.closeScreen();
         c.cmd("data merge block " + SX + " " + G + " " + SZ + " {t0:512000}");
         c.waitTicks(2);
         // power: a creative generator on the laser port
@@ -197,7 +197,7 @@ public final class FinalIcf implements Scenario {
         c.mouseMove(left + 196, top + 50);
         c.waitTicks(3);
         c.screenshot("44-gui-icf-hot-tank-tooltip");
-        close(c);
+        c.closeScreen();
 
         worldShot(c, "50-icf-running", CX + 2.5, CY + 3, CZ - 7.5, SX - 4, G + 3, SZ);
         worldShot(c, "51-icf-running-wide", SX + 6.5, G + 9, SZ - 14.5, SX - 3, G + 2, SZ);
@@ -231,7 +231,7 @@ public final class FinalIcf implements Scenario {
         c.waitScreen("", 5000);
         c.waitTicks(10);
         c.screenshot("01-inventory");
-        close(c);
+        c.closeScreen();
         c.cmd("clear");
         c.cmd("gamemode creative");
         c.waitTicks(2);
@@ -328,12 +328,6 @@ public final class FinalIcf implements Scenario {
         Fixtures.interact(c, SX, G + 3, SZ - 2);
         c.waitScreen("GUIICF", 5000);
         Expect.screenStaysOpen(c, "GUIICF", 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static void clickFromInventory(Client c, String id, int machineSlot) {

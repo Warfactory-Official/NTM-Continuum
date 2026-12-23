@@ -1,9 +1,11 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /** Authoring tool (run once, then copy saves/harness/generated/harness/structures/ore_depot.nbt to harness/fixtures/): builds the ore depot and saves it as structure harness:ore_depot with a structure block. */
+@Runs(manual = "writes a fixture, not a test")
 public class MakeOreDepotFixture implements Scenario {
     public void run(Client c) throws Exception {
         int ox = 40, y = 101, oz = 40;   // away from the factory site
@@ -36,7 +38,6 @@ public class MakeOreDepotFixture implements Scenario {
         c.clickWidget("SAVE");
         c.waitScreen("none", 5000);
         c.waitTicks(5);
-        c.cmd("save-all flush");
         c.waitTicks(20);
     }
 }

@@ -2,6 +2,7 @@ import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
  * per-position check of the whole grid runs offline against the saved world (see the importer's notes). The server starts
  * with ticks frozen (run_real.py FREEZE=1): a ticking world clears part of the grid. 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", tags = "import", manual = "needs a dedicated server (README, Multiplayer)")
 public class NeoAllBlocks implements Scenario {
     static int prop(Client c, String key) {
         try {
@@ -25,7 +27,6 @@ public class NeoAllBlocks implements Scenario {
     }
 
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.waitInWorld(120_000L);
         try (Rcon rcon = new Rcon("127.0.0.1", prop(c, "rcon.port"), "rc")) {
             String status = rcon.command("hbm import status neo");

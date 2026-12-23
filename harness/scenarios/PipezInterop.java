@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -13,6 +14,7 @@ import java.util.Set;
  * west neighbour into its east neighbour. Items chest to crate, crate to chest, chest to the alloy furnace's fuel slot and its
  * output to a chest; diesel from one steel barrel to another. Every case is reported, then checked.
  */
+@Runs(on = {"neoforge", "forge"})
 public final class PipezInterop implements Scenario {
 
     private static final int Y = 100;

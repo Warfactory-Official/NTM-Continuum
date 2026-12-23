@@ -40,7 +40,7 @@ public final class X5846MachinesMisc implements Scenario {
         c.waitTicks(10);
         for (int i = 0; i < DOORS.length; i++) {
             int[] core = cores.get(i);
-            Expect.that(nbt(c, core[0], core[1], core[2]).contains("skin:" + DOORS[i][2] + "b"),
+            Expect.that(c.nbt(core[0], core[1], core[2]).contains("skin:" + DOORS[i][2] + "b"),
                     DOORS[i][0] + " keeps skin " + DOORS[i][2]);
         }
         for (int i = 0; i < DOORS.length; i++) {
@@ -68,11 +68,11 @@ public final class X5846MachinesMisc implements Scenario {
         standAt(c, -11.5, L, Z + 3.5);
         Fixtures.interact(c, core[0], core[1] + 1, core[2]);
         c.waitTicks(10);
-        Expect.that(nbt(c, core[0], core[1], core[2]).contains("state:0b"), "ULTRA_LARP_MODE keeps the door shut: " + nbt(c, core[0], core[1], core[2]));
+        Expect.that(c.nbt(core[0], core[1], core[2]).contains("state:0b"), "ULTRA_LARP_MODE keeps the door shut: " + c.nbt(core[0], core[1], core[2]));
         c.cmd("ntmserver set ULTRA_LARP_MODE false");
         Fixtures.interact(c, core[0], core[1] + 1, core[2]);
         c.waitTicks(10);
-        Expect.that(!nbt(c, core[0], core[1], core[2]).contains("state:0b"), "by hand the door opens again: " + nbt(c, core[0], core[1], core[2]));
+        Expect.that(!c.nbt(core[0], core[1], core[2]).contains("state:0b"), "by hand the door opens again: " + c.nbt(core[0], core[1], core[2]));
         c.waitTicks(40);
         c.screenshot("10-blast-door-opened-by-hand");
     }
@@ -117,7 +117,7 @@ public final class X5846MachinesMisc implements Scenario {
         for (int dx = -4; dx <= 4; dx++) {
             for (int dz = -4; dz <= 4; dz++) {
                 for (int dy = 0; dy <= 1; dy++) {
-                    if (nbt(c, x + dx, L + dy, Z + 1 + dz).contains("openTicks")) return new int[] {x + dx, L + dy, Z + 1 + dz};
+                    if (c.nbt(x + dx, L + dy, Z + 1 + dz).contains("openTicks")) return new int[] {x + dx, L + dy, Z + 1 + dz};
                 }
             }
         }
@@ -158,10 +158,5 @@ public final class X5846MachinesMisc implements Scenario {
             if (!s.get("player_inventory").getAsBoolean()) out.add(s);
         }
         return out;
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

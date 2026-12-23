@@ -68,14 +68,14 @@ public class AlbionFullRun implements Scenario {
         insert(c, DIPOLE, BEAM_Y, ZC, DIPOLE + 4.5, ZC + 0.5, "GUIPADipole", "hbm:pa_coil_gold", 1);
         open(c, DIPOLE, BEAM_Y, ZC, DIPOLE + 4.5, ZC + 0.5, "GUIPADipole");
         c.screenshot("20-dipole-menu");
-        close(c);
+        c.closeScreen();
 
         // --- detector: an empty capsule in its first container slot is what the antimatter lands in ---
         insert(c, DET_X + 2, BEAM_Y, DET_Z, DET_X + 4.5, DET_Z + 0.5, "GUIPADetector", "hbm:particle_empty", 1);
         open(c, DET_X + 2, BEAM_Y, DET_Z, DET_X + 4.5, DET_Z + 0.5, "GUIPADetector");
         Expect.slotEmpty(c, 3);
         c.screenshot("30-detector-before");
-        close(c);
+        c.closeScreen();
 
         // --- load the source: hydrogen and copper; the run starts on the tick both are in ---
         // Real clicks on the two input slots (the JEI recipe click area must be the arrow only, not the
@@ -92,13 +92,13 @@ public class AlbionFullRun implements Scenario {
         Expect.slotEmpty(c, 2);
         Expect.slotHolds(c, 3, "hbm:particle_empty", 1);
         Expect.slotHolds(c, 4, "hbm:particle_empty", 1);
-        close(c);
+        c.closeScreen();
 
         open(c, DET_X + 2, BEAM_Y, DET_Z, DET_X + 4.5, DET_Z + 0.5, "GUIPADetector");
         c.screenshot("50-detector-after-run");
         Expect.slotEmpty(c, 1);
         Expect.slotHolds(c, 3, "hbm:particle_amat", 1);
-        close(c);
+        c.closeScreen();
 
         String nbt = c.blockEntity(SX, BEAM_Y, ZC).get("nbt").getAsString();
         Expect.that(nbt.replace(" ", "").contains("hasParticle:0b"), "the source has finished its run; nbt " + nbt);
@@ -163,12 +163,6 @@ public class AlbionFullRun implements Scenario {
         Expect.screenStaysOpen(c, screen, 5);
     }
 
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
-    }
-
     /** Gives one item, opens the machine's menu and moves the item into {@code slot} with real clicks. */
     private static void insert(Client c, int x, int y, int z, String screen, String item, int slot) {
         insert(c, x, y, z, x + 0.5, z - 3.5, screen, item, slot);
@@ -192,7 +186,7 @@ public class AlbionFullRun implements Scenario {
         Expect.slotEmpty(c, source);
         JsonObject carried = c.screen().getAsJsonObject("carried");
         Expect.that(carried == null || carried.get("empty").getAsBoolean(), item + " left the cursor");
-        close(c);
+        c.closeScreen();
     }
 
     private static int hotbarSlotWith(Client c, String itemId) {

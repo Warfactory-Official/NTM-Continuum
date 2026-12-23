@@ -11,9 +11,9 @@ import java.util.stream.Stream;
  * {@code hbm_ntm_rebirth_all_pristine} with commands allowed). The world loads in Continuum after the import with no
  * block entity or item refused at load, and the import reports what it parked. 1.20.1 Forge.
  */
+@Runs(on = "1.20.1-forge", env = "REBIRTH_WORLD_ALL", tags = "import")
 public class RebirthAllBlocks implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.20.1-forge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.20.1-forge/runs/harness/saves");
         Path world = saves.resolve("rebirth_all");

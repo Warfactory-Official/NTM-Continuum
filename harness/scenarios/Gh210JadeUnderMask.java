@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
@@ -8,8 +9,9 @@ import java.util.List;
 /**
  * GitHub issue 210: Jade's box must stay visible while a helmet draws its fullscreen overlay. Looks at a machine
  * battery and screenshots it bare-headed, then under the gas mask, the M65 and the hazmat hood; the pictures are the
- * check. Needs Jade in the run ({@code ORG_GRADLE_PROJECT_jade.run=true} and {@code up --rebuild}).
+ * check. Needs Jade in the run ({@code up --with jade}).
  */
+@Runs(with = "jade")
 public final class Gh210JadeUnderMask implements Scenario {
 
     private static final int Y = 100;

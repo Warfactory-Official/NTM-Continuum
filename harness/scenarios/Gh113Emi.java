@@ -2,17 +2,19 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
 
 /**
- * GitHub issue 113: HBM's native EMI plugin, on a client started with {@code -Pemi.run=true} (1.21.1 and 1.20.1 only, EMI
+ * GitHub issue 113: HBM's native EMI plugin, on a client started with {@code up --with emi} (1.21.1 and 1.20.1 only, EMI
  * has no 26.1 build). JEI stays in the run, so EMI's JEI layer must skip HBM's categories instead of listing them twice.
  * A table row carries its recipe id on an output slot and can be a recipe tree goal; EMI's fill moves a recipe's item
- * input into an open centrifuge menu. Needs {@code ORG_GRADLE_PROJECT_emi.run=true harness up --rebuild}; add
- * {@code jei.run=false} for the EMI-only case.
+ * input into an open centrifuge menu. Needs {@code harness up --with emi}; add
+ * {@code --without jei} for the EMI-only case.
  */
+@Runs(on = {"1.21.1", "1.20.1"}, with = "emi")
 public final class Gh113Emi implements Scenario {
 
     private static JsonObject emi(Client c, String... kv) {
@@ -42,7 +44,7 @@ public final class Gh113Emi implements Scenario {
                 "hbm:anvil_construction=", "hbm:arc_furnace_solid="}) {
             Expect.that(ids.contains(id) && !ids.contains(id + "0\""), "EMI category " + id + " has recipes: " + ids);
         }
-        // without JEI (-Pjei.run=false) EMI's JEI layer never runs
+        // --without jei EMI's JEI layer never runs
         List<String> jemi = c.log(200_000, "\\[JEMI\\] Collecting data for");
         System.out.println("[Gh113] " + c.node() + " EMI's JEI layer lines: " + jemi.size());
         if (!jemi.isEmpty()) {

@@ -3,6 +3,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.HarnessException;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.regex.Pattern;
  * GitHub issue 102 with worldgen mods in the client's mods folder: broadcasters and AP/AT mines counted in 15 x 15 chunks
  * of a fresh seeded world. Set the hbm.cfg keys first; {@code GH102_LABEL} names the world and the printed line.
  */
+@Runs(manual = "counts to compare between hbm.cfg settings")
 public final class Gh102ModdedSpawns implements Scenario {
 
     private static final Pattern FILLED = Pattern.compile("(?:Successfully filled|filled) (\\d+) block");

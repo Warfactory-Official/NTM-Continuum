@@ -2,6 +2,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -11,8 +12,9 @@ import dev.golem.harness.api.Scenario;
  * relog. The scenario counts the live instanced machine visuals (Core's {@code gem} query) after each step: one Fat
  * Man must mean one visual, and screenshots show where the model is drawn.
  *
- * <p>1.21.1 with Sable: {@code ${env:ORG_GRADLE_PROJECT_sable.run}="true"} and {@code up --rebuild}.
+ * <p>1.21.1 with Sable: {@code up --with sable}.
  */
+@Runs(on = "1.21.1", with = "sable")
 public class SableShipSplit implements Scenario {
 
     private static final int X = 0;
@@ -24,7 +26,7 @@ public class SableShipSplit implements Scenario {
         c.key("escape");
         c.waitTicks(2);
         c.cmd("sable paused false");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         // marked after the cleanup: removing an earlier run's ship makes Sable's client log an ERROR for movement
         // packets still in flight for it

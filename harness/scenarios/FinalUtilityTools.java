@@ -5,7 +5,6 @@ import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
 import dev.golem.harness.api.Scenario;
 
-import java.util.List;
 
 /**
  * In-game acceptance for the utility/diagnostic tools and the books: every id in the inventory; the ore density
@@ -193,7 +192,7 @@ public final class FinalUtilityTools implements Scenario {
         a = c.blockEntity(ax, Y + 1, dz).toString();
         Expect.that(!typeOf(a).isEmpty() && !typeOf(a).equals("hbm:none") && typeOf(a).equals(typeOf(b)),
                 "duct B took duct A's fluid: A " + a + " / B " + b);
-        worldShot(c, "22-world-ducts", ax - 3.5, Y + 4, dz - 4.5, ax + 2, Y + 1, dz + 1);
+        Fixtures.worldShot(c, "22-world-ducts", ax - 3.5, Y + 4, dz - 4.5, ax + 2, Y + 1, dz + 1);
     }
 
     private static void pipetteThroughBarrel(Client c) {
@@ -449,7 +448,7 @@ public final class FinalUtilityTools implements Scenario {
         c.lookAt(gx + 0.5, Y + 1.5, gz + 0.5);
         c.waitTicks(5);
         c.screenshot("90-world-guide-block-overlay");
-        worldShot(c, "91-world-guide-block", gx - 2.5, Y + 3, gz + 2.5, gx + 0.5, Y + 1.5, gz + 0.5);
+        Fixtures.worldShot(c, "91-world-guide-block", gx - 2.5, Y + 3, gz + 2.5, gx + 0.5, Y + 1.5, gz + 0.5);
     }
 
     // ------------------------------------------------------------------------------------------------------
@@ -546,19 +545,5 @@ public final class FinalUtilityTools implements Scenario {
             if (s.get("player_inventory").getAsBoolean() && s.has("id") && id.equals(s.get("id").getAsString())) return s;
         }
         return null;
-    }
-
-    private static void worldShot(Client c, String name, double x, double y, double z, double tx, double ty, double tz) {
-        c.hotbar(9);
-        c.waitTicks(1);
-        c.cmd("gamemode spectator");
-        c.waitTicks(2);
-        c.teleport(x, y, z);
-        c.waitTicks(8);
-        c.lookAt(tx, ty, tz);
-        c.waitTicks(8);
-        c.screenshot(name);
-        c.cmd("gamemode creative");
-        c.waitTicks(2);
     }
 }

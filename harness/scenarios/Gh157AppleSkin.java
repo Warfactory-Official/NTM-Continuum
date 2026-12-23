@@ -2,6 +2,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import javax.imageio.ImageIO;
@@ -14,6 +15,7 @@ import java.awt.image.BufferedImage;
  * tooltip. Then, half starved, the player holds each food: AppleSkin's HUD preview flashes the shanks it would refill,
  * so frames of the hunger bar must differ (the stick's count is printed only: vanilla shakes the bar at no saturation).
  */
+@Runs(manual = "needs AppleSkin in the dev run's mods folder")
 public final class Gh157AppleSkin implements Scenario {
 
     private static final String HBM_FOOD = "hbm:canned_conserve_beef";

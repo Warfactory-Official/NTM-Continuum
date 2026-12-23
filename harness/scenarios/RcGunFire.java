@@ -1,5 +1,4 @@
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
@@ -53,7 +52,7 @@ public final class RcGunFire implements Scenario {
             c.lookAt(0.5, G + 1.3, 2.5);
             c.key("r");
             c.waitTicks(gun.endsWith("henry") ? 260 : 120);
-            int left = count(c, ammo);
+            int left = c.count(ammo);
             double before = golemHealth(c);
             c.keyDown("mouse.left");
             c.waitTicks(1);
@@ -88,14 +87,5 @@ public final class RcGunFire implements Scenario {
         JsonObject o = list.get(0).getAsJsonObject();
         if (!o.has("health")) throw new IllegalStateException("no health field: " + o);
         return o.get("health").getAsDouble();
-    }
-
-    private static int count(Client c, String item) {
-        int n = 0;
-        for (JsonElement e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (item.equals(s.get("id").getAsString())) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

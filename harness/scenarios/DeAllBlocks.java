@@ -11,9 +11,9 @@ import java.util.stream.Stream;
  * DE checkout), copied in as {@code de_all} from {@code DE_WORLD_ALL}. Every family's real DE save goes through the
  * importer and Continuum's own load; what Continuum would not keep must be parked, never logged as a load error.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD_ALL", tags = "import")
 public class DeAllBlocks implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         try (Stream<Path> old = Files.list(saves)) {

@@ -73,7 +73,6 @@ public final class RcPowerTail2 implements Scenario {
             int[] k = findCore(c);
             c.cmd("data merge block " + k[0] + " " + k[1] + " " + k[2] + " {power:\"123456789\"}");
             c.waitTicks(10);
-            c.cmd("save-all flush");
             c.waitTicks(30);
             String world = c.currentWorld();
             c.leaveWorld(60_000L);

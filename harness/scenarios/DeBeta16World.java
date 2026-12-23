@@ -17,9 +17,9 @@ import java.util.zip.GZIPInputStream;
  * two satellites and a joined player. With {@code DE_WORLD_15} set, the same content from beta.15 imports as
  * {@code de_beta15}, for comparing parked records. 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD_16", tags = "import")
 public class DeBeta16World implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         String parity = System.getenv("DE_WORLD_15");
         if (parity != null) importWorld(c, Path.of(parity), "de_beta15");
         Path world = importWorld(c, Path.of(System.getenv("DE_WORLD_16")), "de_beta16");

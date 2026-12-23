@@ -87,7 +87,6 @@ public final class RcLogiBelts implements Scenario {
 
             int before = moving(c);
             Expect.that(before > 10, "items riding belts before leaving: " + before);
-            c.cmd("save-all flush");
             c.waitTicks(20);
             String world = c.currentWorld();
             c.leaveWorld(60_000L);

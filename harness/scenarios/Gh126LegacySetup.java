@@ -3,6 +3,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -10,6 +11,7 @@ import dev.golem.harness.api.Scenario;
  * fluorite, then 2 yellowcake shift-clicked in, which the old rule puts the wrong way round in slots 4 and 5, and the
  * world is saved. {@code Gh126LegacyCheck} then opens it on the new code.
  */
+@Runs(manual = "part 1 of 2, on a build before issue 126")
 public final class Gh126LegacySetup implements Scenario {
 
     static final int Y = 100, G = Y + 1, X = 30;

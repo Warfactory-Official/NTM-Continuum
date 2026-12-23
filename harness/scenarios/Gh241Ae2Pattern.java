@@ -3,6 +3,7 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
@@ -11,6 +12,7 @@ import dev.golem.harness.api.Scenario;
  * beside the plant and ordered from the terminal; the provider pushes the water into the plant, which switches to
  * chem.peroxide, and a duct returns the peroxide to the network. Skips on a node without AE2.
  */
+@Runs(with = "ae2")
 public final class Gh241Ae2Pattern implements Scenario {
 
     private static final int Y = 100;
@@ -19,10 +21,7 @@ public final class Gh241Ae2Pattern implements Scenario {
     @Override
     public void run(Client c) throws Exception {
         c.waitInWorld(120_000L);
-        if (c.log(8000, "Scanning class appeng").isEmpty()) {
-            System.out.println("[Gh241] AE2 is not loaded on " + c.node() + "; skipped");
-            return;
-        }
+        if (c.log(8000, "Scanning class appeng").isEmpty()) c.skip("AE2 is not loaded");
         boolean emi = !c.log(8000, "\\[EMI\\]").isEmpty();
         System.out.println("[Gh241] viewer: " + (emi ? "EMI" : "JEI"));
         Fixtures.platform(c, 0, Y, 0, 12);

@@ -2,9 +2,10 @@ import dev.golem.harness.api.*;
 
 /**
  * A Refined Storage importer takes castings out of the strand caster. RS 2.0.9 on 1.21.1 (run with
- * {@code -Prefinedstorage.run=true}): creative controller, 1k storage block and an importer facing the caster's core.
+ * {@code up --with refinedstorage}): creative controller, 1k storage block and an importer facing the caster's core.
  * The importer must empty the output slot and leave the mold.
  */
+@Runs(on = "1.21.1", with = "refinedstorage")
 public final class RsImporterCaster implements Scenario {
 
     private static final int Y = 100;

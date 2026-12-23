@@ -70,7 +70,7 @@ public final class FinalEnergyBedrock implements dev.golem.harness.api.Scenario 
             c.waitTicks(10);
             if (page == 1) hover(c, "hbm:bedrock_ore_primary_nosulfuric_heavy");
             c.screenshot(String.format("0%d-inventory-%d", page, page));
-            close(c);
+            c.closeScreen();
         }
         c.cmd("clear");
         c.cmd("gamemode creative");
@@ -163,7 +163,7 @@ public final class FinalEnergyBedrock implements dev.golem.harness.api.Scenario 
         c.screenshot("41-acidizer-done");
         Expect.slotHolds(c, 2, "hbm:bedrock_ore_base_washed_light", 1);
         takeToInventory(c, 2);
-        close(c);
+        c.closeScreen();
 
         c.teleport(cx + 0.5, G, cz - 2.5);
         c.waitTicks(2);
@@ -177,7 +177,7 @@ public final class FinalEnergyBedrock implements dev.golem.harness.api.Scenario 
         Expect.slotHolds(c, 2, "hbm:bedrock_ore_primary_light", 1);
         Expect.slotHolds(c, 3, "hbm:bedrock_ore_primary_light", 1);
         Expect.slotHolds(c, 4, "minecraft:gravel", 1);
-        close(c);
+        c.closeScreen();
     }
 
     // --- helpers -----------------------------------------------------------------------------------------------
@@ -241,12 +241,6 @@ public final class FinalEnergyBedrock implements dev.golem.harness.api.Scenario 
                 return;
             }
         }
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static void clickFromInventory(Client c, String id, int machineSlot) {

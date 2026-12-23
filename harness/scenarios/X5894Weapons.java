@@ -68,12 +68,12 @@ public final class X5894Weapons implements Scenario {
         c.key("r");
         // the Henry loads one round at a time, and a trigger pull during that reload cancels it instead of firing
         c.waitTicks(300);
-        int loaded = count(c, gun[1]) + Math.max(0, num(selected(c), "magcount0"));
+        int loaded = c.count(gun[1]) + Math.max(0, num(selected(c), "magcount0"));
         c.keyDown("mouse.left");
         c.waitTicks(30);
         c.keyUp("mouse.left");
         c.waitTicks(20);
-        int left = count(c, gun[1]);
+        int left = c.count(gun[1]);
         int after = left + Math.max(0, num(selected(c), "magcount0"));
         System.out.println("[X5894Weapons] " + c.node() + " " + name + " ammo " + ammo + " -> " + left
                 + ", rounds before fire " + loaded + ", after " + after);
@@ -138,8 +138,8 @@ public final class X5894Weapons implements Scenario {
         if (!c.block(bx, by, bz).get("block").getAsString().equals("minecraft:air")) bad.add("the shaft brick is still standing");
         if (!pedestal.get("block").getAsString().equals("hbm:pedestal")) {
             bad.add("no pedestal at the shaft's floor: " + pedestal.get("state"));
-        } else if (!nbt(c, px, py, pz).contains("trapped:1b")) {
-            bad.add("the shaft pedestal is not trapped: " + nbt(c, px, py, pz));
+        } else if (!c.nbt(px, py, pz).contains("trapped:1b")) {
+            bad.add("the shaft pedestal is not trapped: " + c.nbt(px, py, pz));
         }
         // the wall facing the brick is open in its top four rows, so the floor is seen from the platform's edge
         c.teleport(bx + 0.5, G, bz - 0.5);
@@ -192,7 +192,7 @@ public final class X5894Weapons implements Scenario {
             c.waitTicks(5);
             c.use(2);
             c.waitTicks(10);
-            if (count(c, "hbm:jetpack_part_" + part) != 0) bad.add("the " + part + " part was not spent");
+            if (c.count("hbm:jetpack_part_" + part) != 0) bad.add("the " + part + " part was not spent");
         }
         String data = entityData(c, "");
         for (String part : new String[] {"tank_kerosene", "thrusters", "stabilizer"}) {
@@ -224,15 +224,6 @@ public final class X5894Weapons implements Scenario {
         c.screenshot("flamer-third-person-front");
         c.key("key.togglePerspective");
         c.waitTicks(5);
-    }
-
-    private static int count(Client c, String itemId) {
-        int n = 0;
-        for (JsonElement e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(itemId)) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 
     private static String selected(Client c) {
@@ -285,10 +276,5 @@ public final class X5894Weapons implements Scenario {
             return none;
         }
         return list.get(0).getAsJsonObject();
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

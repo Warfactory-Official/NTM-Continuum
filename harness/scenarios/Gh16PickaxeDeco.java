@@ -1,5 +1,3 @@
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
@@ -43,7 +41,7 @@ public final class Gh16PickaxeDeco implements Scenario {
             c.cmd("clear");
             c.cmd("loot give @s mine " + BX + " " + BY + " " + BZ + " " + k[2]);
             c.waitTicks(3);
-            Expect.that(count(c, k[0]) >= 1, k[0] + " drops itself to " + k[2]);
+            Expect.that(c.count(k[0]) >= 1, k[0] + " drops itself to " + k[2]);
         }
 
         Fixtures.setBlock(c, BX, BY, BZ, CASES[0][0]);
@@ -53,14 +51,5 @@ public final class Gh16PickaxeDeco implements Scenario {
         c.lookAt(BX, BY, BZ);
         c.waitTicks(20);
         c.screenshot("deco-aluminium-jade");
-    }
-
-    private static int count(Client c, String id) {
-        int total = 0;
-        for (JsonElement e : c.inventory().getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(id)) total += s.get("count").getAsInt();
-        }
-        return total;
     }
 }

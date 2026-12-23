@@ -22,7 +22,7 @@ public final class Gh149SableSteamClouds implements Scenario {
         c.waitTicks(2);
         c.resetWorld();
         boolean sable = hasSable(c);
-        if (sable) c.cmd("sable remove @e");
+        if (sable) c.tryCmd("sable remove @e");
         Fixtures.platform(c, 0, Y, 0, 24);
         c.cmd("gamemode creative");
         c.cmd("time set day");
@@ -61,7 +61,7 @@ public final class Gh149SableSteamClouds implements Scenario {
         double ship = rise(c, spout);
         System.out.printf("[Gh149] ship: puffs aged 40-120 rise %.2f blocks above the spout%n", ship);
         Expect.that(ship > 3.0, "on the ship the steam rises " + ship + " blocks");
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
     }
 
     /** Keeps spent steam in the input tank for {@code ticks}, so the tower stays wet and steaming. */

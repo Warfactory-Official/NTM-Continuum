@@ -95,7 +95,6 @@ public final class RcPowerSlots implements Scenario {
             c.waitTicks(30);
             long before = read(c, "powerTime");
             long fuelBefore = read(c, "fuel");
-            c.cmd("save-all flush");
             c.waitTicks(30);
             String world = c.currentWorld();
             c.leaveWorld(60_000L);

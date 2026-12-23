@@ -32,7 +32,7 @@ public final class Gh156Fluids implements Scenario {
         Expect.that(held.contains("hbm:sulfuric_acid") && !held.contains("sulfuric_acid_fluid"),
                 "the second picker result chose a placed fluid: " + held);
 
-        // with Mekanism (-Pmekanism.run=true): its brine, which HBM has no fluid for, is picked once
+        // --with mekanism: its brine, which HBM has no fluid for, is picked once
         c.cmd("clear @s");
         c.cmd("give @s mekanism:brine_bucket");
         c.waitTicks(5);

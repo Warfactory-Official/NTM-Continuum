@@ -55,14 +55,14 @@ public final class X5846Space implements Scenario {
         c.cmd("data merge block " + SOYUZ_X + " " + L + " " + coreZ + " {tank0:100000,tank1:100000}");
         c.waitTicks(10);
         c.screenshot("00-soyuz-gui-loading");
-        close(c);
+        c.closeScreen();
 
         view(c, SOYUZ_X - 4, coreZ - 4, -30, 20);
         c.waitTicks(200);
         c.screenshot("01-soyuz-carriage");
         c.waitTicks(620);
         c.screenshot("02-soyuz-on-pad");
-        String nbt = nbt(c, SOYUZ_X, L, coreZ);
+        String nbt = c.nbt(SOYUZ_X, L, coreZ);
         Expect.that(nbt.contains("soyuzStatus:\"ready\"") || nbt.contains("soyuzStatus:\"READY\""),
                 "the pad brought the rocket in and fuelled it: " + nbt);
 
@@ -71,8 +71,8 @@ public final class X5846Space implements Scenario {
         c.click(s.get("left").getAsInt() + 97, s.get("top").getAsInt() + 106);
         c.waitTicks(5);
         c.screenshot("03-soyuz-countdown-gui");
-        close(c);
-        Expect.that(nbt(c, SOYUZ_X, L, coreZ).toLowerCase().contains("soyuzstatus:\"launching\""), "the launch button starts the countdown");
+        c.closeScreen();
+        Expect.that(c.nbt(SOYUZ_X, L, coreZ).toLowerCase().contains("soyuzstatus:\"launching\""), "the launch button starts the countdown");
 
         view(c, SOYUZ_X - 4, coreZ - 4, -45, 25);
         c.waitTicks(640);
@@ -93,14 +93,14 @@ public final class X5846Space implements Scenario {
         c.cmd("data merge block " + LAMBDA_X + " " + L + " " + coreZ + " {tank0:64000,tank1:64000}");
         c.waitTicks(10);
         c.screenshot("10-lambda-gui");
-        close(c);
+        c.closeScreen();
 
         view(c, LAMBDA_X, coreZ, 22, 14);
         c.waitTicks(150);
         c.screenshot("11-lambda-erecting");
         c.waitTicks(300);
         c.screenshot("12-lambda-erected");
-        Expect.that(nbt(c, LAMBDA_X, L, coreZ).contains("erected:1b"), "the erector stood the rocket on the doors");
+        Expect.that(c.nbt(LAMBDA_X, L, coreZ).contains("erected:1b"), "the erector stood the rocket on the doors");
     }
 
     private void dock(Client c) {
@@ -112,7 +112,7 @@ public final class X5846Space implements Scenario {
         JsonObject screen = c.screen();
         Expect.that(screen.get("image_width").getAsInt() == 176, "cargo pad menu is 176 wide");
         c.screenshot("20-dock-gui");
-        close(c);
+        c.closeScreen();
 
         // 1.20.1 item stacks spell the count "Count" and as a byte
         String count = c.node().startsWith("1.20.1") ? "Count" : "count";
@@ -125,7 +125,7 @@ public final class X5846Space implements Scenario {
         c.screenshot("21-pod-landing");
         c.waitTicks(140);
         c.screenshot("22-pod-landed");
-        String nbt = nbt(c, DOCK_X, L, coreZ);
+        String nbt = c.nbt(DOCK_X, L, coreZ);
         Expect.that(nbt.contains("iron_ingot"), "the pod unloaded into the cargo pad: " + nbt);
         c.waitTicks(200);
         c.screenshot("23-dock-model");
@@ -152,12 +152,6 @@ public final class X5846Space implements Scenario {
         Fixtures.interact(c, x, L, Z + 1);
         c.waitScreen(screen, 5_000L);
         Expect.screenStaysOpen(c, screen, 5);
-    }
-
-    private static void close(Client c) {
-        c.key("escape");
-        c.waitScreen("none", 5_000L);
-        c.waitTicks(2);
     }
 
     private static void view(Client c, int x, int z, int distance, int height) {
@@ -204,10 +198,5 @@ public final class X5846Space implements Scenario {
             Expect.that(x == expected[i][0] && y == expected[i][1],
                     name + " slot " + i + " must sit at " + expected[i][0] + "," + expected[i][1] + " but is at " + x + "," + y);
         }
-    }
-
-    private static String nbt(Client c, int x, int y, int z) {
-        JsonObject be = c.blockEntity(x, y, z);
-        return be.has("nbt") && !be.get("nbt").isJsonNull() ? be.get("nbt").getAsString().replaceAll("\\s+", "") : "";
     }
 }

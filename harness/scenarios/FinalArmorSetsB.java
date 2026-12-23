@@ -5,7 +5,6 @@ import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
 import dev.golem.harness.api.Scenario;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -90,7 +89,7 @@ public final class FinalArmorSetsB implements Scenario {
         c.waitTicks(2);
         for (String id : IDS) c.cmd("give @s hbm:" + id + " 1");
         c.waitTicks(5);
-        for (String id : IDS) Expect.that(count(c, "hbm:" + id) == 1, id + " was given and is in the inventory");
+        for (String id : IDS) Expect.that(c.count("hbm:" + id) == 1, id + " was given and is in the inventory");
         c.key("e");
         c.waitTicks(10);
         c.screenshot("00-inventory");
@@ -278,14 +277,14 @@ public final class FinalArmorSetsB implements Scenario {
         // natural regeneration may add up to 1 in the ticks waited; max health may be lowered by leftover digamma
         double max = c.query("hbm_armor_set", new JsonObject()).get("max_health").getAsDouble();
         Expect.that(h1 >= h0 - 5 - 0.01 && h1 <= h0 - 5 + 1.01, "IV bag draws 5 health: " + h0 + " -> " + h1);
-        Expect.that(count(c, "hbm:iv_blood") == 1, "IV bag became a blood bag");
+        Expect.that(c.count("hbm:iv_blood") == 1, "IV bag became a blood bag");
         c.use(2);
         c.waitTicks(5);
         double h2 = state(c).get("health").getAsDouble();
         double expected = Math.min(h1 + 5, max);
         Expect.that(h2 >= expected - 0.01 && h2 <= Math.min(expected + 1.01, max + 0.01),
                 "blood bag heals 5 (max " + max + "): " + h1 + " -> " + h2);
-        Expect.that(count(c, "hbm:iv_empty") == 1, "blood bag gave the IV bag back");
+        Expect.that(c.count("hbm:iv_empty") == 1, "blood bag gave the IV bag back");
 
         c.cmd("clear");
         c.cmd("xp set @s 0 levels");
@@ -299,13 +298,13 @@ public final class FinalArmorSetsB implements Scenario {
         c.waitTicks(5);
         int x1 = state(c).get("xp_total").getAsInt();
         Expect.that(Math.abs(x0 - 100 - x1) <= 2, "experience bag took 100: " + x0 + " -> " + x1);
-        Expect.that(count(c, "hbm:iv_xp") == 1, "empty experience bag filled");
+        Expect.that(c.count("hbm:iv_xp") == 1, "empty experience bag filled");
         c.screenshot("50-experience-bag-full");
         c.use(2);
         c.waitTicks(5);
         int x2 = state(c).get("xp_total").getAsInt();
         Expect.that(Math.abs(x1 + 100 - x2) <= 2, "experience bag gave 100: " + x1 + " -> " + x2);
-        Expect.that(count(c, "hbm:iv_xp_empty") == 1, "full experience bag emptied");
+        Expect.that(c.count("hbm:iv_xp_empty") == 1, "full experience bag emptied");
         c.cmd("xp set @s 0 levels");
         c.cmd("xp set @s 0 points");
         c.cmd("gamerule naturalRegeneration true");
@@ -319,7 +318,7 @@ public final class FinalArmorSetsB implements Scenario {
         // ticks per kit keeps enough radiation to die of it after the run
         c.cmd("gamemode creative");
         openKit(c, "nuke_starter_kit");
-        Expect.that(count(c, "hbm:machine_reactor") == 1 && count(c, "hbm:machine_reactor_small") == 1,
+        Expect.that(c.count("hbm:machine_reactor") == 1 && c.count("hbm:machine_reactor_small") == 1,
                 "starter kit: breeding reactor + research reactor");
         c.key("e");
         c.waitTicks(10);
@@ -328,8 +327,8 @@ public final class FinalArmorSetsB implements Scenario {
         c.waitTicks(10);
 
         openKit(c, "nuke_advanced_kit");
-        Expect.that(count(c, "hbm:machine_reactor") == 2 && count(c, "hbm:machine_reactor_small") == 4
-                && count(c, "hbm:machine_rtg_grey") == 1 && count(c, "hbm:cell") == 32,
+        Expect.that(c.count("hbm:machine_reactor") == 2 && c.count("hbm:machine_reactor_small") == 4
+                && c.count("hbm:machine_rtg_grey") == 1 && c.count("hbm:cell") == 32,
                 "advanced kit: 2 breeders, 4 research reactors, RTG, 32 empty cells");
         c.key("e");
         c.waitTicks(10);
@@ -338,19 +337,19 @@ public final class FinalArmorSetsB implements Scenario {
         c.waitTicks(10);
 
         openKit(c, "nuke_commercially_kit");
-        Expect.that(count(c, "hbm:machine_reactor") == 8 && count(c, "hbm:machine_reactor_small") == 8
-                && count(c, "hbm:iv_blood") == 8, "commercial kit: 8 breeders, 8 research reactors, 8 blood bags");
+        Expect.that(c.count("hbm:machine_reactor") == 8 && c.count("hbm:machine_reactor_small") == 8
+                && c.count("hbm:iv_blood") == 8, "commercial kit: 8 breeders, 8 research reactors, 8 blood bags");
 
         openKit(c, "gadget_kit");
-        Expect.that(count(c, "hbm:gadget_explosive8") == 4, "gadget kit: 4 early explosive lenses");
+        Expect.that(c.count("hbm:gadget_explosive8") == 4, "gadget kit: 4 early explosive lenses");
         openKit(c, "man_kit");
-        Expect.that(count(c, "hbm:gadget_explosive8") == 4, "fat man kit: 4 early explosive lenses");
+        Expect.that(c.count("hbm:gadget_explosive8") == 4, "fat man kit: 4 early explosive lenses");
         openKit(c, "mike_kit");
-        Expect.that(count(c, "hbm:man_explosive8") == 4, "ivy mike kit: 4 explosive lenses");
+        Expect.that(c.count("hbm:man_explosive8") == 4, "ivy mike kit: 4 explosive lenses");
         openKit(c, "tsar_kit");
-        Expect.that(count(c, "hbm:man_explosive8") == 4, "tsar kit: 4 explosive lenses");
+        Expect.that(c.count("hbm:man_explosive8") == 4, "tsar kit: 4 explosive lenses");
         openKit(c, "prototype_kit");
-        Expect.that(count(c, "hbm:cell") == 4, "prototype kit: 4 SAS3 cells");
+        Expect.that(c.count("hbm:cell") == 4, "prototype kit: 4 SAS3 cells");
         c.key("e");
         c.waitTicks(10);
         hoverItem(c, "hbm:cell");
@@ -358,7 +357,7 @@ public final class FinalArmorSetsB implements Scenario {
         c.key("escape");
         c.waitTicks(10);
         openKit(c, "euphemium_kit");
-        Expect.that(count(c, "hbm:statue_elb_f") == 1 && count(c, "hbm:euphemium_helmet") == 1,
+        Expect.that(c.count("hbm:statue_elb_f") == 1 && c.count("hbm:euphemium_helmet") == 1,
                 "euphemium kit: suit and statue");
         strip(c);
         c.cmd("clear");
@@ -375,7 +374,7 @@ public final class FinalArmorSetsB implements Scenario {
         c.waitTicks(10);
         // 1.7 decremented the kit even in creative; 1.20.1's creative use restores the held count afterwards
         // (26.1 does not), so the used-up check is only reported, not required, here
-        if (count(c, "hbm:" + kit) != 0) System.out.println("[FinalArmorSetsB] " + kit + " kept by creative on " + c.node());
+        if (c.count("hbm:" + kit) != 0) System.out.println("[FinalArmorSetsB] " + kit + " kept by creative on " + c.node());
     }
 
     // ------------------------------------------------------------------ statue
@@ -406,7 +405,7 @@ public final class FinalArmorSetsB implements Scenario {
         c.use(2);
         c.waitTicks(10);
         Expect.block(c, sx, Y + 1, sz, "minecraft:air");
-        Expect.that(itemEntityNear(c, "") || count(c, "hbm:statue_elb_f") == 1, "the statue dropped");
+        Expect.that(itemEntityNear(c, "") || c.count("hbm:statue_elb_f") == 1, "the statue dropped");
         c.cmd("kill @e[type=item,distance=..16]");
         c.cmd("clear");
     }
@@ -540,15 +539,5 @@ public final class FinalArmorSetsB implements Scenario {
             if (id.endsWith("." + name) && (amplifier < 0 || amp == amplifier)) return true;
         }
         return false;
-    }
-
-    private static int count(Client c, String itemId) {
-        JsonObject inventory = c.inventory();
-        int n = 0;
-        for (JsonElement e : inventory.getAsJsonArray("slots")) {
-            JsonObject s = e.getAsJsonObject();
-            if (s.get("id").getAsString().equals(itemId)) n += s.get("count").getAsInt();
-        }
-        return n;
     }
 }

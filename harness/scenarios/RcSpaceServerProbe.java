@@ -1,7 +1,9 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcSpaceServerProbe implements Scenario {
     private static final int X = 700, Y = 100, Z = 700, L = Y + 1;
 

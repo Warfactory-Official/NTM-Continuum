@@ -4,6 +4,7 @@ import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
  * Dedicated server (harness up --server): armor table flow with real clicks, consumables with real right-clicks and a
  * worn powered suit, each checked against the server's own entity data over rcon. Rcon port = server.properties.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcArmorServer implements Scenario {
 
     private static final int Y = 100;

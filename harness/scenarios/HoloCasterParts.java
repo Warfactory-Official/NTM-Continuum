@@ -2,10 +2,11 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.*;
 
 /**
- * Holo Inventory Modern on a hand-placed strand caster (run with {@code -Pholoinventory.run=true}, NeoForge). The
+ * Holo Inventory Modern on a hand-placed strand caster (run with {@code up --with holoinventory}, NeoForge). The
  * hologram over the core and over a part must both show 1 mold and 10 iron: the mod adds up every distinct item view
  * of a block, so a part whose face views list fewer slots than its side-less view would show the iron twice.
  */
+@Runs(on = "neoforge", with = "holoinventory")
 public final class HoloCasterParts implements Scenario {
 
     private static final int Y = 100;

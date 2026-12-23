@@ -26,7 +26,7 @@ import java.util.List;
  *   <li>{@code instanced}: GemRender installed, backend on. Every core must be owned and skipped. The scenario
  *       then runs {@code /flywheel backend off}, requires every core to be replayed and none owned, screenshots,
  *       and switches back with {@code /flywheel backend DEFAULT}.</li>
- *   <li>{@code vanilla}: a dev run with {@code -Pgemrender.run=false}, or the backend off in Flywheel's config.
+ *   <li>{@code vanilla}: a dev run with {@code up --without gemrender}, or the backend off in Flywheel's config.
  *       No core may be owned, and every core must be replayed.</li>
  * </ul>
  *

@@ -1,11 +1,13 @@
 import dev.golem.harness.api.Client;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 /**
  * Player report: the DFC does not work on a Create Aeronautics ship. A DFC emitter firing into a receiver on an iron
  * deck, screenshotted before and after {@code /sable assemble}: the emitter, the receiver and the beam must still draw.
- * Needs Sable in the run ({@code ORG_GRADLE_PROJECT_sable.run=true}, 1.21.1 nodes).
+ * Needs Sable in the run ({@code up --with sable}, 1.21.1 nodes).
  */
+@Runs(on = "1.21.1", with = "sable")
 public final class SableShipDfc implements Scenario {
 
     private static final int Y = 100, D = Y + 1;
@@ -14,7 +16,7 @@ public final class SableShipDfc implements Scenario {
     public void run(Client c) throws Exception {
         c.key("escape");
         c.waitTicks(2);
-        c.cmd("sable remove @e");
+        c.tryCmd("sable remove @e");
         c.waitTicks(5);
         c.cmd("fill -12 " + Y + " -12 12 " + Y + " 16 minecraft:stone");
         c.cmd("gamemode creative");

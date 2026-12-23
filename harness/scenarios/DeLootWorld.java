@@ -11,9 +11,9 @@ import java.util.stream.Stream;
  * tables, a spawner's mob, a falling block and an enderman holding DE blocks, armour modules saved as DE's count-less
  * templates, and a stat objective. Copied in as {@code de_loot} from {@code DE_WORLD_LOOT}. 1.21.1 NeoForge only.
  */
+@Runs(on = "1.21.1-neoforge", env = "DE_WORLD_LOOT", tags = "import")
 public class DeLootWorld implements Scenario {
     public void run(Client c) throws Exception {
-        if (!c.node().startsWith("1.21.1-neoforge")) return;
         c.leaveWorld(60000);
         Path saves = Path.of("versions/1.21.1-neoforge/runs/harness/saves");
         Path world = saves.resolve("de_loot");

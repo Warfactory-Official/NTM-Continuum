@@ -1,6 +1,7 @@
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Rcon;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,6 +12,7 @@ import java.nio.file.Path;
  * invisible to selectors until the chunk is entity-visible (vanilla 26.1 behaviour), then it is found and reaches the
  * client. A summon by the player's own chat command and by a spawn egg works at once.
  */
+@Runs(manual = "needs a dedicated server (README, Multiplayer)")
 public final class RcServerEntities implements Scenario {
 
     private static final String PLAYER = "RcServer";
