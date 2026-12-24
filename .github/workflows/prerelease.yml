@@ -202,7 +202,7 @@ jobs:
         env:
           CI: "false"
         working-directory: NTM-Continuum
-        run: bash ./gradlew publish --no-daemon --stacktrace
+        run: bash ./gradlew publish --no-daemon --stacktrace -Dorg.gradle.internal.http.socketTimeout=600000 -Dorg.gradle.internal.http.connectionTimeout=600000
 
       # Write the requirements this build used into main, when it was built against the upstream main branches.
       # Pushes made with the workflow token start no workflow, so this does not build again.
