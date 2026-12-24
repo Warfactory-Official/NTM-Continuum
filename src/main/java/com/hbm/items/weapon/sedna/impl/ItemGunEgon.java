@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna.impl;
 
+import dev.golem.core.hook.Hook;
 import com.hbm.items.weapon.MobSlicer;
 import com.hbm.items.weapon.sedna.GunConfig;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
@@ -17,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import com.hbm.api.entity.ProjectileHits;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -46,6 +48,34 @@ public class ItemGunEgon extends ItemGunBaseNT {
     public static final String KEY_FIRING = "egonfiring";
     public static final double RANGE = 50D;
 
+    /**
+     * Another mod's item that is a gluon gun to NTM's beam, sounds, backpack and burn trails (wfntm's MineAssault
+     * gluon gun): its server side calls {@link #beamTick} and {@link #setIsFiring} itself.
+     */
+    public interface External {
+        boolean is(ItemStack stack);
+
+        /** The local player's beam is on: that gun's own trigger and ammo (NTM's keybind is not involved). */
+        boolean localFiring(Player player);
+
+        /** Client: where that gun's muzzle was last drawn, world space; null => NTM's fixed view offset. */
+        default @Nullable Vec3 muzzle(Player player, float partial) {
+            return null;
+        }
+    }
+
+    public static final Hook<External> EXTERNAL = Hook.notifying();
+
+    public static @Nullable External external(ItemStack stack) {
+        for (External e : EXTERNAL) if (e.is(stack)) return e;
+        return null;
+    }
+
+    /** NTM's gluon gun or an {@link External} one. */
+    public static boolean isGluonGun(ItemStack stack) {
+        return stack.getItem() instanceof ItemGunEgon || external(stack) != null;
+    }
+
     public ItemGunEgon(Properties properties, WeaponQuality quality, GunConfig... configs) {
         super(properties, quality, configs);
     }
@@ -65,19 +95,27 @@ public class ItemGunEgon extends ItemGunBaseNT {
         IMagazine<?> mag = getConfig(stack, 0).getReceivers(stack)[0].getMagazine(stack);
         if (getPrimary(stack, 0) && mag.getAmount(stack, player.getInventory()) >= 2) {
             setIsFiring(stack, true);
-            long time = TimeOfDay.get(level);
             // port: 1.12 counted on the day clock, so a stopped daylight cycle took ammo every tick or never
             if (level.getGameTime() % 5 == 0) mag.useUpAmmo(stack, player.getInventory(), 2);
-            float[] angles = getBeamDirectionOffset(time + 1);
-            Vec3 look = changeByAngle(player.getViewVector(1F), angles[0], angles[1]);
-            Hit hit = trace(level, player, look, 1F);
-            if (hit != null && hit.entity() instanceof LivingEntity living) {
-                if (living instanceof Player target && target.isCreative()) return;
-                burn(level, living);
-            }
+            beamTick(level, player);
         } else {
             setIsFiring(stack, false);
         }
+    }
+
+    /** One server tick of a firing beam: the wobbling trace and the burn of whatever living thing it meets. */
+    public static @Nullable Hit beamTick(ServerLevel level, Player player) {
+        float[] angles = getBeamDirectionOffset(TimeOfDay.get(level) + 1);
+        Vec3 look = changeByAngle(player.getViewVector(1F), angles[0], angles[1]);
+        Hit hit = trace(level, player, look, 1F);
+        if (hit != null && hit.entity() instanceof LivingEntity living) {
+            if (living instanceof Player target && target.isCreative()) return hit;
+            burn(level, living);
+        } else if (hit != null && hit.entity() != null) {
+            // shootable non-living thing (another mod's vehicle): an ordinary hit, its own damage model decides
+            hit.entity().hurt(ModDamageSources.source(level, ModDamageSources.GLUON, player, player), 2F);
+        }
+        return hit;
     }
 
     protected static void burn(ServerLevel level, LivingEntity living) {
@@ -147,10 +185,10 @@ public class ItemGunEgon extends ItemGunBaseNT {
             result = new Hit(end, block.getDirection(), null);
         }
         AABB area = new AABB(start, end).inflate(1D);
-        for (Entity entity : level.getEntities(player, area,
-                e -> e instanceof LivingEntity living && living.isAlive() && !living.isSpectator())) {
+        for (Entity entity : level.getEntities(player, area, e -> e.isAlive() && !e.isSpectator()
+                && (e instanceof LivingEntity || ProjectileHits.shootable(e)) && !player.isPassengerOfSameVehicle(e))) {
             AABB box = entity.getBoundingBox().inflate(0.3D);
-            Optional<Vec3> crossing = box.clip(start, end);
+            Optional<Vec3> crossing = ProjectileHits.clip(player, entity, 0.3D, start, end);
             if (crossing.isEmpty()) continue;
             Vec3 at = crossing.get();
             if (result == null || start.distanceToSqr(result.location()) > start.distanceToSqr(at)) {
@@ -179,6 +217,6 @@ public class ItemGunEgon extends ItemGunBaseNT {
     /** Whether {@code player}'s beam is on as the server sees it, for players other than the local one. */
     public static boolean isFiring(Player player) {
         ItemStack held = player.getMainHandItem();
-        return held.getItem() instanceof ItemGunEgon && getIsFiring(held);
+        return isGluonGun(held) && getIsFiring(held);
     }
 }

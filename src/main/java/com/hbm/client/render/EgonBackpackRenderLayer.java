@@ -43,7 +43,7 @@ public final class EgonBackpackRenderLayer extends CompatHumanoidLayer {
     @Override
     public void submit(Worn worn, PoseStack pose, SubmitSink sink, int light, HumanoidPose parts, CameraInfo camera) {
         Player player = parts.player();
-        if (parts.invisible || player == null || !(player.getMainHandItem().getItem() instanceof ItemGunEgon)) return;
+        if (parts.invisible || player == null || !ItemGunEgon.isGluonGun(player.getMainHandItem())) return;
         if (model == null) model = WavefrontObj.load(Ids.of("hbm", "models/weapons/egon.obj"));
         WavefrontObj obj = model;
         pose.pushPose();

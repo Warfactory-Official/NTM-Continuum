@@ -97,6 +97,14 @@ public class EntityFireLingering extends CompatEntity implements Owners.Carrier 
         return this.entityData.get(TYPE);
     }
 
+    public float getAreaWidth() {
+        return this.entityData.get(WIDTH);
+    }
+
+    public float getAreaHeight() {
+        return this.entityData.get(HEIGHT);
+    }
+
     @Override
     protected void defineData(SynchedData data) {
         data.define(TYPE, 0);
