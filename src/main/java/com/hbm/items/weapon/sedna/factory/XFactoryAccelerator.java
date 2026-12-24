@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna.factory;
 
+import dev.golem.core.world.Protection;
 import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
 import com.hbm.entity.projectile.EntityBulletBeamBase;
@@ -205,7 +206,8 @@ public final class XFactoryAccelerator {
                 BlockPos pos = BlockPos.containing(dX, dY, dZ);
                 BlockState state = entity.level().getBlockState(pos);
                 float hardness = state.getDestroySpeed(entity.level(), pos);
-                if (!state.isAir() && hardness >= 0 && hardness < threshold) {
+                if (!state.isAir() && hardness >= 0 && hardness < threshold
+                        && Protection.mayAlter(entity.level(), pos, Protection.Source.of(entity), Protection.Cause.TERRAFORM)) {
                     entity.level().destroyBlock(pos, false);
                 }
             }

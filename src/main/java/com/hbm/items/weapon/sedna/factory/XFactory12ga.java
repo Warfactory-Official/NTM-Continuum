@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna.factory;
 
+import dev.golem.core.world.Protection;
 import com.hbm.config.RunningConfig.ConfigWrapper;
 import com.hbm.config.ServerConfig;
 import com.hbm.capability.HbmLivingProps;
@@ -121,7 +122,8 @@ public final class XFactory12ga {
         BlockState state = bullet.level().getBlockState(pos);
         if (!state.canOcclude() || state.getBlock() instanceof StainedGlassPaneBlock
                 || state.is(Blocks.GLASS_PANE) || state.is(Blocks.GLOWSTONE)) {
-            bullet.level().destroyBlock(pos, false);
+            if (Protection.mayAlter(bullet.level(), pos, Protection.Source.of(bullet), Protection.Cause.TERRAFORM))
+                bullet.level().destroyBlock(pos, false);
             bullet.setPos(hit.getLocation());
             return;
         }

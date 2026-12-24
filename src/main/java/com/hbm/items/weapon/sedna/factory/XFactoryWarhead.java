@@ -1,5 +1,6 @@
 package com.hbm.items.weapon.sedna.factory;
 
+import dev.golem.core.world.Protection;
 import com.hbm.items.weapon.sedna.BulletConfig;
 import com.hbm.lib.ModDamageSources.DamageClass;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +33,8 @@ public final class XFactoryWarhead {
                     if(!(mop instanceof BlockHitResult hit)) return;
                     // 1.7 destroysBlocks: anything up to hardness 120 is cut clean through
                     BlockState state = blade.level().getBlockState(hit.getBlockPos());
-                    if(state.getDestroySpeed(blade.level(), hit.getBlockPos()) <= 120F) {
+                    if(state.getDestroySpeed(blade.level(), hit.getBlockPos()) <= 120F
+                            && Protection.mayAlter(blade.level(), hit.getBlockPos(), Protection.Source.of(blade), Protection.Cause.TERRAFORM)) {
                         blade.level().destroyBlock(hit.getBlockPos(), false);
                     }
                 });
