@@ -1,4 +1,3 @@
-import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
@@ -36,10 +35,11 @@ public final class Gh307To311 implements Scenario {
         c.clickSlot(2);
         c.waitTicks(10);
         checkSlots(c, 2, 3);
+        Expect.that(c.blockEntity(0, 101, 0).toString().contains("11060"), "expected 11,060 mB left in the barrel");
         c.screenshot("partial-input");
         c.key("escape");
         c.waitTicks(5);
-        c.cmd("data merge block 0 101 0 {tank:244940}");
+        c.cmd("item replace block 0 101 0 container.4 with hbm:fluid_barrel");
         c.waitTicks(10);
         open(c);
         checkSlots(c, 3, 2);
@@ -59,21 +59,21 @@ public final class Gh307To311 implements Scenario {
     }
 
     private static void checkSlots(Client c, int occupied, int vacant) {
-        JsonObject screen = c.screen();
-        var slots = screen.getAsJsonArray("slots");
-        Expect.that(slots.get(occupied).toString().contains("hbm:fluid_barrel")
-                && !slots.get(vacant).toString().contains("hbm:fluid_barrel"),
-                "expected barrel in " + occupied + ", got " + slots.get(2) + " and " + slots.get(3));
+        Expect.slotHolds(c, occupied, "hbm:fluid_barrel", 1);
+        Expect.that(c.slot(vacant).get("empty").getAsBoolean(), "expected empty slot " + vacant);
     }
 
     private static void hemp(Client c) {
         c.cmd("setblock 7 100 1 minecraft:dirt");
-        c.cmd("setblock 7 101 1 hbm:plant_tall_weed[half=lower]");
-        c.cmd("setblock 7 102 1 hbm:plant_tall_weed[half=upper]");
+        Fixtures.placeOnTop(c, "hbm:plant_tall_weed", 7, 100, 1);
+        Expect.block(c, 7, 101, 1, "hbm:plant_tall_weed");
+        Expect.block(c, 7, 102, 1, "hbm:plant_tall_weed");
+        c.teleport(3.5, 101, 8.5);
         c.cmd("setblock 7 101 5 hbm:machine_thresher[facing=north]{t:100,t_type:\"hbm:woodoil\",isOn:1b}");
         c.waitTicks(10);
         Expect.block(c, 7, 101, 1, "hbm:plant_flower_weed");
         Expect.block(c, 7, 102, 1, "minecraft:air");
+        c.cmd("execute if entity @e[type=minecraft:item,x=7,y=100,z=6,dx=4,dy=2,dz=4,nbt={Item:{id:\"hbm:plant_flower_weed\"}}]");
     }
 
     private static void poison(Client c) {
