@@ -238,6 +238,8 @@ public final class HbmGameTestFunctions {
             () -> h -> AdvancedOilParityGameTests.refuelerTakesFuelFromBehind(h, 0, false, Fluids.DIESEL));
     public static final GameTests.Function GH254_REFUELER_WORN_MODS_ONLY =
             TESTS.function("gh254_refueler_worn_mods_only", 40, 8, () -> AdvancedOilParityGameTests::refuelerFillsWornModsOnly);
+    public static final GameTests.Function FLUID_TANK_PARTIAL_BARREL =
+            TESTS.function("fluid_tank_partial_barrel", 40, 8, () -> FluidTankGameTests::partialBarrel);
     public static final GameTests.Function FLUID_TANK_EXTRACTION =
             TESTS.function("fluid_tank_extraction", 40, 8, () -> FluidTankGameTests::extractionUsesOutputBay);
     public static final GameTests.Function FLUID_TANK_INVALID_FLUID =
@@ -1101,6 +1103,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("machine_update_blast_door_placement", 20, 8, () -> MachineUpdateGameTests::blastDoorPlacement);
     public static final GameTests.Function MACHINE_UPDATE_CONVEYOR_CRAM =
             TESTS.function("machine_update_conveyor_cram", 20, 8, () -> MachineUpdateGameTests::conveyorCram);
+    public static final GameTests.Function GH311_THRESHER =
+            TESTS.function("gh311_thresher", 60, 10, () -> MachineUpdateGameTests::thresherOilAndHemp);
     public static final GameTests.Function MACHINE_UPDATE_THRESHER =
             TESTS.function("machine_update_thresher_crops", 20, () -> MachineUpdateGameTests::thresherCrops);
     public static final GameTests.Function MACHINE_UPDATE_PILE_THORIUM =

@@ -10,6 +10,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.items.ModFluidNetItems;
 import com.hbm.items.machine.ItemFluidBucket;
+import com.hbm.items.ModFluidItems;
 import com.hbm.items.machine.ItemFluidTank;
 import com.hbm.items.machine.ItemInfiniteFluid;
 import com.hbm.items.special.ItemCell;
@@ -134,7 +135,7 @@ public final class MachineFluidContainerIO {
         return unloadInfinite(tank, inventory.getStackInSlot(inputSlot)) && tank.getFill() != before;
     }
 
-    /** 1.12.2 {@code FluidLoaderForge.emptyItem}: one of a stack goes out; a lone one once empty or the tank is full. */
+    /** A partly drained barrel can stay in the input only when it occupies the slot alone. */
     private static boolean emptyUniversal(FluidTankNTM tank, NTMItemHandler inventory, int inputSlot, int outputSlot) {
         ItemStack input = inventory.getStackInSlot(inputSlot);
         ItemFluidTank item = (ItemFluidTank) input.getItem();
@@ -147,7 +148,9 @@ public final class MachineFluidContainerIO {
         work.setCount(1);
         int drained = item.tryEmpty(type, toDrain, work);
         if (drained <= 0) return false;
-        boolean toOut = input.getCount() > 1 || item.getFill(work) <= 0 || tank.getFill() + drained >= tank.getMaxFill();
+        boolean partialBarrel = item == ModFluidItems.fluid_barrel.get() && item.getFill(work) > 0;
+        if (partialBarrel && input.getCount() > 1) return false;
+        boolean toOut = !partialBarrel;
         if (!placeUniversal(inventory, inputSlot, outputSlot, work, toOut)) return false;
         tank.receive(type, drained);
         return true;

@@ -5,6 +5,11 @@ import com.hbm.blocks.ModDoorBlocks;
 import com.hbm.blocks.ModDungeonBlocks;
 import com.hbm.blocks.ModPwrBlocks;
 import com.hbm.blocks.generic.BlockDoorGeneric;
+import com.hbm.blocks.ModFluidNetBlocks;
+import com.hbm.blocks.ModProductionBlocks;
+import com.hbm.blocks.ModTerrainBlocks;
+import com.hbm.blocks.generic.BlockNTMFlower;
+import com.hbm.blocks.generic.BlockTallPlant;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.blocks.machine.pile.ModPileBlocks;
 import com.hbm.blocks.machine.rbmk.ModRBMKBlocks;
@@ -27,6 +32,7 @@ import com.hbm.module.ParseMSES1Ext1;
 import com.hbm.tileentity.DoorDecl;
 import com.hbm.tileentity.deco.TileEntityLanternBehemoth;
 import com.hbm.tileentity.machine.TileEntityBlastDoor;
+import com.hbm.tileentity.machine.TileEntityCreativeFluidSource;
 import com.hbm.tileentity.machine.TileEntityMachineThresher;
 import com.hbm.tileentity.machine.TileEntityPWRController;
 import com.hbm.tileentity.machine.TileEntityReactorZirnox;
@@ -36,16 +42,19 @@ import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKBoiler;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKHeater;
 import com.hbm.tileentity.machine.storage.TileEntityBatteryBase;
 import com.hbm.tileentity.machine.storage.TileEntityBatterySocket;
+import com.hbm.tileentity.network.TileEntityFluidDuctNT;
 import com.hbm.tileentity.network.TileEntityRadioAUTOCAL;
 import dev.golem.core.gametest.GameTestHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherWartBlock;
@@ -128,6 +137,37 @@ public final class MachineUpdateGameTests {
             items.add(item);
         }
         return items;
+    }
+
+    public static void thresherOilAndHemp(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 3, 6));
+        var state = ModProductionBlocks.MACHINE_THRESHER.get().defaultBlockState();
+        level.setBlock(pos, state, 3);
+        var machine = (TileEntityMachineThresher) level.getBlockEntity(pos);
+        machine.isSuspended = true;
+        level.setBlock(pos.below(), ModFluidNetBlocks.fluid_duct_neo.get().defaultBlockState(), 3);
+        ((TileEntityFluidDuctNT) level.getBlockEntity(pos.below())).setFluidType(Fluids.WOODOIL);
+        level.setBlock(pos.below(2), ModMachineBlocks.creative_fluid_source.get().defaultBlockState(), 3);
+        var source = (TileEntityCreativeFluidSource) level.getBlockEntity(pos.below(2));
+        source.getSendingTanks()[0].setTankType(Fluids.WOODOIL);
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(machine.tank.getFill() == 100, "bottom duct did not fill the wood oil tank");
+            BlockPos crop = pos.north(4);
+            level.setBlock(crop.below(), Blocks.DIRT.defaultBlockState(), 3);
+            BlockTallPlant.place(level, crop, BlockTallPlant.Type.WEED);
+            machine.isSuspended = false;
+            machine.isOn = true;
+            TileEntityMachineThresher.serverTick(level, pos, state, machine);
+            helper.assertTrue(level.getBlockState(crop).is(ModTerrainBlocks.plant_flower(BlockNTMFlower.Type.WEED))
+                    && level.isEmptyBlock(crop.above()), "cut hemp should revert to a flower, got "
+                            + level.getBlockState(crop) + " and " + level.getBlockState(crop.above()) + " at angle " + machine.angle);
+            var hemp = ModTerrainBlocks.plant_flower(BlockNTMFlower.Type.WEED).asItem();
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(5), e -> e.getItem().is(hemp));
+            helper.assertTrue(drops.size() == 1 && drops.get(0).blockPosition().equals(pos.south()),
+                    "expected one hemp drop at the rear chute");
+            helper.succeed();
+        });
     }
 
     public static void thresherCrops(GameTestHelper helper) {

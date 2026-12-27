@@ -4,6 +4,9 @@ import com.hbm.Constants;
 import com.hbm.blocks.ModDecoContent;
 import com.hbm.blocks.ModDecoCrateBlocks;
 import com.hbm.blocks.ModExplosivesBlocks;
+import com.hbm.blocks.ModFalloutBlocks;
+import com.hbm.items.ModItems;
+import com.hbm.tileentity.bomb.TileEntityBombMulti;
 import com.hbm.blocks.machine.DemonLamp;
 import com.hbm.capability.HbmLivingProps;
 import com.hbm.entity.ModNtmEntities;
@@ -124,6 +127,7 @@ final class SableGameTests {
         TESTS.function("sable_dfc_beam", 200, () -> SableGameTests::dfcBeam);
         TESTS.function("sable_turbofan_thrust", 120, () -> SableGameTests::turbofanThrust);
         TESTS.function("sable_fel_across_frames", 40, () -> SableGameTests::felAcrossFrames);
+        TESTS.function("sable_poison_bomb", 40, () -> SableGameTests::poisonBomb);
         TESTS.function("sable_blast_on_ship", 40, () -> SableGameTests::blastOnShip);
         TESTS.function("sable_black_hole_pulls_ship", 60, () -> SableGameTests::blackHolePullsShip);
         TESTS.function("sable_designator_on_ship", 40, () -> SableGameTests::designatorOnShip);
@@ -220,6 +224,31 @@ final class SableGameTests {
         laser.isOn = true;
         laser.power = TileEntityFEL.maxPower;
         return core;
+    }
+
+    private static void poisonBomb(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos centre = fixture(helper, 34);
+        var bomb = ModExplosivesBlocks.bomb_multi.get();
+        level.setBlockAndUpdate(centre, bomb.defaultBlockState());
+        ServerSubLevel sub = assemble(level, centre, Set.of(centre));
+        BlockPos local = new SubLevelAssemblyHelper.AssemblyTransform(
+                centre, sub.getPlot().getCenterBlock(), 0, Rotation.NONE, level).apply(centre);
+        BlockPos grass = centre.east(16);
+        level.setBlockAndUpdate(grass, Blocks.GRASS_BLOCK.defaultBlockState());
+        helper.runAfterDelay(2, () -> {
+            TileEntityBombMulti entity = (TileEntityBombMulti) level.getBlockEntity(local);
+            for (int slot : new int[] { 0, 1, 3, 4 }) entity.inventory.setStackInSlot(slot, new ItemStack(Blocks.TNT));
+            for (int slot : new int[] { 2, 5 }) entity.inventory.setStackInSlot(slot, new ItemStack(ModItems.powder_poison.get()));
+            bomb.explode(level, local, null);
+            helper.runAfterDelay(2, () -> {
+                boolean converted = level.getBlockState(grass).is(ModFalloutBlocks.waste_earth.get());
+                level.removeBlock(grass, false);
+                remove(level, sub);
+                helper.assertTrue(converted, "ship bomb missed world grass 16 blocks away");
+                helper.succeed();
+            });
+        });
     }
 
     /** A blast in the world breaks a ship's planks; a crater takes its blocks inside the radius and none outside. */

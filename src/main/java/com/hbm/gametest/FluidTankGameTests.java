@@ -2,6 +2,7 @@ package com.hbm.gametest;
 
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.container.ContainerMachineFluidTank;
+import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModFluidItems;
 import com.hbm.items.ModFluidNetItems;
@@ -40,6 +41,45 @@ public final class FluidTankGameTests {
                 "output bay did not take a whole tank item and then 75 mB in part: fill=" + tank.tank.getFill()
                         + " in=" + rest + " out=" + output);
         helper.succeed();
+    }
+
+    public static void partialBarrel(GameTestHelper helper) {
+        Fluids.init();
+        TileEntityMachineFluidTank tank = placeTank(helper);
+        var barrel = ModFluidItems.fluid_barrel.get();
+        int capacity = tank.tank.getMaxFill();
+        for (var fluid : new FluidType[] { Fluids.OIL, Fluids.GAS }) {
+            int space = fluid == Fluids.OIL ? 4_940 : 5_609;
+            tank.tank.setFill(0);
+            tank.tank.setTankType(fluid);
+            tank.tank.setFill(capacity - space);
+            ItemStack pair = barrel.make(fluid, 16_000);
+            pair.setCount(2);
+            tank.inventory.setStackInSlot(2, pair);
+            tank.inventory.setStackInSlot(3, ItemStack.EMPTY);
+            tick(tank);
+            helper.assertTrue(tank.inventory.getStackInSlot(2).getCount() == 2 && tank.inventory.getStackInSlot(3).isEmpty()
+                    && tank.tank.getFill() == capacity - space, "stack split with insufficient room");
+            tank.tank.setFill(capacity - 16_000);
+            tick(tank);
+            helper.assertTrue(tank.tank.getFill() == capacity && tank.inventory.getStackInSlot(3).is(barrel),
+                    "first empty barrel missing");
+            tank.tank.setFill(capacity - space);
+            tick(tank);
+            ItemStack partial = tank.inventory.getStackInSlot(2);
+            helper.assertTrue(tank.tank.getFill() == capacity && barrel.getFill(partial) == 16_000 - space
+                    && ItemFluidTank.getType(partial) == fluid, "partial barrel missing from input");
+            tank.tank.setFill(capacity - barrel.getFill(partial));
+            tick(tank);
+            ItemStack out = tank.inventory.getStackInSlot(3);
+            helper.assertTrue(tank.tank.getFill() == capacity && tank.inventory.getStackInSlot(2).isEmpty()
+                    && out.getCount() == 2 && barrel.getFill(out) == 0, "empty barrels did not stack");
+        }
+        helper.succeed();
+    }
+
+    private static void tick(TileEntityMachineFluidTank tank) {
+        TileEntityMachineFluidTank.serverTick(tank.getLevel(), tank.getBlockPos(), tank.getBlockState(), tank);
     }
 
     public static void invalidFluidStaysInInput(GameTestHelper helper) {

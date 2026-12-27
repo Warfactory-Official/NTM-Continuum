@@ -1,6 +1,7 @@
 package com.hbm.blocks.bomb;
 
 import dev.golem.core.world.Protection;
+import dev.golem.core.world.SubLevels;
 import com.hbm.util.Owners;
 import com.hbm.entity.ModEntities;
 import com.hbm.entity.effect.EntityMist;
@@ -133,6 +134,7 @@ public class BombMulti extends CompatBlock implements TickingBlock, IBomb {
             }
         }
 
+        BlockPos poisonCenter = poisonRadius > 0 ? SubLevels.toWorldBlock(level, pos) : pos;
         entity.clearSlots();
         level.removeBlock(pos, false);
         ExplosionLarge.explodeBy(level, source, x, y, z, explosionValue, true, true, true);
@@ -145,7 +147,7 @@ public class BombMulti extends CompatBlock implements TickingBlock, IBomb {
             ExplosionChaos.igniteAllBlocks(server, source, x, y, z, fireRadius);
         }
         if (poisonRadius > 0) {
-            ExplosionNukeGeneric.wasteNoSchrab(level, source, pos, poisonRadius); // 1.7 BombMulti:170
+            ExplosionNukeGeneric.wasteNoSchrab(level, source, poisonCenter, poisonRadius);
         }
         if (gasCloud > 0) {
             EntityMist mist = new EntityMist(ModEntities.MIST.get(), level);

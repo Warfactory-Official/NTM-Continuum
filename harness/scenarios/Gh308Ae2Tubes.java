@@ -4,7 +4,7 @@ import dev.golem.harness.api.Fixtures;
 import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
-@Runs(with = "ae2")
+@Runs(on = {"26.1-neoforge", "1.21.1-neoforge", "1.20.1-forge", "1.20.1-fabric"}, with = "ae2")
 public final class Gh308Ae2Tubes implements Scenario {
     @Override
     public void run(Client c) throws Exception {

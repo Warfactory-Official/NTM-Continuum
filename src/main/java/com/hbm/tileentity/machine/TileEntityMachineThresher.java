@@ -61,9 +61,6 @@ import com.hbm.tileentity.TilePort.PortDef;
  * The automatic thresher, ported from the original {@code TileEntityMachineThresher}: a fuelled arm that
  * folds out over a 7-wide strip two segments ahead, harvesting and re-planting crops, cutting cane and
  * cactus, and threshing tall grass and sunflowers now and then.
- *
- * <p>1.7's {@code BlockTallPlant} (hemp, mustard willow) is not in this tree, so that branch has no block
- * to name; vanilla's two-block plants take its place under the double-plant rule.
  */
 public class TileEntityMachineThresher extends TileEntityLoadedBase implements IFluidStandardReceiverMK2 {
 
@@ -98,7 +95,7 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
     public PortDef[] getPorts() {
         if (cachedPorts == null) {
             ForgeDirection rot = facing(getBlockState()).getOpposite().getRotation(ForgeDirection.UP);
-            cachedPorts = new PortDef[] { PortDef.make(worldPosition, rot, rot.getOpposite()) };
+            cachedPorts = new PortDef[] { PortDef.make(worldPosition, rot, rot.getOpposite(), ForgeDirection.DOWN) };
         }
         return cachedPorts;
     }
@@ -191,6 +188,10 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
                         continue;
                     }
 
+                    if (b.getBlock() instanceof BlockTallPlant plant) {
+                        te.cutTallPlant(server, plant, b, hit);
+                        continue;
+                    }
                     if (b.is(Blocks.SUGAR_CANE) || b.is(Blocks.CACTUS)) {
                         te.cutCane(server, b.getBlock(), hit);
                         continue;
@@ -303,6 +304,16 @@ public class TileEntityMachineThresher extends TileEntityLoadedBase implements I
             return Plants.isValidBonemealTarget(growable, level, pos, state);
         }
         return false;
+    }
+
+    protected void cutTallPlant(ServerLevel level, BlockTallPlant plant, BlockState state, BlockPos hit) {
+        BlockPos at = BlockTallPlant.isLower(state) ? hit.above() : hit;
+        BlockState top = level.getBlockState(at);
+        if (!top.is(plant) || BlockTallPlant.isLower(top)) return;
+        if (plant.type == BlockTallPlant.Type.CD2 || plant.type == BlockTallPlant.Type.CD3) return;
+        level.levelEvent(2001, at, Block.getId(top));
+        for (ItemStack drop : Block.getDrops(top, level, at, null, null, ItemStack.EMPTY)) dropItem(level, drop);
+        level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
     }
 
     /** Removes the top two blocks from a three block crop like cacti and sugar cane. */
