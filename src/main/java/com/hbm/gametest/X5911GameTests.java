@@ -53,6 +53,11 @@ public final class X5911GameTests {
         ArmorModHandler.applyMod(chest, jetpack);
         player.setItemSlot(EquipmentSlot.CHEST, chest);
 
+        JetpackModular.onCycleKeybind(player);
+        ItemStack installed = ArmorModHandler.pryMod(player.getItemBySlot(EquipmentSlot.CHEST), ArmorModHandler.plate_only);
+        helper.assertTrue(JetpackModular.getMode(installed) == JetpackModular.JetpackMode.GLIDE,
+                "cycling a fitted jetpack saves glide mode");
+
         ItemStack wings = new ItemStack(ModArmorItems.jetpack_part(EnumJetpackPart.WINGS));
         player.setItemInHand(InteractionHand.MAIN_HAND, wings);
         player.gameMode.useItem(player, helper.getLevel(), wings, InteractionHand.MAIN_HAND);

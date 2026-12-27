@@ -27,6 +27,7 @@ import com.hbm.entity.projectile.GunProjectilePayloads;
 import com.hbm.particle.helper.ExplosionCreator;
 import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.blocks.ModBlocks;
+import com.hbm.blocks.generic.BlockSlag;
 import com.hbm.blocks.ModFallingBlocks;
 import com.hbm.blocks.machine.rbmk.ModRBMKBlocks;
 import com.hbm.blocks.multiblock.MultiblockSurface;
@@ -260,7 +261,8 @@ public final class XFactoryTool {
         explosion.setSource(Protection.Source.of(bullet));
         explosion.setBlockAllocator(new BlockAllocatorStandard());
         explosion.setBlockProcessor(new BlockProcessorStandard().setNoDrop()
-                .withBlockEffect(new BlockMutatorDebris(() -> ModBlocks.block_slag.get().defaultBlockState())));
+                .withBlockEffect(new BlockMutatorDebris(() -> ModBlocks.block_slag.get().defaultBlockState()
+                        .setValue(BlockSlag.CRACKED, true))));
         explosion.setEntityProcessor(new EntityProcessorCrossSmooth(1, bullet.damage)
                 .setupPiercing(bullet.config.armorThresholdNegation, bullet.config.armorPiercingPercent));
         explosion.setPlayerProcessor(new PlayerProcessorStandard());

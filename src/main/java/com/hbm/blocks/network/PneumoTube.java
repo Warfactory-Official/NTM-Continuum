@@ -293,7 +293,7 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
             if (rot == null) break; // unknown is always valid, simply disables this part
             if (rot == oth) continue; // skip if both positions collide
             if (level.getBlockEntity(pos.relative(rot)) instanceof TileEntityPneumoTube) continue;
-            if (PneumaticNetwork.containerAt(server, pos.relative(rot)) != null) break; // valid if connected to an inventory
+            if (PneumaticNetwork.containerAt(server, pos.relative(rot), rot.getOpposite(), false) != null) break; // valid if connected to an inventory
         }
 
         if (sneaking) tube.ejectionDir = rot;

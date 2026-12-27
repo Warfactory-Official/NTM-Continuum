@@ -29,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -159,7 +160,7 @@ public final class FluidNetwork {
                     BlockEntity be = userAt(level, at, d, type);
                     FluidView foreign = be == null ? foreignAt(level, at, d) : null;
                     if (foreign != null) {
-                        gather.offerForeign(net, foreign, type);
+                        gather.offerForeign(net, foreignTank(ef, d, level.getBlockState(at).getBlock(), foreign), foreign, type);
                         continue;
                     }
                     if (be == null) {
@@ -199,12 +200,20 @@ public final class FluidNetwork {
         int[] providerCursors = net.providerCursors(PRESSURES);
         // a step-down provider serves its own pressure first, then what is left flows down
         boolean down = gather.stepsDown;
+        long fromForeign = 0L;
         for (int i = 0; i < PRESSURES; i++) {
             int p = down ? PRESSURES - 1 - i : i;
-            if (down) gather.reread(type, p);
-            if (gather.supply[p] <= 0L || gather.providers[p].isEmpty()) continue;
-            FluidBus.transfer(type, p, gather.supply[p], gather.providers[p], gather.receivers[p],
+            if (down) gather.reread(type, p, false);
+            long drawn = p != 0 ? 0L : gather.stores.draw(type, net, gather.providers[0], gather.supply[0],
+                    gather.receivers[0], gather.demand[0]);
+            // a foreign handler can be a view of one of our providers (a tunnel, a storage bus)
+            if (drawn > 0L) gather.reread(type, p, true);
+            if (drawn <= 0L && (gather.supply[p] <= 0L || gather.providers[p].isEmpty())) continue;
+            long moved = FluidBus.transfer(type, p, gather.supply[p], drawn, gather.providers[p], gather.receivers[p],
                     gather.demand[p], receiverCursors, p * PRIORITIES, providerCursors, p);
+            if (drawn <= 0L) continue;
+            gather.stores.giveBack(type, drawn - moved);
+            fromForeign = Math.min(drawn, moved);
         }
 
         long after = 0L;
@@ -216,7 +225,7 @@ public final class FluidNetwork {
             }
             for (int p = 0; p < PRESSURES; p++) after += provider.getFluidAvailable(type, p);
         }
-        net.tracker = net.providerEntries.isEmpty() || net.receiverEntries.isEmpty() ? 0L : before - after;
+        net.tracker = fromForeign + (net.providerEntries.isEmpty() || net.receiverEntries.isEmpty() ? 0L : before - after);
         for (NodeNetwork<DuctData> ducts : net.nets) {
             ducts.tracker += net.tracker;
             ducts.portNet = net;
@@ -295,6 +304,15 @@ public final class FluidNetwork {
         return ForeignFluidReceiver.viewAt(level, pos, DIRS[faceOrdinal].getOpposite());
     }
 
+    /** The foreign tank behind a face, kept on the face for what it remembers between rounds. */
+    private static ForeignFluidReceiver foreignTank(EdgeFaces ef, int faceOrdinal, Block block, FluidView view) {
+        ForeignFluidReceiver tank = ef.attachments[faceOrdinal] instanceof ForeignFluidReceiver known ? known
+                : ForeignFluidReceiver.of(view);
+        ef.attachments[faceOrdinal] = tank;
+        tank.look(block, view);
+        return tank;
+    }
+
     private static final FluidType[] NO_TYPES = new FluidType[0];
 
     /**
@@ -356,8 +374,9 @@ public final class FluidNetwork {
         /** Users are deduplicated per role, so a machine whose intake and outlet face the same net keeps both. */
         final ReferenceOpenHashSet<IFluidUserMK2> seenProviding = new ReferenceOpenHashSet<>();
         final ReferenceOpenHashSet<IFluidUserMK2> seenReceiving = new ReferenceOpenHashSet<>();
-        /** Foreign handlers by identity, so a tank touching two duct faces is one receiver. */
+        /** Foreign handlers by identity, so a tank touching two duct faces is served once where its mod reuses one. */
         final ReferenceOpenHashSet<Object> seenForeign = new ReferenceOpenHashSet<>();
+        final ForeignStores stores = new ForeignStores();
 
         Gather() {
             for (int p = 0; p < PRESSURES; p++) {
@@ -405,10 +424,13 @@ public final class FluidNetwork {
             }
         }
 
-        void offerForeign(PortNet<?> net, FluidView view, FluidType type) {
+        void offerForeign(PortNet<?> net, ForeignFluidReceiver receiver, FluidView view, FluidType type) {
             if (!seenForeign.add(view.handlerIdentity())) return;
-            ForeignFluidReceiver receiver = ForeignFluidReceiver.of(view);
-            long required = receiver.getDemand(type, 0);
+            if (receiver.refresh(type)) {
+                stores.add(receiver);
+                return;
+            }
+            long required = receiver.room();
             if (required <= 0L) return;
             net.receiverEntries.add(receiver);
             receivers[0][receiver.getFluidPriority().ordinal()].add(new Distribution.Share<>(receiver, required));
@@ -457,12 +479,12 @@ public final class FluidNetwork {
             return false;
         }
 
-        /** Re-reads band {@code p}'s step-down providers, which earlier bands may have drawn from. */
-        void reread(FluidType type, int p) {
+        /** Re-reads band {@code p}'s step-down providers, which earlier bands may have drawn from, or all of them. */
+        void reread(FluidType type, int p, boolean all) {
             List<Distribution.Share<IFluidProviderMK2>> shares = providers[p];
             for (int i = shares.size() - 1; i >= 0; i--) {
                 IFluidProviderMK2 provider = shares.get(i).endpoint();
-                if (!provider.providesToLowerPressure(type)) continue;
+                if (!all && !provider.providesToLowerPressure(type)) continue;
                 long available = Math.min(provider.getFluidAvailable(type, p), provider.getProviderSpeed(type, p));
                 supply[p] += available - shares.get(i).amount();
                 if (available <= 0L) shares.remove(i);
@@ -475,6 +497,7 @@ public final class FluidNetwork {
             seenProviding.clear();
             seenReceiving.clear();
             seenForeign.clear();
+            stores.clear();
             for (int p = 0; p < PRESSURES; p++) {
                 providers[p].clear();
                 supply[p] = 0L;

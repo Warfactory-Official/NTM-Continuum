@@ -98,6 +98,7 @@ public final class HbmGameTestSuites {
             list.add(IdsGameTests.TESTS);
             list.add(ReleaseSweepGameTests.TESTS);
             list.add(ForeignFluidGameTests.TESTS);
+            list.add(ForeignTankGameTests.TESTS);
             list.add(TilePortGameTests.TESTS);
             list.add(PortBenchGameTests.TESTS);
             list.add(Fix4GameTests.TESTS);
@@ -263,6 +264,8 @@ public final class HbmGameTestSuites {
         IdsGameTests.init();
         ReleaseSweepGameTests.init();
         ForeignFluidGameTests.init();
+        ForeignTankGameTests.init();
+        ForeignFluidFixture.init();
         TilePortGameTests.init();
         PortBenchGameTests.init();
         Fix4GameTests.init();

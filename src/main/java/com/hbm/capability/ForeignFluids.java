@@ -36,6 +36,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -68,7 +69,7 @@ import java.util.Set;
  *       role, as for a duct ({@link PortNodes#allows}).</li>
  * </ul>
  *
- * <p>Ducts are not exposed; a duct net delivers into foreign tanks through {@link ForeignFluidReceiver}.
+ * <p>Ducts are not exposed; a duct net fills and draws from foreign tanks itself, through {@link ForeignFluidReceiver}.
  */
 public final class ForeignFluids {
 
@@ -99,6 +100,17 @@ public final class ForeignFluids {
     }
 
     public static final FluidPorts PORTS = ForeignFluids::machineAt;
+
+    /** Whether {@code pos} is an HBM block or holds or fronts an addon's HBM-standard machine: never foreign to a duct net. */
+    public static boolean isMachine(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return isHbm(state.getBlock()) || level.getBlockEntity(pos) instanceof IFluidUserMK2
+                || MachineCore.at(level, pos, state) instanceof IFluidUserMK2;
+    }
+
+    private static boolean isHbm(Block block) {
+        return Constants.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
+    }
 
     /**
      * The HBM fluid machine behind {@code pos}, seen through {@code side}, or null. A face is offered where some tank

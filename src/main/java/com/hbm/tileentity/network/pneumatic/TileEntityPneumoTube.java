@@ -137,7 +137,7 @@ public class TileEntityPneumoTube extends TileEntityMachineBase
             if (randTime % 5 == 0 && this.compair.getFill() >= 50) {
                 PneumaticNetwork net = PneumaticNetwork.at(sl, worldPosition);
                 BlockPos sourcePos = worldPosition.relative(insertionDir);
-                Container sendFrom = PneumaticNetwork.containerAt(sl, sourcePos);
+                Container sendFrom = PneumaticNetwork.containerAt(sl, sourcePos, insertionDir.getOpposite(), true);
 
                 if (net != null && sendFrom != null) {
 

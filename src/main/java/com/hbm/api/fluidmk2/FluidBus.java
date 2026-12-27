@@ -31,9 +31,18 @@ public final class FluidBus {
                                 List<Distribution.Share<IFluidProviderMK2>> providers,
                                 List<Distribution.Share<IFluidReceiverMK2>>[] receivers, long[] demand,
                                 int[] receiverCursors, int cursorBase, int[] providerCursors, int providerCursor) {
-        long moved = serve(type, pressure, available, receivers, demand, receiverCursors, cursorBase);
-        if (moved > 0L) {
-            Distribution.debit(providers, moved, available, providerCursors, providerCursor,
+        return transfer(type, pressure, available, 0L, providers, receivers, demand, receiverCursors, cursorBase,
+                providerCursors, providerCursor);
+    }
+
+    /** As above, with {@code prepaid} mB already taken out of foreign tanks: they are spent before a provider is charged. */
+    public static long transfer(FluidType type, int pressure, long available, long prepaid,
+                                List<Distribution.Share<IFluidProviderMK2>> providers,
+                                List<Distribution.Share<IFluidReceiverMK2>>[] receivers, long[] demand,
+                                int[] receiverCursors, int cursorBase, int[] providerCursors, int providerCursor) {
+        long moved = serve(type, pressure, available + prepaid, receivers, demand, receiverCursors, cursorBase);
+        if (moved > prepaid) {
+            Distribution.debit(providers, moved - prepaid, available, providerCursors, providerCursor,
                     (provider, amount) -> {
                         provider.useUpFluid(type, pressure, amount);
                         return amount;

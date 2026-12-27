@@ -1,5 +1,7 @@
 package com.hbm.items.armor.jetpack;
 
+import com.hbm.handler.ArmorModHandler;
+
 import com.hbm.entity.EntityHbmProps;
 import com.hbm.extprop.HbmPlayerProps;
 import com.hbm.handler.HbmKeybinds.EnumKeybind;
@@ -345,14 +347,12 @@ public class JetpackModular extends JetpackBase {
         }
     }
 
-    /**
-     * The cycle key. An installed jetpack is read as a copy that is never written back, as in 1.7, so its mode
-     * does not change.
-     */
     public static void onCycleKeybind(ServerPlayer player) {
         ItemStack jetpack = JetpackPart.getWornJetpack(player);
         if (jetpack.isEmpty()) return;
         cycleMode(player, jetpack);
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (jetpack != chest) ArmorModHandler.applyMod(chest, jetpack);
     }
 
     public static void onFireKeyHeld(Player player, ItemStack jetpack) {

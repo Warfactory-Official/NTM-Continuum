@@ -11,6 +11,8 @@ import com.hbm.uninos.graph.LevelNodeGraph;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.BobMathUtil;
 import dev.golem.core.world.ItemStacks;
+import dev.golem.core.world.ItemExposure;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -20,6 +22,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -101,7 +104,7 @@ public final class PneumaticNetwork {
         if (tube.ejectionDir == null) return LevelNodeGraph.Probe.ABSENT;
         BlockPos target = pos.relative(tube.ejectionDir);
         if (!LevelNodeGraph.resident(level, target.asLong())) return LevelNodeGraph.Probe.UNKNOWN;
-        return containerAt(level, target) != null ? LevelNodeGraph.Probe.PRESENT : LevelNodeGraph.Probe.ABSENT;
+        return containerAt(level, target, tube.ejectionDir.getOpposite(), false) != null ? LevelNodeGraph.Probe.PRESENT : LevelNodeGraph.Probe.ABSENT;
     }
 
     /** Every live destination on {@code net}, read off the active-endpoint set. */
@@ -116,7 +119,7 @@ public final class PneumaticNetwork {
             if (!(level.getBlockEntity(node) instanceof TileEntityPneumoTube tube)) continue;
             if (tube.ejectionDir == null) continue;
             BlockPos at = node.relative(tube.ejectionDir);
-            Container dest = containerAt(level, at);
+            Container dest = containerAt(level, at, tube.ejectionDir.getOpposite(), false);
             if (dest != null) out.add(new Destination(dest, at, tube.ejectionDir, tube));
         }
         return out;
@@ -128,10 +131,35 @@ public final class PneumaticNetwork {
      * may answer for every cell, as hoppers expect; tubes take only {@link MultiblockSurface#itemProxyAt} cells.
      */
     public static @Nullable Container containerAt(ServerLevel level, BlockPos pos) {
+        return containerAt(level, pos, null, false);
+    }
+
+    public static @Nullable Container containerAt(ServerLevel level, BlockPos pos, @Nullable Direction face, boolean source) {
         if (level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(pos.getX()),
                 SectionPos.blockToSectionCoord(pos.getZ())) == null) return null;
         if (!MultiblockSurface.itemProxyAt(level, pos)) return null;
-        return ForeignItems.hopperContainerAt(level, pos, level.getBlockState(pos), level.getBlockEntity(pos));
+        Container nativeContainer = ForeignItems.hopperContainerAt(level, pos, level.getBlockState(pos), level.getBlockEntity(pos));
+        if (nativeContainer != null || face == null) return nativeContainer;
+        List<ItemStack> stacks = ItemExposure.extract(level, pos, face, source ? Integer.MAX_VALUE : 0, ItemStack.EMPTY, true);
+        return stacks == null ? null : new HandlerInventory(stacks);
+    }
+
+    private static final class HandlerInventory extends SimpleContainer {
+        HandlerInventory(List<ItemStack> stacks) {
+            super(stacks.toArray(ItemStack[]::new));
+        }
+    }
+
+    private static int take(ServerLevel level, Container source, BlockPos pos, Direction side,
+                            int slot, ItemStack stack, int amount) {
+        if (source instanceof HandlerInventory) {
+            List<ItemStack> extracted = ItemExposure.extract(level, pos, side, amount, stack, false);
+            if (extracted == null) return 0;
+            amount = extracted.stream().mapToInt(ItemStack::getCount).sum();
+        }
+        stack.shrink(amount);
+        if (stack.isEmpty()) source.setItem(slot, ItemStack.EMPTY);
+        return amount;
     }
 
     /** 1.7 {@code NodeNet.isBadLink}: a container whose block entity has since been unloaded or destroyed. */
@@ -284,6 +312,32 @@ public final class PneumaticNetwork {
                 // the "mass" of an item. something that only stacks to 4 has a "mass" of 16.
                 int proportionalValue = Mth.clamp(64 / sourceStack.getMaxStackSize(), 1, 64);
 
+                if (dest instanceof HandlerInventory) {
+                    int limit = Math.min(sourceStack.getCount(), itemsLeftToSend / proportionalValue);
+                    if (limit <= 0) continue;
+                    ItemStack offer = sourceStack.copyWithCount(limit);
+                    int accepted = ItemExposure.insert(level, candidate.pos(), destSide, offer, true);
+                    if (accepted <= 0) continue;
+                    int taken = take(level, source, sourcePos, accessDir, sourceIndex, sourceStack, accepted);
+                    if (taken == 0) continue;
+                    offer.setCount(taken);
+                    int moved = Math.max(0, ItemExposure.insert(level, candidate.pos(), destSide, offer, false));
+                    if (moved < taken) {
+                        offer.shrink(moved);
+                        if (source instanceof HandlerInventory) {
+                            offer.shrink(Math.max(0, ItemExposure.insert(level, sourcePos, accessDir, offer, false)));
+                            if (!offer.isEmpty()) Block.popResource(level, sourcePos, offer);
+                        } else {
+                            offer.grow(sourceStack.getCount());
+                            source.setItem(sourceIndex, offer);
+                        }
+                    }
+                    didSomething |= moved > 0;
+                    itemsLeftToSend -= moved * proportionalValue;
+                    if (itemsLeftToSend <= 0) break;
+                    continue;
+                }
+
                 // try to fill partial stacks first
                 for (int destIndex : destSlotAccess) {
                     ItemStack destStack = dest.getItem(destIndex);
@@ -301,8 +355,8 @@ public final class PneumaticNetwork {
                     if (sidedDest != null && !sidedDest.canPlaceItemThroughFace(destIndex, checkStack, destSide))
                         continue;
 
-                    sourceStack.shrink(toMove);
-                    if (sourceStack.isEmpty()) source.setItem(sourceIndex, ItemStack.EMPTY);
+                    toMove = take(level, source, sourcePos, accessDir, sourceIndex, sourceStack, toMove);
+                    if (toMove == 0) continue;
                     destStack.grow(toMove);
                     itemsLeftToSend -= toMove * proportionalValue;
                     didSomething = true;
@@ -322,8 +376,9 @@ public final class PneumaticNetwork {
                         continue;
 
                     ItemStack newStack = sourceStack.copyWithCount(toMove);
-                    sourceStack.shrink(toMove);
-                    if (sourceStack.isEmpty()) source.setItem(sourceIndex, ItemStack.EMPTY);
+                    toMove = take(level, source, sourcePos, accessDir, sourceIndex, sourceStack, toMove);
+                    if (toMove == 0) continue;
+                    newStack.setCount(toMove);
                     dest.setItem(destIndex, newStack);
                     itemsLeftToSend -= toMove * proportionalValue;
                     didSomething = true;
