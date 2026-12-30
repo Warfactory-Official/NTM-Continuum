@@ -614,7 +614,9 @@ public final class RadiationSystemNT {
                 }
             }
             snapshot = new ArrayList<>(chunks.values());
+            Neighbour[] sides = {new Neighbour(1, 0), new Neighbour(-1, 0), new Neighbour(0, 1), new Neighbour(0, -1)};
             for (ChunkRad cr : snapshot) {
+                boolean resolved = false;
                 for (int i = 0; i < cr.sections.length; i++) {
                     SectionRad sr = cr.sections[i];
                     if (sr == null || sr.maxDensity <= RAD_EPSILON) continue;
@@ -623,16 +625,52 @@ public final class RadiationSystemNT {
                     ensureBuilt(cr, i);
                     ensureBuilt(cr, i + 1);
                     ensureBuilt(cr, i - 1);
-                    ensureBuilt(cr.cx + 1, cr.cz, i);
-                    ensureBuilt(cr.cx - 1, cr.cz, i);
-                    ensureBuilt(cr.cx, cr.cz + 1, i);
-                    ensureBuilt(cr.cx, cr.cz - 1, i);
+                    if (!resolved) {
+                        for (Neighbour side : sides) side.resolve(cr);
+                        resolved = true;
+                    }
+                    for (Neighbour side : sides) side.ensureBuilt(i);
                 }
             }
             // re-snapshot in case building created new frontier chunks
             snapshot = new ArrayList<>(chunks.values());
             index = new Long2ObjectOpenHashMap<>(snapshot.size() * 2);
             for (ChunkRad cr : snapshot) index.put(ChunkPos.pack(cr.cx, cr.cz), cr);
+        }
+
+        /**
+         * One horizontal neighbour of the chunk {@link #prepare} is at, looked up once per chunk instead of once per
+         * section: chunk keys of a square field collide in {@link #chunks}, and those lookups were most of the step.
+         * Only the chunk is kept. Its sections are read live, since building one can activate others.
+         */
+        private final class Neighbour {
+            private final int dx, dz;
+            private int cx, cz;
+            private ChunkRad chunk;
+            private boolean absent;
+
+            Neighbour(int dx, int dz) {
+                this.dx = dx;
+                this.dz = dz;
+            }
+
+            void resolve(ChunkRad of) {
+                cx = of.cx + dx;
+                cz = of.cz + dz;
+                chunk = chunks.get(ChunkPos.pack(cx, cz));
+                // chunks neither load nor unload while the server thread is in prepare()
+                absent = chunk == null && level.getChunkSource().getChunkNow(cx, cz) == null;
+            }
+
+            void ensureBuilt(int sectionIndex) {
+                if (absent) return;
+                if (chunk != null) {
+                    WorldRadiationData.this.ensureBuilt(chunk, sectionIndex);
+                    return;
+                }
+                WorldRadiationData.this.ensureBuilt(cx, cz, sectionIndex);
+                chunk = chunks.get(ChunkPos.pack(cx, cz));
+            }
         }
 
         private void ensureBuilt(ChunkRad cr, int sectionIndex) {
@@ -669,12 +707,12 @@ public final class RadiationSystemNT {
             // A worker can fail after earlier disjoint passes have already changed densities. Keep the
             // whole simulation step transactional so the next gate retries the old state, not a partial
             // step with a misleadingly successful result.
-            for (ChunkRad cr : all) {
-                for (SectionRad sr : cr.sections) if (sr != null) sr.backUp(epoch);
-            }
             List<int[]> queuedBefore = new ArrayList<>(destructionQueue);
 
             try {
+                submitJoin(() -> all.parallelStream().forEach(cr -> {
+                    for (SectionRad sr : cr.sections) if (sr != null) sr.backUp(epoch);
+                }));
                 int s = (int) epoch;
                 boolean fx = (s & 1) != 0, fz = (s & 2) != 0;
                 int yPar = (s & 4) != 0 ? 1 : 0;

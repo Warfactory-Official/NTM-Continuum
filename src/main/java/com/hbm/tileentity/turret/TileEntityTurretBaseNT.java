@@ -246,12 +246,12 @@ public abstract class TileEntityTurretBaseNT extends TileEntityMachineBase
             double dist = getEntityPos(entity).subtract(pos).length();
             if (dist > range) continue;
             if (!acceptsTarget(entity)) continue;
+            // before the sight line, which is a raycast
+            if (!(dist < closest)) continue;
             if (!entityInLOS(entity)) continue;
 
-            if (dist < closest) {
-                closest = dist;
-                found = entity;
-            }
+            closest = dist;
+            found = entity;
         }
 
         target = found;

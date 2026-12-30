@@ -30,7 +30,8 @@ import java.util.List;
 /**
  * Server tick time over a large power grid and fluid network. Declared only when the GameTest filter names
  * {@code bench_}, so the normal suite never runs it: {@code -Pgametest.filter=hbm:bench_port_networks}. With the
- * environment variable {@code HBM_PORTBENCH_JFR} set to a file, the measured ticks are also recorded with JFR.
+ * environment variable {@code HBM_PORTBENCH_JFR} set to a file, the measured ticks are also recorded with JFR; a
+ * {@code %s} in it becomes the name of the bench.
  */
 public final class PortBenchGameTests {
 
@@ -118,7 +119,7 @@ public final class PortBenchGameTests {
         helper.runAfterDelay(1, () -> {
             long now = System.nanoTime();
             if (t >= WARMUP) f.nanos[t - WARMUP] = now - f.last;
-            if (t == WARMUP - 1) f.recording = record();
+            if (t == WARMUP - 1) f.recording = record("networks");
             if (t == WARMUP + MEASURED - 1) {
                 report(f);
                 if (f.recording != null) dump(f.recording);
@@ -148,12 +149,12 @@ public final class PortBenchGameTests {
                 fedFurnaces, f.furnaces.size(), fedSinks, f.sinks.size()));
     }
 
-    private static Recording record() {
+    static Recording record(String bench) {
         String file = System.getenv("HBM_PORTBENCH_JFR");
         if (file == null || file.isEmpty()) return null;
         try {
             Recording recording = new Recording(Configuration.getConfiguration("profile"));
-            recording.setDestination(Path.of(file));
+            recording.setDestination(Path.of(file.replace("%s", bench)));
             recording.start();
             return recording;
         } catch (IOException | ParseException e) {
@@ -161,14 +162,15 @@ public final class PortBenchGameTests {
         }
     }
 
-    private static void dump(Recording recording) {
+    static void dump(Recording recording) {
         // stop() writes the destination file
+        Path file = recording.getDestination();
         recording.stop();
         recording.close();
-        Constants.LOG.info("[portbench] JFR written to {}", System.getenv("HBM_PORTBENCH_JFR"));
+        Constants.LOG.info("[portbench] JFR written to {}", file);
     }
 
-    private static double at(long[] sorted, double q) {
+    static double at(long[] sorted, double q) {
         return sorted[Math.min(sorted.length - 1, (int) (q * sorted.length))] / 1e6;
     }
 

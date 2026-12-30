@@ -77,24 +77,37 @@ final class RadiationWorldHandler {
         int baseZ = cz << 4;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int i = 0; i < RadiationSystemNT.SectionRad.SECTION_BLOCKS; i++) {
-            if (level.getRandom().nextInt(3) != 0) continue;             // fork: 1-in-3 block sample
-            if (sr.pocketOf[i] != pocketIndex) continue;            // only this pocket's blocks
-            int lx = i & 15;
-            int lz = (i >> 4) & 15;
-            int ly = i >> 8;                                        // RadiationSystemNT.idx packing
-            int myY = baseY + ly;
-            // MOTION_BLOCKING is the faithful analog of 1.12's getHeightValue: it ignores non-motion-blocking
-            // plants (tall grass, ferns, flowers) so a surface grass block is always at topY. WORLD_SURFACE
-            // counted those plants, pushing topY above the ground and leaving grass under 2-tall plants
-            // permanently out-of-band, giving patchy, throttled decay.
-            int topY = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz);
-            if (myY < topY - 1 || myY > topY) continue;             // surface band only (top block ± 1)
+        // MOTION_BLOCKING is the faithful analog of 1.12's getHeightValue: it ignores non-motion-blocking
+        // plants (tall grass, ferns, flowers) so a surface grass block is always at topY. WORLD_SURFACE
+        // counted those plants, pushing topY above the ground and leaving grass under 2-tall plants
+        // permanently out-of-band, giving patchy, throttled decay.
+        int[] tops = new int[256];
+        int lowest = Integer.MAX_VALUE, highest = Integer.MIN_VALUE;
+        for (int column = 0; column < 256; column++) {
+            int topY = tops[column] = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, column & 15, column >> 4);
+            lowest = Math.min(lowest, topY);
+            highest = Math.max(highest, topY);
+        }
 
-            pos.set(baseX + lx, myY, baseZ + lz);
-            BlockState state = level.getBlockState(pos);
-            if (state.isAir() || !gate.mayAlter(pos)) continue;
-            decayBlock(level, pos, state);
+        // Only the rows some column's surface band (top block and the one under it) reaches. Rows go upwards and a
+        // decaying block can only lower its column, so no row outside these comes into a band on the way.
+        int lastRow = Math.min(baseY + 15, highest);
+        boolean changed = false;
+        for (int myY = Math.max(baseY, lowest - 1); myY <= lastRow; myY++) {
+            for (int column = 0; column < 256; column++) {
+                if (sr.pocketOf[(myY - baseY) << 8 | column] != pocketIndex) continue; // only this pocket's blocks
+                int lx = column & 15;
+                int lz = column >> 4;
+                int topY = changed ? chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz) : tops[column];
+                if (myY < topY - 1 || myY > topY) continue;
+                if (level.getRandom().nextInt(3) != 0) continue;    // fork: 1-in-3 block sample
+
+                pos.set(baseX + lx, myY, baseZ + lz);
+                BlockState state = level.getBlockState(pos);
+                if (state.isAir() || !gate.mayAlter(pos)) continue;
+                decayBlock(level, pos, state);
+                changed = true;
+            }
         }
         return true;
     }

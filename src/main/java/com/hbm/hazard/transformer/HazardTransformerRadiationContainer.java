@@ -42,8 +42,11 @@ public class HazardTransformerRadiationContainer implements IHazardTransformer {
         boolean isContainer = stack.getItem() instanceof ItemToolBox;
         float radiation = 0;
 
-        for (var held : ItemStacks.carriedItems(stack, 256)) {
-            radiation += HazardSystem.getRawRadsFromStack(held) * held.getCount();
+        // this runs for every stack anything carries, and hardly any of them holds something
+        if (mayCarry(stack)) {
+            for (var held : ItemStacks.carriedItems(stack, 256)) {
+                radiation += HazardSystem.getRawRadsFromStack(held) * held.getCount();
+            }
         }
 
         if (isContainer) {
@@ -66,6 +69,16 @@ public class HazardTransformerRadiationContainer implements IHazardTransformer {
         }
 
         if (radiation > 0) entries.add(new HazardEntry(HazardRegistry.RADIATION, radiation));
+    }
+
+    /** False only for a stack {@link ItemStacks#carriedItems} finds nothing in, without building its slot list. */
+    private static boolean mayCarry(ItemStack stack) {
+        //? if >=1.20.5 {
+        var contents = stack.get(net.minecraft.core.component.DataComponents.CONTAINER);
+        return contents != null && !contents.equals(net.minecraft.world.item.component.ItemContainerContents.EMPTY);
+        //?} else {
+        /*return stack.hasTag();
+        *///?}
     }
 
     /** 1.7 {@code BobMathUtil.squirt}. */
