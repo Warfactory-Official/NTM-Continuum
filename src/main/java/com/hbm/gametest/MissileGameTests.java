@@ -1,7 +1,9 @@
 package com.hbm.gametest;
 
+import com.hbm.interfaces.IBomb;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.ModBombs2Blocks;
+import com.hbm.blocks.ModCustomMissileBlocks;
 import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.blocks.ModTerrainBlocks;
 import com.hbm.blocks.machine.ModMachineBlocks;
@@ -36,6 +38,7 @@ import com.hbm.lib.DirPos;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.bomb.TileEntityLaunchPad;
 import com.hbm.tileentity.bomb.TileEntityLaunchPadBase;
+import com.hbm.tileentity.bomb.TileEntityLaunchPadLarge;
 import com.hbm.tileentity.machine.TileEntityMachineBattery;
 import com.hbm.world.chunk.ChunkLoaderTicket;
 import com.hbm.world.chunk.ChunkLoadingManager;
@@ -386,6 +389,89 @@ public final class MissileGameTests {
                 "a missile must leave the pad at motionY 2, was " + missile.getDeltaMovement().y);
         missile.discard();
         helper.succeed();
+    }
+
+    public static void missileAimedAtItself(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(-20_000, 120, 20_000);
+        EntityMissileBaseNT missile = new EntityMissileTier1.EntityMissileDecoy(
+                level, origin.getX(), origin.getY(), origin.getZ(), origin.getX(), origin.getZ());
+        helper.assertTrue(Double.isFinite(missile.accelXZ) && Double.isFinite(missile.decelY),
+                "no distance to the target gave accelXZ " + missile.accelXZ + ", decelY " + missile.decelY);
+        for (int i = 0; i < 400 && missile.getDeltaMovement().y > -1D; i++) {
+            missile.tickCount++;
+            missile.tick();
+        }
+        helper.assertTrue(missile.getDeltaMovement().y <= -1D, "the missile never came down: " + missile.getDeltaMovement());
+        helper.assertTrue(missile.getX() == origin.getX() && missile.getZ() == origin.getZ(),
+                "a missile with no heading drifted to " + missile.position());
+        missile.discard();
+        helper.succeed();
+    }
+
+    public static void missileLostInVoid(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 0, 1)).atY(level.getMinY() - 200);
+        EntityMissileBaseNT missile = new EntityMissileTier1.EntityMissileGeneric(
+                level, origin.getX(), origin.getY(), origin.getZ(), origin.getX() + 200, origin.getZ());
+        missile.setDeltaMovement(0, -2, 0);
+        missile.velocity = 1;
+        missile.tickCount++;
+        missile.tick();
+        boolean removed = missile.isRemoved();
+        missile.discard();
+        helper.assertTrue(removed, "a missile 200 blocks under the world kept flying");
+        helper.succeed();
+    }
+
+    /** As when a hopper refills the slot within the launch tick. */
+    public static void largePadRefilledAtLaunch(GameTestHelper helper) {
+        TileEntityLaunchPadLarge pad = loadedLargePad(helper);
+        pad.erected = pad.readyToLoad = true;
+        pad.erector = pad.lift = 0F;
+        BlockPos at = pad.getBlockPos();
+        helper.assertTrue(pad.launchToCoordinate(at.getX() + 300, at.getZ()) == IBomb.BombReturnCode.LAUNCHED,
+                "the erected pad did not launch");
+        helper.getLevel().getEntitiesOfClass(EntityMissileBaseNT.class, new AABB(at).inflate(16)).forEach(Entity::discard);
+        fuelLargePad(pad);
+        helper.assertTrue(erects(helper, pad, 1000), "the refilled pad never erected its next missile");
+        helper.succeed();
+    }
+
+    /** scheduleErect is not saved, so the reloaded pad starts without it. */
+    public static void largePadReloadedMidErect(GameTestHelper helper) {
+        TileEntityLaunchPadLarge pad = loadedLargePad(helper);
+        pad.readyToLoad = true;
+        pad.erector = pad.lift = 0F;
+        pad.delay = 0;
+        helper.assertTrue(erects(helper, pad, 100), "the reloaded pad never erected its missile");
+        helper.succeed();
+    }
+
+    private static TileEntityLaunchPadLarge loadedLargePad(GameTestHelper helper) {
+        TileEntityLaunchPadBase.registerLaunchables();
+        BlockPos core = new BlockPos(1, 1, 1);
+        helper.setBlock(core, ModCustomMissileBlocks.launch_pad_large.get().defaultBlockState());
+        TileEntityLaunchPadLarge pad = GameTestHelpers.blockEntity(helper, core, TileEntityLaunchPadLarge.class);
+        fuelLargePad(pad);
+        return pad;
+    }
+
+    private static void fuelLargePad(TileEntityLaunchPadLarge pad) {
+        ItemStack missile = new ItemStack(ModMissileItems.missile_generic.get());
+        ItemMissileStandard item = (ItemMissileStandard) missile.getItem();
+        pad.inventory.setStackInSlot(0, missile);
+        pad.setFuel(item);
+        pad.tanks[0].setFill(item.fuelCap);
+        pad.tanks[1].setFill(item.fuelCap);
+        pad.power = TileEntityLaunchPadBase.maxPower;
+    }
+
+    private static boolean erects(GameTestHelper helper, TileEntityLaunchPadLarge pad, int ticks) {
+        for (int i = 0; i < ticks && !pad.erected; i++) {
+            TileEntityLaunchPadLarge.serverTick(helper.getLevel(), pad.getBlockPos(), pad.getBlockState(), pad);
+        }
+        return pad.erected && pad.canLaunch();
     }
 
     /** A pad conforms both tanks to the loaded missile's fuel pair. The player never picks them. */
@@ -743,6 +829,7 @@ public final class MissileGameTests {
         List<EntityMissileBaseNT> flying = helper.getLevel().getEntitiesOfClass(
                 EntityMissileBaseNT.class, new AABB(helper.absolutePos(core)).inflate(48));
         helper.assertTrue(!flying.isEmpty(), "the detonator did not launch the missile");
+        helper.assertTrue(pad.detonator == null, "the pad would credit its next launch to this player too");
         flying.forEach(Entity::discard);
         helper.succeed();
     }

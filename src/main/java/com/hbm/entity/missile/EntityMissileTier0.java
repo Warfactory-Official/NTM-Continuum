@@ -140,32 +140,34 @@ public abstract class EntityMissileTier0 extends EntityMissileBaseNT {
             int z = (int) Math.floor(getZ());
             int range = 50;
             Protection.Gate gate = Protection.gate(level(), Protection.Source.of(this), Protection.Cause.EXPLOSION);
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
             for (int iX = -range; iX <= range; iX++) {
                 for (int iY = -range; iY <= range; iY++) {
                     for (int iZ = -range; iZ <= range; iZ++) {
-                        double dist = Math.sqrt(iX * iX + iY * iY + iZ * iZ);
-                        if (dist > range) continue;
-                        BlockPos pos = new BlockPos(x + iX, y + iY, z + iZ);
-                        if (!gate.mayAlter(pos)) continue;
-                        BlockState state = level().getBlockState(pos);
-                        boolean slaked = state.getBlock() == ModFalloutBlocks.sellafield_slaked.get();
-                        // 1.7: getBlockMetadata on sellafield_slaked == SHADE (0 otherwise)
-                        int shade = state.hasProperty(BlockSellafieldSlaked.SHADE)
-                                ? state.getValue(BlockSellafieldSlaked.SHADE) : 0;
-                        int charMeta = (int) Mth.clamp(12 - (dist / range) * (dist / range) * 13, 0, 12);
-
-                        // 1.7: isNormalCube -> isSolidRender
-                        if (Compat.isSolidRender(state)) {
-                            if (!slaked || shade < charMeta) {
-                                level().setBlock(pos, ModFalloutBlocks.sellafield_slaked.get().defaultBlockState()
-                                        .setValue(BlockSellafieldSlaked.SHADE, charMeta), 3);
-                            }
-                        } else {
-                            level().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-                        }
+                        int distSqr = iX * iX + iY * iY + iZ * iZ;
+                        if (distSqr > range * range) continue;
+                        pos.set(x + iX, y + iY, z + iZ);
+                        if (gate.mayAlter(pos)) scorch(pos, Math.sqrt(distSqr) / range);
                     }
                 }
+            }
+        }
+
+        private void scorch(BlockPos pos, double reach) {
+            BlockState state = level().getBlockState(pos);
+            if (!Compat.isSolidRender(state)) { // 1.7: isNormalCube -> isSolidRender
+                level().setBlock(pos.immutable(), Blocks.AIR.defaultBlockState(), 3);
+                return;
+            }
+            boolean slaked = state.getBlock() == ModFalloutBlocks.sellafield_slaked.get();
+            // 1.7: getBlockMetadata on sellafield_slaked == SHADE (0 otherwise)
+            int shade = state.hasProperty(BlockSellafieldSlaked.SHADE)
+                    ? state.getValue(BlockSellafieldSlaked.SHADE) : 0;
+            int charMeta = (int) Mth.clamp(12 - reach * reach * 13, 0, 12);
+            if (!slaked || shade < charMeta) {
+                level().setBlock(pos.immutable(), ModFalloutBlocks.sellafield_slaked.get().defaultBlockState()
+                        .setValue(BlockSellafieldSlaked.SHADE, charMeta), 3);
             }
         }
 

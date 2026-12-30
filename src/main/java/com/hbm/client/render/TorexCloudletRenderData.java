@@ -3,9 +3,12 @@ package com.hbm.client.render;
 import com.hbm.entity.effect.EntityNukeTorex;
 import com.hbm.entity.effect.EntityNukeTorex.Cloudlet;
 import dev.golem.core.render.Billboards;
-import java.util.Random;
-import net.minecraft.world.phys.Vec3;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Random;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** Torex cloudlets and flare as billboard rows. */
 public final class TorexCloudletRenderData {
@@ -29,11 +32,65 @@ public final class TorexCloudletRenderData {
             double dz = camera.z - cloudlet.posZ;
             cloudlet.renderSortDistanceSq = dx * dx + dy * dy + dz * dz;
         }
-        cloud.cloudlets.sort(CLOUD_SORTER);
+        sort(cloud.cloudlets);
         cloud.lastRenderSortTick = cloud.tickCount;
         cloud.lastRenderSortCameraX = camera.x;
         cloud.lastRenderSortCameraY = camera.y;
         cloud.lastRenderSortCameraZ = camera.z;
+    }
+
+    private static final int DIGIT_BITS = 11;
+    private static final int DIGITS = 1 << DIGIT_BITS;
+    private static final int[] ENDS = new int[DIGITS];
+    // render thread only; reused, as new ones would be hundreds of kilobytes of garbage per frame
+    private static Cloudlet[] items = {}, nextItems = {};
+    private static int[] keys = {}, nextKeys = {};
+
+    /** The order of {@code cloudlets.sort(CLOUD_SORTER)}, by a stable radix sort on the distance rounded to a float. */
+    private static void sort(ArrayList<Cloudlet> cloudlets) {
+        int size = cloudlets.size();
+        if (items.length < size) {
+            items = new Cloudlet[size + size / 2];
+            nextItems = new Cloudlet[items.length];
+            keys = new int[items.length];
+            nextKeys = new int[items.length];
+        }
+        cloudlets.toArray(items);
+        // inverted, so the farthest comes first; floatToIntBits puts a NaN before every number, as Double.compare does
+        for (int i = 0; i < size; i++) keys[i] = ~Float.floatToIntBits((float) items[i].renderSortDistanceSq);
+        for (int shift = 0; shift < Integer.SIZE; shift += DIGIT_BITS) sortByDigit(size, shift);
+        sortTies(size);
+        for (int i = 0; i < size; i++) cloudlets.set(i, items[i]);
+        // do not keep a removed cloud reachable
+        Arrays.fill(items, 0, size, null);
+        Arrays.fill(nextItems, 0, size, null);
+    }
+
+    private static void sortByDigit(int size, int shift) {
+        Arrays.fill(ENDS, 0);
+        for (int i = 0; i < size; i++) ENDS[keys[i] >>> shift & DIGITS - 1]++;
+        for (int digit = 1; digit < DIGITS; digit++) ENDS[digit] += ENDS[digit - 1];
+        for (int i = size - 1; i >= 0; i--) {
+            int to = --ENDS[keys[i] >>> shift & DIGITS - 1];
+            nextKeys[to] = keys[i];
+            nextItems[to] = items[i];
+        }
+        int[] sortedKeys = nextKeys;
+        nextKeys = keys;
+        keys = sortedKeys;
+        Cloudlet[] sortedItems = nextItems;
+        nextItems = items;
+        items = sortedItems;
+    }
+
+    /** Equal keys may be distances that only differ as doubles. */
+    private static void sortTies(int size) {
+        int from = 0;
+        for (int i = 1; i <= size; i++) {
+            if (i < size && keys[i] == keys[from]) continue;
+            if (i - from > 1) Arrays.sort(items, from, i, CLOUD_SORTER);
+            from = i;
+        }
     }
 
     /** 1.7 FULLBRIGHT: the entity's getBrightnessForRender (15728880) lights every cloudlet and flare. */
@@ -45,14 +102,48 @@ public final class TorexCloudletRenderData {
      * tessellator clamped; the cloudlet alpha; fullbright.
      */
     public static void write(EntityNukeTorex cloud, float partialTicks, Billboards.RowWriter writer) {
+        double originX = cloud.getX(), originY = cloud.getY(), originZ = cloud.getZ();
+        float scale = (float) cloud.getScale();
+        double greying = cloud.getGreying();
+        float cloudAlpha = cloud.getAlpha();
         for (Cloudlet c : cloud.cloudlets) {
             float brightness = c.type == EntityNukeTorex.TorexType.CONDENSATION ? 0.9F : 0.75F * c.colorMod;
-            writer.row(c.getInterpX(partialTicks), c.getInterpY(partialTicks), c.getInterpZ(partialTicks),
-                    c.getScale(),
-                    channel(c.getInterpColor(0, partialTicks), brightness),
-                    channel(c.getInterpColor(1, partialTicks), brightness),
-                    channel(c.getInterpColor(2, partialTicks), brightness),
-                    c.getAlpha(), FULLBRIGHT);
+            if (c.getClass() != Cloudlet.class) {
+                // an addon's cloudlet may override any getter
+                writer.row(c.getInterpX(partialTicks), c.getInterpY(partialTicks), c.getInterpZ(partialTicks),
+                        c.getScale(),
+                        channel(c.getInterpColor(0, partialTicks), brightness),
+                        channel(c.getInterpColor(1, partialTicks), brightness),
+                        channel(c.getInterpColor(2, partialTicks), brightness),
+                        c.getAlpha(), FULLBRIGHT);
+                continue;
+            }
+            // same results as the getters, but the cloud's own values are read only once per frame
+            boolean shock = c.type == EntityNukeTorex.TorexType.SHOCK;
+            boolean condensation = c.type == EntityNukeTorex.TorexType.CONDENSATION;
+            double x = c.prevPosX + (c.posX - c.prevPosX) * partialTicks;
+            double y = c.prevPosY + (c.posY - c.prevPosY) * partialTicks;
+            double z = c.prevPosZ + (c.posZ - c.prevPosZ) * partialTicks;
+            float life = (float) c.age / (float) c.cloudletLife;
+            float size = c.startingScale + life * c.growingScale;
+            if (!shock) {
+                x = (x - originX) * scale + originX;
+                y = (y - originY) * scale + originY;
+                z = (z - originZ) * scale + originZ;
+                size *= scale;
+            }
+            double red = 1D, green = 1D, blue = 1D;
+            float alpha = (1F - life) * cloudAlpha;
+            if (condensation) {
+                alpha *= 0.25;
+            } else {
+                double grey = c.type == EntityNukeTorex.TorexType.RING ? greying + 1 : greying;
+                red = (c.prevColorR + (c.colorR - c.prevColorR) * partialTicks) * grey;
+                green = (c.prevColorG + (c.colorG - c.prevColorG) * partialTicks) * grey;
+                blue = (c.prevColorB + (c.colorB - c.prevColorB) * partialTicks) * grey;
+            }
+            writer.row(x, y, z, size, channel(red, brightness), channel(green, brightness),
+                    channel(blue, brightness), Mth.clamp(alpha, 0.0001F, 1F), FULLBRIGHT);
         }
     }
 

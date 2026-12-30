@@ -75,7 +75,7 @@ public class EntityBobmazon extends CompatEntity implements StoredItems {
 
             // 1.7 (int) casts kept - truncation, not floor
             BlockPos nose = new BlockPos((int) (getX() - 0.5), (int) (getY() + 1), (int) (getZ() - 0.5));
-            if (!level().getBlockState(nose).isAir() && !level().isClientSide() && getStatus() != 1) {
+            if (!level().isClientSide() && getStatus() != 1 && !level().getBlockState(nose).isAir()) {
                 ExplosionLarge.spawnParticles(level(), getX(), getY() + 1, getZ(), 50);
 
                 // 1.7 playSoundEffect "hbm:entity.oldExplosion"; category ambient per 1.7 sounds.json

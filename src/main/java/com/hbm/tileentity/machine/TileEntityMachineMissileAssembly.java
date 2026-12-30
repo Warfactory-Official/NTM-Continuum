@@ -12,7 +12,6 @@ import com.hbm.tileentity.bomb.TileEntityCustomMissileLauncher;
 import dev.golem.core.data.DataIn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -161,11 +160,6 @@ public class TileEntityMachineMissileAssembly extends TileEntityMachineBase impl
     protected void loadData(DataIn input) {
         super.loadData(input);
         load = currentStruct();
-    }
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable(getName());
     }
 
     @Override

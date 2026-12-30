@@ -130,9 +130,10 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
         targetZ = b;
         this.setDeltaMovement(0, 2, 0);
 
-        Vec3 vector = new Vec3(targetX - startX, 0, targetZ - startZ);
-        accelXZ = decelY = 1 / vector.length();
-        decelY *= 2;
+        // a missile may be aimed at its own launch column
+        double distance = Math.max(new Vec3(targetX - startX, 0, targetZ - startZ).length(), 1D);
+        accelXZ = 1 / distance;
+        decelY = accelXZ * 2;
         velocity = 0;
 
         this.setYRot((float) (Math.atan2(targetX - getX(), targetZ - getZ()) * 180.0D / Math.PI));
@@ -252,6 +253,12 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
 
         if (isRemoved()) return;
 
+        // this tick never runs Entity.baseTick, so its void check is repeated here
+        if (getY() < level().getMinY() - 64) {
+            discard();
+            return;
+        }
+
         if (this.health <= 0) { // shot down
             this.killMissile();
             return;
@@ -261,50 +268,38 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
             velocity += Math.max(0, Math.min(this.tickCount / 60D * 0.05D, 0.05));
         }
 
-        {
-            Vec3 motion = getDeltaMovement();
+        accelerate();
 
-            if (hasPropulsion()) {
-                double motionY = motion.y - decelY * velocity;
-
-                Vec3 heading = new Vec3(targetX - startX, 0, targetZ - startZ).normalize().scale(accelXZ);
-
-                double motionX = motion.x;
-                double motionZ = motion.z;
-                // Towards the target on the way up, away from it on the way down: the arc is symmetric
-                // about its apex, so the second half undoes exactly the horizontal speed the first half
-                // built up and the missile lands on the aim point.
-                if (motionY > 0) {
-                    motionX += heading.x * velocity;
-                    motionZ += heading.z * velocity;
-                }
-                if (motionY < 0) {
-                    motionX -= heading.x * velocity;
-                    motionZ -= heading.z * velocity;
-                }
-
-                setDeltaMovement(motionX, motionY, motionZ);
-            } else {
-                double motionY = motion.y;
-                if (motionY > -1.5) motionY -= 0.05;
-                setDeltaMovement(motion.x * 0.99, motionY, motion.z * 0.99);
-            }
-
-            if (getDeltaMovement().y < -1.5 && this.isCluster) {
-                cluster();
-                discard();
-                return;
-            }
-
-            this.setYRot((float) (Math.atan2(targetX - getX(), targetZ - getZ()) * 180.0D / Math.PI));
-            Vec3 now = getDeltaMovement();
-            float horizontal = (float) Math.sqrt(now.x * now.x + now.z * now.z);
-            float pitch = (float) (Math.atan2(now.y, horizontal) * 180.0D / Math.PI) - 90;
-            this.entityData.set(PITCH, pitch);
-            // Kept in step for anything that reads vanilla rotation, but it is not the value that is
-            // rendered: from 26.1 setXRot clamps this to −90 on the way down.
-            this.setXRot(pitch);
+        Vec3 motion = getDeltaMovement();
+        if (motion.y < -1.5 && this.isCluster) {
+            cluster();
+            discard();
+            return;
         }
+
+        this.setYRot((float) (Math.atan2(targetX - getX(), targetZ - getZ()) * 180.0D / Math.PI));
+        float horizontal = (float) Math.sqrt(motion.x * motion.x + motion.z * motion.z);
+        float pitch = (float) (Math.atan2(motion.y, horizontal) * 180.0D / Math.PI) - 90;
+        this.entityData.set(PITCH, pitch);
+        // Kept in step for anything that reads vanilla rotation, but it is not the value that is
+        // rendered: from 26.1 setXRot clamps this to −90 on the way down.
+        this.setXRot(pitch);
+    }
+
+    private void accelerate() {
+        Vec3 motion = getDeltaMovement();
+        if (!hasPropulsion()) {
+            setDeltaMovement(motion.x * 0.99, motion.y > -1.5 ? motion.y - 0.05 : motion.y, motion.z * 0.99);
+            return;
+        }
+
+        double motionY = motion.y - decelY * velocity;
+        // Towards the target on the way up, away from it on the way down: the arc is symmetric
+        // about its apex, so the second half undoes exactly the horizontal speed the first half
+        // built up and the missile lands on the aim point.
+        Vec3 push = new Vec3(targetX - startX, 0, targetZ - startZ).normalize()
+                .scale(accelXZ).scale(Math.signum(motionY) * velocity);
+        setDeltaMovement(motion.x + push.x, motionY, motion.z + push.z);
     }
 
     @FunctionalInterface
@@ -375,14 +370,15 @@ public abstract class EntityMissileBaseNT extends CompatEntity implements IChunk
         // The body axis: (0,1,0) rolled by the pitch, then yawed onto the missile's heading.
         Vec3 thrust = rotateYaw(rotateRoll(new Vec3(0, 1, 0), contrailPitchRadians()), contrailYawRadians());
 
+        CompoundTag data = new CompoundTag();
+        data.putFloat("scale", this.getContrailScale());
+        data.putDouble("moX", -thrust.x);
+        data.putDouble("moY", -thrust.y);
+        data.putDouble("moZ", -thrust.z);
+
         int puffs = (int) Math.max(Math.min(len, 10), 1);
         for (int i = 0; i < puffs; i++) {
             double j = i - len;
-            CompoundTag data = new CompoundTag();
-            data.putFloat("scale", this.getContrailScale());
-            data.putDouble("moX", -thrust.x);
-            data.putDouble("moY", -thrust.y);
-            data.putDouble("moZ", -thrust.z);
             data.putInt("maxAge", 60 + this.random.nextInt(20));
             HbmEffectNT.MissileContrail.summonParticle(level(),
                     getX() - dir.x * j + offsetX,

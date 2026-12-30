@@ -537,12 +537,13 @@ public abstract class TileEntityLaunchPadBase extends TileEntityMachineBase
             activatedBlocks.add(pos.asLong());
             if (redstonePower == -1) redstonePower = 0;
             redstonePower++;
+            setChanged();
         } else if (contained && !powered) {
             activatedBlocks.remove(pos.asLong());
             redstonePower--;
             if (redstonePower == 0) redstonePower = -1;
+            setChanged();
         }
-        setChanged();
     }
 
     protected final LongOpenHashSet activatedBlocks =

@@ -20,7 +20,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -105,12 +104,13 @@ public class TileEntityLaunchPadRusted extends TileEntityMachineBase implements 
             activatedBlocks.add(pos.asLong());
             if (redstonePower == -1) redstonePower = 0;
             redstonePower++;
+            setChanged();
         } else if (contained && !powered) {
             activatedBlocks.remove(pos.asLong());
             redstonePower--;
             if (redstonePower == 0) redstonePower = -1;
+            setChanged();
         }
-        setChanged();
     }
 
     // --- IControlReceiver: the GUI's "release missile" button ---
@@ -178,11 +178,6 @@ public class TileEntityLaunchPadRusted extends TileEntityMachineBase implements 
         for (int i = 0; i + 2 < blocks.length; i += 3) {
             activatedBlocks.add(new BlockPos(blocks[i], blocks[i + 1], blocks[i + 2]).asLong());
         }
-    }
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable(getName());
     }
 
     @Override

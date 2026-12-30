@@ -23,6 +23,9 @@ public final class ParticleRadiationFog extends CompatParticle {
 
     private static final Identifier FOG = Ids.of("hbm", "fog");
     private static final float PARTICLE_SCALE = 7.5F;
+    private static final int QUADS = 25;
+    /** X, Y, Z and half edge per quad. 1.7 re-rolled these every frame from the same fixed seed. */
+    private static final float[] LAYOUT = layout();
 
     public ParticleRadiationFog(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z, Particles.sprite(FOG));
@@ -51,10 +54,15 @@ public final class ParticleRadiationFog extends CompatParticle {
 
     @Override
     protected void emitQuads(QuadSink sink, float partialTick) {
+        for (int i = 0; i < LAYOUT.length; i += 4) sink.quad(LAYOUT[i], LAYOUT[i + 1], LAYOUT[i + 2], LAYOUT[i + 3]);
+    }
+
+    private static float[] layout() {
         Random rand = new Random(50);
+        float[] layout = new float[QUADS * 4];
         float tx = 0F, ty = 0F, tz = 0F;
 
-        for (int i = 0; i < 25; i++) {
+        for (int i = 0; i < layout.length; i += 4) {
             double dX = (rand.nextGaussian() - 1D) * 2.5D;
             double dY = (rand.nextGaussian() - 1D) * 0.15D;
             double dZ = (rand.nextGaussian() - 1D) * 2.5D;
@@ -69,7 +77,11 @@ public final class ParticleRadiationFog extends CompatParticle {
             float pY = (float) (rand.nextGaussian() * 0.5);
             float pZ = (float) (rand.nextGaussian() * 0.5);
 
-            sink.quad(tx + pX, ty + pY, tz + pZ, (float) size);
+            layout[i] = tx + pX;
+            layout[i + 1] = ty + pY;
+            layout[i + 2] = tz + pZ;
+            layout[i + 3] = (float) size;
         }
+        return layout;
     }
 }

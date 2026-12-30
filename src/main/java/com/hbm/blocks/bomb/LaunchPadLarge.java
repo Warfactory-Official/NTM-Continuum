@@ -79,7 +79,11 @@ public class LaunchPadLarge extends BlockMultiblockMachine
         BlockPos core = MultiblockSurface.coreOfAny(level, pos);
         if (core != null && level.getBlockEntity(core) instanceof TileEntityLaunchPadLarge pad) {
             pad.detonator = detonator instanceof LivingEntity living ? living : null;
-            return pad.launchFromDesignator();
+            try {
+                return pad.launchFromDesignator();
+            } finally {
+                pad.detonator = null; // or the next redstone/radar launch gets credited to this player
+            }
         }
         return BombReturnCode.UNDEFINED;
     }

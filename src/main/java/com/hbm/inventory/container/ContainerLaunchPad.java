@@ -9,6 +9,7 @@ import com.hbm.items.ModFluidNetItems;
 import com.hbm.items.machine.ItemFluidBucket;
 import com.hbm.lib.Library;
 import com.hbm.tileentity.bomb.TileEntityLaunchPadBase;
+import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -50,14 +51,7 @@ public class ContainerLaunchPad extends AbstractContainerMenu {
         this.addSlot(anything(5, 143, 90));   // oxidiser in
         this.addSlot(takeOnly(6, 143, 108));  // emptied oxidiser container out
 
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 154 + i * 18));
-            }
-        }
-        for (int i = 0; i < 9; i++) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 212));
-        }
+        Compat.addPlayerInventory(this::addSlot, playerInventory, 8, 154);
     }
 
     protected Slot validated(int index, int x, int y) {

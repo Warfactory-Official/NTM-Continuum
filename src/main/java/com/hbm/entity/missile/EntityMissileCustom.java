@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.hbm.api.entity.IRadarDetectableNT;
 import com.hbm.client.ClientEffects;
@@ -189,78 +190,108 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
         if (level().addFreshEntity(Owners.inherit(blast, this))) blast.startChunkLoading();
     }
 
-    // 1.7 EntityMissileCustom:165, verbatim:
+    @FunctionalInterface
+    private interface Impact {
+        void detonate(EntityMissileCustom missile, float strength);
+    }
+
+    /** Cluster and schrabidium warheads are missing on purpose: 1.7 gives them no impact effect. */
+    private static final Map<WarheadType, Impact> IMPACTS = Map.of(
+            WarheadType.HE, EntityMissileCustom::impactHE,
+            WarheadType.INC, EntityMissileCustom::impactIncendiary,
+            WarheadType.BUSTER, EntityMissileCustom::impactBuster,
+            WarheadType.NUCLEAR, EntityMissileCustom::impactNuclear,
+            WarheadType.TX, EntityMissileCustom::impactNuclear,
+            WarheadType.BALEFIRE, EntityMissileCustom::impactBalefire,
+            WarheadType.N2, EntityMissileCustom::impactN2,
+            WarheadType.TAINT, EntityMissileCustom::impactTaint,
+            WarheadType.CLOUD, EntityMissileCustom::impactCloud,
+            WarheadType.TURBINE, EntityMissileCustom::impactTurbine);
+
     @Override
-    public void onMissileImpact(HitResult mop) { //TODO: demolish this steaming pile of shit
-
+    public void onMissileImpact(HitResult mop) {
         WarheadType type = getWarheadType();
-        float strength = getWarheadStrength();
+        if (type == null) return;
 
-        if(type == null) return;
-
-        if(type.impactCustom != null) {
+        if (type.impactCustom != null) {
             type.impactCustom.accept(this);
             return;
         }
 
-        if (type == WarheadType.HE) {
-            ExplosionLarge.explodeBy(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, true, false, true);
-            ExplosionLarge.jolt(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, (int) (strength * 50), 0.25);
-        } else if (type == WarheadType.INC) {
-            ExplosionLarge.explodeFire(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, true, false, true);
-            ExplosionLarge.jolt(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength * 1.5, (int) (strength * 50), 0.25);
-        } else if (type == WarheadType.CLUSTER) {
-            // 1.7: no impact effect
-        } else if (type == WarheadType.BUSTER) {
-            ExplosionLarge.buster(level(), Protection.Source.of(this), getX(), getY(), getZ(),
-                    new Vec3(getDeltaMovement().x, getDeltaMovement().y, getDeltaMovement().z),
-                    strength, (int) (strength * 4));
-        } else if (type == WarheadType.NUCLEAR || type == WarheadType.TX) {
-            spawnBlast(EntityNukeExplosionMK5.statFac(level(), (int) strength, getX(), getY(), getZ()));
-            spawnCloud(EntityNukeTorex.statFac(level(), getX(), getY(), getZ(), strength));
-        } else if (type == WarheadType.BALEFIRE) {
-            EntityBalefire bf = new EntityBalefire(ModNtmEntities.BALEFIRE.get(), level());
-            bf.setPos(getX(), getY(), getZ());
-            bf.destructionRange = (int) strength;
-            level().addFreshEntity(Owners.inherit(bf, this));
-            spawnCloud(EntityNukeTorex.statFacBale(level(), getX(), getY(), getZ(), strength));
-        } else if (type == WarheadType.N2) {
-            spawnBlast(EntityNukeExplosionMK5.statFacNoRad(level(), (int) strength, getX(), getY(), getZ()));
-            spawnCloud(EntityNukeTorex.statFac(level(), getX(), getY(), getZ(), strength));
-        } else if (type == WarheadType.TAINT) {
-            int r = (int) strength;
-            Protection.Gate gate = Protection.gate(level(), Protection.Source.of(this), Protection.Cause.FLUID);
-            // 1.7: nextInt(r) - (r/2 - 1) on (int)-truncated coords - a window r wide, centered half a radius out
-            for (int i = 0; i < r * 10; i++) {
-                BlockPos pos = new BlockPos(
-                        random.nextInt(r) + (int) getX() - (r / 2 - 1),
-                        random.nextInt(r) + (int) getY() - (r / 2 - 1),
-                        random.nextInt(r) + (int) getZ() - (r / 2 - 1));
-                BlockState hit = level().getBlockState(pos);
-                if (!Compat.isSolidRender(hit) || hit.isAir() || !gate.mayAlter(pos)) continue;
-                level().setBlock(pos, ModBombBlocks.taint.get().defaultBlockState()
-                        .setValue(BlockTaint.TAINTAGE, random.nextInt(3) + 4), Block.UPDATE_CLIENTS);
-            }
-        } else if (type == WarheadType.CLOUD) {
-            // 1.7 playAuxSFX(2002): splash-potion break FX
-            level().levelEvent(2002, BlockPos.containing(getX(), getY(), getZ()), 0);
-            ExplosionChaos.spawnPoisonCloud(level(), Protection.Source.of(this), getX() - getDeltaMovement().x, getY() - getDeltaMovement().y,
-                    getZ() - getDeltaMovement().z, 750, 2.5, 2);
-        } else if (type == WarheadType.TURBINE) {
-            ExplosionLarge.explodeBy(level(), Protection.Source.of(this), getX(), getY(), getZ(), 10, true, false, true);
-            int count = (int) strength;
-            // 1.7 fanned the blades out on a rotating 0.5-radius vector, one motion step behind the missile.
-            // The legacy BulletConfigSyncingUtil.TURBINE config is re-expressed on sedna as XFactoryWarhead.
-            Vec3 fan = new Vec3(0.5D, 0D, 0D);
-            for(int i = 0; i < count; i++) {
-                level().addFreshEntity(Owners.inherit(new EntityBulletBaseMK4(level(), null, XFactoryWarhead.warhead_turbine,
-                        XFactoryWarhead.TURBINE_BLADE_DAMAGE, 0F,
-                        getX() - getDeltaMovement().x,
-                        getY() - getDeltaMovement().y + random.nextGaussian(),
-                        getZ() - getDeltaMovement().z,
-                        fan.x, 0D, fan.z), this));
-                fan = fan.yRot((float) (Math.PI * 2F / count));
-            }
+        Impact impact = IMPACTS.get(type);
+        if (impact != null) impact.detonate(this, getWarheadStrength());
+    }
+
+    private void impactHE(float strength) {
+        ExplosionLarge.explodeBy(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, true, false, true);
+        ExplosionLarge.jolt(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, (int) (strength * 50), 0.25);
+    }
+
+    private void impactIncendiary(float strength) {
+        ExplosionLarge.explodeFire(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength, true, false, true);
+        ExplosionLarge.jolt(level(), Protection.Source.of(this), getX(), getY(), getZ(), strength * 1.5, (int) (strength * 50), 0.25);
+    }
+
+    private void impactBuster(float strength) {
+        ExplosionLarge.buster(level(), Protection.Source.of(this), getX(), getY(), getZ(),
+                getDeltaMovement(), strength, (int) (strength * 4));
+    }
+
+    private void impactNuclear(float strength) {
+        spawnBlast(EntityNukeExplosionMK5.statFac(level(), (int) strength, getX(), getY(), getZ()));
+        spawnCloud(EntityNukeTorex.statFac(level(), getX(), getY(), getZ(), strength));
+    }
+
+    private void impactN2(float strength) {
+        spawnBlast(EntityNukeExplosionMK5.statFacNoRad(level(), (int) strength, getX(), getY(), getZ()));
+        spawnCloud(EntityNukeTorex.statFac(level(), getX(), getY(), getZ(), strength));
+    }
+
+    private void impactBalefire(float strength) {
+        EntityBalefire bf = new EntityBalefire(ModNtmEntities.BALEFIRE.get(), level());
+        bf.setPos(getX(), getY(), getZ());
+        bf.destructionRange = (int) strength;
+        level().addFreshEntity(Owners.inherit(bf, this));
+        spawnCloud(EntityNukeTorex.statFacBale(level(), getX(), getY(), getZ(), strength));
+    }
+
+    private void impactTaint(float strength) {
+        int r = (int) strength;
+        Protection.Gate gate = Protection.gate(level(), Protection.Source.of(this), Protection.Cause.FLUID);
+        // 1.7: nextInt(r) - (r/2 - 1) on (int)-truncated coords - a window r wide, centered half a radius out
+        for (int i = 0; i < r * 10; i++) {
+            BlockPos pos = new BlockPos(
+                    random.nextInt(r) + (int) getX() - (r / 2 - 1),
+                    random.nextInt(r) + (int) getY() - (r / 2 - 1),
+                    random.nextInt(r) + (int) getZ() - (r / 2 - 1));
+            BlockState hit = level().getBlockState(pos);
+            if (!Compat.isSolidRender(hit) || hit.isAir() || !gate.mayAlter(pos)) continue;
+            level().setBlock(pos, ModBombBlocks.taint.get().defaultBlockState()
+                    .setValue(BlockTaint.TAINTAGE, random.nextInt(3) + 4), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private void impactCloud(float strength) {
+        // 1.7 playAuxSFX(2002): splash-potion break FX
+        level().levelEvent(2002, BlockPos.containing(getX(), getY(), getZ()), 0);
+        ExplosionChaos.spawnPoisonCloud(level(), Protection.Source.of(this), getX() - getDeltaMovement().x, getY() - getDeltaMovement().y,
+                getZ() - getDeltaMovement().z, 750, 2.5, 2);
+    }
+
+    private void impactTurbine(float strength) {
+        ExplosionLarge.explodeBy(level(), Protection.Source.of(this), getX(), getY(), getZ(), 10, true, false, true);
+        int count = (int) strength;
+        // 1.7 fanned the blades out on a rotating 0.5-radius vector, one motion step behind the missile.
+        // The legacy BulletConfigSyncingUtil.TURBINE config is re-expressed on sedna as XFactoryWarhead.
+        Vec3 fan = new Vec3(0.5D, 0D, 0D);
+        for(int i = 0; i < count; i++) {
+            level().addFreshEntity(Owners.inherit(new EntityBulletBaseMK4(level(), null, XFactoryWarhead.warhead_turbine,
+                    XFactoryWarhead.TURBINE_BLADE_DAMAGE, 0F,
+                    getX() - getDeltaMovement().x,
+                    getY() - getDeltaMovement().y + random.nextGaussian(),
+                    getZ() - getDeltaMovement().z,
+                    fan.x, 0D, fan.z), this));
+            fan = fan.yRot((float) (Math.PI * 2F / count));
         }
     }
 
@@ -275,6 +306,7 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
     }
 
     // the blip is the fuselage's silhouette: which of the five 1.7 size pairs the craft assembles into
+    @Override
     public String getRadarName() {
         ItemCustomMissilePart fuselage = getPart(FUSELAGE);
         if(fuselage == null) return "radar.target.custom";
@@ -286,6 +318,7 @@ public class EntityMissileCustom extends EntityMissileBaseNT {
         return "radar.target.custom";
     }
 
+    @Override
     public int getBlipLevel() {
         ItemCustomMissilePart fuselage = getPart(FUSELAGE);
         if(fuselage == null) return IRadarDetectableNT.TIER1;

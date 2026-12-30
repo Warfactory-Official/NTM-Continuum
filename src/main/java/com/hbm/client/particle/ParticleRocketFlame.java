@@ -8,13 +8,14 @@ import com.hbm.particle.RocketFlameColor;
 import java.util.Random;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One puff of a missile's exhaust trail, from 1.12.2's {@code ParticleRocketFlame}.
  *
- * <p>Each puff draws <b>ten</b> quads, scattered by a Gaussian whose spread grows with age, from a {@link Random}
- * re-seeded with the particle's fixed seed every frame. The cloud is stable in the world rather than boiling, so
- * the offsets are recomputed at render time ({@code CompatParticle.emitQuads}).
+ * <p>Each puff draws <b>ten</b> quads, scattered by a Gaussian whose spread grows with age. Upstream re-seeds a
+ * {@link Random} with the particle's fixed seed every frame, so that the cloud does not boil; the rolls never change,
+ * so here they are made once.
  *
  * <p>{@code scale} scales the whole cloud: upstream multiplies the scatter distance, each quad's size and a fixed
  * quarter-block offset on X and Z by it, so a scale of five is a fireball rather than five contrail puffs. That
@@ -26,6 +27,11 @@ public class ParticleRocketFlame extends CompatParticle {
 
     protected final int seed;
     protected RocketFlameColor color = RocketFlameColor.FLAME;
+
+    /** Brightening and size, per quad. */
+    private float @Nullable [] rolls;
+    /** X, Y and Z Gaussians, per quad. */
+    private double[] scatter;
 
     public ParticleRocketFlame(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z, Particles.sprite(ParticleRotating.PARTICLE_BASE));
@@ -103,9 +109,20 @@ public class ParticleRocketFlame extends CompatParticle {
         this.move(this.xd, this.yd, this.zd);
     }
 
+    private void roll() {
+        Random urandom = new Random(this.seed);
+        rolls = new float[QUADS * 2];
+        scatter = new double[QUADS * 3];
+        for (int i = 0; i < QUADS; i++) {
+            rolls[i * 2] = urandom.nextFloat();
+            rolls[i * 2 + 1] = urandom.nextFloat();
+            for (int axis = 0; axis < 3; axis++) scatter[i * 3 + axis] = urandom.nextGaussian();
+        }
+    }
+
     @Override
     protected void emitQuads(QuadSink sink, float partialTick) {
-        Random urandom = new Random(this.seed);
+        if (rolls == null) roll();
 
         float scale = this.quadSize();
         float aged = (float) this.age / (float) this.lifetime;
@@ -118,16 +135,16 @@ public class ParticleRocketFlame extends CompatParticle {
         this.setAlpha(alpha);
 
         for (int i = 0; i < QUADS; i++) {
-            float add = urandom.nextFloat() * 0.3F;
+            float add = rolls[i * 2] * 0.3F;
             this.setColor(Mth.clamp(color.red(dark, add), 0F, 1F),
                     Mth.clamp(color.green(dark, add), 0F, 1F), Mth.clamp(color.blue(dark, add), 0F, 1F));
 
-            float size = (urandom.nextFloat() * 0.5F + 0.1F + aged * 2F) * scale;
+            float size = (rolls[i * 2 + 1] * 0.5F + 0.1F + aged * 2F) * scale;
             // The -1 offset on each Gaussian is upstream's; it biases the cloud rather than centring
             // it, which is what gives the trail its lopsided, wind-blown look.
-            float dx = sideOffset + (float) ((urandom.nextGaussian() - 1D) * 0.2F * spread);
-            float dy = (float) ((urandom.nextGaussian() - 1D) * 0.5F * spread);
-            float dz = sideOffset + (float) ((urandom.nextGaussian() - 1D) * 0.2F * spread);
+            float dx = sideOffset + (float) ((scatter[i * 3] - 1D) * 0.2F * spread);
+            float dy = (float) ((scatter[i * 3 + 1] - 1D) * 0.5F * spread);
+            float dz = sideOffset + (float) ((scatter[i * 3 + 2] - 1D) * 0.2F * spread);
             sink.quad(dx, dy, dz, size);
         }
     }

@@ -14,7 +14,6 @@ import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -72,89 +71,90 @@ public class TileEntityLaunchPadLarge extends TileEntityLaunchPadBase implements
         te.prevLift = te.lift;
         te.prevErector = te.erector;
 
-        float erectorSpeed = 1.5F;
-        float liftSpeed = 0.025F;
-
-        if (te.isMissileValid()) {
-            if (te.inventory.getStackInSlot(0).getItem() instanceof ItemMissileStandard missile) {
-                te.formFactor = missile.formFactor.ordinal();
-                if (missile.formFactor == MissileFormFactor.ATLAS || missile.formFactor == MissileFormFactor.HUGE) {
-                    erectorSpeed /= 2F;
-                    liftSpeed /= 2F;
-                }
-            }
-            if (te.erector == 90F && te.lift == 1F) te.readyToLoad = true;
-        } else {
-            te.readyToLoad = false;
-            te.erected = false;
-            te.delay = 20;
-        }
-
-        if (te.power >= 75_000) {
-            if (te.delay > 0) {
-                te.delay--;
-
-                if (te.delay < 10 && te.scheduleErect) {
-                    te.erected = true;
-                    te.scheduleErect = false;
-                }
-
-                if (te.inventory.getStackInSlot(0).isEmpty() || !te.readyToLoad) {
-                    if (te.erector < 90F) {
-                        te.erector = Math.min(te.erector + erectorSpeed, 90F);
-                        if (te.erector == 90F) te.delay = 20;
-                    } else if (te.lift < 1F) {
-                        te.lift = Math.min(te.lift + liftSpeed, 1F);
-                        if (te.erector == 1F) { // upstream tests the erector here, so this never fires
-                            te.readyToLoad = true;
-                            te.delay = 20;
-                        }
-                    }
-                }
-            } else {
-                if (!te.erected && te.readyToLoad) {
-                    te.state = STATE_LOADING;
-                    if (te.erector != 0F) {
-                        te.erector = Math.max(te.erector - erectorSpeed, 0F);
-                        if (te.erector == 0F) te.delay = 20;
-                    } else if (te.lift > 0) {
-                        te.lift = Math.max(te.lift - liftSpeed, 0F);
-                        if (te.lift == 0F) {
-                            te.scheduleErect = true;
-                            te.delay = 20;
-                        }
-                    }
-                } else {
-                    if (te.erector < 90F) {
-                        te.erector = Math.min(te.erector + erectorSpeed, 90F);
-                        if (te.erector == 90F) te.delay = 20;
-                    } else if (te.lift < 1F) {
-                        te.lift = Math.min(te.lift + liftSpeed, 1F);
-                        if (te.erector == 1F) {
-                            te.readyToLoad = true;
-                            te.delay = 20;
-                        }
-                    }
-                }
-            }
-        }
+        float speed = te.updateLoad();
+        if (te.power >= 75_000) te.moveArm(1.5F * speed, 0.025F * speed);
 
         if (!te.hasFuel() || !te.isMissileValid()) te.state = STATE_MISSING;
         if (te.erected && te.canLaunch()) te.state = STATE_READY;
 
-        boolean prevLiftMoving = te.liftMoving;
-        boolean prevErectorMoving = te.erectorMoving;
-        te.liftMoving = te.prevLift != te.lift;
-        te.erectorMoving = te.prevErector != te.erector;
+        te.updateMotion(level, pos);
+        te.serverTickBase(level);
+    }
 
-        if (prevLiftMoving && !te.liftMoving) {
+    /** Returns the arm's speed factor. */
+    private float updateLoad() {
+        if (!isMissileValid()) {
+            readyToLoad = false;
+            erected = false;
+            delay = 20;
+            return 1F;
+        }
+        float speed = 1F;
+        if (inventory.getStackInSlot(0).getItem() instanceof ItemMissileStandard missile) {
+            formFactor = missile.formFactor.ordinal();
+            if (missile.formFactor == MissileFormFactor.ATLAS || missile.formFactor == MissileFormFactor.HUGE) speed = 0.5F;
+        }
+        if (erector == 90F && lift == 1F) readyToLoad = true;
+        return speed;
+    }
+
+    private void moveArm(float erectorSpeed, float liftSpeed) {
+        if (delay > 0) {
+            delay--;
+
+            if (delay < 10 && scheduleErect) {
+                erected = true;
+                scheduleErect = false;
+            }
+
+            if (inventory.getStackInSlot(0).isEmpty() || !readyToLoad) retractArm(erectorSpeed, liftSpeed);
+        } else if (!erected && readyToLoad) {
+            state = STATE_LOADING;
+            erectMissile(erectorSpeed, liftSpeed);
+        } else {
+            retractArm(erectorSpeed, liftSpeed);
+        }
+    }
+
+    private void erectMissile(float erectorSpeed, float liftSpeed) {
+        if (erector != 0F) {
+            erector = Math.max(erector - erectorSpeed, 0F);
+            if (erector == 0F) delay = 20;
+            return;
+        }
+        // also with the lift already down: scheduleErect is not saved, so a reloaded pad must set it again
+        lift = Math.max(lift - liftSpeed, 0F);
+        if (lift == 0F) {
+            scheduleErect = true;
+            delay = 20;
+        }
+    }
+
+    private void retractArm(float erectorSpeed, float liftSpeed) {
+        if (erector < 90F) {
+            erector = Math.min(erector + erectorSpeed, 90F);
+            if (erector == 90F) delay = 20;
+        } else if (lift < 1F) {
+            lift = Math.min(lift + liftSpeed, 1F);
+            if (erector == 1F) { // upstream tests the erector here, so this never fires
+                readyToLoad = true;
+                delay = 20;
+            }
+        }
+    }
+
+    private void updateMotion(Level level, BlockPos pos) {
+        boolean prevLiftMoving = liftMoving;
+        boolean prevErectorMoving = erectorMoving;
+        liftMoving = prevLift != lift;
+        erectorMoving = prevErector != erector;
+
+        if (prevLiftMoving && !liftMoving) {
             level.playSound(null, pos, ModDoorSounds.WGH_STOP.get(), SoundSource.BLOCKS, 2F, 1F);
         }
-        if (prevErectorMoving && !te.erectorMoving) {
+        if (prevErectorMoving && !erectorMoving) {
             level.playSound(null, pos, ModDoorSounds.GARAGE_STOP.get(), SoundSource.BLOCKS, 2F, 1F);
         }
-
-        te.serverTickBase(level);
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TileEntityLaunchPadLarge te) {
@@ -187,6 +187,9 @@ public class TileEntityLaunchPadLarge extends TileEntityLaunchPadBase implements
     public void finalizeLaunch(Entity missile) {
         super.finalizeLaunch(missile);
         this.erected = false;
+        // a hopper can refill the slot before the next tick sees it empty
+        this.readyToLoad = false;
+        this.state = STATE_LOADING;
     }
 
     /** The tier-4 contrail's facing byte: 1.7 read {@code getBlockMetadata() - 10}. */
@@ -258,11 +261,6 @@ public class TileEntityLaunchPadLarge extends TileEntityLaunchPadBase implements
         formFactor = savedForm == null ? -1 : savedForm.ordinal();
         syncLift = prevLift = lift;
         syncErector = prevErector = erector;
-    }
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable("container.launchPad");
     }
 
     @Override
