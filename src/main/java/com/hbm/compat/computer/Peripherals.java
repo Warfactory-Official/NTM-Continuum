@@ -1,6 +1,7 @@
 package com.hbm.compat.computer;
 
 import com.hbm.Constants;
+import com.hbm.api.computer.ComputerComponents;
 import com.hbm.blocks.machine.rbmk.RBMKBase;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.blocks.multiblock.MultiblockSurface;
@@ -140,7 +141,7 @@ public final class Peripherals {
 
     /** HBM blocks that hold a block entity or are a folded cell of one, and other mods' component blocks. */
     private static boolean carries(Block block) {
-        if (com.hbm.api.computer.ComputerComponents.carries(block)) return true;
+        if (ComputerComponents.carries(block)) return true;
         if (!(block instanceof EntityBlock) && !(block instanceof BlockMultiblockCore)
                 && !(block instanceof com.hbm.blocks.multiblock.BlockMultiblockCell)) return false;
         return Constants.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
@@ -204,11 +205,10 @@ public final class Peripherals {
                 found = BY_TYPE.get(c);
             }
             if (found == null) {
-                // another mod's component (com.hbm.api.computer.ComputerComponents), registered at its declare()
-                com.hbm.api.computer.ComputerComponents.Component<?> component =
-                        com.hbm.api.computer.ComputerComponents.of(be);
+                // another mod's component, registered at its declare()
+                ComputerComponents.Component<?> component = ComputerComponents.of(be);
                 if (component != null) {
-                    found = new Row<>(BlockEntity.class, machine -> new ComponentPeripheral(component, machine), Reach.BLOCK);
+                    found = new Row<>(BlockEntity.class, machine -> new ComponentPeripheral(component, machine), Reach.CELLS);
                 }
             }
             known = Optional.ofNullable(found);

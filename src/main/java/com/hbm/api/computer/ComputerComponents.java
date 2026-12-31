@@ -20,8 +20,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Methods run on the server thread (a computer's call waits for the next server tick), so they may read the block
  * entity and the world freely. A method that rejects its arguments throws {@link IllegalArgumentException}; the
  * message is the Lua error, as 1.7's {@code Arguments.checkString} threw. The peripheral's type is {@code name}
- * ({@code peripheral.find("ntm_stardar")}), reachable on every side of the given blocks. Register during
- * {@code declare()}; plain HBM registers nothing here.
+ * ({@code peripheral.find("ntm_stardar")}), reachable on every side of the given blocks; on a multiblock, at the core
+ * and at the cells that take power or fluid. Register during {@code declare()}; plain HBM registers nothing here.
  */
 public final class ComputerComponents {
 

@@ -20,7 +20,8 @@ public final class ComputerSuites {
             suites.addAll(List.of(PowerPeripheralGameTests.TESTS, ReactorPeripheralGameTests.TESTS,
                     StoragePeripheralGameTests.TESTS, NetworkPeripheralGameTests.TESTS, RbmkPeripheralGameTests.TESTS,
                     AlbionPeripheralGameTests.TESTS, FusionPeripheralGameTests.TESTS, BombPeripheralGameTests.TESTS,
-                    TurretPeripheralGameTests.TESTS, ComputerLuaGameTests.TESTS));
+                    TurretPeripheralGameTests.TESTS, ComputerLuaGameTests.TESTS,
+                    AddonComponentGameTests.TESTS));
         }
         //?}
         if (Computers.openComputers()) suites.add(OpenComputersGameTests.TESTS);

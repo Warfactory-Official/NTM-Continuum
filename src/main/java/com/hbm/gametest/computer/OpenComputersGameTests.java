@@ -6,6 +6,7 @@ import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.blocks.machine.rbmk.ModRBMKBlocks;
 import com.hbm.blocks.multiblock.BlockMultiblockCore;
 import com.hbm.compat.computer.Peripherals;
+import com.hbm.gametest.FoldedTestSupport;
 import com.hbm.tileentity.machine.TileEntityMicrowave;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
 import com.hbm.tileentity.machine.TileEntityReactorZirnox;
@@ -48,6 +49,12 @@ public final class OpenComputersGameTests {
             "oc_cable_zirnox", 60, ZIRNOX_PADDING, () -> OpenComputersGameTests::cableZirnox);
     public static final GameTests.Function CABLE_RBMK_BOILER = TESTS.function(
             "oc_cable_rbmk_boiler", 60, 5, () -> OpenComputersGameTests::cableRbmkBoiler);
+    public static final GameTests.Function CABLE_ADDON = TESTS.function(
+            "oc_cable_addon_component", 60, 5, () -> OpenComputersGameTests::cableAddon);
+
+    static {
+        AddonComponent.register();
+    }
 
     private static final BlockPos MACHINE = new BlockPos(1, 1, 1);
     private static final BlockPos NEXT = new BlockPos(2, 1, 1);
@@ -151,6 +158,24 @@ public final class OpenComputersGameTests {
             expectReached(helper, above, "rbmk_boiler");
             Object[] water = call(helper, above, "rbmk_boiler", "getWater");
             helper.assertTrue(PeripheralTestSupport.number(helper, water, 0) == 1234, "getWater " + Arrays.toString(water));
+            helper.succeed();
+        });
+    }
+
+    /** Another mod's component on a multiblock, through a cable at a port cell and one at a plain cell. */
+    private static void cableAddon(GameTestHelper helper) {
+        BlockPos core = GameTests.paddedCentre(5, 1);
+        FoldedTestSupport.assemble(helper, ModMachineBlocks.machine_chemical_plant.get(), core);
+        BlockPos port = core.offset(2, 0, 0);
+        BlockPos plain = core.offset(-2, 2, 0);
+        helper.setBlock(port, oc("cable").defaultBlockState());
+        helper.setBlock(plain, oc("cable").defaultBlockState());
+        helper.runAfterDelay(10, () -> {
+            expectReached(helper, port, AddonComponent.NAME);
+            Object[] echoed = call(helper, port, AddonComponent.NAME, "echo", "a");
+            helper.assertTrue(Arrays.equals(echoed, new Object[]{"a"}), "echo " + Arrays.toString(echoed));
+            List<String> dark = Computers.openComputersReach(helper.getLevel(), helper.absolutePos(plain));
+            helper.assertTrue(!dark.contains(AddonComponent.NAME), "a plain cell reached " + dark);
             helper.succeed();
         });
     }
