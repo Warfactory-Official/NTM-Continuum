@@ -409,6 +409,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("metal_combination_coal", 20, 8, () -> MetalAuditGameTests::combinationCoal);
     public static final GameTests.Function METAL_COMBINATION_SMELTS =
             TESTS.function("metal_combination_smelts", 100, 8, () -> MetalAuditGameTests::combinationFurnaceSmelts);
+    public static final GameTests.Function METAL_FOUNDRY_OUTLET_STATE =
+            TESTS.function("metal_foundry_outlet_state", 20, 8, () -> MetalAuditGameTests::foundryOutletState);
     public static final GameTests.Function GAS_TURBINE_LAYOUT =
             TESTS.function("gas_turbine_layout", 100, 8, () -> GasTurbineGameTests::layout);
     public static final GameTests.Function GAS_TURBINE_PORTS =

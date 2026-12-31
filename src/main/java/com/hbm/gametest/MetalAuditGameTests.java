@@ -1,5 +1,8 @@
 package com.hbm.gametest;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.hbm.blocks.machine.MachineArcFurnaceLarge;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.material.MaterialShapes;
@@ -15,6 +18,7 @@ import com.hbm.tileentity.machine.TileEntityCrucible;
 import com.hbm.tileentity.machine.TileEntityFurnaceCombination;
 import com.hbm.tileentity.machine.TileEntityFireboxBase;
 import com.hbm.tileentity.machine.TileEntityFoundryChannel;
+import com.hbm.tileentity.machine.TileEntityFoundryOutlet;
 import com.hbm.inventory.recipes.CombinationRecipes;
 import com.hbm.items.machine.ModMoldItems;
 import com.hbm.tileentity.MachineCore;
@@ -28,6 +32,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /** Metallurgy figures that 1.7 fixes and no other test pins. */
 public final class MetalAuditGameTests {
@@ -172,5 +182,52 @@ public final class MetalAuditGameTests {
                         && furnace.tank.getFill() == 100,
                 "coal bakes into one coke and 100 mB creosote, got slot1 " + furnace.inventory.getStackInSlot(1) + " tank " + furnace.tank.getFill());
         helper.succeed();
+    }
+
+    /** Outlet closed state follows invertRedstone XOR redstone signal, and item models hide conditional barrier parts. */
+    public static void foundryOutletState(GameTestHelper helper) {
+        Level level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos power = pos.east();
+        level.setBlock(power, Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(pos, ModMachineBlocks.foundry_outlet.get().defaultBlockState(), 3);
+        TileEntityFoundryOutlet outlet = (TileEntityFoundryOutlet) level.getBlockEntity(pos);
+        helper.assertTrue(outlet != null, "foundry outlet must create its block entity");
+        helper.assertFalse(outlet.isClosed(), "unpowered non-inverted outlet must start open");
+        outlet.invertRedstone = true;
+        helper.assertTrue(outlet.isClosed(), "unpowered inverted outlet must be closed");
+        level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+        helper.assertFalse(outlet.isClosed(), "powered inverted outlet must open");
+        outlet.invertRedstone = false;
+        helper.assertTrue(outlet.isClosed(), "powered non-inverted outlet must close");
+        level.setBlock(power, Blocks.AIR.defaultBlockState(), 3);
+        helper.assertTrue(itemExcludesBarriers("foundry_outlet"),
+                "foundry_outlet item model must exclude conditional redstone and filter parts");
+        helper.assertTrue(itemExcludesBarriers("foundry_slagtap"),
+                "foundry_slagtap item model must exclude conditional redstone and filter parts");
+        helper.succeed();
+    }
+
+    private static boolean itemExcludesBarriers(String itemName) {
+        try (InputStream stream = MetalAuditGameTests.class.getClassLoader()
+                .getResourceAsStream("assets/hbm/items/" + itemName + ".json")) {
+            if (stream == null) return false;
+            JsonObject outer = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonObject("model");
+            if (outer == null) return false;
+            JsonObject model = "hbm:machine_obj".equals(outer.get("type").getAsString()) ? outer
+                    : outer.has("model") ? outer.getAsJsonObject("model") : null;
+            if (model == null) return false;
+            JsonArray exclude = model.getAsJsonArray("exclude");
+            if (exclude == null) return false;
+            boolean hasRedstone = false, hasFilter = false;
+            for (var element : exclude) {
+                if ("redstone".equals(element.getAsString())) hasRedstone = true;
+                if ("filter".equals(element.getAsString())) hasFilter = true;
+            }
+            return hasRedstone && hasFilter;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
     }
 }

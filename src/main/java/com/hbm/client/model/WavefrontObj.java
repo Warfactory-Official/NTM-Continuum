@@ -471,6 +471,26 @@ public final class WavefrontObj implements Geometry.Groups {
         return new ObjGeometry(null, Set.of(), false, name);
     }
 
+    /**
+     * Every face run wearing {@code name} outside {@code exclude}, or {@code null} when every face
+     * using that material belongs to an excluded group.
+     */
+    public @Nullable Geometry materialExcept(String name, Set<String> exclude) {
+        if (!materialNames().contains(name)) {
+            throw new IllegalArgumentException(
+                    source + " has no material named " + name + "; it has " + materialNames());
+        }
+        if (exclude.isEmpty()) return new ObjGeometry(null, Set.of(), false, name);
+        boolean any = false;
+        for (Group g : groups) {
+            if (!g.faces.isEmpty() && g.material.equals(name) && !exclude.contains(g.name)) {
+                any = true;
+                break;
+            }
+        }
+        return any ? new ObjGeometry(null, Set.copyOf(exclude), false, name) : null;
+    }
+
     /** Every part except those named: a fluid overlay or a conditional frame drawn separately. */
     public Geometry allExcept(Set<String> exclude) {
         return new ObjGeometry(null, Set.copyOf(exclude), false);
@@ -509,14 +529,15 @@ public final class WavefrontObj implements Geometry.Groups {
             this.exclude = exclude;
             this.doubleSided = doubleSided;
             this.material = material;
-            String selection = material != null ? "=" + material
+            String selection = material != null
+                    ? "=" + material + (exclude.isEmpty() ? "" : "-" + String.join(",", new TreeSet<>(exclude)))
                     : include != null ? "+" + String.join(",", new TreeSet<>(include))
                     : exclude.isEmpty() ? "*" : "-" + String.join(",", new TreeSet<>(exclude));
             this.name = source + variant + "#" + selection + (doubleSided ? "#2" : "");
         }
 
         private boolean selected(Group group) {
-            if (material != null) return group.material.equals(material);
+            if (material != null) return group.material.equals(material) && !exclude.contains(group.name);
             return include != null ? include.contains(group.name) : !exclude.contains(group.name);
         }
 

@@ -547,11 +547,13 @@ public final class ObjItemDeclarations {
                 // 1.7 RenderFoundryOutlet.renderInventoryBlock: translate(-0.5), box x 0.3125..0.6875 z 0..0.375; our OBJ is the placed outlet a quarter turn from it
                 .definition(MachineObjModel.of("hbm:models/block/foundry_outlet.obj")
                         .scale(1.0).ty(0.0).yaw(90.0).frame("block").rawLegacyTransform().mtl()
+                        .exclude("redstone", "filter")
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(-0.5, -0.5, -0.5)).oversizedInGui().register();
         Dejson.item(NS, "foundry_slagtap")
                 // 1.7 RenderFoundryOutlet.renderInventoryBlock: translate(-0.5), box x 0.3125..0.6875 z 0..0.375; our OBJ is the placed outlet a quarter turn from it
                 .definition(MachineObjModel.of("hbm:models/block/foundry_slagtap.obj")
                         .scale(1.0).ty(0.0).yaw(90.0).frame("block").rawLegacyTransform().mtl()
+                        .exclude("redstone", "filter")
                         .itemTranslate(0.0, 0.0, 0.0).itemPreTranslate(-0.5, -0.5, -0.5)).oversizedInGui().register();
         Dejson.item(NS, "fraction_spacer")
                 // 1.7 ItemRenderLibrary: inv scale(3.25)
