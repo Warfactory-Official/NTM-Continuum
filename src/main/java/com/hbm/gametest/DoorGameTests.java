@@ -50,14 +50,14 @@ public final class DoorGameTests {
         helper.assertTrue(door.state == TileEntityDoorGeneric.STATE_OPENING, "toggling a closed door did not start opening it");
 
         int open = DoorDecl.FIRE_DOOR.timeToOpen();
-        helper.runAfterDelay(open + 2, () -> {
+        RegionTurns.after(helper, open + 2, () -> door.state == TileEntityDoorGeneric.STATE_OPEN, () -> {
             helper.assertTrue(door.state == TileEntityDoorGeneric.STATE_OPEN, "door did not finish opening after " + open + " ticks; state=" + door.state);
             BlockState opened = helper.getLevel().getBlockState(cell);
             helper.assertTrue(opened.getValue(BlockDoorGeneric.OPEN), "the cell above the core was not flagged open");
             helper.assertTrue(opened.getCollisionShape(helper.getLevel(), cell).isEmpty(), "an open door cell still has collision");
             helper.assertTrue(door.tryToggle(null), "an open door refused to close");
             helper.assertTrue(door.state == TileEntityDoorGeneric.STATE_CLOSING, "toggling an open door did not start closing it");
-            helper.runAfterDelay(open + 2, () -> {
+            RegionTurns.after(helper, open + 2, () -> door.state == TileEntityDoorGeneric.STATE_CLOSED, () -> {
                 helper.assertTrue(door.state == TileEntityDoorGeneric.STATE_CLOSED, "door did not finish closing; state=" + door.state);
                 helper.assertFalse(helper.getLevel().getBlockState(cell).getValue(BlockDoorGeneric.OPEN), "a closed door cell kept its open flag");
                 helper.succeed();

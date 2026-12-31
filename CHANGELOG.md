@@ -3,6 +3,17 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## Unreleased
+
+### Fixed
+- An airstrike called into unloaded terrain froze the server for up to half a minute (with Golem Core 1.0.10).
+- A mining laser with nothing to mine yet drained liquid and placed barricades at x 0, z 0, wherever it stood.
+- With Tessellate:
+  - Machine ports could stay disconnected after a machine or pipe next to them changed.
+  - Two spears landing at the same time made Tessellate fall back to serial ticking.
+  - The fluid counter valve missed fluid, and the pipe and cable gauges misread flow, when their region skipped a tick.
+  - Computer peripherals, creeper defusal, RBMK columns and old structure loading shared state between regions unsafely.
+
 ## 1.0.9
 
 Requires Golem Core 1.0.9. Use GemRender 0.2.1; older versions are refused, as 0.2.0 can crash at startup on 1.20.1 Forge

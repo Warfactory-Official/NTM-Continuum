@@ -112,6 +112,9 @@ public class TileEntityMachineMiningLaser extends TileEntityMachineBase
         super(ModBlockEntities.MACHINE_MINING_LASER.get(), pos, state, 30);
         CrystallizerRecipes.register(); // idempotent (crystallizer-upgrade drop processing)
         ShredderRecipes.register();
+        // the laser drains liquid in this column even before it locks onto a block
+        targetX = pos.getX();
+        targetZ = pos.getZ();
     }
 
     @Override

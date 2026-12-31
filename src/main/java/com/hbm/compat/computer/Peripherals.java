@@ -15,10 +15,10 @@ import com.hbm.compat.computer.storage.StorageRows;
 import com.hbm.compat.computer.turret.TurretRows;
 import dev.golem.core.computer.Computers;
 import dev.golem.core.platform.Lifecycle;
+import dev.golem.core.world.Regions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -27,11 +27,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
@@ -105,9 +105,10 @@ public final class Peripherals {
                 new Family(TurretRows.ROWS));
     }
 
-    // Server thread only: lookups and the refresh both run there.
+    // Filled at init; the rest is shared, as computers look their neighbours up from region workers.
     private static final Map<Class<?>, Row<?>> BY_TYPE = new IdentityHashMap<>();
-    private static final Map<Class<?>, Optional<Row<?>>> RESOLVED = new HashMap<>();
+    private static final Map<Class<?>, Optional<Row<?>>> RESOLVED = new ConcurrentHashMap<>();
+    private static final Object LOCK = new Object();
     private static final Map<BlockEntity, SnapshotPeripheral<?>> BY_MACHINE = new IdentityHashMap<>();
     private static final ArrayList<SnapshotPeripheral<?>> LIVE = new ArrayList<>();
 
@@ -124,10 +125,13 @@ public final class Peripherals {
             }
         }
         Computers.expose(Peripherals::at, Peripherals::carries);
-        Lifecycle.onServerTick(Peripherals::tick);
+        // the refresh reads machines of every region
+        Regions.exclusive(Peripherals::tick, () -> !LIVE.isEmpty(), () -> {});
         Lifecycle.onServerStopping(server -> {
-            BY_MACHINE.clear();
-            LIVE.clear();
+            synchronized (LOCK) {
+                BY_MACHINE.clear();
+                LIVE.clear();
+            }
         });
     }
 
@@ -146,7 +150,7 @@ public final class Peripherals {
         return Constants.MOD_ID.equals(BuiltInRegistries.BLOCK.getKey(block).getNamespace());
     }
 
-    /** The peripheral at {@code pos} through {@code side}, or null; what Core's lookup asks. Server thread. */
+    /** The peripheral at {@code pos} through {@code side}, or null; what Core's lookup asks. */
     public static @Nullable SnapshotPeripheral<?> at(ServerLevel level, BlockPos pos, BlockState state,
                                                      @Nullable BlockEntity be, @Nullable Direction side) {
         if (be != null && !be.isRemoved()) {
@@ -218,25 +222,29 @@ public final class Peripherals {
     }
 
     private static <BE extends BlockEntity> SnapshotPeripheral<?> of(Row<BE> row, BlockEntity be) {
-        SnapshotPeripheral<?> known = BY_MACHINE.get(be);
-        if (known != null) return known;
-        SnapshotPeripheral<?> made = row.factory().apply(row.type().cast(be));
-        made.refresh();
-        BY_MACHINE.put(be, made);
-        LIVE.add(made);
-        return made;
+        synchronized (LOCK) {
+            SnapshotPeripheral<?> known = BY_MACHINE.get(be);
+            if (known != null) return known;
+            SnapshotPeripheral<?> made = row.factory().apply(row.type().cast(be));
+            made.refresh();
+            BY_MACHINE.put(be, made);
+            LIVE.add(made);
+            return made;
+        }
     }
 
-    private static void tick(MinecraftServer server) {
-        for (int i = LIVE.size() - 1; i >= 0; i--) {
-            SnapshotPeripheral<?> peripheral = LIVE.get(i);
-            if (peripheral.target().isRemoved()) {
-                BY_MACHINE.remove(peripheral.target());
-                int last = LIVE.size() - 1;
-                LIVE.set(i, LIVE.get(last));
-                LIVE.remove(last);
-            } else {
-                peripheral.refresh();
+    private static void tick() {
+        synchronized (LOCK) {
+            for (int i = LIVE.size() - 1; i >= 0; i--) {
+                SnapshotPeripheral<?> peripheral = LIVE.get(i);
+                if (peripheral.target().isRemoved()) {
+                    BY_MACHINE.remove(peripheral.target());
+                    int last = LIVE.size() - 1;
+                    LIVE.set(i, LIVE.get(last));
+                    LIVE.remove(last);
+                } else {
+                    peripheral.refresh();
+                }
             }
         }
     }

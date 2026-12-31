@@ -2,6 +2,7 @@ package com.hbm.gametest;
 
 import com.hbm.api.energymk2.IEnergyHandlerMK2.ConnectionPriority;
 import com.hbm.api.fluidmk2.FluidGraph;
+import com.hbm.api.fluidmk2.FluidNetwork;
 import com.hbm.blocks.ModEnergyNetBlocks;
 import com.hbm.blocks.ModFluidNetBlocks;
 import com.hbm.blocks.ModPneumaticBlocks;
@@ -20,6 +21,7 @@ import com.hbm.tileentity.network.TileEntityFluidPipeAnchor;
 import com.hbm.tileentity.network.TileEntityFluidPump;
 import com.hbm.tileentity.network.TileEntityNetworkSeparator;
 import com.hbm.tileentity.network.TileEntityPipeExhaustAnchor;
+import com.hbm.tileentity.network.TileEntityPipeGauge;
 import com.hbm.tileentity.network.TileEntityPipelineBase;
 import com.hbm.tileentity.network.pneumatic.TileEntityPneumaticPipeAnchor;
 import com.hbm.uninos.PneumaticGraph;
@@ -211,23 +213,38 @@ public final class NetworkBlockGameTests {
         helper.succeed();
     }
 
-    /** Every mB that crossed the open valve is on its counter, the closing tick too. */
+    /** Every mB that crossed the open valve is on its counter and the gauge, also in rounds between two of their ticks. */
     public static void counterValve(GameTestHelper helper) {
         BlockPos valvePos = new BlockPos(4, 1, 4);
         helper.setBlock(valvePos, ModFluidNetBlocks.fluid_counter_valve.get().defaultBlockState());
+        helper.setBlock(valvePos.west(), ModFluidNetBlocks.fluid_duct_gauge.get().defaultBlockState());
         TileEntityFluidCounterValve valve = GameTestHelpers.blockEntity(helper, valvePos, TileEntityFluidCounterValve.class);
+        TileEntityPipeGauge gauge = GameTestHelpers.blockEntity(helper, valvePos.west(), TileEntityPipeGauge.class);
         valve.setFluidType(Fluids.WATER);
+        gauge.setFluidType(Fluids.WATER);
         valve.setState(1);
-        barrel(helper, valvePos.east(), 2, 16_000);
-        TileEntityBarrel sink = barrel(helper, valvePos.west(), 0, 0);
+        TileEntityBarrel source = barrel(helper, valvePos.east(), 2, 16_000);
+        TileEntityBarrel sink = barrel(helper, valvePos.west(2), 0, 0);
 
         helper.runAfterDelay(WARM, () -> {
+            long moved = sink.tank.getFill();
+            helper.assertTrue(moved > 0, "nothing crossed the valve");
+            for (int round = 0; round < 3; round++) {
+                source.tank.setFill(1_000);
+                sink.tank.setFill(0);
+                FluidNetwork.distributeAll(helper.getLevel());
+                helper.assertTrue(sink.tank.getFill() > 0 && gauge.deltaTick == sink.tank.getFill(),
+                        "the gauge reads " + gauge.deltaTick + " for a round of " + sink.tank.getFill() + " mB");
+                moved += sink.tank.getFill();
+            }
+            source.tank.setFill(16_000);
+            sink.tank.setFill(0);
             valve.setState(0);
-            long counted = valve.getCounter();
+            long total = moved;
+            helper.assertTrue(valve.getCounter() == total, "the counter reads " + valve.getCounter() + " for " + total + " mB moved");
             helper.runAfterDelay(5, () -> {
-                helper.assertTrue(sink.tank.getFill() > 0, "nothing crossed the valve");
-                helper.assertTrue(counted == sink.tank.getFill() && valve.getCounter() == counted,
-                        "the counter reads " + counted + " for " + sink.tank.getFill() + " mB moved");
+                helper.assertTrue(sink.tank.getFill() == 0 && valve.getCounter() == total,
+                        "the closed valve passed " + sink.tank.getFill() + " mB, its counter went from " + total + " to " + valve.getCounter());
                 helper.succeed();
             });
         });

@@ -45,6 +45,11 @@ public final class PortNodes {
     private final Reference2LongOpenHashMap<INetworkProvider> portVersions = new Reference2LongOpenHashMap<>();
     private final Reference2ObjectOpenHashMap<INetworkProvider, Joined<?>> joined = new Reference2ObjectOpenHashMap<>();
 
+    /** Nodes a region worker made this tick, waiting in the {@link NetInbox}; {@link #getNode} answers with them. */
+    private final ConcurrentHashMap<QueuedAt, PortNode> queued = new ConcurrentHashMap<>();
+
+    private record QueuedAt(INetworkProvider type, long pos) {}
+
     private PortNodes() {}
 
     private static PortNodes of(Level level) {
@@ -58,6 +63,9 @@ public final class PortNodes {
     public static @Nullable PortNode getNode(Level level, BlockPos pos, INetworkProvider type) {
         PortNodes space = LEVELS.get(level);
         if (space == null) return null;
+        // ports sharing a position share one node, so the second must find the first before the window applies it
+        PortNode waiting = space.queued.isEmpty() || type == null ? null : space.queued.get(new QueuedAt(type, pos.asLong()));
+        if (waiting != null && !waiting.expired) return waiting;
         Long2ObjectOpenHashMap<PortNode> map = space.byPos.get(type);
         return map == null ? null : map.get(pos.asLong());
     }
@@ -65,7 +73,12 @@ public final class PortNodes {
     /** Adds a node at all its positions. */
     public static void createNode(Level level, PortNode node) {
         if (NetInbox.deferring()) {
-            NetInbox.defer(() -> createNode(level, node));
+            PortNodes space = of(level);
+            for (long pos : node.positions) space.queued.put(new QueuedAt(node.type, pos), node);
+            NetInbox.defer(() -> {
+                createNode(level, node);
+                for (long pos : node.positions) space.queued.remove(new QueuedAt(node.type, pos), node);
+            });
             return;
         }
         PortNodes space = of(level);
@@ -101,6 +114,10 @@ public final class PortNodes {
     /** Changes whether {@code node} joins the nets it touches; they are joined again the next round. */
     public static void setPassthrough(Level level, PortNode node, boolean passthrough) {
         if (node.passthrough == passthrough) return;
+        if (NetInbox.deferring()) {
+            NetInbox.defer(() -> setPassthrough(level, node, passthrough));
+            return;
+        }
         node.passthrough = passthrough;
         of(level).portVersions.addTo(node.type, 1L);
     }

@@ -71,7 +71,7 @@ import com.hbm.tileentity.TilePort.PortDef;
 public abstract class BlockEntityRBMKBase extends TileEntityMachineBase implements IRBMKTicking {
     public static final int maxWater = 16000, maxSteam = 16000;
     /** The columns of the meltdown in progress, filled for its duration. */
-    public static final Set<BlockEntityRBMKBase> columns = Collections.newSetFromMap(new IdentityHashMap<>());
+    public static final Set<BlockEntityRBMKBase> columns = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
     protected static final Direction[] NEIGHBORS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     public static boolean explodeOnBroken = true;
     protected final BlockEntityRBMKBase[] neighborCache = new BlockEntityRBMKBase[4];

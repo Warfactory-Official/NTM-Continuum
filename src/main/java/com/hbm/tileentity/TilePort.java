@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import com.hbm.lib.DirPos;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.uninos.INetworkProvider;
+import com.hbm.uninos.NetInbox;
 import com.hbm.uninos.PortNet;
 import com.hbm.uninos.PortNode;
 import com.hbm.uninos.PortNodes;
@@ -149,12 +150,20 @@ public class TilePort {
         if (this.node != null) {
             PortNodes.destroyNode(world, node);
             this.node = null;
-            if (ductsFollow && world instanceof ServerLevel server) invalidateFaces(server, positions, connections);
+            if (ductsFollow && world instanceof ServerLevel server) facesChanged(server);
             if (ductsFollow && type instanceof FluidNetProvider) {
                 for (var connection : connections) BlockFluidDuct.portChanged(world, connection.getPos());
             }
         }
         if (fluidAliases != null) for (var alias : fluidAliases) alias.disableIfPresent(world, ductsFollow);
+    }
+
+    /** Holders of a cached handler ask again at once, so they are told only after a queued node change applied. */
+    protected void facesChanged(ServerLevel level) {
+        BlockPos[] at = positions;
+        DirPos[] to = connections;
+        if (NetInbox.deferring()) NetInbox.defer(() -> invalidateFaces(level, at, to));
+        else invalidateFaces(level, at, to);
     }
 
     /** The cells a port occupies and the cells whose faces open onto its connections. */
@@ -169,7 +178,7 @@ public class TilePort {
     protected void createNode(Level world) {
         this.node = new PortNode(type, owner, positions, connections);
         PortNodes.createNode(world, this.node);
-        if (world instanceof ServerLevel server) invalidateFaces(server, positions, connections);
+        if (world instanceof ServerLevel server) facesChanged(server);
         if (type instanceof FluidNetProvider) for (DirPos con : connections) BlockFluidDuct.portChanged(world, con.getPos());
     }
 

@@ -149,6 +149,7 @@ public final class PowerNetwork {
         for (PortNet<CableData> net : PortNodes.roundNets(level, graph, graph::networks, PowerNetProvider.THE_PROVIDER, data -> true)) {
             distribute(level, graph, net);
         }
+        graph.sampleMeters(level.getGameTime());
     }
 
     /** The round of the net holding this cable net and the ports it touches. For tests that drive a single net. */

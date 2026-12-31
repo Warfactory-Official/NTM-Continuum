@@ -151,7 +151,8 @@ public final class AdvancedOilParityGameTests {
         BlockPos at = helper.absolutePos(relative);
         player.setPos(at.getX() + 0.5D, at.getY(), at.getZ() + 0.25D);
 
-        helper.runAfterDelay(2, () -> {
+        int full = refueler.tank.getFill();
+        RegionTurns.after(helper, 2, () -> refueler.tank.getFill() < full, () -> {
             try {
                 ItemStack mod = ArmorModHandler.pryMods(player.getItemBySlot(EquipmentSlot.CHEST))[ArmorModHandler.plate_only];
                 helper.assertTrue(ModArmorItems.jetpack_fly.get().getFill(mod) > 0, "the worn chestplate's jetpack mod took no kerosene");
@@ -180,7 +181,7 @@ public final class AdvancedOilParityGameTests {
         refueler.tank.setTankType(Fluids.GASOLINE);
         refueler.tank.setFill(75);
 
-        helper.runAfterDelay(2, () -> {
+        RegionTurns.after(helper, 2, () -> refueler.tank.getFill() == 0, () -> {
             try {
                 helper.assertTrue(helper.getLevel().noCollision(player),
                         "a player must stand inside the refueler's open front without intersecting its panel");

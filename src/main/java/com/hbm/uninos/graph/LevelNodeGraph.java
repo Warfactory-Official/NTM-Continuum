@@ -84,6 +84,8 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
     protected static final Map<IGraphProvider<?>, Codec<?>> CODECS = new ConcurrentHashMap<>();
     protected static volatile Consumer<Runnable> COMPILER = defaultCompiler();
     protected final IGraphProvider<D> provider;
+    /** Concurrent: block entities load and unload on region workers. */
+    private final Map<Long, FlowMeter> meters = new ConcurrentHashMap<>();
     protected final Long2ObjectOpenHashMap<GraphNode<D>> nodesByPos = new Long2ObjectOpenHashMap<>();
     protected final Long2ObjectOpenHashMap<GraphSegment<D>> interiorIndex = new Long2ObjectOpenHashMap<>();
     protected final ReferenceOpenHashSet<NodeNetwork<D>> networks = new ReferenceOpenHashSet<>();
@@ -2098,5 +2100,20 @@ public class LevelNodeGraph<D> extends CompatSavedData<LevelNodeGraph<D>> {
 
     protected record GraphData<D>(int version, List<D> data, List<NodeEntry> nodes,
                                 List<SegmentEntry> segments, List<Long> unchecked) {
+    }
+
+    public void addMeter(long pos, FlowMeter meter) {
+        meters.put(pos, meter);
+    }
+
+    public void removeMeter(long pos, FlowMeter meter) {
+        meters.remove(pos, meter);
+    }
+
+    public void sampleMeters(long gameTime) {
+        meters.forEach((pos, meter) -> {
+            NodeNetwork<D> net = networkAt(pos);
+            if (net != null) meter.metered(net.tracker, gameTime);
+        });
     }
 }

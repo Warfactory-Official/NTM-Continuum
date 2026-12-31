@@ -3,13 +3,12 @@ package com.hbm.items.armor;
 import com.hbm.sound.ModDoorSounds;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.items.ModItems;
+import com.hbm.uninos.WeakIdentitySet;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.Compat;
 import dev.golem.core.world.Effects;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +30,8 @@ import com.hbm.handler.ExplosivesEntityHooks;
  */
 public class ItemModDefuser extends ItemArmorMod {
 
-    protected static final Set<Creeper> DEFUSED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Read by every region's creepers, written by players and pedestals. */
+    protected static final Set<Creeper> DEFUSED = new WeakIdentitySet<>();
 
     public ItemModDefuser(Properties properties) {
         super(ArmorModHandler.extra, true, true, true, true, properties);
