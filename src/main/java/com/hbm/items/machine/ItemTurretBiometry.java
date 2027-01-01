@@ -2,6 +2,7 @@ package com.hbm.items.machine;
 
 import com.hbm.items.ModDataComponents;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public class ItemTurretBiometry extends CompatItem {
         ItemStack stack = player.getItemInHand(hand);
         addName(stack, player.getScoreboardName());
 
-        if (level.isClientSide()) player.sendSystemMessage(Component.translatable("chat.turretBiometryAdded"));
+        if (level.isClientSide()) Compat.systemMessage(player, Component.translatable("chat.turretBiometryAdded"));
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                 SoundSource.PLAYERS, 1.0F, 1.0F);

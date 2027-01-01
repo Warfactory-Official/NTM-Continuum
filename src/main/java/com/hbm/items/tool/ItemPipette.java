@@ -10,6 +10,7 @@ import com.hbm.items.ModelState;
 import com.hbm.tileentity.machine.storage.TileEntityBarrel;
 import dev.golem.core.data.ModelData;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
@@ -101,9 +102,9 @@ public class ItemPipette extends CompatItem implements IFillableItem, ModelState
                 else
                     a = !player.isShiftKeyDown() ? Math.min(this.getCapacity(stack) + 50, 1_000) : Math.max(this.getCapacity(stack) - 50, 50);
                 setCapacity(stack, (short) a);
-                player.sendSystemMessage(Component.literal(a + "/" + this.getMaxFill() + "mB"));
+                Compat.systemMessage(player, Component.literal(a + "/" + this.getMaxFill() + "mB"));
             } else {
-                player.sendSystemMessage(Component.translatable("desc.item.pipette.noEmpty"));
+                Compat.systemMessage(player, Component.translatable("desc.item.pipette.noEmpty"));
             }
         }
         return InteractionResult.SUCCESS;

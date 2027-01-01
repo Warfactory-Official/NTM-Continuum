@@ -42,7 +42,7 @@ public final class CapsAttributeBounds implements Scenario {
         expectHealth(botClient, "Balls-O-Tron (client)", 15000, 15000);
 
         // 5000 attack damage, above the vanilla 2048 bound (attribute ids differ per era)
-        String attackId = c.node().startsWith("26.") ? "minecraft:attack_damage" : "minecraft:generic.attack_damage";
+        String attackId = c.node().startsWith("26.") || c.node().startsWith("1.21.11") ? "minecraft:attack_damage" : "minecraft:generic.attack_damage";
         c.cmd("attribute @s " + attackId + " base set 5000");
         c.cmd("clear @s");
         c.waitTicks(30); // a full attack cooldown, so the hit is not scaled down

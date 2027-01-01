@@ -2,6 +2,7 @@ package com.hbm.items.tool;
 
 import com.hbm.blocks.IAnalyzable;
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -39,7 +40,7 @@ public class ItemAnalysisTool extends CompatItem {
                 List<String> debug = analyzable.getDebugInfo(server, pos);
                 if (debug != null) {
                     for (String line : debug) {
-                        player.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.YELLOW));
+                        Compat.systemMessage(player, Component.literal(line).withStyle(ChatFormatting.YELLOW));
                     }
                 }
             }

@@ -3,6 +3,7 @@ package com.hbm.items.tool;
 import com.hbm.blocks.ModEnergyNetContent;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.tileentity.network.TileEntityPipelineBase;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatSwordItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.ToolTier;
@@ -58,23 +59,23 @@ public class ItemWrench extends CompatSwordItem {
         BlockPos start = ModEnergyNetContent.WIRE_START.get(stack).orElse(null);
         if (start == null) {
             ModEnergyNetContent.WIRE_START.set(stack, pos.immutable());
-            if (!level.isClientSide()) player.sendSystemMessage(Component.literal("Pipe start"));
+            if (!level.isClientSide()) Compat.systemMessage(player, Component.literal("Pipe start"));
         } else if (!level.isClientSide()) {
             if (level.getBlockEntity(start) instanceof TileEntityPipelineBase first) {
                 switch (TileEntityPipelineBase.canConnect(first, second)) {
                     case 0 -> {
                         first.addConnection(pos);
                         second.addConnection(start);
-                        player.sendSystemMessage(Component.literal("Pipe end"));
+                        Compat.systemMessage(player, Component.literal("Pipe end"));
                     }
-                    case 1 -> player.sendSystemMessage(Component.literal("Pipe error - Pipes are not the same type"));
-                    case 2 -> player.sendSystemMessage(Component.literal("Pipe error - Cannot connect to the same pipe anchor"));
-                    case 3 -> player.sendSystemMessage(Component.literal("Pipe error - Pipe anchor is too far away"));
-                    case 4 -> player.sendSystemMessage(Component.literal("Pipe error - Pipe anchor fluid types do not match"));
+                    case 1 -> Compat.systemMessage(player, Component.literal("Pipe error - Pipes are not the same type"));
+                    case 2 -> Compat.systemMessage(player, Component.literal("Pipe error - Cannot connect to the same pipe anchor"));
+                    case 3 -> Compat.systemMessage(player, Component.literal("Pipe error - Pipe anchor is too far away"));
+                    case 4 -> Compat.systemMessage(player, Component.literal("Pipe error - Pipe anchor fluid types do not match"));
                     default -> { }
                 }
             } else {
-                player.sendSystemMessage(Component.literal("Pipe error"));
+                Compat.systemMessage(player, Component.literal("Pipe error"));
             }
             ModEnergyNetContent.WIRE_START.remove(stack);
         }

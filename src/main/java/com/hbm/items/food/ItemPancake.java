@@ -3,6 +3,7 @@ package com.hbm.items.food;
 import com.hbm.api.energymk2.IBatteryItem;
 import com.hbm.items.ModArmorItems;
 import com.hbm.items.armor.ArmorFSB;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -36,7 +37,7 @@ public class ItemPancake extends ItemModFood {
             return compatVanillaUse(level, player, hand);
         }
         if (!level.isClientSide()) {
-            player.sendSystemMessage(Component.literal("Your teeth are too soft to eat this.")
+            Compat.systemMessage(player, Component.literal("Your teeth are too soft to eat this.")
                     .withStyle(ChatFormatting.YELLOW));
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

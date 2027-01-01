@@ -507,14 +507,14 @@ public abstract class EntityRailCarBase extends CompatEntity {
                     final TrainCoupling own = closestOwnCoupling, other = closestNeighborCoupling;
                     ExclusiveWork.run(this, () -> {
                         if(this.getCoupledTo(own) != null || neighbor.getCoupledTo(other) != null || neighbor.isRemoved()) {
-                            player.sendSystemMessage(Component.literal("Coupling failed: an end was taken"));
+                            Compat.systemMessage(player, Component.literal("Coupling failed: an end was taken"));
                             return;
                         }
                         this.couple(own, neighbor);
                         neighbor.couple(other, this);
                         if(this.ltu != null) this.ltu.dissolveTrain();
                         if(neighbor.ltu != null) neighbor.ltu.dissolveTrain();
-                        player.sendSystemMessage(Component.literal(
+                        Compat.systemMessage(player, Component.literal(
                                 "Coupled " + this.hashCode() + " (" + own.name() + ") to " + neighbor.hashCode() + " (" + other.name() + ")"));
                     });
                     player.swing(hand);

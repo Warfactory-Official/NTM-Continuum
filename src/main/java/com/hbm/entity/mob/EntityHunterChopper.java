@@ -221,13 +221,23 @@ public class EntityHunterChopper extends CompatMob implements Enemy, IRadiationI
         double distSq = dx * dx + dy * dy + dz * dz;
 
         // 1.7: arrived, or drifted more than 60 blocks off course
-        if (distSq < 1.0D || distSq > 3600.0D) pickWaypoint(this.targetedEntity);
+        if (distSq < 1.0D || distSq > 3600.0D) {
+            boolean offCourse = distSq > 3600.0D;
+            pickWaypoint(this.targetedEntity);
+            // port: 1.7 keeps the stale vector when off course too, and walks collision for its whole length
+            if (offCourse) {
+                dx = this.waypointX - getX();
+                dy = this.waypointY - getY();
+                dz = this.waypointZ - getZ();
+                distSq = dx * dx + dy * dy + dz * dz;
+            }
+        }
 
         if (this.courseChangeCooldown-- <= 0) {
             this.courseChangeCooldown += random.nextInt(5) + 2;
             double dist = Math.sqrt(distSq);
 
-            if (isCourseTraversable(dist)) {
+            if (dist > 0 && isCourseTraversable(dist)) {
                 setDeltaMovement(getDeltaMovement().add(dx / dist * 0.1D, dy / dist * 0.1D, dz / dist * 0.1D));
             } else {
                 pickWaypoint(null);

@@ -9,6 +9,7 @@ import dev.golem.core.gui.CompatContainerScreen;
 import dev.golem.core.gui.GuiDraw;
 import dev.golem.core.gui.MouseInput;
 import dev.golem.core.net.GolemNetwork;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -159,7 +160,7 @@ public final class RadioAutocalScreen extends CompatContainerScreen<RadioAutocal
             data.putString("payload", new String(Files.readAllBytes(script), StandardCharsets.UTF_8));
             // port: 1.7 crashes the client on a program over the packet limit
             if (!ControlEventPayload.fits(data)) {
-                Minecraft.getInstance().player.sendSystemMessage(
+                Compat.systemMessage(Minecraft.getInstance().player,
                         Component.literal("Program too large to upload").withStyle(ChatFormatting.RED));
                 return null;
             }

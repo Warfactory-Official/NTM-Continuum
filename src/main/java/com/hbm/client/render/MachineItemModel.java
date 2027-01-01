@@ -585,10 +585,12 @@ public final class MachineItemModel {
     private void materials(ItemGem.Builder builder) {
         Gem.Part<ItemPose> first = null;
         for (Map.Entry<String, Surface> entry : materialSurfaces.entrySet()) {
-            Gem.Part<ItemPose> declared = builder.part(model.material(entry.getKey()), entry.getValue(), null);
+            Geometry mesh = model.materialExcept(entry.getKey(), exclude);
+            if (mesh == null) continue;
+            Gem.Part<ItemPose> declared = builder.part(mesh, entry.getValue(), null);
             if (first == null) first = declared;
         }
-        if (first != null) builder.frame(first, model.boundsIncludingMaterials(materialSurfaces.keySet()));
+        if (first != null) builder.frame(first, model.boundsIncludingMaterials(materialSurfaces.keySet(), exclude));
     }
 
     private void body(ItemGem.Builder builder) {

@@ -5,6 +5,7 @@ import com.hbm.blocks.machine.BlockPWR;
 import com.hbm.tileentity.machine.TileEntityBlockPWR;
 import dev.golem.core.gui.CompatScreen;
 import dev.golem.core.gui.GuiDraw;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -120,7 +121,7 @@ public class GUIScreenSlicePrinter extends CompatScreen {
 
         // Once we've reached the top slice, close the GUI
         if (finished || yIndex >= sizeY) {
-            minecraft.player.sendSystemMessage(Component.literal("Slices saved to: .minecraft/printer/" + dirname));
+            Compat.systemMessage(minecraft.player, Component.literal("Slices saved to: .minecraft/printer/" + dirname));
             minecraft.setScreen(null);
             return;
         }
@@ -129,7 +130,7 @@ public class GUIScreenSlicePrinter extends CompatScreen {
 
         File printerDir = new File(new File(minecraft.gameDirectory, "printer"), dirname);
         if (!printerDir.isDirectory() && !printerDir.mkdirs()) {
-            minecraft.player.sendSystemMessage(Component.literal("Could not create " + printerDir).withStyle(ChatFormatting.RED));
+            Compat.systemMessage(minecraft.player, Component.literal("Could not create " + printerDir).withStyle(ChatFormatting.RED));
             finished = true;
             return;
         }

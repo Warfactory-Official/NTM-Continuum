@@ -4,6 +4,7 @@ import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import com.hbm.interfaces.ILookOverlay;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.machine.IItemFluidId;
@@ -80,7 +81,7 @@ public class FluidValve extends CompatBlock
                     valve.setFluidType(type);
                     for (Direction side : Direction.values()) BlockFluidDuct.portChanged(level, pos.relative(side));
                 }
-                player.sendSystemMessage(Component.literal("Valve fluid: ")
+                Compat.systemMessage(player, Component.literal("Valve fluid: ")
                         .append(type.getDisplayName()).withStyle(ChatFormatting.AQUA));
             }
         }

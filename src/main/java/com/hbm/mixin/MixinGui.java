@@ -6,7 +6,7 @@ import com.hbm.client.NukeScreenEffects;
 import net.minecraft.client.DeltaTracker;
 //?}
 import net.minecraft.client.gui.Gui;
-//? if >=26.1 {
+//? if >=1.21.11 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -39,7 +39,7 @@ public class MixinGui {
     // The injector's parameters and target name must match the target method's descriptor exactly, so
     // both differ per version: 26.1 extracts the HUD through a GuiGraphicsExtractor, older versions
     // render it directly. The pose type differs too: a Matrix3x2fStack versus a PoseStack.
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void hbm$shakePush(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         hbm$shaking = NukeScreenEffects.isShakeActive();
@@ -65,7 +65,7 @@ public class MixinGui {
     }
     *///?}
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void hbm$shakePop(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (!hbm$shaking) return;

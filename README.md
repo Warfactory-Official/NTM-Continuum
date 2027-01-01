@@ -10,8 +10,8 @@
    git clone https://github.com/Warfactory-Official/NTM-Continuum.git
    ```
 
-2. **Java.** Any JDK 17 or newer runs Gradle. The JDKs each Minecraft version needs (25 for 26.1, 21 for 1.21.1, 17 for
-   1.20.1) are downloaded by Gradle on first use.
+2. **Java.** Any JDK 17 or newer runs Gradle. The JDKs each Minecraft version needs (25 for 26.1, 21 for 1.21.1 and 1.21.11,
+   17 for 1.20.1) are downloaded by Gradle on first use.
 
 3. **Build Golem Core, then the mod**, on every version:
 
@@ -26,12 +26,12 @@
 
 ## Running
 
-The source tree is shared by six versions (Stonecutter); `26.1-neoforge` is the active one by default.
+The source tree is shared by eight versions (Stonecutter); `26.1-neoforge` is the active one by default.
 
 ```bash
 ./gradlew :26.1-neoforge:runClient            # a client
 ./gradlew :26.1-neoforge:runGameTestServer    # the GameTests, headless
-./gradlew :1.20.1-forge:runClient             # any other version: 26.1-fabric, 1.21.1-neoforge, 1.21.1-fabric, 1.20.1-fabric
+./gradlew :1.20.1-forge:runClient             # any other version: 26.1-fabric, 1.21.11-neoforge, 1.21.1-fabric, ...
 ```
 
 To edit against another version, run the Stonecutter task `Set active project to <version>` from the Gradle panel, and

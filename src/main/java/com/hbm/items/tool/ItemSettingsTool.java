@@ -8,6 +8,7 @@ import com.hbm.packet.PlayerInformPayload;
 import com.hbm.packet.PlayerInformPayload.Translated;
 import dev.golem.core.data.Tags;
 import dev.golem.core.net.GolemNetwork;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
@@ -136,12 +137,12 @@ public class ItemSettingsTool extends CompatItem {
                 if (!world.isClientSide()) ModUtilityToolItems.SETTINGS.set(stack, settings);
 
                 if (world.isClientSide()) {
-                    player.sendSystemMessage(prefix().append(Component.literal("Copied settings of ")
+                    Compat.systemMessage(player, prefix().append(Component.literal("Copied settings of ")
                             .append(copiable.getSettingsSourceDisplay(world, pos)).withStyle(ChatFormatting.AQUA)));
                 }
             } else {
                 // 1.7 printed this on both sides, so the player reads it twice in singleplayer.
-                player.sendSystemMessage(prefix().append(Component.literal(
+                Compat.systemMessage(player, prefix().append(Component.literal(
                         "Copy failed, machine has no settings tool support: ")
                         .append(copiable.getSettingsSourceDisplay(world, pos)).withStyle(ChatFormatting.RED)));
             }

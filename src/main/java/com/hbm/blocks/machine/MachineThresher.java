@@ -11,6 +11,7 @@ import com.hbm.items.machine.IItemFluidId;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.machine.TileEntityMachineAutosaw;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -106,7 +107,7 @@ public class MachineThresher extends CompatBlock
             if (TileEntityMachineAutosaw.acceptedFuels.contains(type)) {
                 thresher.tank.setTankType(type);
                 thresher.setChanged();
-                player.sendSystemMessage(Component.literal("Changed type to ")
+                Compat.systemMessage(player, Component.literal("Changed type to ")
                         .append(type.getDisplayName()).append("!").withStyle(ChatFormatting.YELLOW));
                 return InteractionResult.SUCCESS;
             }

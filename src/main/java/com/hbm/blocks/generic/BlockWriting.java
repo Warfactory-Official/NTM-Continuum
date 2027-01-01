@@ -1,5 +1,6 @@
 package com.hbm.blocks.generic;
 
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,7 @@ public class BlockWriting extends CompatBlock {
             return InteractionResult.SUCCESS;
         } else if (!player.isShiftKeyDown()) {
             for (String line : LINES) {
-                player.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.RED));
+                Compat.systemMessage(player, Component.literal(line).withStyle(ChatFormatting.RED));
             }
             return InteractionResult.SUCCESS;
         }

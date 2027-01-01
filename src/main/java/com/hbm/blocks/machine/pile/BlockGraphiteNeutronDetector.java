@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.hbm.tileentity.machine.pile.TileEntityPileNeutronDetector;
+import dev.golem.core.world.Compat;
 
 /** Pile Neutron Detector (LEGACY): trips the control rods in line with it once its flux limit is crossed. */
 @Deprecated
@@ -65,8 +66,8 @@ public class BlockGraphiteNeutronDetector extends BlockGraphiteDrilledTE {
                         ejectItem(level, pos, side, getInsertedItem());
                     }
                 } else if (level.getBlockEntity(pos) instanceof TileEntityPileNeutronDetector pile) {
-                    player.sendSystemMessage(Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
-                    player.sendSystemMessage(Component.literal("FLUX: " + pile.lastNeutrons + "/" + pile.maxNeutrons).withStyle(ChatFormatting.YELLOW));
+                    Compat.systemMessage(player, Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
+                    Compat.systemMessage(player, Component.literal("FLUX: " + pile.lastNeutrons + "/" + pile.maxNeutrons).withStyle(ChatFormatting.YELLOW));
                 }
             }
 

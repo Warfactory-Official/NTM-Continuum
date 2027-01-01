@@ -10,6 +10,7 @@ import com.hbm.inventory.ModDungeonMenus;
 import com.hbm.inventory.container.ContainerRebar;
 import com.hbm.items.ModDungeonItems;
 import dev.golem.core.gui.Menus;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.ItemStacks;
 import net.minecraft.ChatFormatting;
@@ -108,7 +109,7 @@ public class ItemRebarPlacer extends CompatItem {
     }
 
     protected static void chat(Player player, String message, ChatFormatting color) {
-        player.sendSystemMessage(Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
+        Compat.systemMessage(player, Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.translatable("item.hbm.rebar_placer").withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA))
                 .append(Component.literal(message).withStyle(color)));

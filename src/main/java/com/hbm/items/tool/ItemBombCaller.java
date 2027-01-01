@@ -3,6 +3,7 @@ package com.hbm.items.tool;
 import com.hbm.entity.logic.BomberPayload;
 import com.hbm.entity.logic.EntityBomber;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.Regions;
@@ -102,7 +103,7 @@ public class ItemBombCaller extends CompatItem {
                 EntityBomber bomber = called.create(server, pos.getX(), pos.getY(), pos.getZ());
                 bomber.addToLevel(); // 1.7: WorldUtil.loadAndSpawnEntityInWorld
             });
-            player.sendSystemMessage(Component.literal(message));
+            Compat.systemMessage(player, Component.literal(message));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
         }

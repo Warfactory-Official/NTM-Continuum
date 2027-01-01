@@ -46,14 +46,14 @@ public final class Gh157GlyphidReach implements Scenario {
         c.cmd("gamemode creative");
         c.cmd("effect give @s minecraft:instant_health 1 10");
         c.waitTicks(10);
-        String speed = c.node().startsWith("26.1") ? "minecraft:movement_speed" : "minecraft:generic.movement_speed";
+        String speed = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:movement_speed" : "minecraft:generic.movement_speed";
         c.cmd("summon hbm:entity_glyphid 0.5 " + G + " 0.5 {PersistenceRequired:1b,Rotation:[180f,0f]}");
         c.waitTicks(2);
         c.cmd("attribute @e[type=hbm:entity_glyphid,limit=1] " + speed + " base set 0");
         c.teleport(0.5, G, 0.5 - distance);
         c.lookAt(0.5, G + 0.5, 0.5);
         c.waitTicks(5);
-        String knockback = c.node().startsWith("26.1") ? "minecraft:knockback_resistance" : "minecraft:generic.knockback_resistance";
+        String knockback = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:knockback_resistance" : "minecraft:generic.knockback_resistance";
         c.cmd("attribute @s " + knockback + " base set 1");
         c.cmd("effect give @s minecraft:instant_health 1 10");
         c.waitTicks(10);

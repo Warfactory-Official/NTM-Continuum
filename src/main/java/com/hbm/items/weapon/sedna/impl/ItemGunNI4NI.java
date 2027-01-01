@@ -6,6 +6,7 @@ import com.hbm.items.weapon.sedna.GunTimers;
 import com.hbm.items.weapon.sedna.ItemGunBaseNT;
 import com.hbm.items.weapon.sedna.mods.XWeaponModManager;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -80,12 +81,12 @@ public class ItemGunNI4NI extends ItemGunBaseNT implements ICustomizable {
     public void customize(ServerPlayer player, ItemStack stack, String... args) {
         if (args.length == 0) {
             resetColors(stack);
-            player.sendSystemMessage(Component.translatable("desc.item.gunNI4NI.colorsReset").withStyle(ChatFormatting.GREEN));
+            Compat.systemMessage(player, Component.translatable("desc.item.gunNI4NI.colorsReset").withStyle(ChatFormatting.GREEN));
             return;
         }
         if (args.length != 3) {
             resetColors(stack);
-            player.sendSystemMessage(Component.translatable("desc.item.gunNI4NI.requiresThreeHexadecimal").withStyle(ChatFormatting.RED));
+            Compat.systemMessage(player, Component.translatable("desc.item.gunNI4NI.requiresThreeHexadecimal").withStyle(ChatFormatting.RED));
             return;
         }
         try {
@@ -93,13 +94,13 @@ public class ItemGunNI4NI extends ItemGunBaseNT implements ICustomizable {
             int light = Integer.parseInt(args[1], 16);
             int grip = Integer.parseInt(args[2], 16);
             if (dark < 0 || dark > 0xFFFFFF || light < 0 || light > 0xFFFFFF || grip < 0 || grip > 0xFFFFFF) {
-                player.sendSystemMessage(Component.translatable("desc.item.gunNI4NI.colorsMustRangeFrom").withStyle(ChatFormatting.RED));
+                Compat.systemMessage(player, Component.translatable("desc.item.gunNI4NI.colorsMustRangeFrom").withStyle(ChatFormatting.RED));
                 return;
             }
             setColors(stack, dark, light, grip);
-            player.sendSystemMessage(Component.translatable("desc.item.gunNI4NI.colorsSet").withStyle(ChatFormatting.GREEN));
+            Compat.systemMessage(player, Component.translatable("desc.item.gunNI4NI.colorsSet").withStyle(ChatFormatting.GREEN));
         } catch (Throwable ex) {
-            player.sendSystemMessage(Component.literal(ex.getLocalizedMessage()).withStyle(ChatFormatting.RED));
+            Compat.systemMessage(player, Component.literal(ex.getLocalizedMessage()).withStyle(ChatFormatting.RED));
         }
     }
 }

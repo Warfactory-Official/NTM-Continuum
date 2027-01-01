@@ -1,11 +1,12 @@
 package com.hbm.client.render;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.golem.core.render.CompatSpecialModelRenderer;
 import dev.golem.core.render.VanillaSubmitSink;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
@@ -15,7 +16,7 @@ import org.joml.Vector3fc;
 import java.util.function.Consumer;
 
 /** 26.1 codec for a complete four-segment RBMK fuel-channel item, not a hollow block OBJ. */
-public final class RBMKColumnItemModelRenderer implements NoDataSpecialModelRenderer {
+public final class RBMKColumnItemModelRenderer implements CompatSpecialModelRenderer.NoData {
     public static final Identifier ID = dev.golem.core.Ids.of("hbm", "rbmk_fuel_column");
     private final RBMKColumnItemModel model;
     private RBMKColumnItemModelRenderer(RBMKColumnItemModel model) { this.model = model; }

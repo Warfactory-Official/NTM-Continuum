@@ -5,6 +5,7 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.util.SavedIds;
 import net.minecraft.world.level.block.Blocks;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.core.BlockPos;
@@ -94,13 +95,13 @@ public class ItemWand extends CompatItem {
         if (player.isShiftKeyDown()) {
             SavedIds.putState(tag, "block", level.getBlockState(pos));
             tag.putInt("meta", 0);
-            player.sendSystemMessage(Component.literal("Set block " + blockName(savedBlock(tag))));
+            Compat.systemMessage(player, Component.literal("Set block " + blockName(savedBlock(tag))));
         } else {
             if (Tags.getIntOr(tag, "x", 0) == 0 && Tags.getIntOr(tag, "y", 0) == 0 && Tags.getIntOr(tag, "z", 0) == 0) {
                 tag.putInt("x", x);
                 tag.putInt("y", y);
                 tag.putInt("z", z);
-                player.sendSystemMessage(Component.literal("Position set!"));
+                Compat.systemMessage(player, Component.literal("Position set!"));
             } else {
                 int ox = Tags.getIntOr(tag, "x", 0);
                 int oy = Tags.getIntOr(tag, "y", 0);
@@ -124,7 +125,7 @@ public class ItemWand extends CompatItem {
                         }
                     }
                 }
-                player.sendSystemMessage(Component.literal("Selection filled!"));
+                Compat.systemMessage(player, Component.literal("Selection filled!"));
             }
         }
 
@@ -140,7 +141,7 @@ public class ItemWand extends CompatItem {
         if (player.isShiftKeyDown() && !level.isClientSide()) {
             SavedIds.putState(tag, "block", Blocks.AIR.defaultBlockState()); // 1.7 block id 0 = air
             tag.putInt("meta", 0);
-            player.sendSystemMessage(Component.literal("Set block " + blockName(Blocks.AIR.defaultBlockState())));
+            Compat.systemMessage(player, Component.literal("Set block " + blockName(Blocks.AIR.defaultBlockState())));
         }
         // 1.7 created an empty tag on any right-click, which makes the "Block saved" tooltip line appear.
         if (!level.isClientSide()) ModDataComponents.PERSISTENT_DATA.set(stack, tag);

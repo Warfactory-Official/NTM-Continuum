@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 //?} else {
 /*import net.minecraft.world.entity.EquipmentSlot;
@@ -43,7 +43,7 @@ import net.minecraft.world.entity.LivingEntity;
 @Mixin(HumanoidModel.class)
 public class MixinHumanoidModel {
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     @Inject(method = "setupAnim", at = @At("TAIL"))
     private void hbm$hideParts(HumanoidRenderState state, CallbackInfo ci) {
         ArmorPartHiding.apply((HumanoidModel<?>) (Object) this,

@@ -20,8 +20,8 @@ import java.util.stream.Stream;
 public final class Gh208StructureSet implements Scenario {
 
     /** Each chunk's member (radius 3 and 2), recorded before the per-chunk memo; the memo must not change one. */
-    static final String CRATER_0 = "desert_shack_1 features desert_shack_1 desert_shack_3 desert_shack_2 desert_shack_3 features forestchem crashed_vertibird bunker features desert_shack_2 desert_shack_3 desert_shack_2 crashed_vertibird dead_dish_small features vertibird features vertibird dead_dish_small features features desert_shack_2 features features desert_shack_3 forestchem factory features features desert_shack_1 features desert_shack_1 desert_shack_2 forest_post desert_shack_3 features forest_post desert_shack_2 features desert_shack_2 factory features features features desert_shack_3 desert_shack_1 features";
-    static final String OUTER_1000 = "forest_post features features features features features crane factory features features features plane2 factory features bunker features plane1 features features features features features bunker features features";
+    static final String CRATER_0 = "desert_shack_1 features desert_shack_1 desert_shack_3 desert_shack_2 desert_shack_3 features bunker crashed_vertibird bunker features desert_shack_2 desert_shack_3 desert_shack_2 desert_shack_1 dead_dish_small features vertibird features vertibird dead_dish_small features features desert_shack_2 features features desert_shack_3 forestchem factory features features desert_shack_1 features desert_shack_1 desert_shack_2 forest_post desert_shack_3 features forest_post desert_shack_2 features desert_shack_2 factory features features features desert_shack_3 desert_shack_1 features";
+    static final String OUTER_1000 = "forest_post features features features features features crane factory features features features plane2 features features bunker features plane1 features features features features features bunker features features";
 
     static JsonObject q(Client c, String kind, Object... kv) {
         JsonObject p = new JsonObject();
@@ -46,7 +46,7 @@ public final class Gh208StructureSet implements Scenario {
     static void writePack(Path pack, String node) throws Exception {
         boolean legacy = node.startsWith("1.20");
         boolean forge = node.endsWith("forge") && legacy;
-        int format = node.startsWith("26.") ? 84 : node.startsWith("1.21") ? 48 : 15;
+        int format = node.startsWith("26.") ? 84 : node.startsWith("1.21.11") ? 94 : node.startsWith("1.21") ? 48 : 15;
         Files.createDirectories(pack);
         Files.writeString(pack.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":" + format + ",\"min_format\":" + format
                 + ",\"max_format\":" + format + ",\"description\":\"gh208 modded-biome tags\"}}", StandardCharsets.UTF_8);

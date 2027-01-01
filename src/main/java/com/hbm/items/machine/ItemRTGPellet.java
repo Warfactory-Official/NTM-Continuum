@@ -4,6 +4,7 @@ import com.hbm.api.data.ReactorDataMaps;
 import com.hbm.config.MachineConfig;
 import com.hbm.items.ModRtgContent;
 import com.hbm.util.BobMathUtil;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.text.NumberFormat;
@@ -115,7 +116,7 @@ public final class ItemRTGPellet extends CompatItem {
     @Override
     protected InteractionResult compatUse(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide()) {
-            player.sendSystemMessage(Component.literal(FACTS[level.getRandom().nextInt(FACTS.length)])
+            Compat.systemMessage(player, Component.literal(FACTS[level.getRandom().nextInt(FACTS.length)])
                     .withStyle(ChatFormatting.YELLOW));
         }
         return compatVanillaUse(level, player, hand);

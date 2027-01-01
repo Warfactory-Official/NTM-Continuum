@@ -8,6 +8,7 @@ import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.machine.TileEntityMachineTeleporter;
 import dev.golem.core.Ids;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
@@ -57,7 +58,7 @@ public class ItemTeleLink extends CompatItem {
             ModRadarUtilityItems.TELE_LINK.set(stack, tag);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-            player.sendSystemMessage(Component.literal("[TeleLink] Set teleporter exit to "
+            Compat.systemMessage(player, Component.literal("[TeleLink] Set teleporter exit to "
                     + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + ".").withStyle(ChatFormatting.AQUA));
             player.swing(context.getHand(), true);
             return InteractionResult.SUCCESS;
@@ -67,7 +68,7 @@ public class ItemTeleLink extends CompatItem {
         if (tag == null) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
-            player.sendSystemMessage(Component.literal("[TeleLink] No destination set!").withStyle(ChatFormatting.RED));
+            Compat.systemMessage(player, Component.literal("[TeleLink] No destination set!").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL;
         }
 
@@ -76,7 +77,7 @@ public class ItemTeleLink extends CompatItem {
                 new BlockPos(Tags.getIntOr(tag, "x", 0), Tags.getIntOr(tag, "y", 0), Tags.getIntOr(tag, "z", 0))));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                 SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.sendSystemMessage(Component.literal("[TeleLink] Teleporters destination has been set!")
+        Compat.systemMessage(player, Component.literal("[TeleLink] Teleporters destination has been set!")
                 .withStyle(ChatFormatting.AQUA));
         player.swing(context.getHand(), true);
         return InteractionResult.SUCCESS;

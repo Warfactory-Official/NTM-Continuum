@@ -35,6 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import dev.golem.core.world.BlockTooltip;
+import dev.golem.core.world.Compat;
 
 /**
  * Fluid Tank: a 5×3×5 dummyable multiblock (the 1.12.2 {@code MachineFluidTank}), dims {2,0,1,1,2,2}
@@ -178,7 +179,7 @@ public class MachineFluidTank extends BlockMultiblockMachine implements IFluidCo
             FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
             tank.tank.setTankType(type);
             tank.setChanged();
-            player.sendSystemMessage(Component.literal("Changed type to ")
+            Compat.systemMessage(player, Component.literal("Changed type to ")
                     .withStyle(ChatFormatting.YELLOW).append(type.getDisplayName()).append("!"));
         }
         return InteractionResult.SUCCESS;

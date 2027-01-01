@@ -16,6 +16,7 @@ import com.hbm.inventory.recipes.CoolingRecipes;
 import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityMachineIndustrialTurbine;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,7 +78,7 @@ public class MachineIndustrialTurbine extends BlockMultiblockMachine
                     level.playSound(null, pos, ModSounds.CHUNGUS_LEVER.get(), SoundSource.BLOCKS, 1.5F, 1.0F);
                     turbine.onLeverPull();
                 } else {
-                    player.sendSystemMessage(
+                    Compat.systemMessage(player,
                             Component.literal("Cannot change compressor setting while operational!")
                                     .withStyle(ChatFormatting.RED));
                 }

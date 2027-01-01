@@ -4,12 +4,13 @@ import com.google.gson.JsonObject;
 import dev.golem.harness.api.Client;
 import dev.golem.harness.api.Expect;
 import dev.golem.harness.api.Fixtures;
+import dev.golem.harness.api.Runs;
 import dev.golem.harness.api.Scenario;
 
 import java.util.List;
 
 /**
- * The happy-ghast Fat Man, 26.1 nodes only (src/happyghast): by hand, a ready Fat Man is lifted off its block with
+ * The happy-ghast Fat Man (src/happyghast): by hand, a ready Fat Man is lifted off its block with
  * sneak + empty hand, tied with a lead, handed to a happy ghast with sneak-use, carried up on four ropes, and cut
  * loose with shears; it falls by the custom nuke's drop rule and detonates as the Fat Man where it lands.
  *
@@ -18,6 +19,7 @@ import java.util.List;
  * (they must look the same), the carried bomb with its ropes, the bomb tipping as it falls. The MK5 and the cloud are
  * removed right after they are seen, so the run leaves no crater; reset the world after it anyway.
  */
+@Runs(on = {"26.1", "1.21.11"})
 public class HappyGhastFatMan implements Scenario {
 
     private static final int BX = 0, BY = 101, BZ = 3;
@@ -185,7 +187,7 @@ public class HappyGhastFatMan implements Scenario {
     /** The bomb's saved leash as the server prints it. */
     private static String leashLine(Client c) {
         c.markLog();
-        c.cmd("data get entity @e[type=hbm:rigged_fat_man,limit=1] leash");
+        c.tryCmd("data get entity @e[type=hbm:rigged_fat_man,limit=1] leash"); // fails once the lead is cut
         c.waitTicks(3);
         List<String> chat = c.logSinceMark("CHAT");
         return String.join(" | ", chat);

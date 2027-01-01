@@ -31,6 +31,7 @@ stonecutter {
         }
 
         match("26.1", "fabric", "neoforge")
+        match("1.21.11", "fabric", "neoforge")
         match("1.21.1", "fabric", "neoforge")
         match("1.20.1", "fabric", "forge")
 
@@ -52,6 +53,7 @@ includeBuild("../Golem-Core") {
     dependencySubstitution {
         listOf(
             "26.1-fabric", "26.1-neoforge",
+            "1.21.11-fabric", "1.21.11-neoforge",
             "1.21.1-fabric", "1.21.1-neoforge",
             "1.20.1-fabric", "1.20.1-forge",
         ).forEach { node ->

@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
 import com.hbm.blocks.ModPwrBlocks;
@@ -175,35 +176,40 @@ public class MachinePWRController extends CompatBlock implements TickingBlock {
     }
 
     protected void floodFill(Level level, BlockPos pos, @Nullable Player player) {
-        if (assembly.containsKey(pos)) return;
-        if (assembly.size() >= MAX_SIZE) {
-            errored = true;
-            sendError(pos, "Max size exceeded", player);
-            return;
+        ArrayDeque<BlockPos> pending = new ArrayDeque<>();
+        pending.push(pos);
+        while (!pending.isEmpty()) {
+            BlockPos cell = pending.pop();
+            if (assembly.containsKey(cell)) continue;
+            if (assembly.size() >= MAX_SIZE) {
+                errored = true;
+                sendError(cell, "Max size exceeded", player);
+                continue;
+            }
+
+            Block block = level.getBlockState(cell).getBlock();
+            if (isValidCasing(block)) {
+                assembly.put(cell, block);
+                continue;
+            }
+            if (!isValidCore(block)) {
+                sendError(cell, "Non-reactor block", player);
+                errored = true;
+                continue;
+            }
+
+            assembly.put(cell, block);
+            if (block == ModPwrBlocks.PWR_FUEL.get()) fuelRods.put(cell, block);
+            if (block == ModPwrBlocks.PWR_NEUTRON_SOURCE.get()) sources.put(cell, block);
+
+            // Reverse push order preserves the 1.7 scan order at the size limit.
+            pending.push(cell.north());
+            pending.push(cell.south());
+            pending.push(cell.below());
+            pending.push(cell.above());
+            pending.push(cell.west());
+            pending.push(cell.east());
         }
-
-        Block block = level.getBlockState(pos).getBlock();
-
-        if (isValidCasing(block)) {
-            assembly.put(pos, block);
-            return;
-        }
-
-        if (isValidCore(block)) {
-            assembly.put(pos, block);
-            if (block == ModPwrBlocks.PWR_FUEL.get()) fuelRods.put(pos, block);
-            if (block == ModPwrBlocks.PWR_NEUTRON_SOURCE.get()) sources.put(pos, block);
-            floodFill(level, pos.offset(1, 0, 0), player);
-            floodFill(level, pos.offset(-1, 0, 0), player);
-            floodFill(level, pos.offset(0, 1, 0), player);
-            floodFill(level, pos.offset(0, -1, 0), player);
-            floodFill(level, pos.offset(0, 0, 1), player);
-            floodFill(level, pos.offset(0, 0, -1), player);
-            return;
-        }
-
-        sendError(pos, "Non-reactor block", player);
-        errored = true;
     }
 
     /** 1.7 sent a red, labelled marker particle; the label goes to chat here with the position. */

@@ -3,6 +3,7 @@ package com.hbm.blocks.bomb;
 import com.hbm.items.ModItems;
 import com.hbm.tileentity.bomb.TileEntityFireworks;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import dev.golem.core.world.Dyes;
 import net.minecraft.ChatFormatting;
@@ -85,13 +86,13 @@ public class BlockFireworks extends CompatBlock implements TickingBlock {
         if (!(level.getBlockEntity(pos) instanceof TileEntityFireworks fireworks)) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
-        player.sendSystemMessage(Component.translatable("tile.fireworks.name")
+        Compat.systemMessage(player, Component.translatable("tile.fireworks.name")
                 .withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.translatable("tile.fireworks.charges", fireworks.charges)
+        Compat.systemMessage(player, Component.translatable("tile.fireworks.charges", fireworks.charges)
                 .withStyle(ChatFormatting.YELLOW));
-        player.sendSystemMessage(Component.translatable("tile.fireworks.color",
+        Compat.systemMessage(player, Component.translatable("tile.fireworks.color",
                 Integer.toHexString(fireworks.color)).withStyle(ChatFormatting.YELLOW));
-        player.sendSystemMessage(Component.translatable("tile.fireworks.message", fireworks.message)
+        Compat.systemMessage(player, Component.translatable("tile.fireworks.message", fireworks.message)
                 .withStyle(ChatFormatting.YELLOW));
         return InteractionResult.SUCCESS;
     }

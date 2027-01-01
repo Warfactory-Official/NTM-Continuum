@@ -220,7 +220,7 @@ public final class PowerNetwork {
                     if (!gather.seenForeign.add(view.handlerIdentity())) continue;
                     ForeignEnergyEndpoint peer = peerAt(ef, d, view);
                     peer.refresh();
-                    gather.offerForeign(peer, bridge != null && bridge.latched(at.asLong(), gameTime));
+                    gather.offerForeign(net, peer, bridge != null && bridge.latched(at.asLong(), gameTime));
                 }
             }
         }
@@ -443,13 +443,15 @@ public final class PowerNetwork {
          * pool at once, but as a receiver it waits for {@link #fileForeignDemand}, which is where the
          * export reserve decides how much of it competes with our machines rather than following them.
          */
-        void offerForeign(ForeignEnergyEndpoint peer, boolean latched) {
+        void offerForeign(PortNet<?> net, ForeignEnergyEndpoint peer, boolean latched) {
             if (peer.servesAsProvider()) {
                 long supply = Math.min(peer.getPower(), peer.getProviderSpeed());
                 providers.add(new Distribution.Share<>(peer, supply));
                 powerAvailable += supply;
             }
             if (peer.servesAsReceiver() && !latched) {
+                // Separators survey receivers before there is supply to export.
+                net.receiverEntries.add(peer);
                 if (foreignDemand == null) foreignDemand = new ArrayList<>();
                 foreignDemand.add(new Distribution.Share<>(peer, peer.getReceiverSpeed()));
             }

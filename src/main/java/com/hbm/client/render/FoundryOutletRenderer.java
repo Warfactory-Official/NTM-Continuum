@@ -5,7 +5,6 @@ import com.hbm.client.model.WavefrontObj;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.machine.TileEntityFoundryOutlet;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import dev.golem.core.Ids;
 import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.CompatRenderState;
@@ -16,14 +15,13 @@ import dev.golem.core.render.gem.GemBER;
 import dev.golem.core.render.gem.Surface;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Renderer for the foundry outlet / slagtap: the facing-rotated OBJ body plus the falling molten
@@ -32,8 +30,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class FoundryOutletRenderer<T extends TileEntityFoundryOutlet> extends GemBER<T, FoundryOutletRenderer.State> {
 
+    protected static final Set<String> BARRIERS = Set.of("redstone", "filter");
+
     public static class State extends CompatRenderState {
         public float yaw;
+        public boolean filtered;
+        public boolean closed;
         /** ForgeDirection ordinal of the block's FACING (for the stream geometry). */
         public int facingOrdinal = 2;
         public int pourColor = -1;
@@ -63,12 +65,21 @@ public class FoundryOutletRenderer<T extends TileEntityFoundryOutlet> extends Ge
      */
     @Override
     protected void setup(Gem.Model<State> declaration) {
-        declaration.offScreen().viewDistance(128);
+        var root = declaration.offScreen().viewDistance(128).joint()
+                .translate(0.5F, 0F, 0.5F)
+                .angle(Gem.Axes.Y, state -> -state.yaw)
+                .translate(-0.5F, 0F, -0.5F);
         for (var material : materials.entrySet()) {
-            declaration.part(body.material(material.getKey()), material.getValue())
-                    .translate(0.5F, 0F, 0.5F)
-                    .angle(Gem.Axes.Y, state -> -state.yaw)
-                    .translate(-0.5F, 0F, -0.5F);
+            var mesh = body.materialExcept(material.getKey(), BARRIERS);
+            if (mesh != null) root.child(mesh, material.getValue());
+        }
+        for (var group : body.groups) {
+            if (!BARRIERS.contains(group.name) || group.faceCount() == 0) continue;
+            Surface surface = materials.get(group.material);
+            if (surface == null) continue;
+            var barrier = root.child(body.parts(Set.of(group.name), true), surface);
+            if (group.name.equals("redstone")) barrier.visibleIf(state -> state.closed);
+            else barrier.visibleIf(state -> state.filtered);
         }
     }
 
@@ -86,6 +97,8 @@ public class FoundryOutletRenderer<T extends TileEntityFoundryOutlet> extends Ge
             case EAST -> 180F;
             default -> 90F; // NORTH
         };
+        state.filtered = be.filter != null;
+        state.closed = be.isClosed();
         state.pourColor = be.pourColor;
         state.pourLen = be.pourLen;
     }
@@ -94,7 +107,7 @@ public class FoundryOutletRenderer<T extends TileEntityFoundryOutlet> extends Ge
     @Override
     protected void submitUndeclared(State s, PoseStack ps, SubmitSink col, CameraInfo camera) {
         if (s.pourColor >= 0 && s.pourLen > 0) {
-            // Old particle: spawn at (0.5 − facing·0.125, y+0.125), dir = facing, base = 0, off = 0.375.
+            // Old particle: spawn at (0.5 âˆ’ facingÂ·0.125, y+0.125), dir = facing, base = 0, off = 0.375.
             ForgeDirection facing = ForgeDirection.getOrientation(s.facingOrdinal);
             float len = s.pourLen;
             int rgb = s.pourColor;

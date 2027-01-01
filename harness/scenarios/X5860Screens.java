@@ -96,7 +96,8 @@ public final class X5860Screens implements Scenario {
     private static String input(Client c) {
         for (JsonElement e : c.screen().getAsJsonArray("widgets")) {
             JsonObject w = e.getAsJsonObject();
-            if (w.has("value")) return w.get("value").getAsString();
+            // Golem Core adds an off-screen focus box ahead of the real field
+            if (w.has("value") && w.get("width").getAsInt() > 0) return w.get("value").getAsString();
         }
         return "";
     }
@@ -131,8 +132,8 @@ public final class X5860Screens implements Scenario {
         c.screenshot("05-terminal-deposit");
 
         air(c, x + 3, z);
-        // before 26.1 a screen reads shift from the physical keyboard, which the harness cannot hold: the click withdraws to the cursor
-        boolean shiftReaches = c.node().startsWith("26.");
+        // before 1.21.11 a screen reads shift from the physical keyboard, which the harness cannot hold: the click withdraws to the cursor
+        boolean shiftReaches = (c.node().startsWith("26.") || c.node().startsWith("1.21.11"));
         shiftClickSlot(c, 0);
         c.waitTicks(10);
         Expect.that(!c.nbt(x + 3, L, z).contains("cobblestone"), "the withdrawal emptied the crate: " + c.nbt(x + 3, L, z));

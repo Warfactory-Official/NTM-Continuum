@@ -5,6 +5,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.network.TileEntityFluidDuctNT;
+import dev.golem.core.world.Compat;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -95,7 +96,7 @@ public class FluidPipeAnchor extends BlockFluidDuct implements BasePipeAnchor {
                         }
                     }
                 }
-                player.sendSystemMessage(Component.literal("Duct fluid: ").append(type.getDisplayName())
+                Compat.systemMessage(player, Component.literal("Duct fluid: ").append(type.getDisplayName())
                         .withStyle(ChatFormatting.AQUA));
             }
         }

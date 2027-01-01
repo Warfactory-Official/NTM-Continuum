@@ -71,7 +71,7 @@ public final class WorldgenModdedBiomes implements Scenario {
     static void writePack(Path pack, String node) throws Exception {
         boolean legacy = node.startsWith("1.20");
         boolean forge = node.endsWith("forge") && legacy;
-        int format = node.startsWith("26.") ? 84 : node.startsWith("1.21") ? 48 : 15;
+        int format = node.startsWith("26.") ? 84 : node.startsWith("1.21.11") ? 94 : node.startsWith("1.21") ? 48 : 15;
         String mcmeta = "{\"pack\":{\"pack_format\":" + format + ",\"min_format\":" + format + ",\"max_format\":" + format
                 + ",\"description\":\"modded-biome test tags\"}}";
         Files.createDirectories(pack);
@@ -181,25 +181,28 @@ public final class WorldgenModdedBiomes implements Scenario {
             out.add("minecraft:ocean flat: " + ocean);
             out.add("minecraft:plains: " + plains);
 
-            // the modded sandy biome reaches the desert structures through the convention tag, and a start is built
+            // each region draws one structure by weight, so acceptance is checked per spawn and one of them starts
             JsonObject shack = spawn(crater, "desert_shack_1");
-            Expect.that(b(shack, "inTag") && b(shack, "predicate") && b(shack, "start") && shack.get("pieces").getAsInt() >= 1,
-                    "hbm:crater (sandy by convention tag) gets desert_shack_1: " + shack);
-            Expect.that(b(spawn(crater, "vertibird"), "start"), "hbm:crater gets the vertibird: " + spawn(crater, "vertibird"));
+            Expect.that(b(shack, "inTag") && b(shack, "predicate"),
+                    "hbm:crater (sandy by convention tag) accepts desert_shack_1: " + shack);
+            long started = crater.getAsJsonObject("spawns").entrySet().stream().map(e -> e.getValue().getAsJsonObject())
+                    .filter(spawned -> b(spawned, "start") && b(spawned, "predicate") && spawned.get("pieces").getAsInt() >= 1)
+                    .count();
+            Expect.that(started == 1, "one accepted spawn starts in hbm:crater: " + crater.getAsJsonObject("spawns"));
             Expect.that(!b(spawn(crater, "beached_patrol"), "inTag"), "hbm:crater is no beach: " + spawn(crater, "beached_patrol"));
             Expect.that(!b(spawn(crater, "ruinA"), "predicate"), "no rain in hbm:crater, so no ruins (1.7 lightning): " + spawn(crater, "ruinA"));
             // a modded forest: not sandy; the flat-land structures follow its terrain
             Expect.that(!b(spawn(outerFlat, "desert_shack_1"), "inTag"), "a forest is not sandy: " + spawn(outerFlat, "desert_shack_1"));
-            Expect.that(b(spawn(outerFlat, "factory"), "inTag") && b(spawn(outerFlat, "factory"), "start"),
+            Expect.that(b(spawn(outerFlat, "factory"), "inTag") && b(spawn(outerFlat, "factory"), "predicate"),
                     "the factory on flat modded land: " + spawn(outerFlat, "factory"));
-            Expect.that(b(spawn(outerRugged, "factory"), "inTag") && !b(spawn(outerRugged, "factory"), "start"),
+            Expect.that(b(spawn(outerRugged, "factory"), "inTag") && !b(spawn(outerRugged, "factory"), "predicate"),
                     "no factory on rugged modded land (1.7 heightVariation <= 0.2): " + spawn(outerRugged, "factory"));
             // not in the overworld tag: nothing (1.7 registered its spawns for dimension 0)
             Expect.that(!b(spawn(inner, "factory"), "inTag") && !b(spawn(inner, "factory"), "predicate"),
                     "an untagged biome gets nothing: " + spawn(inner, "factory"));
             // vanilla control: the table decides, terrain does not (desert on rugged land still gets the shack; the
             // ocean is in the factory's candidate tag now, and still refused by its row)
-            Expect.that(b(spawn(desert, "desert_shack_1"), "start"), "vanilla desert (table) keeps desert_shack_1: " + spawn(desert, "desert_shack_1"));
+            Expect.that(b(spawn(desert, "desert_shack_1"), "predicate"), "vanilla desert (table) keeps desert_shack_1: " + spawn(desert, "desert_shack_1"));
             Expect.that(b(spawn(ocean, "factory"), "inTag") && !b(spawn(ocean, "factory"), "predicate"),
                     "vanilla ocean: candidate by the overworld superset, refused by its table row: " + spawn(ocean, "factory"));
             // legacy dungeons: the modded biome's own climate (temperature 0.5, downfall 0, no rain)

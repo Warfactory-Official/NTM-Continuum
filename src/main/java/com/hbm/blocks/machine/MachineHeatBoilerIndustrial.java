@@ -11,6 +11,7 @@ import com.hbm.inventory.recipes.HeatRecipes;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityHeatBoilerIndustrial;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -55,7 +56,7 @@ public class MachineHeatBoilerIndustrial extends BlockMultiblockMachine implemen
                 if (HeatRecipes.hasBoilerRecipe(type)) {
                     boiler.tanks[0].setTankType(type);
                     boiler.setChanged();
-                    player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+                    Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                             .append(type.getDisplayName()).append(Component.literal("!")));
                 }
             }

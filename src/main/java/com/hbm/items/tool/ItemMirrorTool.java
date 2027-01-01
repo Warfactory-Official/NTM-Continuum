@@ -4,6 +4,7 @@ import com.hbm.blocks.machine.MachineSolarBoiler;
 import com.hbm.blocks.machine.SolarMirror;
 import com.hbm.blocks.multiblock.MultiblockSurface;
 import com.hbm.tileentity.machine.TileEntitySolarMirror;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
@@ -71,6 +72,6 @@ public class ItemMirrorTool extends CompatItem {
     }
 
     protected static void message(Player player, String key, ChatFormatting colour) {
-        if (player != null) player.sendSystemMessage(Component.translatable(key).withStyle(colour));
+        if (player != null) Compat.systemMessage(player, Component.translatable(key).withStyle(colour));
     }
 }

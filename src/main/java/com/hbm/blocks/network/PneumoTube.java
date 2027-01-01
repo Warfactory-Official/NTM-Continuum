@@ -13,6 +13,7 @@ import com.hbm.uninos.graph.LevelNodeGraph;
 import dev.golem.core.gui.Menus;
 import dev.golem.core.registry.TickingBlock;
 import dev.golem.core.world.BlockTickScheduler;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -240,11 +241,11 @@ public class PneumoTube extends CompatBlock implements TickingBlock, IToolable, 
             tube.compair.setTankTypeByIdentifier(type);
             tube.setChanged();
             tube.refreshAirMask();
-            player.sendSystemMessage(Component.literal("Changed type to ")
+            Compat.systemMessage(player, Component.literal("Changed type to ")
                     .withStyle(ChatFormatting.YELLOW).append(type.getDisplayName())
                     .append(Component.literal("!")));
         } else {
-            player.sendSystemMessage(Component.literal("Invalid gas!")
+            Compat.systemMessage(player, Component.literal("Invalid gas!")
                     .withStyle(ChatFormatting.RED));
         }
     }

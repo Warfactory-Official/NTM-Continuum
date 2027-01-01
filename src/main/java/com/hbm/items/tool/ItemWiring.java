@@ -1,6 +1,7 @@
 package com.hbm.items.tool;
 
 import com.hbm.blocks.multiblock.MultiblockSurface;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.core.BlockPos;
@@ -47,22 +48,22 @@ public class ItemWiring extends CompatItem {
         BlockPos start = ModEnergyNetContent.WIRE_START.get(stack).orElse(null);
         if (start == null) {
             ModEnergyNetContent.WIRE_START.set(stack, pos.immutable());
-            if (!level.isClientSide()) player.sendSystemMessage(Component.literal("Wire start"));
+            if (!level.isClientSide()) Compat.systemMessage(player, Component.literal("Wire start"));
         } else if (!level.isClientSide()) {
             if (level.getBlockEntity(start) instanceof TileEntityPylonBase first) {
                 switch (TileEntityPylonBase.canConnect(first, second)) {
                     case 0 -> {
                         first.addConnection(pos);
                         second.addConnection(start);
-                        player.sendSystemMessage(Component.literal("Wire end"));
+                        Compat.systemMessage(player, Component.literal("Wire end"));
                     }
-                    case 1 -> player.sendSystemMessage(Component.literal("Wire error - Pylons are not the same type"));
-                    case 2 -> player.sendSystemMessage(Component.literal("Wire error - Cannot connect to the same pylon"));
-                    case 3 -> player.sendSystemMessage(Component.literal("Wire error - Pylon is too far away"));
+                    case 1 -> Compat.systemMessage(player, Component.literal("Wire error - Pylons are not the same type"));
+                    case 2 -> Compat.systemMessage(player, Component.literal("Wire error - Cannot connect to the same pylon"));
+                    case 3 -> Compat.systemMessage(player, Component.literal("Wire error - Pylon is too far away"));
                     default -> { }
                 }
             } else {
-                player.sendSystemMessage(Component.literal("Wire error"));
+                Compat.systemMessage(player, Component.literal("Wire error"));
             }
             ModEnergyNetContent.WIRE_START.remove(stack);
         }

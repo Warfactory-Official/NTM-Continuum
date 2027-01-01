@@ -2,6 +2,7 @@ package com.hbm.handler.jei;
 
 import com.hbm.Constants;
 import com.hbm.blocks.ModAnvilBlocks;
+import com.hbm.blocks.ModDecoCrateBlocks;
 import com.hbm.blocks.ModProductionBlocks;
 import com.hbm.blocks.ModProduction2Blocks;
 import com.hbm.blocks.ModPwrBlocks;
@@ -174,6 +175,7 @@ public final class HbmRecipeViewer implements ViewerPlugin {
     @Override
     public void ingredients(Ingredients reg) {
         List<ItemStack> icons = new ArrayList<>();
+        icons.add(new ItemStack(ModDecoCrateBlocks.field_disturber.get()));
         for (FluidType fluid : Fluids.getInNiceOrder()) { // 1.7 ItemFluidIcon.getSubItems
             if (fluid == Fluids.NONE) continue;
             ItemStack icon = ItemFluidIcon.make(fluid);

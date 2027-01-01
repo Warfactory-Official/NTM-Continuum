@@ -53,7 +53,7 @@ public final class RcSpaceTurretMore implements Scenario {
         c.cmd("data merge block " + x + " " + L + " 0 {power:" + k.power + "L,isOn:1b,targetMobs:1b,targetAnimals:1b" + k.extra + "}");
         if (!k.ammoCmd.isEmpty()) c.cmd(String.format(k.ammoCmd, x).replace(" 101 0 ", " 101 0 ").replace("block " + x, "block " + x));
         c.cmd("summon minecraft:iron_golem " + (x + 0.5) + " " + L + " 24.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
-        String attr = c.node().startsWith("26.1") ? "minecraft:max_health" : "minecraft:generic.max_health";
+        String attr = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:max_health" : "minecraft:generic.max_health";
         c.cmd("attribute @e[type=minecraft:iron_golem,limit=1] " + attr + " base set 1000");
         c.cmd("data merge entity @e[type=minecraft:iron_golem,limit=1] {Health:1000f}");
         c.waitTicks(10);
@@ -102,7 +102,7 @@ public final class RcSpaceTurretMore implements Scenario {
         int hx = 30, hz = 30, tz = hz + 90;
         far(c, hx, tz);
         Fixtures.setBlock(c, hx, L, hz, "hbm:turret_himars[facing=north]");
-        c.cmd("data merge block " + hx + " " + L + " " + hz + " {power:100000L,isOn:1b,mode:1s,ammo:6,type:0,crane:0.0f}");
+        c.cmd("data merge block " + hx + " " + L + " " + hz + " {power:100000L,isOn:1b,mode:1s,ammo:6,type:\"small\",crane:0.0f}");
         double start = placeGolem(c, hx, tz);
         JsonObject cmd = new JsonObject();
         JsonArray a = new JsonArray();
@@ -124,7 +124,7 @@ public final class RcSpaceTurretMore implements Scenario {
     private static double placeGolem(Client c, int x, int z) {
         c.cmd("kill @e[type=minecraft:iron_golem]");
         c.cmd("summon minecraft:iron_golem " + (x + 0.5) + " " + L + " " + (z + 0.5) + " {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
-        String attr = c.node().startsWith("26.1") ? "minecraft:max_health" : "minecraft:generic.max_health";
+        String attr = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:max_health" : "minecraft:generic.max_health";
         c.cmd("attribute @e[type=minecraft:iron_golem,limit=1] " + attr + " base set 1000");
         c.cmd("data merge entity @e[type=minecraft:iron_golem,limit=1] {Health:1000f}");
         c.waitTicks(10);

@@ -214,6 +214,10 @@ public final class WavefrontObj implements Geometry.Groups {
 
     /** Bounding box of only groups whose material has a resolved render pass. */
     public @Nullable float[][] boundsIncludingMaterials(Set<String> included) {
+        return boundsIncludingMaterials(included, Set.of());
+    }
+
+    public @Nullable float[][] boundsIncludingMaterials(Set<String> included, Set<String> excluded) {
         if (included.isEmpty()) return null;
 
         float[] mn = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
@@ -221,7 +225,7 @@ public final class WavefrontObj implements Geometry.Groups {
         boolean any = false;
 
         for (Group group : groups) {
-            if (!included.contains(group.material)) continue;
+            if (!included.contains(group.material) || excluded.contains(group.name)) continue;
             for (int[][] face : group.faces) {
                 for (int[] vertex : face) {
                     float[] p = positions[vertex[0]];
@@ -471,6 +475,16 @@ public final class WavefrontObj implements Geometry.Groups {
         return new ObjGeometry(null, Set.of(), false, name);
     }
 
+    public @Nullable Geometry materialExcept(String name, Set<String> excluded) {
+        if (excluded.isEmpty()) return material(name);
+        for (Group group : groups) {
+            if (group.material.equals(name) && !excluded.contains(group.name) && !group.faces.isEmpty()) {
+                return new ObjGeometry(null, Set.copyOf(excluded), false, name);
+            }
+        }
+        return null;
+    }
+
     /** Every part except those named: a fluid overlay or a conditional frame drawn separately. */
     public Geometry allExcept(Set<String> exclude) {
         return new ObjGeometry(null, Set.copyOf(exclude), false);
@@ -510,13 +524,14 @@ public final class WavefrontObj implements Geometry.Groups {
             this.doubleSided = doubleSided;
             this.material = material;
             String selection = material != null ? "=" + material
+                    + (exclude.isEmpty() ? "" : "#exclude=" + String.join(",", new TreeSet<>(exclude)))
                     : include != null ? "+" + String.join(",", new TreeSet<>(include))
                     : exclude.isEmpty() ? "*" : "-" + String.join(",", new TreeSet<>(exclude));
             this.name = source + variant + "#" + selection + (doubleSided ? "#2" : "");
         }
 
         private boolean selected(Group group) {
-            if (material != null) return group.material.equals(material);
+            if (material != null) return group.material.equals(material) && !exclude.contains(group.name);
             return include != null ? include.contains(group.name) : !exclude.contains(group.name);
         }
 

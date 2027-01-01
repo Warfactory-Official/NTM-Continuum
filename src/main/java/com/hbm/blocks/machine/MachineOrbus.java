@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import dev.golem.core.world.BlockTooltip;
+import dev.golem.core.world.Compat;
 import java.util.List;
 
 /**
@@ -98,7 +99,7 @@ public class MachineOrbus extends BlockMultiblockMachine implements IFluidConnec
             FluidType type = ident.getType(level, core.getX(), core.getY(), core.getZ(), stack);
             orbus.tank.setTankType(type);
             orbus.setChanged();
-            player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                     .append(type.getDisplayName()).append(Component.literal("!")));
         }
         return InteractionResult.SUCCESS;

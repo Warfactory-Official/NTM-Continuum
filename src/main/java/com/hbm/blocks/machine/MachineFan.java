@@ -97,7 +97,7 @@ public class MachineFan extends CompatBlock implements TickingBlock, IToolable, 
                 fan.falloff = !fan.falloff;
                 fan.markChanged();
                 if (!level.isClientSide()) {
-                    player.sendSystemMessage(Component.translatable(
+                    Compat.systemMessage(player, Component.translatable(
                             "tile.fan." + (fan.falloff ? "falloffOn" : "falloffOff")));
                     level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.5F);
                 }
@@ -110,7 +110,7 @@ public class MachineFan extends CompatBlock implements TickingBlock, IToolable, 
                 fan.suck = !fan.suck;
                 fan.markChanged();
                 if (!level.isClientSide()) {
-                    player.sendSystemMessage(Component.translatable(
+                    Compat.systemMessage(player, Component.translatable(
                             "tile.fan." + (fan.suck ? "suckOn" : "suckOff")));
                     level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 0.5F);
                 }

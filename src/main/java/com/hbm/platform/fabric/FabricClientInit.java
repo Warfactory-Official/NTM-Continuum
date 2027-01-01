@@ -64,7 +64,7 @@ public class FabricClientInit implements ClientModInitializer {
         // every item of a MachineItemNamespaces namespace gets a dynamic renderer. Only items whose generated model parents onto
         // builtin/entity actually reach it, so registering broadly is free.
         HbmClientRegistrations.registerBlockColors();
-//? if <26.1 {
+//? if <1.21.11 {
 
         /^net.fabricmc.fabric.api.resource.ResourceManagerHelper
                 .get(net.minecraft.server.packs.PackType.CLIENT_RESOURCES)

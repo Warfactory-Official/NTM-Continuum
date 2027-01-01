@@ -375,6 +375,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("power_diesel_automation", 40, 8, () -> PowerAuditGameTests::dieselAutomation);
     public static final GameTests.Function POWER_WOOD_BURNER_FULL =
             TESTS.function("power_wood_burner_full_buffer", 40, 8, () -> PowerAuditGameTests::woodBurnerFullBuffer);
+    public static final GameTests.Function METAL_FOUNDRY_OUTLET_STATE =
+            TESTS.function("metal_foundry_outlet_state", 40, 8, () -> MetalAuditGameTests::foundryOutletState);
     public static final GameTests.Function METAL_ARC_FURNACE_POUR =
             TESTS.function("metal_arc_furnace_pour", 140, 9, () -> MetalAuditGameTests::arcFurnacePoursIntoChannel);
     public static final GameTests.Function METAL_CHANNEL_CLOG =
@@ -876,7 +878,7 @@ public final class HbmGameTestFunctions {
     public static final GameTests.Function RC_NUKE_PWR_HEAT =
             TESTS.function("rc_nuke_pwr_heat", 60, 8, () -> PwrGameTests::heatAndMeltdown);
     public static final GameTests.Function RC_NUKE_REASIM_BOILER =
-            TESTS.function("rc_nuke_reasim_boiler_steam", 60, () -> RcNukeGameTests::reasimBoilerSteam);
+            TESTS.function("rc_nuke_reasim_boiler_steam", 60, 8, "hbm:empty", true, "hbm:reasim_boiler", () -> RcNukeGameTests::reasimBoilerSteam);
     public static final GameTests.Function RC_NUKE_REASIM_PIPED =
             TESTS.function("rc_nuke_reasim_boiler_piped", 140, 10, () -> RcNukeGameTests::reasimBoilerPiped);
 

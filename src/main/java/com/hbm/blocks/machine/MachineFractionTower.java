@@ -11,6 +11,7 @@ import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.oil.TileEntityMachineFractionTower;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,12 +67,12 @@ public class MachineFractionTower extends BlockMultiblockMachine implements IFlu
                 if (!(level.getBlockEntity(core) instanceof TileEntityMachineFractionTower frac)) return InteractionResult.FAIL;
 
                 if (level.getBlockEntity(core.offset(0, -3, 0)) instanceof TileEntityMachineFractionTower) {
-                    player.sendSystemMessage(Component.translatable("chat.fractioning.onlybottom"));
+                    Compat.systemMessage(player, Component.translatable("chat.fractioning.onlybottom"));
                 } else {
                     FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
                     frac.tanks[0].setTankType(type);
                     frac.setChanged();
-                    player.sendSystemMessage(Component.translatable("chat.fractioning.changedto",
+                    Compat.systemMessage(player, Component.translatable("chat.fractioning.changedto",
                             type.getDisplayName()).withStyle(ChatFormatting.YELLOW));
                 }
             }

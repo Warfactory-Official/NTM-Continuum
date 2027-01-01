@@ -1,5 +1,6 @@
 package com.hbm.items.tool;
 
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
@@ -38,7 +39,7 @@ public class ItemDroneLinker extends CompatItem {
     }
 
     protected void say(Player player, String text, ChatFormatting color) {
-        player.sendSystemMessage(prefix().append(Component.literal(text).withStyle(color)));
+        Compat.systemMessage(player, prefix().append(Component.literal(text).withStyle(color)));
     }
 
     @Override

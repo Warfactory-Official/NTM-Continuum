@@ -6,15 +6,7 @@ import dev.golem.harness.api.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The machines whose registrations moved out of the feature-local top-level packages into the shared classes
- * (History section 19fg-package-layout) still open their screens from a real right-click: each one is placed by hand on a
- * stone floor, the player looks down at one of its cells from just above the structure and right-clicks empty-handed,
- * and the screen that opens must be the machine's own. Covers the assembly factory, chemical factory, large arc
- * furnace, strand caster, ash pit, DiFurnace, and the Redstone-over-Radio sender torch, controller torch and TELEX.
- * The controller torch only attaches to an ROR value provider (1.7 RadioTorchController), so it is sneak-placed on top of an
- * assembly factory (a provider; a plain click would open the factory instead).
- */
+/** Opens each machine by hand, including a controller torch on an interactive radio target. */
 public final class PackageLayoutMenus implements dev.golem.harness.api.Scenario {
 
     private static final int X = 2600;
@@ -31,7 +23,7 @@ public final class PackageLayoutMenus implements dev.golem.harness.api.Scenario 
             {"hbm:machine_ashpit", "GUIAshpit"},
             {"hbm:machine_difurnace_off", "GUIDiFurnace"},
             {"hbm:radio_torch_sender", "RadioTorchScreen"},
-            {"hbm:radio_torch_controller", "RadioControllerScreen", "hbm:machine_assembly_factory"},
+            {"hbm:radio_torch_controller", "RadioControllerScreen", "hbm:rbmk_terminal"},
             {"hbm:radio_telex", "RadioTelexScreen"},
     };
 
@@ -67,7 +59,7 @@ public final class PackageLayoutMenus implements dev.golem.harness.api.Scenario 
     private static void open(Client c, String item, String screen, String support, int x, int z, int index) {
         int base = Y;
         if (support != null) {
-            Fixtures.placeOnTop(c, support, x, Y, z);
+            c.cmd("setblock " + x + " " + (Y + 1) + " " + z + " " + support);
             c.waitTicks(10);
             base = Y + 1;
             while (base < Y + 12 && !"minecraft:air".equals(id(c, x, base + 1, z))) base++;
@@ -75,9 +67,9 @@ public final class PackageLayoutMenus implements dev.golem.harness.api.Scenario 
             Fixtures.giveOnly(c, item, 1);
             c.teleport(x + 0.5, base + 1, z + 1.5);
             c.waitTicks(3);
-            c.lookAt(x + 0.5, base + 0.98, z + 0.5);
-            c.waitTicks(1);
             c.keyDown("key.sneak");
+            c.waitTicks(4);
+            c.lookAt(x + 0.5, base + 0.98, z + 0.5);
             c.waitTicks(5);
             c.use(2);
             c.waitTicks(5);

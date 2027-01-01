@@ -4,6 +4,7 @@ import com.hbm.Constants;
 import com.hbm.portimport.PortImport;
 import com.hbm.portimport.PortImportCommands;
 import com.hbm.portimport.Source;
+import dev.golem.core.world.Compat;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.Registry;
@@ -46,7 +47,7 @@ public final class PortImportForge {
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && PortImportCommands.mayRun(player))
-            for (String text : PortImport.takeAnnouncements()) player.sendSystemMessage(Component.literal(text));
+            for (String text : PortImport.takeAnnouncements()) Compat.systemMessage(player, Component.literal(text));
     }
 
     @SubscribeEvent

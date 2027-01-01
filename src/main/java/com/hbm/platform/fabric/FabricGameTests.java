@@ -10,7 +10,7 @@ public final class FabricGameTests {
 
     public FabricGameTests() {}
 
-    //? if <26.1 {
+    //? if <1.21.11 {
     /*@net.minecraft.gametest.framework.GameTestGenerator
     public static java.util.Collection<net.minecraft.gametest.framework.TestFunction> generate() {
         for (dev.golem.core.gametest.GameTests.Suite suite : com.hbm.gametest.HbmGameTestSuites.all()) {

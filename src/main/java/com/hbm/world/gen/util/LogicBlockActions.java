@@ -27,6 +27,7 @@ import com.hbm.util.MobUtil;
 import com.hbm.util.Shielding;
 import dev.golem.core.Ids;
 import dev.golem.core.registry.Entities;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.Spawns;
 import dev.golem.core.world.SubLevels;
 import net.minecraft.ChatFormatting;
@@ -95,7 +96,7 @@ public class LogicBlockActions {
 
     protected static void chat(Player player, String tag, String message) {
         if (player == null) return;
-        player.sendSystemMessage(Component.literal(tag).withStyle(ChatFormatting.LIGHT_PURPLE)
+        Compat.systemMessage(player, Component.literal(tag).withStyle(ChatFormatting.LIGHT_PURPLE)
                 .append(Component.literal(message).withStyle(ChatFormatting.RESET)));
     }
 

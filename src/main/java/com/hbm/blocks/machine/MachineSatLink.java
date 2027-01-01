@@ -9,6 +9,7 @@ import com.hbm.lib.ForgeDirection;
 import com.hbm.sound.ModSounds;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityMachineSatLink;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -74,7 +75,7 @@ public class MachineSatLink extends BlockMultiblockMachine implements ILookOverl
         link.freq = ISatChip.getFreqS(chip);
         link.setChanged();
         if (player != null) {
-            player.sendSystemMessage(Component.literal("Set frequency to " + link.freq)
+            Compat.systemMessage(player, Component.literal("Set frequency to " + link.freq)
                     .withStyle(ChatFormatting.YELLOW));
         }
         // 1.7 playSoundAtEntity(player, ...)

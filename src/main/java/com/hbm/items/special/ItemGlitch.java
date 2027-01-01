@@ -160,7 +160,7 @@ public class ItemGlitch extends CompatItem implements IBatteryItem {
     }
 
     protected static void say(Player player, String text) {
-        player.sendSystemMessage(Component.literal(text));
+        Compat.systemMessage(player, Component.literal(text));
     }
 
     @Override

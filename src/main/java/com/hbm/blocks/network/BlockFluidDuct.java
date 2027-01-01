@@ -36,6 +36,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import dev.golem.core.world.BlockTickScheduler;
+import dev.golem.core.world.Compat;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -303,7 +304,7 @@ public class BlockFluidDuct extends CompatBlock implements TickingBlock, SimpleW
                     if (!player.isShiftKeyDown()) {
                         level.setBlock(pos, recomputeConnections(state, level, pos), 3); // refresh this duct + notify neighbours
                     }
-                    player.sendSystemMessage(Component.literal("Duct fluid: ").append(duct.getFluidType().getDisplayName())
+                    Compat.systemMessage(player, Component.literal("Duct fluid: ").append(duct.getFluidType().getDisplayName())
                             .withStyle(ChatFormatting.AQUA));
                 }
             }

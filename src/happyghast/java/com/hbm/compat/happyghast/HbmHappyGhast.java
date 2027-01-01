@@ -5,6 +5,7 @@ import com.hbm.blocks.bomb.NukeMan;
 import com.hbm.tileentity.bomb.TileEntityNukeMan;
 import dev.golem.core.registry.DeferredRegister;
 import dev.golem.core.registry.RegistryObject;
+import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -25,8 +26,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A happy ghast carrying a Fat Man, as it carries a leashed boat ({@link EntityRiggedFatMan}). Happy ghasts exist only
- * on the 26.1 nodes, so this is its own source root, {@code src/happyghast} (plus the loader entry points in
+ * A happy ghast carrying a Fat Man, as it carries a leashed boat ({@link EntityRiggedFatMan}). Only the 26.1 and
+ * 1.21.11 nodes carry it, so this is its own source root, {@code src/happyghast} (plus the loader entry points in
  * {@code src/happyghast-neoforge} and {@code src/happyghast-fabric}), added by the build only on nodes that set
  * {@code feature.happy_ghast}. The shared tree names none of it; its one part is {@link NukeMan#detonate}.
  *
@@ -75,7 +76,7 @@ public final class HbmHappyGhast {
         if (!level.mayInteract(player, pos)) return null;
 
         if (!nuke.isReady()) {
-            player.sendOverlayMessage(Component.translatable("hbm.rigged_fat_man.not_ready"));
+            Compat.overlayMessage(player, Component.translatable("hbm.rigged_fat_man.not_ready"));
             return InteractionResult.FAIL;
         }
         EntityRiggedFatMan bomb = rig(level, pos, state, nuke);

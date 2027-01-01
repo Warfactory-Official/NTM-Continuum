@@ -7,6 +7,7 @@ import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.pile.TileEntityPileBaseMK2;
 import com.hbm.tileentity.machine.pile.TileEntityPileCore;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import dev.golem.core.world.SubLevels;
 import net.minecraft.ChatFormatting;
@@ -146,7 +147,7 @@ public class BlockPile extends CompatBlock implements TickingBlock, IToolable, I
      */
     public static void sendError(Level level, BlockPos pos, String message, Player player) {
         if (level.isClientSide()) return;
-        player.sendSystemMessage(Component.literal(message + " ["
+        Compat.systemMessage(player, Component.literal(message + " ["
                 + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + "]").withStyle(ChatFormatting.RED));
     }
 

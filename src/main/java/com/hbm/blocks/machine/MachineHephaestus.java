@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.hbm.tileentity.machine.TileEntityMachineHephaestus;
+import dev.golem.core.world.Compat;
 
 /**
  * The geothermal heat exchanger. 1.7 {@code MachineHephaestus}: a 3x12x3 column (dims {@code {11,0,1,1,1,1}},
@@ -96,7 +97,7 @@ public class MachineHephaestus extends BlockMultiblockMachine implements IFluidC
             FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
             heatex.input.setTankType(type);
             heatex.setChanged();
-            player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                     .append(type.getDisplayName()).append(Component.literal("!")));
         }
         return InteractionResult.SUCCESS;

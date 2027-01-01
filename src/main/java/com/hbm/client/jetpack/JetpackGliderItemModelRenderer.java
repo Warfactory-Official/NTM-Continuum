@@ -1,12 +1,13 @@
 package com.hbm.client.jetpack;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.golem.core.Ids;
+import dev.golem.core.render.CompatSpecialModelRenderer;
 import dev.golem.core.render.VanillaSubmitSink;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 /** Modern special-item renderer for the glider's animated Collada body. */
-public final class JetpackGliderItemModelRenderer implements NoDataSpecialModelRenderer {
+public final class JetpackGliderItemModelRenderer implements CompatSpecialModelRenderer.NoData {
 
     public static final Identifier ID = Ids.of("hbm", "jetpack_glider");
     private final JetpackGliderItemModel model;
@@ -59,7 +60,7 @@ public final class JetpackGliderItemModelRenderer implements NoDataSpecialModelR
     }
 
     public record Unbaked(Identifier obj, Identifier texture, Identifier animation, float scale,
-            List<Float> translate) implements NoDataSpecialModelRenderer.Unbaked, ItemModel.Unbaked {
+            List<Float> translate) implements ItemModel.Unbaked {
         public static final MapCodec<Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Identifier.CODEC.optionalFieldOf("obj", JetpackColladaModel.OBJ).forGetter(Unbaked::obj),
                 Identifier.CODEC.optionalFieldOf("texture", JetpackColladaModel.TEXTURE).forGetter(Unbaked::texture),
@@ -73,7 +74,20 @@ public final class JetpackGliderItemModelRenderer implements NoDataSpecialModelR
             return MAP_CODEC;
         }
 
-        @Override
+        public record Special(JetpackGliderItemModelRenderer.Unbaked definition) implements NoDataSpecialModelRenderer.Unbaked {
+            public static final MapCodec<Special> CODEC = MAP_CODEC.xmap(Special::new, Special::definition);
+
+            @Override
+            public MapCodec<Special> type() {
+                return CODEC;
+            }
+
+            @Override
+            public SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext context) {
+                return definition.bake(context);
+            }
+        }
+
         public SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext context) {
             return new JetpackGliderItemModelRenderer(new JetpackGliderItemModel(), scale,
                     translate.size() == 3 ? translate : List.of(-5F, -6F, 0F));
@@ -118,7 +132,7 @@ public final class JetpackGliderItemModelRenderer implements NoDataSpecialModelR
             return new Vector3f[] {new Vector3f(-8F, -8F, -8F), new Vector3f(8F, 8F, 8F)};
         }
 
-        private final class Body implements SpecialModelRenderer<ItemDisplayContext> {
+        private final class Body implements CompatSpecialModelRenderer<ItemDisplayContext> {
             @Override
             public void submit(@Nullable ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector,
                     int light, int overlay, boolean foil, int outlineColor) {

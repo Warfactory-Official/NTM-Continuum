@@ -196,7 +196,7 @@ public class ContaminationUtil {
     }
 
     protected static void send(Player player, Component component) {
-        player.sendSystemMessage(component);
+        Compat.systemMessage(player, component);
     }
 
     public static String getTextColorFromPercent(double percent) {

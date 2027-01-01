@@ -77,7 +77,7 @@ jobs:
           echo "requires=$requires" >> "$GITHUB_OUTPUT"
           echo "Requires $requires"
 
-      # Each node compiles on its own toolchain (1.20.1 -> 17, 1.21.1 -> 21, 26.1 -> 25). The last
+      # Each node compiles on its own toolchain (1.20.1 -> 17, 1.21.1 and 1.21.11 -> 21, 26.1 -> 25). The last
       # one listed becomes JAVA_HOME, which runs Gradle itself.
       - uses: actions/setup-java@v6
         with:

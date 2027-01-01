@@ -60,7 +60,7 @@ neoForge {
             // 26.1 splits datagen into clientData/serverData; NeoForge 21.1 has only the combined
             // `data` type, and asking for a type the version does not define fails the IDE sync
             // (`Trying to prepare unknown run: clientData`), not just the run itself.
-            type = if (mcVersion.substringBefore('.').toInt() >= 26) "clientData" else "data"
+            type = if (stonecutter.eval(mcVersion, ">=1.21.11")) "clientData" else "data"
             gameDirectory = file("runs/data")
             programArguments.addAll(
                 "--mod", modId,
@@ -233,7 +233,11 @@ dependencies {
         compileOnly("mezz.jei:jei-$jei-common-api:$jeiVer")
         compileOnly("mezz.jei:jei-$jei-neoforge-api:$jeiVer")
         // `-Pjei.run=false` leaves JEI out of the run: the EMI-only case (`-Pemi.run=true`).
-        if (propOrNull("jei.run") != "false") localRuntime("mezz.jei:jei-$jei-neoforge:$jeiVer")
+        if (propOrNull("jei.run") != "false") {
+            localRuntime("mezz.jei:jei-$jei-neoforge:$jeiVer")
+            propOrNull("deps.jei_config")?.let { localRuntime("net.mezzdev.config:mezz_config-$jei-neoforge:$it") { isTransitive = false } }
+            propOrNull("deps.jei_config_gui")?.let { localRuntime("net.mezzdev.config:mezz_config_gui-$jei-neoforge:$it") { isTransitive = false } }
+        }
     }
 
     // REI (Roughly Enough Items) is an optional peer like JEI: HBM's recipe-viewer declarations
@@ -446,11 +450,11 @@ if (propOrNull("deps.sable") != null) {
     sourceSets["main"].resources.srcDir(rootProject.file("src/sable/resources"))
 }
 
-// Happy ghasts exist from Minecraft 1.21.6, so only the 26.1 nodes carry the happy-ghast Fat Man (a happy ghast carries
+// Happy ghasts exist from Minecraft 1.21.6, so modern nodes carry the happy-ghast Fat Man (a happy ghast carries
 // a rigged Fat Man as it carries a boat). It is its own source root, src/happyghast (com.hbm.compat.happyghast), plus
 // this loader's entry points in src/happyghast-neoforge, added only on nodes that set `feature.happy_ghast=true`.
 if (propOrNull("feature.happy_ghast") == "true") {
-    sourceSets["main"].java.srcDir(rootProject.file("src/happyghast/java"))
+    apply(from = rootProject.file("gradle/happy-ghast.gradle.kts"))
     sourceSets["main"].java.srcDir(rootProject.file("src/happyghast-neoforge/java"))
 }
 
@@ -475,7 +479,7 @@ val resourceProps = mapOf(
     // pack.mcmeta's version field, whose very name changed: 26.1 declares a supported RANGE
     // (min_format/max_format) where older versions declare a single pack_format. Keep in step
     // with the fabric buildscript — the resource is shared.
-    "pack_format_entry" to if (mcVersion.substringBefore('.').toInt() >= 26)
+    "pack_format_entry" to if (stonecutter.eval(mcVersion, ">=1.21.11"))
         "\"min_format\": ${prop("pack_format")}, \"max_format\": ${prop("pack_format")}"
     else
         "\"pack_format\": ${prop("pack_format")}",
@@ -483,6 +487,7 @@ val resourceProps = mapOf(
 
 /** The node's resource templating, shared by the mod's resources and the recipe generator's copy of them. */
 fun ProcessResources.expandModResources() {
+    if (propOrNull("pack_format_data") != null) exclude("pack.mcmeta")
     inputs.properties(resourceProps)
     filesMatching(listOf("META-INF/neoforge.mods.toml", "pack.mcmeta", "*.mixins.json")) { expand(resourceProps) }
     // Only Forge generates a refmap; naming an absent one leaves the jar pointing at a file it lacks.

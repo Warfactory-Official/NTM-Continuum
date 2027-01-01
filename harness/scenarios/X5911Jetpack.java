@@ -199,7 +199,7 @@ public final class X5911Jetpack implements Scenario {
     }
 
     private static String chestData(Client c) {
-        return entityData(c, c.node().startsWith("26.") ? "equipment.chest" : "Inventory[{Slot:102b}]");
+        return entityData(c, c.node().startsWith("26.") || c.node().startsWith("1.21.11") ? "equipment.chest" : "Inventory[{Slot:102b}]");
     }
 
     private static String handData(Client c) {

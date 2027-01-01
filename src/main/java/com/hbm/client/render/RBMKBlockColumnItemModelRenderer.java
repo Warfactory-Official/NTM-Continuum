@@ -1,11 +1,12 @@
 package com.hbm.client.render;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.golem.core.render.CompatSpecialModelRenderer;
 import dev.golem.core.render.VanillaSubmitSink;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.NoDataSpecialModelRenderer;
@@ -15,7 +16,7 @@ import org.joml.Vector3fc;
 import java.util.function.Consumer;
 
 /** 26.1 codec for the plain/piped/lidded RBMK column inventory preview. See {@link RBMKBlockColumnItemModel}. */
-public final class RBMKBlockColumnItemModelRenderer implements NoDataSpecialModelRenderer {
+public final class RBMKBlockColumnItemModelRenderer implements CompatSpecialModelRenderer.NoData {
     public static final Identifier ID = dev.golem.core.Ids.of("hbm", "rbmk_block_column");
     private final RBMKBlockColumnItemModel model;
     private RBMKBlockColumnItemModelRenderer(RBMKBlockColumnItemModel model) { this.model = model; }

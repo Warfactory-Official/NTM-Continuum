@@ -12,6 +12,7 @@ import com.hbm.lib.ForgeDirection;
 import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.tileentity.network.TileEntityFlowControlPump;
 import com.hbm.util.BobMathUtil;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -81,7 +82,7 @@ public class FlowControlPump extends BlockMultiblockMachine implements IFluidCon
             FluidType type = id.getType(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             pump.tank[0].setTankType(type);
             pump.setChanged();
-            player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                     .append(type.getDisplayName()).append(Component.literal("!")));
         }
         return InteractionResult.SUCCESS;

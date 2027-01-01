@@ -4,6 +4,7 @@ import com.hbm.blocks.ModNuclearMiscBlocks;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.data.GolemComponent;
 import dev.golem.core.hook.Hook;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
@@ -43,7 +44,7 @@ public class ItemReactorSensor extends CompatItem {
 
         if (level.getBlockState(pos).getBlock() == ModNuclearMiscBlocks.REACTOR_RESEARCH.get()) {
             if (!level.isClientSide() && player != null) {
-                player.sendSystemMessage(Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
+                Compat.systemMessage(player, Component.literal("[").withStyle(ChatFormatting.DARK_AQUA)
                         .append(Component.translatable(getDescriptionId()).withStyle(ChatFormatting.DARK_AQUA))
                         .append(Component.literal("] ").withStyle(ChatFormatting.DARK_AQUA))
                         .append(Component.literal("Position set!").withStyle(ChatFormatting.GREEN)));

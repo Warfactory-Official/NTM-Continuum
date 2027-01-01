@@ -13,6 +13,7 @@ import com.hbm.items.ModItems;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityHeatBoiler;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,7 +73,7 @@ public class MachineHeatBoiler extends BlockMultiblockMachine implements IFluidC
                 FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
                 boiler.tanks[0].setTankType(type);
                 boiler.setChanged();
-                player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+                Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                         .append(type.getDisplayName())
                         .append(Component.literal("!")));
             }

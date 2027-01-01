@@ -1,5 +1,7 @@
 package com.hbm.gametest;
 
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import com.hbm.blocks.machine.MachineArcFurnaceLarge;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.material.MaterialShapes;
@@ -15,6 +17,7 @@ import com.hbm.tileentity.machine.TileEntityCrucible;
 import com.hbm.tileentity.machine.TileEntityFurnaceCombination;
 import com.hbm.tileentity.machine.TileEntityFireboxBase;
 import com.hbm.tileentity.machine.TileEntityFoundryChannel;
+import com.hbm.tileentity.machine.TileEntityFoundryOutlet;
 import com.hbm.inventory.recipes.CombinationRecipes;
 import com.hbm.items.machine.ModMoldItems;
 import com.hbm.tileentity.MachineCore;
@@ -22,17 +25,56 @@ import com.hbm.tileentity.machine.TileEntityMachineArcFurnaceLarge;
 import com.hbm.tileentity.machine.TileEntityMachineBlastFurnace;
 import com.hbm.tileentity.machine.TileEntityMachineStrandCaster;
 import dev.golem.core.gametest.GameTestHelpers;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 /** Metallurgy figures that 1.7 fixes and no other test pins. */
 public final class MetalAuditGameTests {
 
     private MetalAuditGameTests() {}
+
+    public static void foundryOutletState(GameTestHelper helper) {
+        checkOutletItem(helper, "foundry_outlet");
+        checkOutletItem(helper, "foundry_slagtap");
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (var block : new Block[]{ModMachineBlocks.foundry_outlet.get(), ModMachineBlocks.foundry_slagtap.get()}) {
+            helper.setBlock(pos, block.defaultBlockState());
+            var outlet = GameTestHelpers.blockEntity(helper, pos, TileEntityFoundryOutlet.class);
+            for (boolean powered : new boolean[]{false, true}) {
+                helper.setBlock(pos.below(), (powered ? Blocks.REDSTONE_BLOCK : Blocks.AIR).defaultBlockState());
+                for (boolean inverted : new boolean[]{false, true}) {
+                    outlet.invertRedstone = inverted;
+                    helper.assertTrue(outlet.isClosed() == (powered ^ inverted),
+                            block + " powered=" + powered + " inverted=" + inverted);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void checkOutletItem(GameTestHelper helper, String item) {
+        String path = "assets/hbm/items/" + item + ".json";
+        try (var stream = MetalAuditGameTests.class.getClassLoader().getResourceAsStream(path)) {
+            helper.assertTrue(stream != null, "Missing " + path);
+            var reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+            var model = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("model");
+            if (model.has("model")) model = model.getAsJsonObject("model");
+            var excluded = model.getAsJsonArray("exclude");
+            helper.assertTrue(excluded != null && excluded.contains(new JsonPrimitive("redstone"))
+                    && excluded.contains(new JsonPrimitive("filter")), item + " must hide both barriers");
+        } catch (IOException e) {
+            throw new AssertionError(path, e);
+        }
+    }
 
     /** The arc furnace pours straight down from its spout: a channel there fills, an outlet there refuses, as in 1.7. */
     public static void arcFurnacePoursIntoChannel(GameTestHelper helper) {

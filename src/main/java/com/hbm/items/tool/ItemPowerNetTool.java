@@ -8,6 +8,7 @@ import com.hbm.particle.helper.HbmEffectNT;
 import com.hbm.uninos.PortNet;
 import com.hbm.uninos.graph.NodeNetwork;
 import com.hbm.util.BobMathUtil;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.LinkedHashSet;
@@ -85,7 +86,7 @@ public class ItemPowerNetTool extends CompatItem {
     }
 
     protected static void say(Player player, String text, ChatFormatting color) {
-        player.sendSystemMessage(Component.literal(text).withStyle(color));
+        Compat.systemMessage(player, Component.literal(text).withStyle(color));
     }
 
     @Override

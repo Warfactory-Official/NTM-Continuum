@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import com.hbm.tileentity.machine.TileEntityChungus;
+import dev.golem.core.world.Compat;
 
 /**
  * The Leviathan steam turbine. 1.7 {@code MachineChungus}: a 5x4x4 body (dims {@code {3,0,0,3,2,2}}, offset 3)
@@ -142,7 +143,7 @@ public class MachineChungus extends BlockMultiblockMachine
                     level.playSound(null, pos, ModSounds.CHUNGUS_LEVER.get(), SoundSource.BLOCKS, 1.5F, 1.0F);
                     turbine.onLeverPull();
                 } else {
-                    player.sendSystemMessage(Component.literal("Cannot change compressor setting while operational!")
+                    Compat.systemMessage(player, Component.literal("Cannot change compressor setting while operational!")
                             .withStyle(ChatFormatting.RED));
                 }
             }

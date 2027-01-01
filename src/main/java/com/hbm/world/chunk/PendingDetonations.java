@@ -143,7 +143,7 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
                 IBomb bomb = IBomb.at(level, pos, chunk.getBlockState(pos));
                 if (bomb == null) {
                     if (player != null) {
-                        player.sendSystemMessage(Component.translatable("chat.postoofarerror")
+                        Compat.systemMessage(player, Component.translatable("chat.postoofarerror")
                                 .withStyle(ChatFormatting.RED));
                     }
                     return;
@@ -154,7 +154,7 @@ public final class PendingDetonations extends CompatSavedData<PendingDetonations
                     Component message = result.getUnlocalizedMessage().isEmpty()
                             ? Component.translatable("chat.detonated")
                             : Component.translatable(result.getUnlocalizedMessage());
-                    player.sendSystemMessage(Component.literal("[").append(message).append("]")
+                    Compat.systemMessage(player, Component.literal("[").append(message).append("]")
                             .withStyle(result.wasSuccessful() ? ChatFormatting.DARK_GREEN : ChatFormatting.RED));
                 }
             });

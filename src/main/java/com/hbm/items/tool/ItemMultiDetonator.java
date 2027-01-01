@@ -7,6 +7,7 @@ import com.hbm.interfaces.IBomb;
 import com.hbm.interfaces.IBomb.BombReturnCode;
 import com.hbm.sound.ModSounds;
 import dev.golem.core.data.GolemComponent;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.Regions;
@@ -67,7 +68,7 @@ public class ItemMultiDetonator extends CompatItem {
         Level level = context.getLevel();
         addLocation(context.getItemInHand(), context.getClickedPos());
         if (!level.isClientSide()) {
-            player.sendSystemMessage(prefix().append(Component.literal("Position added!").withStyle(ChatFormatting.GREEN)));
+            Compat.systemMessage(player, prefix().append(Component.literal("Position added!").withStyle(ChatFormatting.GREEN)));
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                 SoundSource.PLAYERS, 2.0F, 1.0F);
@@ -81,7 +82,7 @@ public class ItemMultiDetonator extends CompatItem {
 
         if (locations.isEmpty()) {
             if (!level.isClientSide()) {
-                player.sendSystemMessage(prefix().append(Component.literal("No position set!").withStyle(ChatFormatting.RED)));
+                Compat.systemMessage(player, prefix().append(Component.literal("No position set!").withStyle(ChatFormatting.RED)));
             }
             return InteractionResult.SUCCESS;
         }
@@ -92,7 +93,7 @@ public class ItemMultiDetonator extends CompatItem {
             AtomicInteger pending = new AtomicInteger(locations.size() + 1);
             Runnable report = () -> {
                 if (pending.decrementAndGet() == 0) {
-                    player.sendSystemMessage(prefix().append(Component.literal("Triggered " + succ.get() + "/" + locations.size() + "!")
+                    Compat.systemMessage(player, prefix().append(Component.literal("Triggered " + succ.get() + "/" + locations.size() + "!")
                             .withStyle(ChatFormatting.YELLOW)));
                 }
             };
@@ -121,7 +122,7 @@ public class ItemMultiDetonator extends CompatItem {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                     SoundSource.PLAYERS, 2.0F, 1.0F);
             if (!level.isClientSide()) {
-                player.sendSystemMessage(prefix().append(Component.literal("Locations cleared!").withStyle(ChatFormatting.RED)));
+                Compat.systemMessage(player, prefix().append(Component.literal("Locations cleared!").withStyle(ChatFormatting.RED)));
             }
         }
         return InteractionResult.SUCCESS;

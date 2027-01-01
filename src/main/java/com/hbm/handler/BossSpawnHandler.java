@@ -30,6 +30,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import com.hbm.entity.projectile.EntityMeteor;
 import com.hbm.items.ModArmorModItems;
 import dev.golem.core.platform.Lifecycle;
+import dev.golem.core.world.Compat;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -161,7 +162,7 @@ public final class BossSpawnHandler {
                     data.maskManTimer++;
 
                     if (data.maskManTimer == MobConfig.maskmanDelay - 60) {
-                        player.sendSystemMessage(Component.literal("The mask man draws near.").withStyle(ChatFormatting.RED));
+                        Compat.systemMessage(player, Component.literal("The mask man draws near.").withStyle(ChatFormatting.RED));
                     }
 
                     if (data.maskManTimer >= MobConfig.maskmanDelay) {
@@ -170,9 +171,9 @@ public final class BossSpawnHandler {
                         double spawnZ = player.getZ() + rand.nextGaussian() * 20;
                         double spawnY = heightValue(level, spawnX, spawnZ);
                         if (trySpawn(level, (float) spawnX, (float) spawnY, (float) spawnZ, ModNtmEntities.MASK_MAN.get())) {
-                            player.sendSystemMessage(Component.literal("The mask man is about to claim another victim.").withStyle(ChatFormatting.RED));
+                            Compat.systemMessage(player, Component.literal("The mask man is about to claim another victim.").withStyle(ChatFormatting.RED));
                         } else {
-                            player.sendSystemMessage(Component.literal("Seems like mask man couldn't come today.").withStyle(ChatFormatting.BLUE));
+                            Compat.systemMessage(player, Component.literal("Seems like mask man couldn't come today.").withStyle(ChatFormatting.BLUE));
                         }
                     }
                 } else {
@@ -226,7 +227,7 @@ public final class BossSpawnHandler {
     /** One FBI raid on {@code player} (1.7's raid body, after the roll). */
     public static void raid(ServerLevel level, ServerPlayer player) {
         RandomSource rand = level.getRandom();
-        player.sendSystemMessage(Component.literal("FBI, OPEN UP!").withStyle(ChatFormatting.RED));
+        Compat.systemMessage(player, Component.literal("FBI, OPEN UP!").withStyle(ChatFormatting.RED));
         Vec3 vec = new Vec3(MobConfig.raidAttackDistance, 0, 0).yRot((float) (Math.PI * 2) * rand.nextFloat());
 
         for (int i = 0; i < MobConfig.raidAmount; i++) {
@@ -247,7 +248,7 @@ public final class BossSpawnHandler {
     /** The radiation beast pack of 1.7's elemental branch; each beast gets its own heading, the first leads. */
     public static void elementals(ServerLevel level, ServerPlayer player) {
         RandomSource rand = level.getRandom();
-        player.sendSystemMessage(Component.literal("You hear a faint clicking...").withStyle(ChatFormatting.YELLOW));
+        Compat.systemMessage(player, Component.literal("You hear a faint clicking...").withStyle(ChatFormatting.YELLOW));
         Vec3 vec = new Vec3(MobConfig.raidAttackDistance, 0, 0);
 
         for (int i = 0; i < MobConfig.elementalAmount; i++) {

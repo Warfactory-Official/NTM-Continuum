@@ -74,7 +74,7 @@ the hook. Neither answer is a fork.
 ## Why an addon and not a fork
 
 - **A fork starts rotting the day you make it.** HBM gets fixes constantly. An addon picks them up with a version bump; a
-  fork has to merge every one by hand, across six Minecraft and loader targets, forever.
+  fork has to merge every one by hand, across eight Minecraft and loader targets, forever.
 - **A fork is alone.** It carries the same `hbm` mod id, so players must choose between it and the real mod, and every
   addon built for the real mod may break on it. Addons install side by side.
 - **A fork is more work.** You would own the whole of HBM to change a small part of it. In an addon you own only your part.

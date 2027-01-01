@@ -348,6 +348,7 @@ public final class DejsonGameTests {
             if (path.contains("/loot_table/")) continue;
             *///?}
             JsonElement expected = unwrapped(folded.getOrDefault(path, declared.getValue()));
+            if (path.contains("/recipe/") && copies.stream().anyMatch(copy -> matchesStackSmelt(copy, expected))) continue;
             if (path.contains("/tags/") && tagMatches(copies, expected)) continue;
             if (copies.stream().noneMatch(copy -> unwrapped(withoutAddedOptionalBiomeTags(path, copy, expected)).equals(expected))) {
                 problems.add(path + " is on the classpath saying something other than "
@@ -433,6 +434,22 @@ public final class DejsonGameTests {
         JsonObject copy = shipped.deepCopy();
         copy.add("values", kept);
         return copy;
+    }
+
+    private static boolean matchesStackSmelt(JsonObject packed, JsonElement expected) {
+        if (!(expected instanceof JsonObject recipe) || !recipe.has("type")
+                || !"minecraft:smelting".equals(recipe.get("type").getAsString())
+                || !recipe.get("ingredient").isJsonPrimitive()) return false;
+        JsonObject result = recipe.getAsJsonObject("result");
+        if (!result.has("count") || result.get("count").getAsInt() <= 1) return false;
+        JsonObject converted = recipe.deepCopy();
+        converted.addProperty("type", "hbm:component_smelting");
+        JsonArray items = new JsonArray();
+        items.add(recipe.get("ingredient"));
+        JsonObject ingredient = new JsonObject();
+        ingredient.add("items", items);
+        converted.add("ingredient", ingredient);
+        return converted.equals(unwrapped(packed));
     }
 
     private static JsonElement unwrapped(JsonElement element) {

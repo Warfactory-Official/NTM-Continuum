@@ -2,6 +2,7 @@ package com.hbm.blocks.machine;
 
 import com.hbm.tileentity.machine.TileEntityMachineRadarNT;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -60,7 +61,7 @@ public class MachineRadar extends CompatBlock implements TickingBlock {
 
         if (clicked.getY() < TileEntityMachineRadarNT.radarAltitude) {
             if (!level.isClientSide()) {
-                player.sendSystemMessage(Component.literal("[Radar] Error: Radar altitude not sufficient.")
+                Compat.systemMessage(player, Component.literal("[Radar] Error: Radar altitude not sufficient.")
                         .withStyle(ChatFormatting.RED));
             }
             return InteractionResult.SUCCESS;

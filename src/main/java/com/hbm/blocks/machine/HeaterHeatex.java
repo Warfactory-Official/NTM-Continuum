@@ -13,6 +13,7 @@ import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityHeaterHeatex;
 import dev.golem.core.gui.Menus;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,7 +71,7 @@ public class HeaterHeatex extends BlockMultiblockMachine implements IFluidConnec
             FluidType type = identifier.getType(level, pos.getX(), pos.getY(), pos.getZ(), stack);
             heater.tanks[0].setTankType(type);
             heater.setChanged();
-            player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                     .append(type.getDisplayName()).append(Component.literal("!")));
             return InteractionResult.SUCCESS;
         }

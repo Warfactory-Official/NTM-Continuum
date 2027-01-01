@@ -12,6 +12,7 @@ import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.oil.TileEntityMachineCatalyticCracker;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,7 +60,7 @@ public class MachineCatalyticCracker extends BlockMultiblockMachine implements I
                 FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
                 cracker.tanks[0].setTankType(type);
                 cracker.setChanged();
-                player.sendSystemMessage(Component.translatable("chat.fractioning.changedto",
+                Compat.systemMessage(player, Component.translatable("chat.fractioning.changedto",
                         type.getDisplayName()).withStyle(ChatFormatting.YELLOW));
             }
             return InteractionResult.SUCCESS;

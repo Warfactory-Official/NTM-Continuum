@@ -6,6 +6,7 @@ import com.hbm.config.GeneralConfig;
 import com.hbm.interfaces.IBomb;
 import com.hbm.interfaces.IBomb.BombReturnCode;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.Regions;
@@ -63,12 +64,12 @@ public class ItemLaserDetonator extends CompatItem {
                     }
                     level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                             SoundSource.PLAYERS, 1.0F, 1.0F);
-                    player.sendSystemMessage(Component.translatable(ret.getUnlocalizedMessage())
+                    Compat.systemMessage(player, Component.translatable(ret.getUnlocalizedMessage())
                             .withStyle(ret.wasSuccessful() ? ChatFormatting.YELLOW : ChatFormatting.RED));
                 } else {
                     level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                             SoundSource.PLAYERS, 1.0F, 1.0F);
-                    player.sendSystemMessage(Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
+                    Compat.systemMessage(player, Component.translatable(BombReturnCode.ERROR_NO_BOMB.getUnlocalizedMessage())
                             .withStyle(ChatFormatting.RED));
                 }
             });

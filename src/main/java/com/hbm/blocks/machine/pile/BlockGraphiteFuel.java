@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.hbm.tileentity.machine.pile.TileEntityPileFuel;
+import dev.golem.core.world.Compat;
 
 /** Pile Fuel (LEGACY): a uranium rod in a channel; {@code OUT} means it has bred rich in Pu-239. */
 @Deprecated
@@ -53,12 +54,12 @@ public class BlockGraphiteFuel extends BlockGraphiteDrilledTE implements IBlowab
             }
 
             if (tool == ToolType.HAND_DRILL && level.getBlockEntity(pos) instanceof TileEntityPileFuel pile) {
-                player.sendSystemMessage(Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
-                player.sendSystemMessage(Component.literal("HEAT: " + pile.heat + "/" + TileEntityPileFuel.maxHeat).withStyle(ChatFormatting.YELLOW));
-                player.sendSystemMessage(Component.literal("DEPLETION: " + pile.progress + "/" + TileEntityPileFuel.maxProgress).withStyle(ChatFormatting.YELLOW));
-                player.sendSystemMessage(Component.literal("FLUX: " + pile.lastNeutrons).withStyle(ChatFormatting.YELLOW));
+                Compat.systemMessage(player, Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
+                Compat.systemMessage(player, Component.literal("HEAT: " + pile.heat + "/" + TileEntityPileFuel.maxHeat).withStyle(ChatFormatting.YELLOW));
+                Compat.systemMessage(player, Component.literal("DEPLETION: " + pile.progress + "/" + TileEntityPileFuel.maxProgress).withStyle(ChatFormatting.YELLOW));
+                Compat.systemMessage(player, Component.literal("FLUX: " + pile.lastNeutrons).withStyle(ChatFormatting.YELLOW));
                 if (state.getValue(OUT)) {
-                    player.sendSystemMessage(Component.literal("PU-239 RICH").withStyle(ChatFormatting.DARK_GREEN));
+                    Compat.systemMessage(player, Component.literal("PU-239 RICH").withStyle(ChatFormatting.DARK_GREEN));
                 }
             }
         }

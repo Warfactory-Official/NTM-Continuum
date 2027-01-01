@@ -37,7 +37,7 @@ public final class DecoDropsAndTag implements Scenario {
 
         // The name tag branch: one tag, consumed, and the message in the readout.
         c.cmd("clear");
-        String namedTag = c.node().startsWith("26.")
+        String namedTag = c.node().startsWith("26.") || c.node().startsWith("1.21.11")
                 ? "minecraft:name_tag[custom_name='HELLO PORT']"
                 : c.node().startsWith("1.20.")
                 ? "minecraft:name_tag{display:{Name:'{\"text\":\"HELLO PORT\"}'}}"
@@ -65,7 +65,8 @@ public final class DecoDropsAndTag implements Scenario {
         c.waitTicks(3);
         Fixtures.setBlock(c, X + 1, Y + 1, Z, "minecraft:redstone_block");
         c.waitTicks(40);
-        Expect.logClean(c, "Unable to play unknown soundEvent|rocket_flame", 200);
+        Expect.logClean(c, "Unable to play unknown soundEvent", 200);
+        Expect.that(!c.log(200, "harness-sound.*weapon[.]rocket_flame").isEmpty(), "the battery played weapon.rocket_flame");
         c.screenshot("20-sound-check");
 
         Fixtures.setBlock(c, X + 1, Y + 1, Z, "minecraft:air");

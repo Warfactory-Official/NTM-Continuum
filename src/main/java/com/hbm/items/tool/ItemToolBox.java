@@ -117,7 +117,7 @@ public class ItemToolBox extends CompatItem implements ModelState {
         }
 
         if (extraToolboxes > 0) {
-            player.sendSystemMessage(Component.literal(extraToolboxes == 1 ? "You can't toolbox a toolbox... "
+            Compat.systemMessage(player, Component.literal(extraToolboxes == 1 ? "You can't toolbox a toolbox... "
                     : "You can't toolbox a toolbox... (x" + extraToolboxes + ")").withStyle(ChatFormatting.RED));
         }
 
@@ -176,7 +176,7 @@ public class ItemToolBox extends CompatItem implements ModelState {
     public static boolean checkSize(ItemStack box, Player player, ItemStack[] slots) {
         if (ItemStacks.compressedSize(box, player.level().registryAccess()) <= 6000) return false;
 
-        player.sendSystemMessage(Component.literal("Warning: Container NBT exceeds 6kB, contents will be ejected!")
+        Compat.systemMessage(player, Component.literal("Warning: Container NBT exceeds 6kB, contents will be ejected!")
                 .withStyle(ChatFormatting.RED));
         RandomSource random = player.getRandom();
         for (ItemStack itemstack : slots) {

@@ -10,6 +10,7 @@ import org.jspecify.annotations.Nullable;
 import com.hbm.blocks.ModOreBlocks;
 import com.hbm.tileentity.BedrockOreBlockEntity;
 import com.hbm.util.OverheadMarkers;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.Teleports;
 import java.util.Collections;
@@ -170,8 +171,8 @@ public class ItemSurveyScanner extends CompatItem {
     protected InteractionResult compatUse(Level world, Player player, InteractionHand hand) {
         if (!world.isClientSide()) {
             var survey = scan(world, player.blockPosition(), player instanceof ServerPlayer server ? server : null);
-            for (var message : survey.messages()) player.sendSystemMessage(message);
-            if (!survey.bedrockOre().isEmpty()) player.sendSystemMessage(Component.translatable(
+            for (var message : survey.messages()) Compat.systemMessage(player, message);
+            if (!survey.bedrockOre().isEmpty()) Compat.systemMessage(player, Component.translatable(
                     "chat.surveyScanner.foundBedrockOreFor", survey.bedrockOre().getHoverName()).withStyle(ChatFormatting.RED));
         }
         player.swing(hand);

@@ -6,6 +6,7 @@ import com.hbm.items.ModItems;
 import com.hbm.potion.ModEffects;
 import com.hbm.sound.ModDoorSounds;
 import com.hbm.tileentity.machine.TileEntityLockableBase;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.Effects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -52,7 +53,7 @@ public class LogicBlockInteractions {
 
         if (!held.isEmpty() && held.is(ModItems.key.get())) {
             held.shrink(1);
-            player.sendSystemMessage(tagged("[RAD CONTAINMENT SYSTEM]", " Radiation treatment administered"));
+            Compat.systemMessage(player, tagged("[RAD CONTAINMENT SYSTEM]", " Radiation treatment administered"));
             Effects.addRegistered(player, ModEffects.RADAWAY.get(), 3 * 60 * 20, 4);
             Effects.addRegistered(player, ModEffects.RADX.get(), 3 * 60 * 20, 4);
             logic.phase = 2;
@@ -74,10 +75,10 @@ public class LogicBlockInteractions {
         }
 
         if (handler == null || !(handler.getPower() > 500_000)) {
-            player.sendSystemMessage(tagged("[POWER LOCK]",
+            Compat.systemMessage(player, tagged("[POWER LOCK]",
                     " Charge adjacent energy storage to at least 500KHE to release emergency lock"));
         } else {
-            player.sendSystemMessage(tagged("[POWER LOCK]", " Power Restorted! Safe Unlocked!"));
+            Compat.systemMessage(player, tagged("[POWER LOCK]", " Power Restorted! Safe Unlocked!"));
 
             TileEntityLockableBase safe = null;
             for (Direction dir : Direction.values()) {

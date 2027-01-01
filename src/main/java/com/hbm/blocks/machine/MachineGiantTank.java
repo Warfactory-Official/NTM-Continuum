@@ -9,6 +9,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModDataComponents;
 import com.hbm.items.machine.IItemFluidId;
 import com.hbm.tileentity.machine.TileEntityMachineGiantTank;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -94,7 +95,7 @@ public abstract class MachineGiantTank extends BlockMultiblockMachine
             BlockPos core = tank.getBlockPos();
             FluidType type = identifier.getType(level, core.getX(), core.getY(), core.getZ(), stack);
             tank.setTankType(type);
-            player.sendSystemMessage(Component.literal("Changed type to ")
+            Compat.systemMessage(player, Component.literal("Changed type to ")
                     .withStyle(ChatFormatting.YELLOW).append(type.getDisplayName()).append("!"));
         }
         return InteractionResult.SUCCESS;

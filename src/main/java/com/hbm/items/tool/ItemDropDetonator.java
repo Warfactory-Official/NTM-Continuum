@@ -1,5 +1,6 @@
 package com.hbm.items.tool;
 
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.Explosions;
 import com.hbm.Constants;
 import com.hbm.api.event.HbmEvents;
@@ -70,7 +71,7 @@ public class ItemDropDetonator extends CompatItem {
         ModDataComponents.DETONATOR_TARGET.set(context.getItemInHand(), context.getClickedPos());
         Level level = context.getLevel();
         if (level.isClientSide()) {
-            player.sendSystemMessage(Component.literal("Position set!"));
+            Compat.systemMessage(player, Component.literal("Position set!"));
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                 SoundSource.PLAYERS, 2.0F, 1.0F);

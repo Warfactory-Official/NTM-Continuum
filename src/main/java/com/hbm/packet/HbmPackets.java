@@ -42,6 +42,7 @@ import dev.golem.core.net.GolemPayload;
 import dev.golem.core.net.GolemSync;
 import dev.golem.core.platform.Lifecycle;
 import dev.golem.core.render.Instancing;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.Interactions;
 import dev.golem.core.world.Tracking;
 import io.netty.buffer.Unpooled;
@@ -215,7 +216,7 @@ public final class HbmPackets {
                 (payload, context) -> handlePropsSync(context.player(), payload));
         GolemNetwork.registerPlayToClient(GemRenderNoticePayload.CODEC, (payload, context) -> {
             if (!Instancing.isAvailable()) {
-                context.player().sendSystemMessage(Component.translatable("hbm.gemrender.missing").withStyle(ChatFormatting.GOLD));
+                Compat.systemMessage(context.player(), Component.translatable("hbm.gemrender.missing").withStyle(ChatFormatting.GOLD));
             }
         });
         GolemNetwork.registerPlayToClient(MachineConfigPayload.CODEC, (payload, context) ->

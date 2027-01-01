@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.hbm.tileentity.machine.pile.TileEntityPileBreedingFuel;
+import dev.golem.core.world.Compat;
 
 /** Pile Lithium Fuel (LEGACY): a lithium cell breeding towards tritium. */
 @Deprecated
@@ -40,9 +41,9 @@ public class BlockGraphiteBreedingFuel extends BlockGraphiteDrilledTE {
             }
 
             if (tool == ToolType.HAND_DRILL && level.getBlockEntity(pos) instanceof TileEntityPileBreedingFuel pile) {
-                player.sendSystemMessage(Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
-                player.sendSystemMessage(Component.literal("DEPLETION: " + pile.progress + "/" + TileEntityPileBreedingFuel.maxProgress).withStyle(ChatFormatting.YELLOW));
-                player.sendSystemMessage(Component.literal("FLUX: " + pile.lastNeutrons).withStyle(ChatFormatting.YELLOW));
+                Compat.systemMessage(player, Component.literal("CP1 FUEL ASSEMBLY " + pos.getX() + " " + pos.getY() + " " + pos.getZ()).withStyle(ChatFormatting.GOLD));
+                Compat.systemMessage(player, Component.literal("DEPLETION: " + pile.progress + "/" + TileEntityPileBreedingFuel.maxProgress).withStyle(ChatFormatting.YELLOW));
+                Compat.systemMessage(player, Component.literal("FLUX: " + pile.lastNeutrons).withStyle(ChatFormatting.YELLOW));
             }
         }
         return true;

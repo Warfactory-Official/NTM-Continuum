@@ -10,6 +10,7 @@ import com.hbm.items.ModDataComponents;
 import com.hbm.tileentity.machine.rbmk.BlockEntityCraneConsole;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKConsole;
 import com.hbm.tileentity.machine.rbmk.BlockEntityRBMKDisplay;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
@@ -36,7 +37,7 @@ public class ItemRBMKTool extends CompatItem {
     }
 
     protected static void message(Player player, String key) {
-        if (player != null) player.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.YELLOW));
+        if (player != null) Compat.systemMessage(player, Component.translatable(key).withStyle(ChatFormatting.YELLOW));
     }
 
     @Override

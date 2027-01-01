@@ -1,6 +1,6 @@
 package com.hbm.client.render.weapon;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
-import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import dev.golem.core.render.CompatSpecialModelRenderer;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
@@ -83,7 +83,7 @@ public class GunItemModel implements ItemModel {
             ItemDisplayContext context, @Nullable ItemOwner owner) {}
 
     /** The draw itself. Stateless: everything it needs arrives in the argument. */
-    protected static class Body implements SpecialModelRenderer<Argument> {
+    protected static class Body implements CompatSpecialModelRenderer<Argument> {
 
         @Override
         public void submit(@Nullable Argument argument, PoseStack pose, SubmitNodeCollector collector,

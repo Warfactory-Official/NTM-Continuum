@@ -4,8 +4,9 @@ package com.hbm.platform.neoforge;
 
 import com.hbm.client.HbmClientRegistrations;
 import com.hbm.packet.HbmPackets;
-//? if >=26.1 {
+//? if >=1.21.11 {
 import com.hbm.client.render.MachineItemModelRenderer;
+import com.hbm.client.jetpack.JetpackGliderItemModelRenderer;
 //?}
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-//? if >=26.1 {
+//? if >=1.21.11 {
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 //?}
 import net.minecraft.resources.Identifier;
@@ -74,12 +75,12 @@ public final class NeoForgeClientInit {
         // OBJ machine item models. 26.1 has a special-model system and registers a codec for them; below
         // it the equivalent hook is a BEWLR hung off the item's client extensions, fed by the same item
         // definitions parsed on resource reload.
-        //? if >=26.1 {
+        //? if >=1.21.11 {
         modBus.addListener((RegisterSpecialModelRendererEvent event) ->
-                event.register(MachineItemModelRenderer.ID, MachineItemModelRenderer.Unbaked.MAP_CODEC));
+                event.register(MachineItemModelRenderer.ID, MachineItemModelRenderer.Unbaked.Special.CODEC));
         modBus.addListener((RegisterSpecialModelRendererEvent event) ->
                 event.register(com.hbm.client.jetpack.JetpackGliderItemModelRenderer.ID,
-                        com.hbm.client.jetpack.JetpackGliderItemModelRenderer.Unbaked.MAP_CODEC));
+                        JetpackGliderItemModelRenderer.Unbaked.Special.CODEC));
         modBus.addListener((RegisterSpecialModelRendererEvent event) ->
                 event.register(com.hbm.client.render.RBMKColumnItemModelRenderer.ID,
                         com.hbm.client.render.RBMKColumnItemModelRenderer.Unbaked.MAP_CODEC));

@@ -56,7 +56,7 @@ public final class Gh159TurretCasings implements Scenario {
         c.cmd("item replace block " + x + " " + (Y + 1) + " " + Z + " container.1 with hbm:" + k.ammo);
         c.cmd("summon minecraft:iron_golem " + (x + 0.5) + " " + (Y + 1) + " " + (Z + 20.5)
                 + " {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
-        String attr = c.node().startsWith("26.1") ? "minecraft:max_health" : "minecraft:generic.max_health";
+        String attr = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:max_health" : "minecraft:generic.max_health";
         c.cmd("attribute @e[type=minecraft:iron_golem,limit=1] " + attr + " base set 1000");
         c.cmd("data merge entity @e[type=minecraft:iron_golem,limit=1] {Health:1000f}");
         c.teleport(x + 4.5, Y + 1, Z - 3.5);

@@ -9,6 +9,7 @@ import com.hbm.items.machine.IItemFluidId;
 import com.hbm.uninos.graph.LevelNodeGraph;
 import dev.golem.core.gui.Menus;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -80,7 +81,7 @@ public class BlockFluidBarrel extends CompatBlock implements TickingBlock, ICapa
                 barrel.setChanged();
                 level.updateNeighborsAt(pos, this);
                 if (level instanceof ServerLevel server) LevelNodeGraph.invalidateEndpointsAt(server, pos);
-                player.sendSystemMessage(Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
+                Compat.systemMessage(player, Component.literal("Changed type to ").withStyle(ChatFormatting.YELLOW)
                         .append(type.getDisplayName()).append(Component.literal("!")));
             }
             return InteractionResult.SUCCESS;

@@ -96,7 +96,7 @@ public class Gh133WelderSparks implements Scenario {
         c.cmd("data merge block 0 " + G + " 0 {power:100000L,isOn:1b,targetMobs:1b,targetAnimals:1b}");
         c.cmd("item replace block 0 " + G + " 0 container.1 with hbm:ammo_standard_tau_uranium 64");
         c.cmd("summon minecraft:iron_golem 0.5 " + G + " 9.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
-        String attr = c.node().startsWith("26.1") ? "minecraft:max_health" : "minecraft:generic.max_health";
+        String attr = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:max_health" : "minecraft:generic.max_health";
         c.cmd("attribute @e[type=minecraft:iron_golem,limit=1] " + attr + " base set 1000");
         c.cmd("data merge entity @e[type=minecraft:iron_golem,limit=1] {Health:1000f}");
         c.cmd("setblock 3 " + G + " -2 minecraft:stone");

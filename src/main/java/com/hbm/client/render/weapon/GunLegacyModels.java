@@ -1,6 +1,6 @@
 package com.hbm.client.render.weapon;
 
-//? if <26.1 {
+//? if <1.21.11 {
 
 /*import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

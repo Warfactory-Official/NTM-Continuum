@@ -39,6 +39,9 @@ public final class LightmapParity implements Scenario {
     static final double GROUND_LEGACY = 156.635;
     static final double SHADE_26 = 151.756;
     static final double SHADE_LEGACY = 144.174;
+    // 1.21.11, measured without Sodium; NeoForge and Fabric agree
+    static final double GROUND_1_21_11 = 157.415;
+    static final double SHADE_1_21_11 = 148.848;
     /** Relative tolerance of the luma checks. */
     static final double TOLERANCE = 0.02;
 
@@ -73,8 +76,9 @@ public final class LightmapParity implements Scenario {
             double shadeLuma = meanLuma(shade);
             String node = c.node();
             boolean legacy = !node.startsWith("26.");
-            double expectedGround = legacy ? GROUND_LEGACY : GROUND_26;
-            double expectedShade = legacy ? SHADE_LEGACY : SHADE_26;
+            boolean current = node.startsWith("1.21.11");
+            double expectedGround = current ? GROUND_1_21_11 : legacy ? GROUND_LEGACY : GROUND_26;
+            double expectedShade = current ? SHADE_1_21_11 : legacy ? SHADE_LEGACY : SHADE_26;
             String line = String.format(java.util.Locale.ROOT,
                     "lightmap-luma %s ground=%.3f (expected %.3f) shade=%.3f (expected %.3f); legacy/26.1 ground %.4f, shade %.4f",
                     node, groundLuma, expectedGround, shadeLuma, expectedShade, GROUND_LEGACY / GROUND_26, SHADE_LEGACY / SHADE_26);

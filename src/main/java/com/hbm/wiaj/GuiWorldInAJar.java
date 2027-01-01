@@ -18,6 +18,7 @@ import dev.golem.core.gui.MouseInput;
 import dev.golem.core.render.CameraInfo;
 import dev.golem.core.render.Jars;
 import dev.golem.core.render.SubmitSink;
+import dev.golem.core.world.Compat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -106,7 +107,7 @@ public class GuiWorldInAJar extends CompatScreen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             for(StackTraceElement line : ex.getStackTrace()) {
-                mc.player.sendSystemMessage(Component.literal(line.toString()).withStyle(ChatFormatting.RED));
+                Compat.systemMessage(mc.player, Component.literal(line.toString()).withStyle(ChatFormatting.RED));
             }
         }
         Constants.LOG.error("World in a jar failed", ex);

@@ -3,6 +3,7 @@ package com.hbm.compat.happyghast;
 import com.hbm.blocks.bomb.ModBombBlocks;
 import com.hbm.blocks.bomb.NukeMan;
 import com.hbm.tileentity.bomb.TileEntityNukeMan;
+import dev.golem.core.world.Compat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
@@ -303,11 +304,11 @@ public class EntityRiggedFatMan extends Entity implements Leashable {
             if (level().isClientSide()) return InteractionResult.SUCCESS;
             if (isFalling()) return InteractionResult.PASS;
             if (isLeashed()) {
-                player.sendOverlayMessage(Component.translatable("hbm.rigged_fat_man.leashed"));
+                Compat.overlayMessage(player, Component.translatable("hbm.rigged_fat_man.leashed"));
                 return InteractionResult.FAIL;
             }
             if (!placeAsBlock()) {
-                player.sendOverlayMessage(Component.translatable("hbm.rigged_fat_man.no_room"));
+                Compat.overlayMessage(player, Component.translatable("hbm.rigged_fat_man.no_room"));
                 return InteractionResult.FAIL;
             }
             return InteractionResult.SUCCESS_SERVER;

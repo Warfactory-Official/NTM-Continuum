@@ -196,12 +196,12 @@ if (hasSable) {
     sourceSets["main"].resources.srcDir(rootProject.file("src/sable/resources"))
 }
 
-// Happy ghasts exist from Minecraft 1.21.6, so only the 26.1 nodes carry the happy-ghast Fat Man: the shared root
+// Happy ghasts exist from Minecraft 1.21.6, so modern nodes carry the happy-ghast Fat Man: the shared root
 // src/happyghast (com.hbm.compat.happyghast) plus this loader's entry points in src/happyghast-fabric, added and
 // written into fabric.mod.json only on nodes that set `feature.happy_ghast=true`.
 val hasHappyGhast = propOrNull("feature.happy_ghast") == "true"
 if (hasHappyGhast) {
-    sourceSets["main"].java.srcDir(rootProject.file("src/happyghast/java"))
+    apply(from = rootProject.file("gradle/happy-ghast.gradle.kts"))
     sourceSets["main"].java.srcDir(rootProject.file("src/happyghast-fabric/java"))
 }
 
@@ -212,9 +212,8 @@ if (hasHappyGhast) {
 // comment: Stonecutter only preprocesses files under src/, never build scripts.
 val obfuscated = mcVersion.substringBefore('.').toInt() < 26
 
-// Whether this node has vanilla's special-model-renderer system (26.1+). Tracked separately from
-// `obfuscated` even though the two currently coincide: they are unrelated facts that will diverge.
-val modernRendering = mcVersion.substringBefore('.').toInt() >= 26
+// 1.21.11 has special item models and still needs remapping.
+val modernRendering = stonecutter.eval(mcVersion, ">=1.21.11")
 
 // pack.mcmeta's version field, whose very name changed: 26.1 declares a supported RANGE
 // (min_format/max_format) where older versions declare a single pack_format. Getting this wrong is
@@ -317,8 +316,15 @@ dependencies {
     // player without GemRender would. Its 1.x Fabric jars nest Flywheel, but a Loom dev run does not load a dependency's
     // nested jars, so Flywheel (the nested version) is added beside it.
     if (propOrNull("gemrender.run") != "false") {
-        if (localGemRender != null) devRuntime(localGemRender)
-        else propOrNull("deps.gemrender")?.let { devRuntime("curse.maven:gemrender-1735539:$it") }
+        val gemRender = localGemRender ?: propOrNull("deps.gemrender")?.let { "curse.maven:gemrender-1735539:$it" }
+        if (gemRender != null) {
+            devRuntime(gemRender)
+            if (modernRendering && obfuscated) {
+                val jar = configurations.detachedConfiguration(dependencies.create(gemRender)).apply { isTransitive = false }
+                val file = jar.singleFile
+                runtimeOnly(files(nestedLibraries(file, "gemrender-nested/${file.nameWithoutExtension}")))
+            }
+        }
         propOrNull("deps.gemrender_flywheel")?.let { devRuntime("dev.engine-room.flywheel:flywheel-fabric-$mcVersion:$it") }
         // A local GemRender built on upstream's 26.1 Flywheel nests it, which Loom does not load: pass that Flywheel as
         // `-Pdeps.gemrender_flywheel_local=<group:artifact:version>`. Never with a GemRender that carries the old fork.
@@ -472,6 +478,7 @@ tasks.matching { it.name == "runGametest" }.configureEach {
 }
 
 tasks.processResources {
+    if (propOrNull("pack_format_data") != null) exclude("pack.mcmeta")
     val props = mapOf(
         "mod_id" to modId,
         "mod_name" to prop("mod.name"),

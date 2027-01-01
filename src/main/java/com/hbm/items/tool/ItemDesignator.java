@@ -4,6 +4,7 @@ import com.hbm.api.item.IDesignatorItem;
 import com.hbm.blocks.bomb.LaunchPad;
 import com.hbm.items.ModDataComponents;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import java.util.List;
@@ -59,7 +60,7 @@ public class ItemDesignator extends CompatItem implements IDesignatorItem {
         ModDataComponents.DESIGNATOR_X.set(stack, x);
         ModDataComponents.DESIGNATOR_Z.set(stack, z);
 
-        if (!level.isClientSide()) player.sendSystemMessage(message);
+        if (!level.isClientSide()) Compat.systemMessage(player, message);
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),
                 SoundSource.PLAYERS, 1.0F, 1.0F);

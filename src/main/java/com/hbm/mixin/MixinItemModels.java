@@ -1,8 +1,6 @@
 package com.hbm.mixin;
 
-// 26.1 only: ItemModel.Unbaked and the ID_MAPPER this patches are both 26.1-era types. The matching
-// entry in hbm.fabric.mixins.json is filtered out per node by processResources.
-//? if fabric && >=26.1 {
+//? if fabric && >=1.21.11 {
 
 /*import com.hbm.client.render.MachineItemModelRenderer;
  import com.hbm.client.jetpack.JetpackGliderItemModelRenderer;

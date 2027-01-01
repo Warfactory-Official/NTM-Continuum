@@ -1,7 +1,8 @@
 package com.hbm.client.render;
 
-//? if >=26.1 {
+//? if >=1.21.11 {
 
+import dev.golem.core.render.CompatSpecialModelRenderer;
 import dev.golem.core.render.VanillaSubmitSink;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.golem.core.render.CompatBlockEntityRenderState;
@@ -55,7 +56,7 @@ import java.util.function.Consumer;
  * {@link dev.golem.core.render.SubmitSink}. The model itself lives in {@link MachineItemModel}, which
  * older versions drive from a BEWLR instead.
  */
-public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
+public class MachineItemModelRenderer implements CompatSpecialModelRenderer.NoData {
 
     /** Registration id of this special-model codec (referenced by {@code "type"} in the item JSON). */
     public static final Identifier ID = dev.golem.core.Ids.of("hbm", "machine_obj");
@@ -106,7 +107,7 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
                              Map<String, MachineItemModel.ContextTransform> contextTransforms, String animation,
                              List<String> parts, List<Float> translate, List<Pass> passes, float guiSpinSpeed,
                              String frame, List<GuiStepJson> guiSteps)
-                 implements NoDataSpecialModelRenderer.Unbaked, ItemModel.Unbaked {
+                 implements ItemModel.Unbaked {
 
         private static final MapCodec<Unbaked> BASE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Identifier.CODEC.fieldOf("obj").forGetter(Unbaked::obj),
@@ -269,7 +270,20 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Override
+        public record Special(MachineItemModelRenderer.Unbaked definition) implements NoDataSpecialModelRenderer.Unbaked {
+            public static final MapCodec<Special> CODEC = MAP_CODEC.xmap(Special::new, Special::definition);
+
+            @Override
+            public MapCodec<Special> type() {
+                return CODEC;
+            }
+
+            @Override
+            public SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext context) {
+                return definition.bake(context);
+            }
+        }
+
         public SpecialModelRenderer<Void> bake(SpecialModelRenderer.BakingContext context) {
             return new MachineItemModelRenderer(createModel(true));
         }
@@ -412,7 +426,7 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
             properties.applyToLayer(layer, displayContext);
         }
 
-        private final class Body implements SpecialModelRenderer<ItemDisplayContext> {
+        private final class Body implements CompatSpecialModelRenderer<ItemDisplayContext> {
             @Override
             public void submit(@Nullable ItemDisplayContext context, PoseStack pose, SubmitNodeCollector collector,
                                int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {
@@ -501,7 +515,7 @@ public class MachineItemModelRenderer implements NoDataSpecialModelRenderer {
         public record Argument(ItemStack stack, com.hbm.client.render.item.CustomItemRenderer.Type type,
                                ItemDisplayContext context, @Nullable LivingEntity owner) {}
 
-        private final class Body implements SpecialModelRenderer<Argument> {
+        private final class Body implements CompatSpecialModelRenderer<Argument> {
             @Override
             public void submit(@Nullable Argument argument, PoseStack pose, SubmitNodeCollector collector,
                                int lightCoords, int overlayCoords, boolean hasFoil, int outlineColor) {

@@ -3,6 +3,7 @@ package com.hbm.items.tool;
 import com.hbm.entity.projectile.EntityMeteor;
 import com.hbm.handler.BossSpawnHandler;
 import com.hbm.sound.ModSounds;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.ItemStacks;
@@ -41,7 +42,7 @@ public class ItemMeteorRemote extends CompatItem {
 
         if (!level.isClientSide()) {
             spawnMeteorAtPlayer(player, false);
-            player.sendSystemMessage(Component.literal("Watch your head!"));
+            Compat.systemMessage(player, Component.literal("Watch your head!"));
         }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BLEEP.get(),

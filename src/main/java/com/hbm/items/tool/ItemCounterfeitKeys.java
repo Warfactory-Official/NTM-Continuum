@@ -60,9 +60,9 @@ public class ItemCounterfeitKeys extends CompatItem {
                 return InteractionResult.SUCCESS;
             } else if (!locked.cheesable) {
                 if (!level.isClientSide()) {
-                    player.sendSystemMessage(Component.literal("This lock is too elaborate for a counterfeit key to be made")
+                    Compat.systemMessage(player, Component.literal("This lock is too elaborate for a counterfeit key to be made")
                             .withStyle(ChatFormatting.LIGHT_PURPLE));
-                    player.sendSystemMessage(Component.literal("Perhaps there is another way around here to unlock it")
+                    Compat.systemMessage(player, Component.literal("Perhaps there is another way around here to unlock it")
                             .withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
             }

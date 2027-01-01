@@ -4,6 +4,7 @@ import com.hbm.blocks.generic.BlockWandStructure.TileEntityWandStructure;
 import com.hbm.blocks.generic.ModStructureWandBlocks;
 import com.hbm.items.ModDataComponents;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import net.minecraft.ChatFormatting;
@@ -98,10 +99,10 @@ public class ItemWandS extends CompatItem {
 
             if (blocks.contains(target)) {
                 blocks.remove(target);
-                player.sendSystemMessage(Component.literal("Removed from blacklist " + blockName(target)));
+                Compat.systemMessage(player, Component.literal("Removed from blacklist " + blockName(target)));
             } else {
                 blocks.add(target);
-                player.sendSystemMessage(Component.literal("Added to blacklist " + blockName(target)));
+                Compat.systemMessage(player, Component.literal("Added to blacklist " + blockName(target)));
             }
 
             setBlocks(tag, blocks);
@@ -112,7 +113,7 @@ public class ItemWandS extends CompatItem {
 
             if (px == 0 && py == 0 && pz == 0) {
                 setPosition(tag, x, y, z);
-                player.sendSystemMessage(Component.literal("First position set!"));
+                Compat.systemMessage(player, Component.literal("First position set!"));
             } else {
                 setPosition(tag, 0, 0, 0);
 
@@ -136,12 +137,12 @@ public class ItemWandS extends CompatItem {
                     structure.blacklist.addAll(getBlocks(tag));
                     structure.setChanged();
                 } else {
-                    player.sendSystemMessage(Component.literal("Could not add a structure block!"));
+                    Compat.systemMessage(player, Component.literal("Could not add a structure block!"));
                     ModDataComponents.PERSISTENT_DATA.set(stack, tag);
                     return InteractionResult.SUCCESS;
                 }
 
-                player.sendSystemMessage(Component.literal("Structure block configured and added at: "
+                Compat.systemMessage(player, Component.literal("Structure block configured and added at: "
                         + minX + ", " + minY + ", " + minZ));
             }
         }
@@ -174,7 +175,7 @@ public class ItemWandS extends CompatItem {
         if (player.isShiftKeyDown()) {
             tag.put("blocks", SavedIds.stateList(List.of()));
             tag.remove("metas");
-            player.sendSystemMessage(Component.literal("Cleared blacklist"));
+            Compat.systemMessage(player, Component.literal("Cleared blacklist"));
         }
         ModDataComponents.PERSISTENT_DATA.set(stack, tag);
 

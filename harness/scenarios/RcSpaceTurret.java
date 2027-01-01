@@ -52,7 +52,7 @@ public final class RcSpaceTurret implements Scenario {
         c.cmd("data merge block " + x + " " + L + " 0 {power:" + k.power + "L,isOn:1b,targetMobs:1b,targetAnimals:1b}");
         c.cmd("item replace block " + x + " " + L + " 0 container.1 with " + k.ammo + " 64");
         c.cmd("summon minecraft:iron_golem " + (x + 0.5) + " " + L + " 12.5 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
-        String attr = c.node().startsWith("26.1") ? "minecraft:max_health" : "minecraft:generic.max_health";
+        String attr = c.node().startsWith("26.1") || c.node().startsWith("1.21.11") ? "minecraft:max_health" : "minecraft:generic.max_health";
         c.cmd("attribute @e[type=minecraft:iron_golem,limit=1] " + attr + " base set 1000");
         c.cmd("data merge entity @e[type=minecraft:iron_golem,limit=1] {Health:1000f}");
         c.waitTicks(10);

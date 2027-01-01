@@ -5,6 +5,7 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.api.energymk2.IEnergyConnectorBlock;
 import com.hbm.lib.DirPos;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
 import com.hbm.inventory.fluid.FluidType;
 import com.hbm.items.machine.IItemFluidId;
@@ -81,7 +82,7 @@ public class BlockRefueler extends CompatBlock implements TickingBlock, IFluidCo
             if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TileEntityRefueler te) {
                 FluidType type = identifier.getType(level, pos.getX(), pos.getY(), pos.getZ(), stack);
                 te.setTankType(type);
-                player.sendSystemMessage(Component.translatable("chat.fractioning.changedto",
+                Compat.systemMessage(player, Component.translatable("chat.fractioning.changedto",
                         type.getDisplayName()).withStyle(ChatFormatting.YELLOW));
             }
             return InteractionResult.SUCCESS;

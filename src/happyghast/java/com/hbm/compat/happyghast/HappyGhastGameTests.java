@@ -172,8 +172,8 @@ final class HappyGhastGameTests {
      * its nose (the entity's +Z) forward.
      */
     private static void ghastCarries(GameTestHelper helper) {
-        HappyGhast ghast = ghast(helper, new Vec3(0.5, 11, 0.5));
-        EntityRiggedFatMan bomb = looseBomb(helper, new Vec3(0.5, 2, 0.5));
+        HappyGhast ghast = ghast(helper, Vec3.atBottomCenterOf(GameTests.paddedCentre(PADDING, 11)));
+        EntityRiggedFatMan bomb = looseBomb(helper, Vec3.atBottomCenterOf(GameTests.paddedCentre(PADDING, 2)));
         bomb.setNoGravity(false);
         bomb.setYRot(90F);
         bomb.setLeashedTo(ghast, true);
@@ -193,8 +193,8 @@ final class HappyGhastGameTests {
 
     /** Shears on a carried bomb: it arms, the shearer is blamed, and it falls by the custom nuke's drop rule. */
     private static void shearsDrop(GameTestHelper helper) {
-        HappyGhast ghast = ghast(helper, new Vec3(0.5, 14, 0.5));
-        EntityRiggedFatMan bomb = looseBomb(helper, new Vec3(0.5, 10, 0.5));
+        HappyGhast ghast = ghast(helper, Vec3.atBottomCenterOf(GameTests.paddedCentre(PADDING, 14)));
+        EntityRiggedFatMan bomb = looseBomb(helper, Vec3.atBottomCenterOf(GameTests.paddedCentre(PADDING, 10)));
         bomb.setLeashedTo(ghast, true);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
@@ -244,7 +244,7 @@ final class HappyGhastGameTests {
 
     /** Untying a bomb from a player (or a fence) never arms it. */
     private static void playerLeadDoesNotArm(GameTestHelper helper) {
-        EntityRiggedFatMan bomb = looseBomb(helper, new Vec3(0.5, 2, 0.5));
+        EntityRiggedFatMan bomb = looseBomb(helper, Vec3.atBottomCenterOf(GameTests.paddedCentre(PADDING, 2)));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         bomb.setLeashedTo(player, true);
         bomb.removeLeash();

@@ -5,6 +5,7 @@ import dev.golem.core.registry.TickingBlock;
 import com.hbm.tileentity.ModBlockEntities;
 import com.hbm.tileentity.machine.TileEntityRadSensor;
 import dev.golem.core.world.BlockTooltip;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,15 +47,15 @@ public class RadSensor extends CompatBlock implements TickingBlock, BlockTooltip
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TileEntityRadSensor sensor) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.TECH_BOOP.get(),
                     SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.sendSystemMessage(Component.literal("===== \u2622 Radiaton Sensor \u2622 =====")
+            Compat.systemMessage(player, Component.literal("===== \u2622 Radiaton Sensor \u2622 =====")
                     .withStyle(ChatFormatting.GOLD));
-            player.sendSystemMessage(Component.literal("Current chunk radiation: ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Current chunk radiation: ").withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(sensor.chunkRads + " RAD/s").withStyle(ChatFormatting.GREEN)));
-            player.sendSystemMessage(Component.literal("Redstone signal output: ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Redstone signal output: ").withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(Integer.toString(sensor.redstoneOutput)).withStyle(ChatFormatting.RED)));
-            player.sendSystemMessage(Component.literal("Recieved radiation dose: ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Recieved radiation dose: ").withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(sensor.recievedDose + " RAD").withStyle(ChatFormatting.GREEN)));
-            player.sendSystemMessage(Component.literal("Comparator signal output: ").withStyle(ChatFormatting.YELLOW)
+            Compat.systemMessage(player, Component.literal("Comparator signal output: ").withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(Integer.toString(sensor.comparatorOutput)).withStyle(ChatFormatting.RED)));
         }
         return InteractionResult.SUCCESS;

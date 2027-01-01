@@ -5,6 +5,7 @@ import com.hbm.capability.MachineCaps;
 import com.hbm.blocks.ITooltipProvider;
 import com.hbm.api.block.IToolable;
 import dev.golem.core.registry.TickingBlock;
+import dev.golem.core.world.Compat;
 import com.hbm.api.fluidmk2.IFluidConnectorBlockMK2;
 import com.hbm.interfaces.ILookOverlay;
 import com.hbm.inventory.fluid.FluidType;
@@ -71,7 +72,7 @@ public class MachineAutosaw extends CompatBlock
             if (TileEntityMachineAutosaw.acceptedFuels.contains(type)) {
                 saw.tank.setTankType(type);
                 saw.setChanged();
-                player.sendSystemMessage(Component.literal("Changed type to ")
+                Compat.systemMessage(player, Component.literal("Changed type to ")
                         .append(type.getDisplayName()).append("!").withStyle(ChatFormatting.YELLOW));
                 return InteractionResult.SUCCESS;
             }

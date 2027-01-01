@@ -6,6 +6,7 @@ import com.hbm.interfaces.ILookOverlay;
 import com.hbm.util.SavedIds;
 import dev.golem.core.data.Inventories;
 import dev.golem.core.data.Tags;
+import dev.golem.core.world.Compat;
 import dev.golem.core.world.CompatItem;
 import dev.golem.core.world.CompatTooltipContext;
 import dev.golem.core.world.ItemStacks;
@@ -276,11 +277,11 @@ public class ItemConveyorWand extends CompatItem implements IItemLookOverlay {
                 player.inventoryMenu.broadcastChanges();
             }
 
-            player.sendSystemMessage(Component.literal("Conveyor built!"));
+            Compat.systemMessage(player, Component.literal("Conveyor built!"));
         } else if (planned == 0) {
-            player.sendSystemMessage(Component.literal("Not enough conveyors, build cancelled"));
+            Compat.systemMessage(player, Component.literal("Not enough conveyors, build cancelled"));
         } else {
-            player.sendSystemMessage(Component.literal("Conveyor obstructed, build cancelled"));
+            Compat.systemMessage(player, Component.literal("Conveyor obstructed, build cancelled"));
         }
     }
 

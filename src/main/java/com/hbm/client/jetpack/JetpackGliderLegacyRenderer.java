@@ -1,6 +1,6 @@
 package com.hbm.client.jetpack;
 
-//? if <26.1 {
+//? if <1.21.11 {
 
 /*import com.mojang.blaze3d.vertex.PoseStack;
 import dev.golem.core.render.RecordingSubmitSink;
