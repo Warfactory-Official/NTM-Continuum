@@ -13,22 +13,26 @@ import com.hbm.items.armor.ArmorFSBPowered;
 import com.hbm.items.machine.FluidIdentifierData;
 import com.hbm.items.machine.RBMKFuelData;
 import com.hbm.items.tool.ItemMultiDetonator;
+import com.hbm.portimport.target.Continuum;
 import com.hbm.portimport.toolkit.ItemTable;
 import com.hbm.portimport.toolkit.PortStack;
 import com.hbm.portimport.toolkit.PortStacks;
 import com.hbm.portimport.toolkit.TableCtx;
 import com.hbm.portimport.toolkit.Tables;
+import dev.golem.core.Ids;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -63,12 +67,25 @@ final class ModernizedStacks implements Tables.StackHook {
 
     @Override
     public boolean edit(PortStack stack, ItemStack out, TableCtx table, String where) {
-        CompoundTag tag = stack.tag();
+        CompoundTag components = stack.components();
+        CompoundTag tag = stack.tag() == null ? new CompoundTag() : stack.tag().copy();
+        CompoundTag lost = new CompoundTag();
+        if (components != null) {
+            tag = components.getCompound("minecraft:custom_data").copy();
+            if (components.contains("minecraft:block_entity_data", Tag.TAG_COMPOUND)) {
+                if (tag.contains("BlockEntityTag")) lost.put("legacy BlockEntityTag", tag.get("BlockEntityTag"));
+                tag.put("BlockEntityTag", components.getCompound("minecraft:block_entity_data"));
+            }
+            for (String key : components.getAllKeys()) {
+                if (!key.startsWith("minecraft:") || List.of("minecraft:container", "minecraft:entity_data",
+                        "minecraft:bucket_entity_data", "minecraft:charged_projectiles", "minecraft:bundle_contents",
+                        "minecraft:custom_model_data").contains(key) || hasModuleAttributes(components, key))
+                    lost.put(key, components.get(key).copy());
+            }
+        }
         emptyCharge(tag, out);
-        if (tag == null || tag.isEmpty()) return true;
         ModernizedCtx ctx = (ModernizedCtx) table;
         Set<String> used = new HashSet<>(VANILLA);
-        CompoundTag lost = new CompoundTag();
 
         for (String key : List.of("energy", "charge")) {
             if (!tag.contains(key)) continue;
@@ -192,6 +209,11 @@ final class ModernizedStacks implements Tables.StackHook {
         return true;
     }
 
+    static boolean hasModuleAttributes(CompoundTag components, String key) {
+        return key.equals("minecraft:attribute_modifiers")
+                && components.getCompound("minecraft:custom_data").contains("hbm_armor_mods", Tag.TAG_COMPOUND);
+    }
+
     /** The data a port block item carries: a crate's stacks, a battery's charge. */
     private static void blockEntity(ModernizedCtx ctx, CompoundTag data, ItemStack out, CompoundTag lost, String where) {
         CompoundTag kept = new CompoundTag();
@@ -221,8 +243,14 @@ final class ModernizedStacks implements Tables.StackHook {
                 kept.putLong("power", power);
             }
         }
-        if (!kept.isEmpty() && out.getItem() instanceof BlockItem) out.getOrCreateTag().put("BlockEntityTag", kept);
-        else if (!kept.isEmpty()) lost.put("BlockEntityTag", data.copy());
+        rest.remove("id");
+        if (!kept.isEmpty()) {
+            String block = BuiltInRegistries.ITEM.getKey(out.getItem()).toString();
+            String type = Continuum.blockEntityType(block, new CompoundTag());
+            BlockEntityType<?> target = type == null ? null : BuiltInRegistries.BLOCK_ENTITY_TYPE.get(Ids.parse(type));
+            if (target != null) BlockItem.setBlockEntityData(out, target, kept);
+            else rest = data.copy();
+        }
         if (!rest.isEmpty()) lost.put("BlockEntityTag", rest);
     }
 

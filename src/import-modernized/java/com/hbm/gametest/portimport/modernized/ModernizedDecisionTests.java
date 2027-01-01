@@ -6,6 +6,7 @@ import static com.hbm.gametest.portimport.modernized.ModernizedFixtures.stack;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModDataComponents;
 import com.hbm.portimport.engine.PackedSection;
+import com.hbm.portimport.toolkit.PortStack;
 import com.hbm.portimport.toolkit.PortStacks;
 import com.hbm.portimport.toolkit.TableChunks;
 import com.hbm.portimport.toolkit.TableCtx;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -38,21 +40,21 @@ final class ModernizedDecisionTests {
             world = Files.createTempDirectory("hbm-modernizedimport");
             TableCtx ctx = ModernizedImportGameTests.source().context(world, helper.getLevel().getServer());
             ItemStack red = convert(helper, ctx, stack("hbm_m:battery_red_cell_24", 1, compound("energy", 3_000_000L)));
-            helper.assertTrue(red.getItem().toString().equals("battery_redstone") && ModDataComponents.BATTERY_CHARGE.getOr(red, 0L) == 1_800_000L,
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(red.getItem()).getPath().equals("battery_redstone") && ModDataComponents.BATTERY_CHARGE.getOr(red, 0L) == 1_800_000L,
                     "an old cell is the 1.7 pack, its HE clamped to the pack: " + red);
             helper.assertTrue(ctx.parking.records().stream().anyMatch(t -> ((CompoundTag) t).getCompound("nbt").getLong("energy over capacity") == 1_200_000L),
                     "the HE the pack could not hold is parked: " + ctx.parking.records());
             ItemStack spark = convert(helper, ctx, stack("hbm_m:battery_spark_cell_power", 1, compound("energy", 5_000L)));
-            helper.assertTrue(spark.getItem().toString().equals("capacitor_spark") && ModDataComponents.BATTERY_CHARGE.getOr(spark, 0L) == 5_000L,
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(spark.getItem()).getPath().equals("capacitor_spark") && ModDataComponents.BATTERY_CHARGE.getOr(spark, 0L) == 5_000L,
                     "a spark cell keeps its absolute HE: " + spark);
             CompoundTag slabs = ctx.stack(stack("hbm_m:basalt_brick_slab", 5, null), "slabs");
-            helper.assertTrue(slabs != null && slabs.getString("id").equals("hbm:basalt_brick") && slabs.getByte("Count") == 2 && parked(ctx, "slabs") == 1,
+            helper.assertTrue(slabs != null && slabs.getString("id").equals("hbm:basalt_brick") && PortStack.read(slabs).count() == 2 && parked(ctx, "slabs") == 1,
                     "two slabs are a block, the odd one parked: " + slabs);
             CompoundTag ingots = ctx.stack(stack("hbm_m:block_pu241", 2, null), "block");
-            helper.assertTrue(ingots != null && ingots.getString("id").equals("hbm:ingot_pu241") && ingots.getByte("Count") == 18,
+            helper.assertTrue(ingots != null && ingots.getString("id").equals("hbm:ingot_pu241") && PortStack.read(ingots).count() == 18,
                     "a block is nine ingots: " + ingots);
             ItemStack shell = convert(helper, ctx, stack("hbm_m:hull_big_steel", 3, null));
-            helper.assertTrue(shell.getItem().toString().equals("shell_steel") && shell.getCount() == 3, "a map: " + shell);
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(shell.getItem()).getPath().equals("shell_steel") && shell.getCount() == 3, "a map: " + shell);
             ItemStack cell = convert(helper, ctx, stack("hbm_m:cell_sas3", 1, null));
             helper.assertTrue(ModDataComponents.fluid(cell) == Fluids.SAS3 && ModDataComponents.fluidAmount(cell) == 1000, "an SA-S3 cell is a full cell: " + cell);
             ItemStack deuterium = convert(helper, ctx, stack("hbm_m:cell_deuterium", 16, null));
@@ -68,7 +70,7 @@ final class ModernizedDecisionTests {
             else helper.assertTrue(strawberry == null && parked(ctx, "strawberry") == 1, "without NTM: Space an NTM: Space target is parked: " + strawberry);
             helper.assertTrue(ctx.stack(stack("hbm_m:plate_cast", 1, null), "plate") == null, "the material-less cast plate is parked");
             ItemStack marked = convert(helper, ctx, stack("hbm_m:concrete_marked", 1, null));
-            helper.assertTrue(marked.getItem().toString().equals("concrete_smooth"), "marked concrete is plain concrete: " + marked);
+            helper.assertTrue(BuiltInRegistries.ITEM.getKey(marked.getItem()).getPath().equals("concrete_smooth"), "marked concrete is plain concrete: " + marked);
             blocks(helper, ctx);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -106,7 +108,7 @@ final class ModernizedDecisionTests {
         if (chest == null) return false;
         int n = 0;
         for (Tag t : chest.getList("Items", Tag.TAG_COMPOUND))
-            if (((CompoundTag) t).getString("id").equals(item)) n += ((CompoundTag) t).getByte("Count");
+            if (((CompoundTag) t).getString("id").equals(item)) n += PortStack.read((CompoundTag) t).count();
         return n == count;
     }
 

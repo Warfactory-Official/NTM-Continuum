@@ -32,18 +32,24 @@ import net.minecraft.world.level.chunk.storage.RegionFile;
  */
 final class ModernizedFixtures {
     final Path world;
+    private final boolean neoForge;
     private final Map<ChunkPos, Map<Integer, Map<Integer, CompoundTag>>> blocks = new LinkedHashMap<>();
     private final Map<ChunkPos, ListTag> bes = new HashMap<>();
     private final Map<ChunkPos, ListTag> entities = new HashMap<>();
     private final Map<ChunkPos, CompoundTag> caps = new HashMap<>();
 
     ModernizedFixtures(String version) throws IOException {
+        this(version, false);
+    }
+
+    ModernizedFixtures(String version, boolean neoForge) throws IOException {
+        this.neoForge = neoForge;
         world = Files.createTempDirectory("hbm-modernized");
         CompoundTag level = new CompoundTag();
         CompoundTag fml = new CompoundTag();
         ListTag mods = new ListTag();
-        mods.add(mod("minecraft", "1.20.1"));
-        mods.add(mod("forge", "47.4.20"));
+        mods.add(mod("minecraft", neoForge ? "1.21.1" : "1.20.1"));
+        mods.add(neoForge ? mod("neoforge", "21.1.248") : mod("forge", "47.4.20"));
         mods.add(mod("hbm_m", version));
         fml.put("LoadingModList", mods);
         level.put("fml", fml);
@@ -117,7 +123,7 @@ final class ModernizedFixtures {
         Files.createDirectories(world.resolve("data"));
         CompoundTag root = new CompoundTag();
         root.put("data", data);
-        root.putInt("DataVersion", 3465);
+        root.putInt("DataVersion", neoForge ? 3955 : 3465);
         AtomicNbt.writeCompressed(root, world.resolve("data/" + name + ".dat"));
         return this;
     }
@@ -136,7 +142,7 @@ final class ModernizedFixtures {
             chunk.putInt("xPos", pos.x);
             chunk.putInt("zPos", pos.z);
             chunk.putInt("yPos", -4);
-            chunk.putInt("DataVersion", 3465);
+            chunk.putInt("DataVersion", neoForge ? 3955 : 3465);
             chunk.putString("Status", "minecraft:full");
             ListTag sections = new ListTag();
             for (Map.Entry<Integer, Map<Integer, CompoundTag>> s : e.getValue().entrySet()) {
@@ -166,13 +172,13 @@ final class ModernizedFixtures {
             }
             chunk.put("sections", sections);
             chunk.put("block_entities", bes.getOrDefault(pos, new ListTag()));
-            if (caps.containsKey(pos)) chunk.put("ForgeCaps", caps.get(pos));
+            if (caps.containsKey(pos)) chunk.put(neoForge ? "neoforge:attachments" : "ForgeCaps", caps.get(pos));
             writeChunk(world.resolve("region"), pos, chunk);
         }
         for (Map.Entry<ChunkPos, ListTag> e : entities.entrySet()) {
             CompoundTag chunk = new CompoundTag();
             chunk.put("Position", new IntArrayTag(new int[]{e.getKey().x, e.getKey().z}));
-            chunk.putInt("DataVersion", 3465);
+            chunk.putInt("DataVersion", neoForge ? 3955 : 3465);
             chunk.put("Entities", e.getValue());
             writeChunk(world.resolve("entities"), e.getKey(), chunk);
         }

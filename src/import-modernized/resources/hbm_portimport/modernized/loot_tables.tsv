@@ -5,10 +5,14 @@ hbm_m:chests/generic	hbm:chests/generic	1.7 generic pool
 hbm_m:chests/military_cache	hbm:chests/weapons	the port's military cache is 1.7's weapons pool
 hbm_m:chests/nuclear_lab	hbm:chests/nuke_misc	the port's nuclear lab is 1.7's nuclear misc pool
 hbm_m:chests/radio_station	hbm:chests/antenna	1.7's antenna pool fills radio stations
+hbm_m:chests/recon_outpost_garage_flare		no matching Continuum id
+hbm_m:chests/recon_outpost_garage_no_flare		no matching Continuum id
 hbm_m:chests/supply_drop	hbm:chests/supplies	1.7 supplies pool
 hbm_m:chests/tech_cache	hbm:chests/machine_parts	the port's tech cache is 1.7's machine parts pool
 hbm_m:chests/vault_rusty	hbm:chests/vault_rusty	1.7 rusty vault pool
+hbm_m:crates/crate_can		no matching Continuum id
 hbm_m:crates/desh_crate	hbm:chests/expensive	1.7 fills desh crates from its expensive pool
+hbm_m:crates/filing_cabinet		no matching Continuum id
 hbm_m:crates/iron_crate	hbm:chests/generic	1.7 generic pool
 hbm_m:crates/iron_crate_expensive	hbm:chests/expensive	1.7 expensive pool
 hbm_m:crates/iron_crate_nuke_fuel	hbm:chests/nuke_fuel	1.7 nuclear fuel pool

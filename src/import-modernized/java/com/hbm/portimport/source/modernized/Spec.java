@@ -3,6 +3,7 @@ package com.hbm.portimport.source.modernized;
 import com.google.gson.JsonParseException;
 import com.hbm.api.energymk2.IEnergyHandlerMK2;
 import com.hbm.inventory.fluid.FluidType;
+import com.hbm.portimport.Era;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.NTMMaterial;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import dev.golem.core.registry.BlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.ByteTag;
@@ -173,7 +175,7 @@ final class Spec {
         Set<String> used = new HashSet<>(derived);
         Map<String, Tag> lost = new LinkedHashMap<>();
         for (Prepare step : prepare) step.apply(ctx, portBe, fresh, used, where);
-        CompoundTag tag = fresh.saveWithoutMetadata();
+        CompoundTag tag = BlockEntities.saveWithoutMetadata(fresh, ctx.registries);
         tag.putString("id", type);
 
         ListTag written = stacks(ctx, portBe, tag, used, where);
@@ -209,15 +211,15 @@ final class Spec {
                 tag.putInt(field.to, quanta);
                 continue;
             }
-            Tag cast = field.type == 'M' ? material(value) : field.type == 'F' ? fluid(ctx, value) : field.type == 'N' ? name(value)
+            Tag cast = field.type == 'M' ? material(value) : field.type == 'F' ? fluid(ctx, value) : field.type == 'N' ? name(ctx, value)
                     : field.names == null ? cast(value, field.type) : ordinal(value, field);
             if (cast == null) lost.put(field.from, value);
             else tag.put(field.to, cast);
         }
 
-        BlockEntity loaded = BlockEntity.loadStatic(pos, state, tag.copy());
+        BlockEntity loaded = BlockEntities.load(pos, state, tag.copy(), ctx.registries);
         if (loaded == null) return null;
-        CompoundTag out = loaded.saveWithoutMetadata();
+        CompoundTag out = BlockEntities.saveWithoutMetadata(loaded, ctx.registries);
         out.putString("id", type);
         // what Continuum's own load and save kept of what was written
         for (Field field : fields) {
@@ -313,17 +315,14 @@ final class Spec {
         String key = ref.substring(2);
         switch (ref.charAt(0)) {
             case 'p' -> {
+                if (be.contains(key, Tag.TAG_COMPOUND)) return readCompoundTank(be, key, used);
                 if (!be.contains(key + "_amount") && !be.contains(key + "_type")) return null;
-                for (String s : List.of("_amount", "_max", "_type", "_p")) used.add(key + s);
-                return new String[]{be.getString(key + "_type"), String.valueOf(be.getInt(key + "_amount"))};
+                for (String s : List.of("", "_amount", "_max", "_type", "_p")) used.add(key + s);
+                int amount = be.getInt(be.contains(key + "_amount") ? key + "_amount" : key);
+                return new String[]{be.getString(key + "_type"), String.valueOf(amount)};
             }
             case 'c' -> {
-                if (!be.contains(key, Tag.TAG_COMPOUND)) return null;
-                used.add(key);
-                CompoundTag stack = be.getCompound(key);
-                String fluid = stack.getString("FluidName");
-                if ((fluid.isEmpty() || fluid.equals("minecraft:empty")) && stack.contains("ConformedFluid")) fluid = stack.getString("ConformedFluid");
-                return new String[]{fluid, String.valueOf(stack.getInt("Amount"))};
+                return readCompoundTank(be, key, used);
             }
             case 'v' -> {
                 String[] parts = key.split("=");
@@ -341,6 +340,18 @@ final class Spec {
         }
     }
 
+    private static @Nullable String[] readCompoundTank(CompoundTag be, String key, Set<String> used) {
+        if (!be.contains(key, Tag.TAG_COMPOUND)) return null;
+        used.add(key);
+        CompoundTag tank = be.getCompound(key);
+        CompoundTag stack = tank.getCompound("Fluid");
+        if (stack.contains("id", Tag.TAG_STRING))
+            return new String[]{stack.getString("id"), String.valueOf(stack.getInt("amount"))};
+        String fluid = tank.getString("FluidName");
+        if (fluid.isEmpty() || fluid.equals("minecraft:empty")) fluid = tank.getString("ConformedFluid");
+        return new String[]{fluid, String.valueOf(tank.getInt("Amount"))};
+    }
+
     private static @Nullable Tag tankOf(CompoundTag be, TankMap map) {
         CompoundTag out = new CompoundTag();
         for (String ref : map.refs) {
@@ -355,10 +366,10 @@ final class Spec {
         return mat == null ? null : StringTag.valueOf(mat.name);
     }
 
-    private static @Nullable Tag name(Tag value) {
+    private static @Nullable Tag name(ModernizedCtx ctx, Tag value) {
         if (!(value instanceof StringTag json)) return null;
         try {
-            Component name = Component.Serializer.fromJson(json.getAsString());
+            Component name = Era.CURRENT.readComponent(json.getAsString(), ctx.registries);
             return name == null ? null : StringTag.valueOf(name.getString());
         } catch (JsonParseException e) {
             // not a text component: the port's value is parked

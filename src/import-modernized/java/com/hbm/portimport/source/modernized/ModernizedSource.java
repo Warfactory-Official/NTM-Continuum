@@ -2,7 +2,6 @@ package com.hbm.portimport.source.modernized;
 
 import com.hbm.portimport.steps.SavedDataStep;
 import com.hbm.portimport.target.Continuum;
-import com.hbm.portimport.toolkit.BlockTable;
 import com.hbm.portimport.toolkit.IdTable;
 import com.hbm.portimport.toolkit.TableChunks;
 import com.hbm.portimport.toolkit.TableCtx;
@@ -18,16 +17,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * HBM's Nuclear Tech Modernized ({@code hbm_m}, 1.20.1 Forge, 0.2.0 and 0.2.1): blocks, items and entities through the
- * generated tables, machines through {@link Machines}, item data through {@link ModernizedStacks}, chunk and living
- * radiation, satellites. Multiblock cores take the facing their own cells show.
- */
+/** Imports Modernized saves from 1.20.1 Forge and 1.21.1 NeoForge. */
 public final class ModernizedSource extends TableSource {
     public static final String ID = "modernized";
     static final String RADIATION = "radiation";
     static final String SATELLITES = "satellites";
     static final String LOOT = "loot";
+    static final String POLLUTION = "pollution";
     static final IdTable EFFECTS = IdTable.load("/hbm_portimport/modernized/effects.tsv");
     static final IdTable LOOT_TABLES = IdTable.load("/hbm_portimport/modernized/loot_tables.tsv");
 
@@ -38,15 +34,7 @@ public final class ModernizedSource extends TableSource {
     @Override
     protected void configure(Tables tables) {
         tables.stackHook = ModernizedStacks.INSTANCE;
-        // a Continuum multiblock core needs its cells placed, whatever the row says
-        for (Map.Entry<String, List<BlockTable.Row>> e : tables.blocks.rows().entrySet()) {
-            List<BlockTable.Row> rows = e.getValue();
-            for (int i = 0; i < rows.size(); i++) {
-                BlockTable.Row row = rows.get(i);
-                if (row.action() == BlockTable.Action.MAP && Continuum.hasBlock(row.target()) && Continuum.isMultiblockCore(row.target()))
-                    rows.set(i, new BlockTable.Row(row.portId(), row.match(), BlockTable.Action.CORE, row.target(), row.state()));
-            }
-        }
+        tables.blocks.inferCores();
     }
 
     @Override
@@ -57,6 +45,7 @@ public final class ModernizedSource extends TableSource {
     @Override
     protected Map<String, SavedDataStep.Handler<TableCtx>> savedData() {
         return Map.of("hbm_modernized_satellites", ModernizedLive::satellites,
+                "hbm_modernized_pollution", ModernizedLive::pollution,
                 // Continuum rebuilds its power graph from the cables it loads
                 "hbm_modernized_energy_networks", (ctx, dim, folder, content) -> ctx.report.count("energy network files left to Continuum's graph"));
     }
@@ -81,7 +70,7 @@ public final class ModernizedSource extends TableSource {
 
     @Override
     protected List<String> liveKinds() {
-        return List.of(RADIATION, SATELLITES, LOOT);
+        return List.of(RADIATION, SATELLITES, LOOT, POLLUTION);
     }
 
     @Override

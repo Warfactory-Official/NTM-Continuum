@@ -94,6 +94,7 @@ final class Machines {
         add("substation_be").slots();
         add("door").field("state", "state", 'B').field("openTicks", "openTicks", 'i').field("animStartTime", "animStartTime", 'l')
                 .derived("controllerPos", "partRole", "doorDeclId");
+        add("electric_furnace_be").power().field("progress", "progress", 'i');
         add("fluid_duct_be").field("FluidType", "type", 'F');
         // the valve's open flag is Continuum's block state, set by ModernizedChunks
         add("fluid_valve_be").field("FluidType", "type", 'F').derived("ValveOpen");

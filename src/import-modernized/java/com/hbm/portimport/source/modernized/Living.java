@@ -31,8 +31,8 @@ final class Living {
     /** Keys vanilla and Forge read on any entity; everything else a port entity saved is its own. */
     private static final Set<String> VANILLA = Set.of("id", "Pos", "Motion", "Rotation", "FallDistance", "Fire", "Air", "OnGround",
             "Invulnerable", "PortalCooldown", "UUID", "CustomName", "CustomNameVisible", "Silent", "NoGravity", "Glowing",
-            "TicksFrozen", "HasVisualFire", "Tags", "Passengers", "ForgeCaps", "ForgeData", "CanUpdate", "Health", "HurtTime",
-            "HurtByTimestamp", "DeathTime", "AbsorptionAmount", "Attributes", "ActiveEffects", "FallFlying", "Brain",
+            "TicksFrozen", "HasVisualFire", "Tags", "Passengers", "ForgeCaps", "ForgeData", "NeoForgeData", "CanUpdate", "Health", "HurtTime",
+            "HurtByTimestamp", "DeathTime", "AbsorptionAmount", "Attributes", "ActiveEffects", "attributes", "active_effects", "neoforge:attachments", "FallFlying", "Brain",
             "CanPickUpLoot", "PersistenceRequired", "ArmorItems", "HandItems", "ArmorDropChances", "HandDropChances", "Leash",
             "LeftHanded", "DeathLootTable", "DeathLootTableSeed", "NoAI", "Team", "ExplosionRadius", "Fuse", "ignited", "powered",
             "Time", "DropItem", "HurtEntities", "FallHurtMax", "FallHurtAmount", "BlockState", "TileEntityData", PROPS);
@@ -78,7 +78,7 @@ final class Living {
 
     /** One saved entity, before its id is converted; passengers too. */
     static void entity(ModernizedCtx ctx, CompoundTag entity, String where) {
-        props(ctx, entity, entity.getCompound("ForgeData"), "NTM_EXT_LIVING", where, false);
+        props(ctx, entity, persistent(entity), "NTM_EXT_LIVING", where, false);
         effects(ctx, entity, where);
         String id = entity.getString("id");
         if (id.equals("hbm_m:falling_sellafit") || id.equals("minecraft:falling_block")) fallingBlock(ctx, entity, id, where);
@@ -95,10 +95,14 @@ final class Living {
         for (Tag t : entity.getList("Passengers", Tag.TAG_COMPOUND)) entity(ctx, (CompoundTag) t, where + " passenger");
     }
 
+    private static CompoundTag persistent(CompoundTag entity) {
+        return entity.getCompound(entity.contains("NeoForgeData", Tag.TAG_COMPOUND) ? "NeoForgeData" : "ForgeData");
+    }
+
     /** A player file or the host player in level.dat. */
     static void player(TableCtx table, CompoundTag player, String where) {
         ModernizedCtx ctx = (ModernizedCtx) table;
-        CompoundTag data = player.getCompound("ForgeData");
+        CompoundTag data = persistent(player);
         props(ctx, player, data, "NTM_EXT_LIVING", where, true);
         if (data.contains("hbm_m_player_radiation", Tag.TAG_COMPOUND)) {
             CompoundTag props = player.getCompound(PROPS);
@@ -111,7 +115,7 @@ final class Living {
         for (String key : List.copyOf(data.getAllKeys())) {
             for (String prefix : PLAYER_SCRATCH) {
                 if (!key.startsWith(prefix)) continue;
-                ctx.park("player_data", where + " ForgeData", key, data.get(key));
+                ctx.park("player_data", where + " persistent data", key, data.get(key));
                 data.remove(key);
                 break;
             }
@@ -138,23 +142,31 @@ final class Living {
         CompoundTag rest = from.copy();
         for (String k : List.of("radiation", "radEnv", "radBuf", "digamma", "asbestos", "blackLung")) rest.remove(k);
         if (player && from.getDouble("radiation") != 0) rest.put("radiation", from.get("radiation").copy());
-        if (!rest.isEmpty()) ctx.park("entity_data", where + " ForgeData." + key, entity.getString("id"), rest);
+        if (!rest.isEmpty()) ctx.park("entity_data", where + " persistent data." + key, entity.getString("id"), rest);
         forgeData.remove(key);
         ctx.report.count("living props converted");
     }
 
     /** Port effects under Continuum's ids, in 1.20.1's {@code ActiveEffects} with Forge's {@code forge:id}. */
     private static void effects(ModernizedCtx ctx, CompoundTag entity, String where) {
-        if (!entity.contains("ActiveEffects", Tag.TAG_LIST)) return;
-        for (Tag t : entity.getList("ActiveEffects", Tag.TAG_COMPOUND)) {
-            CompoundTag effect = (CompoundTag) t;
-            String id = effect.getString("forge:id");
+        effects(ctx, entity.getList("ActiveEffects", Tag.TAG_COMPOUND), "forge:id", where);
+        effects(ctx, entity.getList("active_effects", Tag.TAG_COMPOUND), "id", where);
+    }
+
+    private static void effects(ModernizedCtx ctx, ListTag effects, String key, String where) {
+        for (int i = effects.size() - 1; i >= 0; i--) {
+            CompoundTag effect = effects.getCompound(i);
+            String id = effect.getString(key);
             if (!ctx.tables.isSource(id)) continue;
             String to = ModernizedSource.EFFECTS.get(id);
             MobEffect target = to == null || to.equals(IdTable.PARK) ? null : BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.tryParse(to));
-            if (target == null) continue;
-            effect.putString("forge:id", to);
-            effect.putInt("Id", BuiltInRegistries.MOB_EFFECT.getId(target));
+            if (target == null) {
+                ctx.park("effect", where, id, effect);
+                effects.remove(i);
+                continue;
+            }
+            effect.putString(key, to);
+            if (key.equals("forge:id")) effect.putInt("Id", BuiltInRegistries.MOB_EFFECT.getId(target));
             ctx.report.count("effects converted");
         }
     }

@@ -4,8 +4,12 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ServiceLoader;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.chunk.storage.RegionFileVersion;
@@ -30,4 +34,8 @@ public interface Era {
 
     /** The loader's per-block-entity data that survives a save ({@code getPersistentData}). */
     CompoundTag persistentData(BlockEntity be);
+
+    @Nullable Component readComponent(String json, HolderLookup.Provider registries);
+
+    LootTable lootTable(MinecraftServer server, ResourceLocation id);
 }

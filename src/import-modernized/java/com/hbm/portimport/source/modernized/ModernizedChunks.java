@@ -56,7 +56,8 @@ final class ModernizedChunks extends TableChunks<TableCtx> {
     }
 
     private @Nullable CompoundTag convert(ModernizedCtx ctx, String dim, CompoundTag chunk, Map<Long, List<Long>> cells) {
-        boolean changed = radiation(ctx, dim, chunk) | structures(ctx, dim, chunk);
+        boolean changed = radiation(ctx, dim, chunk, "ForgeCaps")
+                | radiation(ctx, dim, chunk, "neoforge:attachments") | structures(ctx, dim, chunk);
         List<BlockPos> openValves = new ArrayList<>();
         for (Tag t : chunk.getList("block_entities", Tag.TAG_COMPOUND)) {
             CompoundTag be = (CompoundTag) t;
@@ -110,12 +111,12 @@ final class ModernizedChunks extends TableChunks<TableCtx> {
     }
 
     /** The port's chunk radiation, a whole-chunk value, kept for the live phase and taken out of the chunk. */
-    private static boolean radiation(ModernizedCtx ctx, String dim, CompoundTag chunk) {
-        CompoundTag caps = chunk.getCompound("ForgeCaps");
+    private static boolean radiation(ModernizedCtx ctx, String dim, CompoundTag chunk, String attachmentKey) {
+        CompoundTag caps = chunk.getCompound(attachmentKey);
         if (!caps.contains(RADIATION_CAP)) return false;
         CompoundTag rad = caps.getCompound(RADIATION_CAP);
         caps.remove(RADIATION_CAP);
-        if (caps.isEmpty()) chunk.remove("ForgeCaps");
+        if (caps.isEmpty()) chunk.remove(attachmentKey);
         // 0.2.0's blockRadiation is its blocks' hazard summed again on every recount; their share is already in the
         // ambient value, and the converted blocks go on emitting through 1.7's hazards
         float ambient = rad.getFloat("ambientRadiation");

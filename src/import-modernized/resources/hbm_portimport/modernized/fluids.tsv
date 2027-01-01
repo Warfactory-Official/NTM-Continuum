@@ -2,6 +2,8 @@
 # version	port_numeric_id	port_name	continuum_fluid
 *		hbm_m:air	hbm:air
 *		hbm_m:air_flowing	hbm:air
+*		hbm_m:airblast	hbm:airblast
+*		hbm_m:airblast_flowing
 *		hbm_m:alumina	hbm:alumina
 *		hbm_m:alumina_flowing	hbm:alumina
 *		hbm_m:amat	hbm:amat
@@ -24,8 +26,8 @@
 *		hbm_m:blood_flowing	hbm:blood
 *		hbm_m:blood_hot	hbm:blood_hot
 *		hbm_m:blood_hot_flowing	hbm:blood_hot
-*		hbm_m:bromide	
-*		hbm_m:bromide_flowing	
+*		hbm_m:bromide
+*		hbm_m:bromide_flowing
 *		hbm_m:calcium_chloride	hbm:calcium_chloride
 *		hbm_m:calcium_chloride_flowing	hbm:calcium_chloride
 *		hbm_m:calcium_solution	hbm:calcium_solution
@@ -66,6 +68,8 @@
 *		hbm_m:crude_oil_flowing	hbm:oil
 *		hbm_m:cryogel	hbm:cryogel
 *		hbm_m:cryogel_flowing	hbm:cryogel
+*		hbm_m:custom_demo
+*		hbm_m:custom_demo_flowing
 *		hbm_m:custom_lava	minecraft:lava
 *		hbm_m:custom_lava_flowing	minecraft:flowing_lava
 *		hbm_m:custom_oil	hbm:oil
@@ -98,6 +102,8 @@
 *		hbm_m:ethanol_flowing	hbm:ethanol
 *		hbm_m:fishoil	hbm:fishoil
 *		hbm_m:fishoil_flowing	hbm:fishoil
+*		hbm_m:flue	hbm:flue
+*		hbm_m:flue_flowing
 *		hbm_m:fracksol	hbm:fracksol
 *		hbm_m:fracksol_flowing	hbm:fracksol
 *		hbm_m:fullerene	hbm:fullerene
@@ -184,6 +190,8 @@
 *		hbm_m:nitan_flowing	hbm:nitan
 *		hbm_m:nitric_acid	hbm:nitric_acid
 *		hbm_m:nitric_acid_flowing	hbm:nitric_acid
+*		hbm_m:nitrogen
+*		hbm_m:nitrogen_flowing
 *		hbm_m:nitroglycerin	hbm:nitroglycerin
 *		hbm_m:nitroglycerin_flowing	hbm:nitroglycerin
 *		hbm_m:none	minecraft:empty
@@ -294,6 +302,8 @@
 *		hbm_m:thorium_salt_flowing	hbm:thorium_salt
 *		hbm_m:thorium_salt_hot	hbm:thorium_salt_hot
 *		hbm_m:thorium_salt_hot_flowing	hbm:thorium_salt_hot
+*		hbm_m:titanium_tetrachloride	hbm:titanium_tetrachloride
+*		hbm_m:titanium_tetrachloride_flowing
 *		hbm_m:toxin_base	hbm:toxic_fluid
 *		hbm_m:toxin_base_flowing	hbm:toxic_fluid
 *		hbm_m:tritium	hbm:tritium
@@ -304,6 +314,8 @@
 *		hbm_m:ultrahotsteam_flowing	hbm:ultrahotsteam
 *		hbm_m:unsaturateds	hbm:unsaturateds
 *		hbm_m:unsaturateds_flowing	hbm:unsaturateds
+*		hbm_m:unstable_sanity
+*		hbm_m:unstable_sanity_flowing
 *		hbm_m:vitriol	hbm:vitriol
 *		hbm_m:vitriol_flowing	hbm:vitriol
 *		hbm_m:wastefluid	hbm:wastefluid

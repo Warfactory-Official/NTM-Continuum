@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import dev.golem.core.registry.BlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -97,13 +98,13 @@ final class ModernizedFixtureWorlds {
                         if (!be.getString("id").startsWith("hbm:")) continue;
                         BlockPos at = new BlockPos(be.getInt("x"), be.getInt("y"), be.getInt("z"));
                         CompoundTag state2 = ModernizedFixtures.stateAt(chunk, at);
-                        BlockEntity loaded = BlockEntity.loadStatic(at, Continuum.state(state2), be.copy());
+                        BlockEntity loaded = BlockEntities.load(at, Continuum.state(state2), be.copy(), helper.getLevel().registryAccess());
                         checked[0]++;
                         if (loaded == null) {
                             problems.add(name + " " + be.getString("id") + " at " + at.toShortString() + " does not load");
                             continue;
                         }
-                        for (String path : NbtDiff.lost(be, loaded.saveWithoutMetadata(), BE_KEYS).keySet())
+                        for (String path : NbtDiff.lost(be, BlockEntities.saveWithoutMetadata(loaded, helper.getLevel().registryAccess()), BE_KEYS).keySet())
                             lost.merge(be.getString("id") + " " + path, 1, Integer::sum);
                         checked[1]++;
                     }

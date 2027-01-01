@@ -14,7 +14,7 @@ val sourceRoots = linkedMapOf(
     "feature.de_legacy" to listOf("delegacy"),
     "feature.import_neo" to listOf("import-neo"),
     "feature.import_reinhardt" to listOf("import-reinhardt"),
-    "feature.import_modernized" to listOf("import-modernized"),
+    "feature.import_modernized" to listOf("import-modernized", "import-modernized-$loader"),
     "feature.import_rebirth" to listOf("import-rebirth"),
 )
 // The converter uses the legacy layer's stack conversion, so it cannot be built without it.

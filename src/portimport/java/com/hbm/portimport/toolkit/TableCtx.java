@@ -123,7 +123,7 @@ public class TableCtx extends Ctx {
      * Vanilla's own item data (damage, enchantments, name and lore, repair cost) carried over when the port saved it in
      * the running node's shape: 1.20.1's {@code tag} keys, 1.21.1's {@code minecraft:} components the built stack lacks.
      */
-    private static void carryVanilla(CompoundTag saved, CompoundTag out) {
+    private void carryVanilla(CompoundTag saved, CompoundTag out) {
         if (saved.contains("tag", Tag.TAG_COMPOUND) && out.contains("Count")) {
             CompoundTag from = saved.getCompound("tag");
             CompoundTag to = out.getCompound("tag");
@@ -133,9 +133,14 @@ public class TableCtx extends Ctx {
             CompoundTag from = saved.getCompound("components");
             CompoundTag to = out.getCompound("components");
             for (String key : from.getAllKeys())
-                if (key.startsWith("minecraft:") && !PORT_DATA_COMPONENTS.contains(key) && !to.contains(key)) to.put(key, from.get(key).copy());
+                if (key.startsWith("minecraft:") && !PORT_DATA_COMPONENTS.contains(key) && !to.contains(key)
+                        && carryComponent(from, key)) to.put(key, from.get(key).copy());
             if (!to.isEmpty()) out.put("components", to);
         }
+    }
+
+    protected boolean carryComponent(CompoundTag components, String key) {
+        return true;
     }
 
     /** Converts a list of stacks in place; a parked stack leaves the list. True when anything changed. */

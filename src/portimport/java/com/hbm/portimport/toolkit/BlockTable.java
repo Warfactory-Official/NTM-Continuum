@@ -50,6 +50,16 @@ public final class BlockTable {
 
     private static final CompoundTag AIR = Continuum.entry("minecraft:air", new CompoundTag());
     private final Map<String, List<Row>> rows = new LinkedHashMap<>();
+    private boolean inferCores;
+
+    public void inferCores() {
+        inferCores = true;
+    }
+
+    public Action action(Row row) {
+        if (inferCores && row.action() == Action.MAP && Continuum.isMultiblockCore(row.target())) return Action.CORE;
+        return row.action();
+    }
 
     public static BlockTable load(String resource) {
         return load(Tsv.class, resource);
@@ -104,7 +114,7 @@ public final class BlockTable {
         switch (row.action()) {
             case MAP, CORE -> {
                 if (!Continuum.hasBlock(row.target())) return new Result(Action.PARK, AIR, null);
-                return new Result(row.action(), Continuum.entry(row.target(), state(row, properties)), null);
+                return new Result(action(row), Continuum.entry(row.target(), state(row, properties)), null);
             }
             case REFUND -> {
                 int count = Integer.parseInt(row.state().getOrDefault("count", "1"));

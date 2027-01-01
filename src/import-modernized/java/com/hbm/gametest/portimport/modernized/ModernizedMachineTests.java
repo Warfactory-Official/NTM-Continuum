@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import dev.golem.core.registry.BlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -125,7 +126,7 @@ final class ModernizedMachineTests {
             TableCtx ctx = ModernizedImportGameTests.source().context(world, helper.getLevel().getServer());
             CompoundTag state = state("hbm:machine_mixer", "facing", "north");
             CompoundTag out = ModernizedSource.blockEntity(ctx, portBe("mixer_be", compound("energy", 100_000L)), state, "energy|");
-            BlockEntity mixer = out == null ? null : BlockEntity.loadStatic(BlockPos.ZERO, Continuum.state(state), out);
+            BlockEntity mixer = out == null ? null : BlockEntities.load(BlockPos.ZERO, Continuum.state(state), out, helper.getLevel().registryAccess());
             long max = mixer instanceof IEnergyHandlerMK2 e ? e.getMaxPower() : -1;
             helper.assertTrue(max > 0 && max < 100_000L && ((IEnergyHandlerMK2) mixer).getPower() == max, "the mixer is full, not over: " + out);
             helper.assertTrue(parkedCount(ctx, "energy|", String.valueOf(100_000L - max)) == 1, "the excess is parked");
@@ -147,7 +148,7 @@ final class ModernizedMachineTests {
             CompoundTag port = portBe("gas_centrifuge_be", compound("inputTank_amount", 6000, "inputTank_type", "nuf6",
                     "outputTank_amount", 9000, "outputTank_type", "leuf6"));
             CompoundTag out = ModernizedSource.blockEntity(ctx, port, state, "gascent|");
-            BlockEntity loaded = out == null ? null : BlockEntity.loadStatic(BlockPos.ZERO, Continuum.state(state), out);
+            BlockEntity loaded = out == null ? null : BlockEntities.load(BlockPos.ZERO, Continuum.state(state), out, helper.getLevel().registryAccess());
             helper.assertTrue(loaded instanceof TileEntityMachineGasCent, "the centrifuge converts: " + out);
             TileEntityMachineGasCent centrifuge = (TileEntityMachineGasCent) loaded;
             helper.assertTrue(centrifuge.inputTank.getTankType() == PseudoFluidType.NUF6 && centrifuge.inputTank.getFill() == 6000,
@@ -175,13 +176,13 @@ final class ModernizedMachineTests {
             CompoundTag acid = portBe("ore_bedrock_mineral", compound("acid_type", "hbm_m:sulfuric_acid", "acid_amount", 500, "tier", 2));
             acid.put("resource", stack("minecraft:iron_ingot", 1, null));
             CompoundTag out = ModernizedSource.blockEntity(ctx, acid, state, "acid|");
-            BlockEntity loaded = out == null ? null : BlockEntity.loadStatic(BlockPos.ZERO, Continuum.state(state), out);
+            BlockEntity loaded = out == null ? null : BlockEntities.load(BlockPos.ZERO, Continuum.state(state), out, helper.getLevel().registryAccess());
             FluidStack need = loaded instanceof BedrockOreBlockEntity ore ? ore.getAcidRequirement() : null;
             helper.assertTrue(need != null && need.type == Fluids.SULFURIC_ACID && need.fill == 500, "the deposit needs 500 mB of sulfuric acid: " + out);
             CompoundTag none = portBe("ore_bedrock_mineral", compound("acid_type", "minecraft:empty", "acid_amount", 0, "tier", 1));
             none.put("resource", stack("minecraft:iron_ingot", 1, null));
             CompoundTag free = ModernizedSource.blockEntity(ctx, none, state, "free|");
-            BlockEntity freeOre = free == null ? null : BlockEntity.loadStatic(BlockPos.ZERO, Continuum.state(state), free);
+            BlockEntity freeOre = free == null ? null : BlockEntities.load(BlockPos.ZERO, Continuum.state(state), free, helper.getLevel().registryAccess());
             helper.assertTrue(freeOre instanceof BedrockOreBlockEntity ore && ore.getAcidRequirement() == null, "a deposit without acid needs none: " + free);
             helper.assertTrue(parkedCount(ctx, "acid|", "acid") == 0 && parkedCount(ctx, "free|", "acid") == 0, "nothing of the acid is parked");
         } catch (IOException e) {

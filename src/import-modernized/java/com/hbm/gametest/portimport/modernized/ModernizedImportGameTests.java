@@ -14,6 +14,7 @@ import com.hbm.handler.radiation.RadiationSystemNT;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.items.ModDataComponents;
 import com.hbm.portimport.Env;
+import com.hbm.portimport.Era;
 import com.hbm.portimport.Names;
 import com.hbm.portimport.PortImport;
 import com.hbm.portimport.PortImport.Run;
@@ -43,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import dev.golem.core.registry.BlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -53,6 +55,8 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import dev.golem.core.Ids;
+import dev.golem.core.world.ItemStacks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -84,6 +88,7 @@ public final class ModernizedImportGameTests {
         TESTS.function("modernizedimport_player", 20, () -> ModernizedImportGameTests::player);
         TESTS.function("modernizedimport_radiation_and_saved_data", 40, () -> ModernizedImportGameTests::radiationAndSavedData);
         TESTS.function("modernizedimport_older_020", 20, () -> ModernizedImportGameTests::older020);
+        TESTS.function("modernizedimport_beta4", 40, () -> ModernizedBetaTests::world);
         TESTS.function("modernizedimport_loot_redone", 40, () -> ModernizedImportGameTests::lootRedone);
         TESTS.function("modernizedimport_left_alone_while_loaded", 20, () -> ModernizedImportGameTests::leftAlone);
         TESTS.function("modernizedimport_decisions", 20, () -> ModernizedDecisionTests::decisions);
@@ -137,7 +142,7 @@ public final class ModernizedImportGameTests {
                 boolean needsBlock = row.action() == BlockTable.Action.MAP || row.action() == BlockTable.Action.CORE;
                 if (needsBlock && !Continuum.hasBlock(row.target())) missing.add("block " + port + " -> " + row.target());
                 if (row.action() == BlockTable.Action.REFUND && !Continuum.hasItem(row.target())) missing.add("refund " + port + " -> " + row.target());
-                if (row.action() == BlockTable.Action.MAP && Continuum.hasBlock(row.target()) && Continuum.isMultiblockCore(row.target()))
+                if (source.tables().blocks.action(row) == BlockTable.Action.MAP && Continuum.hasBlock(row.target()) && Continuum.isMultiblockCore(row.target()))
                     missing.add("block " + port + " maps onto the multiblock core " + row.target() + " without placing its cells");
             }
         });
@@ -150,7 +155,7 @@ public final class ModernizedImportGameTests {
         check(source.tables().biomes, id -> helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME).containsKey(id), "biome", missing);
         check(IdTable.load("/hbm_portimport/modernized/effects.tsv"), BuiltInRegistries.MOB_EFFECT::containsKey, "effect", missing);
         MinecraftServer server = helper.getLevel().getServer();
-        check(source.tables().advancements, id -> server.getAdvancements().getAdvancement(id) != null, "advancement", missing);
+        check(source.tables().advancements, id -> Era.CURRENT.advancementCriteria(server, id.toString()) != null, "advancement", missing);
         // a target names a vanilla fluid (fluid ticks) and, unless empty or flowing, an HBM fluid (tanks, stacks); none parks
         for (String[] row : Tsv.read("/hbm_portimport/modernized/fluids.tsv", 4)) {
             if (row[3].isEmpty()) continue;
@@ -290,9 +295,9 @@ public final class ModernizedImportGameTests {
             for (Map.Entry<BlockPos, CompoundTag> e : bes.entrySet()) {
                 if (!states.containsKey(e.getKey())) continue;
                 BlockState state = Continuum.state(states.get(e.getKey()));
-                BlockEntity loaded = BlockEntity.loadStatic(e.getKey(), state, e.getValue().copy());
+                BlockEntity loaded = BlockEntities.load(e.getKey(), state, e.getValue().copy(), helper.getLevel().registryAccess());
                 helper.assertTrue(loaded != null, "Continuum loads " + e.getValue().getString("id"));
-                Map<String, Tag> lost = NbtDiff.lost(e.getValue(), loaded.saveWithoutMetadata(), BE_KEYS);
+                Map<String, Tag> lost = NbtDiff.lost(e.getValue(), BlockEntities.saveWithoutMetadata(loaded, helper.getLevel().registryAccess()), BE_KEYS);
                 helper.assertTrue(lost.isEmpty(), e.getValue().getString("id") + " round trip lost " + lost);
             }
             Map<String, List<CompoundTag>> parked = ModernizedFixtures.parked(world, names().leftovers());
@@ -334,9 +339,10 @@ public final class ModernizedImportGameTests {
             // the first port core whose Continuum footprint is not the same under every facing
             String port = null;
             Map<Long, CompoundTag> cells = Map.of();
-            for (Map.Entry<String, List<BlockTable.Row>> e : source().tables().blocks.rows().entrySet()) {
+            BlockTable blocks = source().tables().blocks;
+            for (Map.Entry<String, List<BlockTable.Row>> e : blocks.rows().entrySet()) {
                 BlockTable.Row row = e.getValue().get(0);
-                if (row.action() != BlockTable.Action.CORE || !Continuum.properties(row.target()).containsKey("facing")) continue;
+                if (blocks.action(row) != BlockTable.Action.CORE || !Continuum.properties(row.target()).containsKey("facing")) continue;
                 Map<Long, CompoundTag> turned = Continuum.footprint(row.target(), east, at.asLong(), null);
                 boolean unique = !turned.isEmpty();
                 for (String other : List.of("north", "south", "west")) {
@@ -403,7 +409,13 @@ public final class ModernizedImportGameTests {
             forms.add(stack("hbm_m:crate_iron", 1, compound("BlockEntityTag", crateData)));
             forms.add(stack("hbm_m:rad_absorber", 1, compound("BlockStateTag", compound("tier", "green"))));
             CompoundTag named = compound("display", compound("Name", "{\"text\":\"Spare\"}"), "Damage", 3, "AOEEnabled", true);
-            forms.add(stack("hbm_m:alloy_pickaxe", 1, named));
+            if (Platform.isModLoaded("neoforge")) {
+                forms.add(compound("id", "hbm_m:alloy_pickaxe", "components",
+                        compound("minecraft:custom_name", "{\"text\":\"Spare\"}", "minecraft:damage", 3,
+                                "minecraft:custom_data", compound("AOEEnabled", true))));
+            } else {
+                forms.add(stack("hbm_m:alloy_pickaxe", 1, named));
+            }
             // the port reads a missing charge as empty, except on power armor with no tag at all
             forms.add(stack("hbm_m:battery_lithium", 1, null));
             forms.add(stack("hbm_m:t51_chestplate", 1, compound("Damage", 0)));
@@ -437,9 +449,9 @@ public final class ModernizedImportGameTests {
             helper.assertTrue(ModDataComponents.SAT_FREQUENCY.getOr(out.get(9), 0) == 1337, "chip frequency: " + out.get(9));
             helper.assertTrue(BuiltInRegistries.ITEM.getKey(out.get(10).getItem()).toString().equals("hbm:blueprints")
                     && "steel".equals(ModDataComponents.BLUEPRINT_POOL.getOr(out.get(10), "")), "the pool folder is 1.7's blueprints with its pool: " + out.get(10));
-            helper.assertTrue(out.get(11).getTag() != null && out.get(11).getTag().toString().contains("hbm:ingot_uranium"), "crate contents: " + out.get(11));
+            helper.assertTrue(PortStacks.save(out.get(11), helper.getLevel().registryAccess()).toString().contains("hbm:ingot_uranium"), "crate contents: " + out.get(11));
             helper.assertTrue(BuiltInRegistries.ITEM.getKey(out.get(12).getItem()).toString().equals("hbm:rad_absorber_green"), "absorber tier: " + out.get(12));
-            helper.assertTrue(out.get(13).hasCustomHoverName() && out.get(13).getDamageValue() == 3, "vanilla name and damage carried: " + converted.getList("Items", Tag.TAG_COMPOUND).getCompound(13));
+            helper.assertTrue(ItemStacks.customName(out.get(13)) != null && out.get(13).getDamageValue() == 3, "vanilla name and damage carried: " + converted.getList("Items", Tag.TAG_COMPOUND).getCompound(13));
             helper.assertTrue(ModDataComponents.BATTERY_CHARGE.has(out.get(14)) && ModDataComponents.BATTERY_CHARGE.getOr(out.get(14), -1L) == 0L,
                     "an untagged port battery is empty: " + out.get(14));
             helper.assertTrue(ModDataComponents.ARMOR_CHARGE.getOr(out.get(15), -1L) == 0L, "tagged power armor without charge is empty: " + out.get(15));
@@ -696,7 +708,9 @@ public final class ModernizedImportGameTests {
             double rad = RadiationSystemNT.getRadForCoord(helper.getLevel(), middle);
             ChunkRadiation.chunk(helper.getLevel(), new ChunkPos(at).x, new ChunkPos(at).z, 0, false);
             helper.assertTrue(rad > 30 && rad < 100, "0.2.0's chunk radiation is its ambient value, its blocks' sum a cache: " + rad);
-            Map<BlockPos, CompoundTag> bes = ModernizedFixtures.blockEntities(ModernizedFixtures.readChunk(world, "region", new ChunkPos(at)));
+            Map<BlockPos, CompoundTag> bes = new HashMap<>();
+            for (ChunkPos chunk : Set.copyOf(List.of(new ChunkPos(at), new ChunkPos(at.east(4)))))
+                bes.putAll(ModernizedFixtures.blockEntities(ModernizedFixtures.readChunk(world, "region", chunk)));
             helper.assertTrue(bes.get(at) != null && bes.get(at).getLong("power") == 100000L, "0.2.0 gas centrifuge converts: " + bes.get(at));
             helper.assertTrue(bes.get(at.east(2)) != null && bes.get(at.east(2)).getInt("water") == 300, "0.2.0 bare fluid names resolve: " + bes.get(at.east(2)));
             helper.assertTrue(bes.get(at.east(2)).getInt("carbondioxide") == 16000, "0.2.0's bare co2 long fills the CO2 tank: " + bes.get(at.east(2)));
@@ -726,7 +740,7 @@ public final class ModernizedImportGameTests {
         List<Path> worlds = new ArrayList<>();
         try {
             // the converted crate as the live phase finds it in the level
-            helper.getLevel().setBlockAndUpdate(at, BuiltInRegistries.BLOCK.get(new ResourceLocation("hbm:crate_iron")).defaultBlockState());
+            helper.getLevel().setBlockAndUpdate(at, BuiltInRegistries.BLOCK.get(Ids.parse("hbm:crate_iron")).defaultBlockState());
             int[] counts = new int[2];
             for (int run = 0; run < 2; run++) {
                 ModernizedFixtures f = new ModernizedFixtures("0.2.1-alpha");

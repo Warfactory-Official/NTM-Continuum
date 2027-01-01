@@ -1,15 +1,22 @@
 package com.hbm.portimport.source.modernized;
 
+import com.hbm.handler.pollution.PollutionSavedData;
+import com.hbm.handler.pollution.PollutionSavedData.PollutionData;
+import com.hbm.handler.pollution.PollutionType;
+import com.hbm.portimport.Era;
 import com.hbm.portimport.toolkit.ChunkRadiation;
+import dev.golem.core.Ids;
 import com.hbm.portimport.toolkit.TableCtx;
 import com.hbm.saveddata.SatelliteSavedData;
 import com.hbm.saveddata.satellites.SatelliteHorizons;
 import java.nio.file.Path;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -25,6 +32,7 @@ final class ModernizedLive {
             case ModernizedSource.RADIATION -> radiation(ctx, level, record);
             case ModernizedSource.SATELLITES -> satellite(ctx, level, record);
             case ModernizedSource.LOOT -> loot(ctx, level, record);
+            case ModernizedSource.POLLUTION -> pollution(ctx, level, record);
             default -> throw new IllegalStateException("no live work of kind " + kind);
         }
     }
@@ -49,10 +57,33 @@ final class ModernizedLive {
             ctx.report.count("crates already filled from their loot table");
             return;
         }
-        LootTable table = level.getServer().getLootData().getLootTable(new ResourceLocation(record.getString("table")));
+        LootTable table = Era.CURRENT.lootTable(level.getServer(), Ids.parse(record.getString("table")));
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).create(LootContextParamSets.CHEST);
         table.fill(container, params, record.getLong("seed"));
         ctx.report.count("crates filled from their loot table");
+    }
+
+    static void pollution(TableCtx ctx, String dim, Path folder, CompoundTag content) {
+        for (Tag entry : content.getCompound("data").getList("entries", Tag.TAG_COMPOUND)) {
+            CompoundTag record = ((CompoundTag) entry).copy();
+            record.putString("dim", dim);
+            record.putLong("pos", BlockPos.asLong(record.getInt("chunkX") << 6, 0, record.getInt("chunkZ") << 6));
+            ctx.add(ModernizedSource.POLLUTION, record);
+        }
+    }
+
+    private static void pollution(TableCtx ctx, ServerLevel level, CompoundTag record) {
+        PollutionSavedData saved = PollutionSavedData.get(level);
+        ChunkPos region = new ChunkPos(record.getInt("chunkX"), record.getInt("chunkZ"));
+        PollutionData cell = saved.pollution.computeIfAbsent(region, key -> new PollutionData());
+        synchronized (cell) {
+            for (PollutionType type : PollutionType.VALUES) {
+                float amount = record.getFloat(type.name().toLowerCase(Locale.ROOT));
+                if (Float.isFinite(amount)) cell.pollution[type.ordinal()] = Math.max(cell.pollution[type.ordinal()], amount);
+            }
+        }
+        saved.setDirty();
+        ctx.report.count("pollution regions converted");
     }
 
     private static void satellite(TableCtx ctx, ServerLevel level, CompoundTag record) {

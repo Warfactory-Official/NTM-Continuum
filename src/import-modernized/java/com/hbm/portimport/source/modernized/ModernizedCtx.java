@@ -29,6 +29,11 @@ public final class ModernizedCtx extends TableCtx {
         super(source, world, kinds, tables, server);
     }
 
+    @Override
+    protected boolean carryComponent(CompoundTag components, String key) {
+        return !ModernizedStacks.hasModuleAttributes(components, key);
+    }
+
     /**
      * A cell's block entity holds only its controller's position, its role and the side masks the controller's structure
      * gives it: Continuum rebuilds every cell from the core with its own, so cell data is counted, not parked.

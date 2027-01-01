@@ -2,4 +2,5 @@
 port_id	continuum_id	note
 hbm_m:crater	hbm:crater	1.7 crater biome, same role
 hbm_m:inner_crater	hbm:crater_inner	1.7 inner crater biome
+hbm_m:no_mans_land		no matching Continuum id
 hbm_m:outer_crater	hbm:crater_outer	1.7 outer crater biome
