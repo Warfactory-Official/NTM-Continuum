@@ -23,8 +23,7 @@ import dev.golem.core.render.CompatBER;
 import dev.golem.core.render.CompatRenderState;
 import dev.golem.core.render.CompatRenderTypes;
 import dev.golem.core.render.SubmitSink;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -250,7 +249,25 @@ public final class CustomMissileRenderers {
     public static final class PadLarge implements CompatBER<TileEntityLaunchPadLarge, PadLargeState> {
         private final WavefrontObj erector = obj("weapons/launch_pad_erector.obj");
         private final RenderType padSkin = CompatRenderTypes.entityCutoutCull(tex("launchpad/pad.png"));
-        private final Map<String, RenderType> skins = new HashMap<>();
+        private final Arm[] arms = Arrays.stream(MissileFormFactor.values()).map(PadLarge::arm).toArray(Arm[]::new);
+
+        private record Arm(String pad, String rope, String pivot, String erector, double z, double y, RenderType skin) {
+            Arm(String prefix, double z, double y, String skin) {
+                this(prefix + "_Pad", prefix + "_Rope", prefix + "_Pivot", prefix + "_Erector", z, y,
+                        CompatRenderTypes.entityCutoutCull(tex("launchpad/" + skin)));
+            }
+        }
+
+        private static Arm arm(MissileFormFactor form) {
+            return switch (form) {
+                case MICRO -> new Arm("Micro", 1.5D, 1.25D, "erector_micro.png");
+                case V2 -> new Arm("V2", 1.75D, 1.25D, "erector_v2.png");
+                case STRONG -> new Arm("Strong", 3D, 1.5D, "erector_strong.png");
+                case HUGE -> new Arm("Huge", 3D, 1.5D, "erector_huge.png");
+                case ATLAS -> new Arm("Atlas", 4D, 1.5D, "erector_atlas.png");
+                default -> new Arm("ABM", 1.5D, 1.25D, "erector_abm.png");
+            };
+        }
 
         @Override public PadLargeState createRenderState() { return new PadLargeState(); }
         @Override public boolean shouldRenderOffScreen() { return true; }
@@ -282,46 +299,38 @@ public final class CustomMissileRenderers {
 
             drawPart(sink, pose, erector, "Pad", padSkin, light);
 
-            if (state.formFactor >= 0 && state.formFactor < MissileFormFactor.values().length) {
-                String prefix;
-                double[] offset;
-                String skin;
-                switch (MissileFormFactor.values()[state.formFactor]) {
-                    case MICRO -> { prefix = "Micro"; offset = new double[]{1.5D, 1.25D}; skin = "erector_micro.png"; }
-                    case V2 -> { prefix = "V2"; offset = new double[]{1.75D, 1.25D}; skin = "erector_v2.png"; }
-                    case STRONG -> { prefix = "Strong"; offset = new double[]{3D, 1.5D}; skin = "erector_strong.png"; }
-                    case HUGE -> { prefix = "Huge"; offset = new double[]{3D, 1.5D}; skin = "erector_huge.png"; }
-                    case ATLAS -> { prefix = "Atlas"; offset = new double[]{4D, 1.5D}; skin = "erector_atlas.png"; }
-                    default -> { prefix = "ABM"; offset = new double[]{1.5D, 1.25D}; skin = "erector_abm.png"; }
-                }
-                RenderType erectorSkin = skins.computeIfAbsent(skin, k -> CompatRenderTypes.entityCutoutCull(tex("launchpad/" + k)));
-
-                pose.pushPose();
-                drawPart(sink, pose, erector, prefix + "_Pad", erectorSkin, light);
-                if (state.toRender != null && state.erected) drawPart(sink, pose, erector, prefix + "_Rope", erectorSkin, light);
-                pose.translate(0, offset[1], -offset[0]);
-                pose.mulPose(Axis.XP.rotationDegrees(-state.erector));
-                pose.translate(0, -offset[1], offset[0]);
-                drawPart(sink, pose, erector, prefix + "_Pivot", erectorSkin, light);
-                pose.translate(0, state.lift, 0);
-                drawPart(sink, pose, erector, prefix + "_Erector", erectorSkin, light);
-
-                if (state.erected) {
-                    pose.popPose();
-                    pose.pushPose();
-                }
-
-                if (state.toRender != null && (state.erected || state.readyToLoad)) {
-                    MissileModels.MissileModel body = MissileModels.get(state.toRender.getItem());
-                    if (body != null) {
-                        pose.translate(0, 2, 0);
-                        pose.scale(body.scale(), body.scale(), body.scale());
-                        draw(sink, pose, body.model(), body.surface().renderType(), light);
-                    }
-                }
-                pose.popPose();
+            if (state.formFactor >= 0 && state.formFactor < arms.length) {
+                drawArm(state, arms[state.formFactor], pose, sink, light);
             }
             pose.popPose();
+        }
+
+        private void drawArm(PadLargeState state, Arm arm, PoseStack pose, SubmitSink sink, int light) {
+            pose.pushPose();
+            drawPart(sink, pose, erector, arm.pad, arm.skin, light);
+            if (state.toRender != null && state.erected) drawPart(sink, pose, erector, arm.rope, arm.skin, light);
+            pose.translate(0, arm.y, -arm.z);
+            pose.mulPose(Axis.XP.rotationDegrees(-state.erector));
+            pose.translate(0, -arm.y, arm.z);
+            drawPart(sink, pose, erector, arm.pivot, arm.skin, light);
+            pose.translate(0, state.lift, 0);
+            drawPart(sink, pose, erector, arm.erector, arm.skin, light);
+
+            if (state.erected) {
+                pose.popPose();
+                pose.pushPose();
+            }
+
+            if (state.toRender != null && (state.erected || state.readyToLoad)) drawMissile(state.toRender, pose, sink, light);
+            pose.popPose();
+        }
+
+        private static void drawMissile(ItemStack missile, PoseStack pose, SubmitSink sink, int light) {
+            MissileModels.MissileModel body = MissileModels.get(missile.getItem());
+            if (body == null) return;
+            pose.translate(0, 2, 0);
+            pose.scale(body.scale(), body.scale(), body.scale());
+            draw(sink, pose, body.model(), body.surface().renderType(), light);
         }
     }
 

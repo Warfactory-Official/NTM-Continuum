@@ -2,6 +2,8 @@ package com.hbm.gametest;
 
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.ModFalloutBlocks;
+import com.hbm.client.render.TorexCloudletRenderData;
+import com.hbm.entity.ModEntities;
 import com.hbm.entity.ModNtmEntities;
 import com.hbm.entity.effect.EntityNukeTorex;
 import com.hbm.entity.logic.EntityNukeExplosionMK5;
@@ -15,16 +17,20 @@ import com.hbm.lib.ModDamageSources;
 import dev.golem.core.gametest.GameTestHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import dev.golem.core.world.Protection;
 
@@ -167,5 +173,64 @@ public final class Fix1DGameTests {
         helper.assertTrue(torex.getMaxAge() == (int) (45 * 20 * EntityNukeTorex.scaleFor(100)),
                 "Torex lifetime is not 45 s per unit of scale");
         helper.succeed();
+    }
+
+    /**
+     * TorexCloudletRenderData repeats the cloudlet getters' maths and replaces the comparator sort, for speed. Both
+     * must stay bit for bit the same.
+     */
+    public static void torexRenderRows(GameTestHelper helper) {
+        Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        for (int type = 0; type <= 2; type++) {
+            Simulated cloud = new Simulated(helper.getLevel(), type);
+            cloud.setPos(at.x, at.y, at.z);
+            int life = cloud.getMaxAge();
+            for (int tick = 0; tick < life; tick++) {
+                cloud.simulateClientTick(false);
+                cloud.tickCount++;
+                if (tick % 37 != 0 && tick != 120) continue;
+                // far out, neighbouring distances round to the same float
+                double away = tick % 2 == 0 ? 60 : 30_000;
+                Vec3 camera = at.add(Math.sin(tick) * away, 40, Math.cos(tick) * away);
+                assertDrawnAsGiven(helper, cloud, camera, tick % 10 / 10F);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void assertDrawnAsGiven(GameTestHelper helper, Simulated cloud, Vec3 camera, float partial) {
+        List<EntityNukeTorex.Cloudlet> expected = new ArrayList<>(cloud.cloudlets);
+        TorexCloudletRenderData.sort(cloud, camera);
+        expected.sort(Comparator.comparingDouble((EntityNukeTorex.Cloudlet c) -> c.renderSortDistanceSq).reversed()
+                .thenComparingLong(EntityNukeTorex.Cloudlet::getCreationOrdinal));
+        helper.assertTrue(expected.equals(cloud.cloudlets), "cloudlets out of order at tick " + cloud.tickCount);
+
+        int[] row = {0};
+        TorexCloudletRenderData.write(cloud, partial, (x, y, z, size, red, green, blue, alpha, light) -> {
+            EntityNukeTorex.Cloudlet c = expected.get(row[0]++);
+            float brightness = c.type == EntityNukeTorex.TorexType.CONDENSATION ? 0.9F : 0.75F * c.colorMod;
+            if (x != c.getInterpX(partial) || y != c.getInterpY(partial) || z != c.getInterpZ(partial)
+                    || size != c.getScale() || alpha != c.getAlpha()
+                    || red != Mth.clamp((float) c.getInterpColor(0, partial) * brightness, 0F, 1F)
+                    || green != Mth.clamp((float) c.getInterpColor(1, partial) * brightness, 0F, 1F)
+                    || blue != Mth.clamp((float) c.getInterpColor(2, partial) * brightness, 0F, 1F)) {
+                throw new IllegalStateException(c.type + " cloudlet drawn differently at tick " + cloud.tickCount);
+            }
+        });
+        helper.assertTrue(row[0] == expected.size(), "drew " + row[0] + " of " + expected.size() + " cloudlets");
+    }
+
+    private static final class Simulated extends EntityNukeTorex {
+        Simulated(Level level, int type) {
+            super(ModEntities.NUKE_TOREX.get(), level);
+            setScale(0.75F).setType(type);
+            setVisualSeed(0x48424D544F524558L + type);
+            ensureVisualRandom();
+        }
+
+        @Override
+        protected void simulateClientTick(boolean playEffects) {
+            super.simulateClientTick(playEffects);
+        }
     }
 }

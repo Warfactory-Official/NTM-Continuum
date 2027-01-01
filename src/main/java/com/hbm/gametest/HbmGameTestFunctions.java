@@ -1622,6 +1622,14 @@ public final class HbmGameTestFunctions {
             TESTS.function("missile_holds_chunk", 60, () -> MissileGameTests::missileHoldsItsChunk);
     public static final GameTests.Function MISSILE_PITCH_NOSES_OVER =
             TESTS.function("missile_pitch_noses_over", 60, () -> MissileGameTests::missilePitchNosesOver);
+    public static final GameTests.Function MISSILE_AIMED_AT_ITSELF =
+            TESTS.function("missile_aimed_at_itself", 60, () -> MissileGameTests::missileAimedAtItself);
+    public static final GameTests.Function MISSILE_LOST_IN_VOID =
+            TESTS.function("missile_lost_in_void", 60, () -> MissileGameTests::missileLostInVoid);
+    public static final GameTests.Function LAUNCH_PAD_LARGE_REFILLED =
+            TESTS.function("launch_pad_large_refilled_at_launch", 60, 14, () -> MissileGameTests::largePadRefilledAtLaunch);
+    public static final GameTests.Function LAUNCH_PAD_LARGE_RELOADED =
+            TESTS.function("launch_pad_large_reloaded_mid_erect", 60, 14, () -> MissileGameTests::largePadReloadedMidErect);
     public static final GameTests.Function RADAR_UTILITY_RADAR =
             TESTS.function("radar_utility_radar_redstone", 20, () -> RadarUtilityGameTests::radarDetectionAndRedstone);
     public static final GameTests.Function RADAR_UTILITY_SEAL =
@@ -1729,6 +1737,8 @@ public final class HbmGameTestFunctions {
             TESTS.function("fix1d_custom_nuclear_cloud", 40, () -> Fix1DGameTests::customNuclearCloud);
     public static final GameTests.Function FIX1D_TOREX_SCALE =
             TESTS.function("fix1d_torex_scale", 20, () -> Fix1DGameTests::torexScale);
+    public static final GameTests.Function TOREX_RENDER_ROWS =
+            TESTS.function("torex_render_rows", 40, () -> Fix1DGameTests::torexRenderRows);
 
     /** setBlock vs direct section write: the number behind the destruction-phase design. */
     public static final GameTests.Function NUKE_WRITE_THROUGHPUT =

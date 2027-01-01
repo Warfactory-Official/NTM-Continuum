@@ -1,6 +1,7 @@
 package com.hbm.compat.computer;
 
 import dev.golem.core.computer.ComputerComponent;
+import dev.golem.core.world.Regions;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -138,8 +139,9 @@ public abstract class SnapshotPeripheral<BE extends BlockEntity> implements Comp
 
     /** The live block entity: only from {@code @ComputerMethod(mainThread = true)} methods and {@link #capture}. */
     protected final BE machine() {
+        // under a region-parallel host a mainThread method runs on the worker owning the block
         assert machine.getLevel() != null && machine.getLevel().getServer() != null
-                && machine.getLevel().getServer().isSameThread() : type + " touched its block entity off-thread";
+                && (machine.getLevel().getServer().isSameThread() || Regions.onRegionThread()) : type + " touched its block entity off-thread";
         return machine;
     }
 

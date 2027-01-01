@@ -199,10 +199,11 @@ public final class Hazard17GameTests {
         Effects.addRegistered(pig, ModEffects.MUTATION.get(), 200, 0);
         HbmLivingProps.setRadiation(pig, 100);
         Effects.addRegistered(pig, ModEffects.RADAWAY.get(), 200, 1); // RadAway II: 2 RAD/t
-        long start = helper.getLevel().getGameTime();
+        int start = pig.tickCount; // its own ticks: a region-parallel host may be behind the level's clock
         helper.runAfterDelay(10, () -> {
-            long ticks = helper.getLevel().getGameTime() - start;
+            int ticks = pig.tickCount - start;
             double rads = HbmLivingProps.getRadiation(pig);
+            helper.assertTrue(ticks > 0, "the pig never ticked");
             double expected = 100D - 2D * ticks;
             pig.discard();
             helper.assertTrue(Math.abs(rads - expected) <= 2.0001D,

@@ -7,8 +7,8 @@ import com.hbm.api.energymk2.PowerGraphProvider;
 import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.capability.MachineCaps;
 import com.hbm.tileentity.TileEntityLoadedBase;
+import com.hbm.uninos.graph.FlowMeter;
 import com.hbm.uninos.graph.LevelNodeGraph;
-import com.hbm.uninos.graph.NodeNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +21,7 @@ import com.hbm.tileentity.ModEnergyNetBlockEntities;
  * 1.7's {@code BlockCableGauge.TileEntityCableGauge}: a cable that reads its net's energy tracker -- the
  * HE the last round delivered -- and keeps a one-second total for the look overlay and Redstone-over-Radio.
  */
-public class TileEntityCableGauge extends TileEntityLoadedBase implements IEnergyConductorMK2, IRORValueProvider {
+public class TileEntityCableGauge extends TileEntityLoadedBase implements IEnergyConductorMK2, IRORValueProvider, FlowMeter {
 
     public long deltaTick = 0;
     protected long deltaSecond = 0;
@@ -37,23 +37,25 @@ public class TileEntityCableGauge extends TileEntityLoadedBase implements IEnerg
         if (level instanceof ServerLevel server) {
             LevelNodeGraph<CableData> graph = PowerGraph.get(server);
             long key = getBlockPos().asLong();
+            graph.addMeter(key, this);
             if (!graph.containsCell(key)) {
                 graph.addNode(key, PowerGraphProvider.INSTANCE.createData(getBlockState()), MachineCaps.FACE_MASK_ALL);
             }
         }
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityCableGauge gauge) {
-        if (!(level instanceof ServerLevel server)) return;
-        NodeNetwork<CableData> net = PowerGraph.get(server).networkAt(pos.asLong());
-        if (net != null) {
-            gauge.deltaTick = net.tracker;
-            if (level.getGameTime() % 20 == 0) {
-                gauge.deltaLastSecond = gauge.deltaSecond;
-                gauge.deltaSecond = 0;
-            }
-            gauge.deltaSecond += gauge.deltaTick;
+    @Override
+    public void metered(long moved, long gameTime) {
+        deltaTick = moved;
+        if (gameTime % 20 == 0) {
+            deltaLastSecond = deltaSecond;
+            deltaSecond = 0;
         }
+        deltaSecond += moved;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityCableGauge gauge) {
+        if (level.isClientSide()) return;
         gauge.networkPackNT();
     }
 
@@ -72,6 +74,7 @@ public class TileEntityCableGauge extends TileEntityLoadedBase implements IEnerg
     @Override
     public void setRemoved() {
         super.setRemoved();
+        if (level instanceof ServerLevel server) PowerGraph.get(server).removeMeter(getBlockPos().asLong(), this);
         PowerGraph.dropCells(this, getBlockPos());
     }
 

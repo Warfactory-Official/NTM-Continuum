@@ -24,6 +24,9 @@ public final class EntityChunkLoader implements IChunkLoader {
     private final Entity entity;
     private final int radius;
     private ChunkLoaderTicket ticket;
+    private boolean claimed;
+    private int claimedX;
+    private int claimedZ;
     /**
      * Set when the entity was read from NBT. The first request after a load is skipped so the restore
      * ticket (which already holds this chunk) gets a tick to be counted first, the direct analogue of
@@ -61,11 +64,16 @@ public final class EntityChunkLoader implements IChunkLoader {
             return;
         }
         ticket = ChunkLoadingManager.requestTicket(level, entity.getType().toString());
+        claimed = false;
     }
 
     @Override
     public void loadNeighboringChunks(int chunkX, int chunkZ) {
         if (ticket == null || ticket.isReleased()) return;
+        if (claimed && chunkX == claimedX && chunkZ == claimedZ) return;
+        claimed = true;
+        claimedX = chunkX;
+        claimedZ = chunkZ;
         LongOpenHashSet wanted = new LongOpenHashSet((radius * 2 + 1) * (radius * 2 + 1));
         for (int i = -radius; i <= radius; i++) {
             for (int j = -radius; j <= radius; j++) {

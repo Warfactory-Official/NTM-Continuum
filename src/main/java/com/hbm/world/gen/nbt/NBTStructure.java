@@ -126,7 +126,7 @@ public class NBTStructure {
     protected Map<String, List<JigsawConnection>> toHorizontalConnections;
 
     /** Tile-entity ids whose 1.7 NBT was dropped, each logged once. */
-    protected static final Set<String> UNMIGRATED = new HashSet<>();
+    protected static final Set<String> UNMIGRATED = ConcurrentHashMap.newKeySet();
 
     /** A bundled structure: {@code assets/<namespace>/<path>} from the mod jar (servers have no resource manager). */
     public NBTStructure(String namespace, String path) {

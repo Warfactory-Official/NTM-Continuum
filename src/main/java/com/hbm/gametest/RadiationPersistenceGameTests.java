@@ -4,6 +4,8 @@ import com.hbm.Constants;
 import com.hbm.handler.radiation.RadiationPayload;
 import com.hbm.handler.radiation.RadiationSystemNT;
 import dev.golem.core.gametest.GameTests;
+import dev.golem.core.world.Chunks;
+import com.hbm.blocks.ModFalloutBlocks;
 import com.hbm.blocks.ModHazardBlocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
@@ -13,7 +15,9 @@ import com.hbm.blocks.ModDoorBlocks;
 import com.hbm.blocks.ModGlassBlocks;
 import com.hbm.blocks.ModDecoContent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -51,6 +55,22 @@ public final class RadiationPersistenceGameTests {
             "radiation_glass_box_rebuilds", 200, 8, () -> RadiationPersistenceGameTests::glassBoxRebuilds);
     public static final GameTests.Function DOOR_SEALS_CLOSED = TESTS.function(
             "radiation_fire_door_seals_closed", 20, 16, () -> RadiationPersistenceGameTests::fireDoorSealsClosed);
+
+    public static final GameTests.Function SURFACE_DECAY = surfaceDecay();
+
+    /** Its own environment: it watches the block-decay queue, which a neighbouring test's radiation would share. */
+    private static GameTests.Function surfaceDecay() {
+        String name = "radiation_decays_the_surface_only";
+        //? if >=1.21.11 {
+        String structure = "minecraft:empty";
+        boolean sky = false;
+        //?} else {
+        /*String structure = Constants.MOD_ID + ":empty_80";
+        boolean sky = true;
+        *///?}
+        return TESTS.function(name, 6000, 16, structure, sky, Constants.MOD_ID + ":" + name,
+                () -> RadiationPersistenceGameTests::decaysTheSurfaceOnly);
+    }
 
     public static void init() {}
 
@@ -190,5 +210,82 @@ public final class RadiationPersistenceGameTests {
         door.makeExtra(level, cell);
         helper.assertFalse(door.isRadResistant(level, cell), "an opened fire door cell still seals");
         helper.succeed();
+    }
+
+    /** Surface heights at the bottom, middle and top row of a chunk section. */
+    private static final int[] SURFACES = {112, 120, 127};
+
+    /**
+     * Whole chunks of grass under strong radiation, with grass buried two blocks down. The first pass over a chunk
+     * samples one block in three, later ones take nearly all the surface, and none reaches the buried layer.
+     */
+    private static void decaysTheSurfaceOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos[] chunks = new ChunkPos[SURFACES.length];
+        for (int i = 0; i < SURFACES.length; i++) {
+            ChunkPos chunk = chunks[i] = new ChunkPos(-3000 + i * 8, -3000);
+            Chunks.claimForLoading(level, -3000 + i * 8, -3000);
+            level.getChunk(-3000 + i * 8, -3000);
+            for (int y = 0; y < 3; y++) {
+                BlockState state = (y == 1 ? Blocks.STONE : Blocks.GRASS_BLOCK).defaultBlockState();
+                for (BlockPos pos : layer(chunk, SURFACES[i] - y)) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            }
+        }
+        watchDecay(helper, chunks, new int[SURFACES.length]);
+    }
+
+    private static void watchDecay(GameTestHelper helper, ChunkPos[] chunks, int[] first) {
+        helper.runAfterDelay(1, () -> {
+            try {
+                if (!decayStep(helper, chunks, first)) {
+                    watchDecay(helper, chunks, first);
+                    return;
+                }
+            } catch (RuntimeException | Error failure) {
+                release(helper.getLevel(), chunks);
+                throw failure;
+            }
+            release(helper.getLevel(), chunks);
+            helper.succeed();
+        });
+    }
+
+    private static void release(ServerLevel level, ChunkPos[] chunks) {
+        RadiationSystemNT.clearWorld(level);
+        for (int i = 0; i < chunks.length; i++) Chunks.releaseForLoading(level, -3000 + i * 8, -3000);
+    }
+
+    /** One tick of watching; true once every surface is all but gone. */
+    private static boolean decayStep(GameTestHelper helper, ChunkPos[] chunks, int[] first) {
+        ServerLevel level = helper.getLevel();
+        boolean done = true;
+        for (int i = 0; i < chunks.length; i++) {
+            int decayed = decayed(level, chunks[i], SURFACES[i]);
+            if (first[i] == 0 && decayed > 0) {
+                first[i] = decayed;
+                // 256 blocks at one in three: 85 with a standard deviation of 7.5
+                helper.assertTrue(decayed > 40 && decayed < 131,
+                        "one pass at y " + SURFACES[i] + " must take about a third of 256 blocks, took " + decayed);
+            }
+            done &= decayed >= 230;
+            BlockPos inside = layer(chunks[i], SURFACES[i]).iterator().next().immutable();
+            RadiationSystemNT.setRadForCoord(level, inside, 500D);
+        }
+        if (!done) return false;
+        for (int i = 0; i < chunks.length; i++) {
+            int buried = decayed(level, chunks[i], SURFACES[i] - 2);
+            helper.assertTrue(buried == 0, buried + " buried blocks decayed under y " + SURFACES[i]);
+        }
+        return true;
+    }
+
+    private static Iterable<BlockPos> layer(ChunkPos chunk, int y) {
+        return BlockPos.betweenClosed(chunk.getMinBlockX(), y, chunk.getMinBlockZ(), chunk.getMaxBlockX(), y, chunk.getMaxBlockZ());
+    }
+
+    private static int decayed(ServerLevel level, ChunkPos chunk, int y) {
+        int count = 0;
+        for (BlockPos pos : layer(chunk, y)) if (level.getBlockState(pos).is(ModFalloutBlocks.waste_earth.get())) count++;
+        return count;
     }
 }

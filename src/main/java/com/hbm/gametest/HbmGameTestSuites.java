@@ -101,6 +101,7 @@ public final class HbmGameTestSuites {
             list.add(ForeignTankGameTests.TESTS);
             list.add(TilePortGameTests.TESTS);
             list.add(PortBenchGameTests.TESTS);
+            list.add(ServerBenchGameTests.TESTS);
             list.add(Fix4GameTests.TESTS);
             list.add(RawOreGameTests.TESTS);
             list.add(Fix5GameTests.TESTS);
@@ -268,6 +269,7 @@ public final class HbmGameTestSuites {
         ForeignFluidFixture.init();
         TilePortGameTests.init();
         PortBenchGameTests.init();
+        ServerBenchGameTests.init();
         Fix4GameTests.init();
         RawOreGameTests.init();
         Fix5GameTests.init();

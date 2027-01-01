@@ -7,7 +7,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -48,10 +47,6 @@ public record MissileStruct(@Nullable ItemCustomMissilePart warhead,
     public MissileStruct(ItemStack w, ItemStack f, ItemStack s, ItemStack t) {
         this(ItemCustomMissilePart.part(w), ItemCustomMissilePart.part(f), ItemCustomMissilePart.part(s),
                 ItemCustomMissilePart.part(t));
-    }
-
-    private static @Nullable ItemCustomMissilePart cast(Optional<? extends Item> item) {
-        return item.orElse(null) instanceof ItemCustomMissilePart part ? part : null;
     }
 
     /** 1.7 writeToByteBuffer dropped any part sitting in the wrong slot; keep that guard on the read side. */

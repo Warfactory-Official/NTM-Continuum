@@ -1,5 +1,6 @@
 package com.hbm.gametest;
 
+import dev.golem.core.world.Regions;
 import com.hbm.blocks.machine.MachineTurbineGas;
 import com.hbm.blocks.machine.ModMachineBlocks;
 import com.hbm.inventory.fluid.ClientFluidProperties;
@@ -171,7 +172,8 @@ public final class GasTurbineGameTests {
         turbine.instantPowerOutput = 3_750;
 
         long initialPower = turbine.power;
-        helper.runAfterDelay(1, () -> awaitSustainedRun(helper, turbine, initialPower,
+        long started = helper.getLevel().getGameTime();
+        helper.runAfterDelay(1, () -> awaitSustainedRun(helper, turbine, started, initialPower,
                 initialFuel, initialLubricant, minimumRunTicks));
     }
 
@@ -281,7 +283,7 @@ public final class GasTurbineGameTests {
     }
 
     private static void awaitSustainedRun(GameTestHelper helper, TileEntityMachineTurbineGas turbine,
-                                          long initialPower, int initialFuel, int initialLubricant,
+                                          long started, long initialPower, int initialFuel, int initialLubricant,
                                           int minimumRunTicks) {
         long powerProduced = turbine.power - initialPower;
         int runTicks = turbine.instantPowerOutput == 0
@@ -290,7 +292,7 @@ public final class GasTurbineGameTests {
         // The power increment is fixed for this setup, so it counts actual turbine runs rather than
         // assuming that a GameTest delay has ticked this BlockEntity exactly that many times.
         if (runTicks < minimumRunTicks || runTicks / 10 * 10 != runTicks) {
-            helper.runAfterDelay(1, () -> awaitSustainedRun(helper, turbine, initialPower,
+            helper.runAfterDelay(1, () -> awaitSustainedRun(helper, turbine, started, initialPower,
                     initialFuel, initialLubricant, minimumRunTicks));
             return;
         }
@@ -304,7 +306,12 @@ public final class GasTurbineGameTests {
 
         helper.assertTrue(turbine.tanks[0].getFill() == initialFuel - expectedFuel,
                 "Gas turbine fuel consumption regressed over " + runTicks + " actual runs");
-        helper.assertTrue(turbine.tanks[1].getFill() == initialLubricant - expectedLube,
+        // The lubricant goes by game time, and a region-parallel host may skip some of a region's ticks.
+        int span = (int) (helper.getLevel().getGameTime() - started);
+        int skipped = Regions.hosted() ? Math.max(0, span - runTicks) : 0;
+        int lube = initialLubricant - turbine.tanks[1].getFill();
+        helper.assertTrue(skipped == 0 ? lube == expectedLube
+                        : lube >= span / 10 - skipped && lube <= span / 10 + 1,
                 "Gas turbine lubricant must consume one unit every 10 actual runs");
         helper.assertTrue(turbine.power - initialPower == 3_750L * runTicks,
                 "Gas turbine power production regressed over " + runTicks

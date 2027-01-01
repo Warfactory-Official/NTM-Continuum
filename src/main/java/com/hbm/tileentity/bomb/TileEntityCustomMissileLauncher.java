@@ -134,16 +134,17 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
 
         te.networkPackNT();
 
-        int r = te.footprintRadius();
-        outer:
+        // canLaunch first: footprintPowered can take 81 neighbour lookups
+        if (te.canLaunch() && footprintPowered(level, pos, te.footprintRadius())) te.launchFromDesignator();
+    }
+
+    private static boolean footprintPowered(Level level, BlockPos pos, int r) {
         for (int x = -r; x <= r; x++) {
             for (int z = -r; z <= r; z++) {
-                if (level.hasNeighborSignal(pos.offset(x, 0, z)) && te.canLaunch()) {
-                    te.launchFromDesignator();
-                    break outer;
-                }
+                if (level.hasNeighborSignal(pos.offset(x, 0, z))) return true;
             }
         }
+        return false;
     }
 
     protected PortDef[] cachedPorts;
@@ -294,10 +295,7 @@ public abstract class TileEntityCustomMissileLauncher extends TileEntityMachineB
         MissileStruct multipart = getStruct(missile);
         if (multipart == null || multipart.fuselage() == null) return -1;
         ItemCustomMissilePart fuselage = multipart.fuselage();
-        if (fuselage.fuelType() == ItemCustomMissilePart.FuelType.SOLID) {
-            return solid >= fuselage.fuelAmount() ? 1 : 0;
-        }
-        return -1;
+        return fuselage.fuelType().solid() ? (solid >= fuselage.fuelAmount() ? 1 : 0) : -1;
     }
 
     public int liquidState() { return liquidState(inventory.getStackInSlot(SLOT_MISSILE)); }

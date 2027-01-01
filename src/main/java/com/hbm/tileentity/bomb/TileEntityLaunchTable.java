@@ -10,7 +10,6 @@ import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -117,11 +116,6 @@ public class TileEntityLaunchTable extends TileEntityCustomMissileLauncher imple
     protected void loadData(DataIn input) {
         super.loadData(input);
         padSize = SavedIds.getEnum(input, "padSize", PartSize.SIZE_10);
-    }
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable(getName());
     }
 
     @Override

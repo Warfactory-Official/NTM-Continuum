@@ -1,10 +1,10 @@
 package com.hbm.tileentity.network;
 
-import com.hbm.api.fluidmk2.DuctData;
 import com.hbm.api.fluidmk2.FluidGraph;
 import com.hbm.api.redstoneoverradio.IRORValueProvider;
 import com.hbm.tileentity.ModFluidNetBlockEntities;
 import com.hbm.inventory.fluid.Fluids;
+import com.hbm.uninos.graph.FlowMeter;
 import com.hbm.uninos.graph.NodeNetwork;
 import dev.golem.core.data.DataIn;
 import dev.golem.core.data.DataOut;
@@ -20,7 +20,7 @@ import com.hbm.blocks.network.FluidDuctGauge;
  * are synced to the client for the look overlay; 1.7 sent them by {@code networkPackNT(25)}, here they
  * ride the block-entity update packet on the same 25-tick cadence.
  */
-public class TileEntityPipeGauge extends TileEntityFluidDuctVariant implements IRORValueProvider {
+public class TileEntityPipeGauge extends TileEntityFluidDuctVariant implements IRORValueProvider, FlowMeter {
 
     public long deltaTick = 0;
     protected long deltaSecond = 0;
@@ -30,19 +30,31 @@ public class TileEntityPipeGauge extends TileEntityFluidDuctVariant implements I
         super(ModFluidNetBlockEntities.GAUGE.get(), pos, state);
     }
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityPipeGauge gauge) {
-        if (!(level instanceof ServerLevel server)) return;
-        if (gauge.getFluidType() != Fluids.NONE) {
-            NodeNetwork<DuctData> net = FluidGraph.get(server).networkAt(pos.asLong());
-            if (net != null) {
-                gauge.deltaTick = net.tracker;
-                if (level.getGameTime() % 20 == 0) {
-                    gauge.deltaLastSecond = gauge.deltaSecond;
-                    gauge.deltaSecond = 0;
-                }
-                gauge.deltaSecond += gauge.deltaTick;
-            }
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        if (level instanceof ServerLevel server) FluidGraph.get(server).addMeter(getBlockPos().asLong(), this);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level instanceof ServerLevel server) FluidGraph.get(server).removeMeter(getBlockPos().asLong(), this);
+    }
+
+    @Override
+    public void metered(long moved, long gameTime) {
+        if (getFluidType() == Fluids.NONE) return;
+        deltaTick = moved;
+        if (gameTime % 20 == 0) {
+            deltaLastSecond = deltaSecond;
+            deltaSecond = 0;
         }
+        deltaSecond += moved;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, TileEntityPipeGauge gauge) {
+        if (level.isClientSide()) return;
         // 1.7 networkPackNT(25): one sync every 25 ticks, not one per tick of fluctuating flow.
         if (level.getGameTime() % 25 == 0) level.sendBlockUpdated(pos, state, state, 3);
     }

@@ -153,6 +153,11 @@ public final class RcNuke2GameTests {
         FoldedTestSupport.assemble(helper, ModMachineBlocks.fusion_boiler.get(), c.north(12), Direction.NORTH);
         FoldedTestSupport.assemble(helper, ModMachineBlocks.fusion_collector.get(), c.west(10), Direction.WEST);
         FoldedTestSupport.assemble(helper, ModMachineBlocks.fusion_breeder.get(), c.south(10), Direction.SOUTH);
+        // the four machines find the torus in their own first ticks
+        helper.runAfterDelay(5, () -> fusionChainBurn(helper, c));
+    }
+
+    private static void fusionChainBurn(GameTestHelper helper, BlockPos c) {
         TileEntityFusionTorus torus = GameTestHelpers.blockEntity(helper, c, TileEntityFusionTorus.class);
         TileEntityFusionKlystron klystron = GameTestHelpers.blockEntity(helper, c.east(12), TileEntityFusionKlystron.class);
         TileEntityFusionBoiler boiler = GameTestHelpers.blockEntity(helper, c.north(12), TileEntityFusionBoiler.class);
@@ -174,10 +179,10 @@ public final class RcNuke2GameTests {
         int[] lastDeut = {torus.tanks[0].getFill()};
         int[] active = {0};
         ticks(helper, 225, k -> {
-            if (torus.didProcess) {
-                active[0]++;
-                helper.assertTrue(lastPower[0] - torus.power == 25_000L, "power per tick " + (lastPower[0] - torus.power));
-                helper.assertTrue(lastDeut[0] - torus.tanks[0].getFill() == 20, "deuterium per tick " + (lastDeut[0] - torus.tanks[0].getFill()));
+            int burnt = torus.didProcess ? RegionTurns.elapsed(helper, lastPower[0] - torus.power, 25_000L) : 0;
+            if (burnt > 0) {
+                active[0] += burnt;
+                helper.assertTrue(lastDeut[0] - torus.tanks[0].getFill() == 20 * burnt, "deuterium per tick " + (lastDeut[0] - torus.tanks[0].getFill()));
                 helper.assertTrue(torus.plasmaEnergy == 1_000_000L, "plasma " + torus.plasmaEnergy);
                 helper.assertTrue(torus.klystronEnergySync() == 750_000L, "klystron energy " + torus.klystronEnergySync());
                 helper.assertTrue(torus.fuelConsumption == 1D, "fuel factor " + torus.fuelConsumption);
@@ -248,9 +253,9 @@ public final class RcNuke2GameTests {
         int[] active = {0};
         ticks(helper, 700, k -> {
             if (te.power != last[0]) {
-                active[0]++;
-                helper.assertTrue(last[0] - te.power == 1_000_000L, "power per tick " + (last[0] - te.power));
-                helper.assertTrue(te.tanks[0].getFill() == 32_000 - 500 && te.tanks[1].getFill() == 500,
+                int ran = RegionTurns.elapsed(helper, last[0] - te.power, 1_000_000L);
+                active[0] += ran;
+                helper.assertTrue(te.tanks[0].getFill() == 32_000 - 500 * ran && te.tanks[1].getFill() == 500 * ran,
                         "coolant " + te.tanks[0].getFill() + " spent " + te.tanks[1].getFill());
                 if (active[0] < 690) helper.assertTrue(te.progress == active[0], "progress " + te.progress + " after " + active[0]);
             }
@@ -289,13 +294,13 @@ public final class RcNuke2GameTests {
         int[] active = {0};
         ticks(helper, 180, k -> {
             if (te.power != last[0]) {
-                active[0]++;
-                helper.assertTrue(last[0] - te.power == 900_000L, "power per tick " + (last[0] - te.power));
-                helper.assertTrue(te.tanks[0].getFill() == 32_000 - 2_000 && te.tanks[1].getFill() == 2_000,
+                int ran = RegionTurns.elapsed(helper, last[0] - te.power, 900_000L);
+                active[0] += ran;
+                helper.assertTrue(te.tanks[0].getFill() == 32_000 - 2_000 * ran && te.tanks[1].getFill() == 2_000 * ran,
                         "coolant " + te.tanks[0].getFill() + " spent " + te.tanks[1].getFill());
                 if (active[0] < 173) helper.assertTrue(te.progress == 4 * active[0], "progress " + te.progress);
-                if (active[0] == 173) {
-                    helper.assertTrue(te.progress == 0 && te.inventory.getStackInSlot(6).getCount() == 1,
+                if (active[0] >= 173 && active[0] - ran < 173) {
+                    helper.assertTrue(te.progress == 4 * (active[0] - 173) && te.inventory.getStackInSlot(6).getCount() == 1,
                             "the cycle must complete on tick 173, progress " + te.progress);
                 }
             }
@@ -367,14 +372,16 @@ public final class RcNuke2GameTests {
             double now = ItemWatzPellet.getYield(watz.inventory.getStackInSlot(0));
             if (now == lastYield[0]) return;
             lastYield[0] = now;
-            ticks[0]++;
-            double div = squirt(heat[0] + 100D) * 0.1D;
-            double burn = (2000D + fluxLast[0]) * 1.5D / div;
-            yield[0] -= burn;
-            fluxLast[0] = burn;
-            mud[0] += (int) Math.round(0.005D * burn);
-            heat[0] = (int) (heat[0] + 20D * burn);
-            heat[0] = (int) (heat[0] * 0.99D);
+            RegionTurns.replay(() -> {
+                ticks[0]++;
+                double div = squirt(heat[0] + 100D) * 0.1D;
+                double burn = (2000D + fluxLast[0]) * 1.5D / div;
+                yield[0] -= burn;
+                fluxLast[0] = burn;
+                mud[0] += (int) Math.round(0.005D * burn);
+                heat[0] = (int) (heat[0] + 20D * burn);
+                heat[0] = (int) (heat[0] * 0.99D);
+            }, () -> watz.heat != heat[0]);
             double consumed = 500_000_000D - yield[0];
             helper.assertTrue(Math.abs((500_000_000D - now) - consumed) <= 1e-9 * consumed + 1e-6, "burnt " + (500_000_000D - now) + " vs 1.7 " + consumed + " after " + ticks[0]);
             helper.assertTrue(watz.heat == heat[0], "heat " + watz.heat + " vs 1.7 " + heat[0] + " after " + ticks[0]);
@@ -404,12 +411,14 @@ public final class RcNuke2GameTests {
         int[] ran = {0};
         ticks(helper, 40, k -> {
             if (watz.heat == heat[0] && watz.tanks[0].getFill() == cold[0]) return;
-            ran[0]++;
-            int cycles = Math.min((int) (heat[0] * 0.2D / 300), cold[0]);
-            heat[0] -= cycles * 300;
-            cold[0] -= cycles;
-            hot[0] += cycles;
-            heat[0] = (int) (heat[0] * 0.99D);
+            RegionTurns.replay(() -> {
+                ran[0]++;
+                int cycles = Math.min((int) (heat[0] * 0.2D / 300), cold[0]);
+                heat[0] -= cycles * 300;
+                cold[0] -= cycles;
+                hot[0] += cycles;
+                heat[0] = (int) (heat[0] * 0.99D);
+            }, () -> watz.heat != heat[0]);
             helper.assertTrue(watz.heat == heat[0] && watz.tanks[0].getFill() == cold[0] && watz.tanks[1].getFill() == hot[0],
                     "tick " + ran[0] + ": heat " + watz.heat + "/" + heat[0] + " coolant " + watz.tanks[0].getFill() + "/" + cold[0]
                             + " hot " + watz.tanks[1].getFill() + "/" + hot[0]);
@@ -880,8 +889,7 @@ public final class RcNuke2GameTests {
         int[] active = {0};
         ticks(helper, 12, k -> {
             if (intake.power != last[0]) {
-                active[0]++;
-                helper.assertTrue(last[0] - intake.power == 100L, "100 HE a tick, spent " + (last[0] - intake.power));
+                active[0] += RegionTurns.elapsed(helper, last[0] - intake.power, 100L);
                 helper.assertTrue(intake.compair.getFill() == 1_000, "the tank is full after a powered tick: " + intake.compair.getFill());
             }
             last[0] = intake.power;

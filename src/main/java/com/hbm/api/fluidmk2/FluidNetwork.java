@@ -123,6 +123,7 @@ public final class FluidNetwork {
                 round(level, graph, net, type, faces);
             }
         });
+        graph.sampleMeters(level.getGameTime());
     }
 
     /**

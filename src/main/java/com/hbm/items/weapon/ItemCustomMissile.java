@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import dev.golem.core.hook.Hook;
 import com.hbm.handler.MissileStruct;
 import com.hbm.items.ModCustomMissileItems;
-import com.hbm.items.weapon.ItemCustomMissilePart.PartType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.golem.core.world.CompatItem;
@@ -142,9 +141,5 @@ public class ItemCustomMissile extends CompatItem {
         float health = warhead.health + fuselage.health + parts.thruster().health;
         if (stability != null) health += stability.health;
         output.accept(ItemCustomMissilePart.stat("item.missile.desc.health", Component.literal(health + "HP")));
-    }
-    /** Whether a part of this type sits in the slot it claims to. Used by the part-type sanity checks. */
-    static boolean is(@Nullable Item item, PartType type) {
-        return item instanceof ItemCustomMissilePart part && part.type == type;
     }
 }

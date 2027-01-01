@@ -33,9 +33,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Each of these spawns the same two entities the Fat Man does, an {@link EntityNukeExplosionMK5}
  * crater and an {@link EntityNukeTorex} mushroom cloud, differing only in radius and fallout.
  *
- * <p>{@link #ROT_IDX} is the pad's facing, pushed to the client by the launch pad at spawn. Its only
- * consumer upstream is the contrail, which is not ported, so it is carried and not read; the launch pad
- * sets it, and a future contrail needs it.
+ * <p>{@link #ROT_IDX} is the pad's facing, pushed to the client by the launch pad at spawn for the contrail.
  */
 public abstract class EntityMissileTier4 extends EntityMissileBaseNT {
 

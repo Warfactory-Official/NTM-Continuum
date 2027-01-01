@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -307,9 +307,9 @@ public final class LegacyStructurePalette {
     }
 
     /** Names whose 1.7 block did not resolve; each is logged once. */
-    private static final Set<String> WARNED = new HashSet<>();
-    private static final Map<Long, Resolved> CACHE = new HashMap<>();
-    private static final Map<String, Integer> NAME_KEYS = new HashMap<>();
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+    /** Chunk generation runs on several threads. */
+    private static final Map<Legacy, Resolved> CACHE = new ConcurrentHashMap<>();
 
     // entry points
 
@@ -434,8 +434,7 @@ public final class LegacyStructurePalette {
 
     /** The flattened state for a 1.7 (name, metadata) pair, after {@link #transform}. Never null. */
     public static Resolved resolve(String name, int meta) {
-        int nameKey = NAME_KEYS.computeIfAbsent(name, n -> NAME_KEYS.size());
-        long key = ((long) nameKey << 8) | (meta & 0xFF);
+        Legacy key = new Legacy(name, meta & 0xFF);
         Resolved cached = CACHE.get(key);
         if (cached != null) return cached;
         Resolved resolved = resolveUncached(name, meta);

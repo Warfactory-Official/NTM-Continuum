@@ -94,8 +94,8 @@ public final class Gh249To252GameTests {
         BlockState state = level.getBlockState(core);
         // switched off it aims two below itself, as on placement
         TileEntityMachineMiningLaser.serverTick(level, core, state, laser);
-        laser.targetX = core.getX();
-        laser.targetZ = core.getZ();
+        helper.assertTrue(laser.targetX == core.getX() && laser.targetZ == core.getZ(), "a laser that has locked onto"
+                + " nothing yet aims at " + laser.targetX + ", " + laser.targetZ + " and would drain liquid there, not below " + core);
         laser.isOn = true;
         laser.power = TileEntityMachineMiningLaser.maxPower;
         for (int i = 0; i < 500; i++) TileEntityMachineMiningLaser.serverTick(level, core, state, laser);

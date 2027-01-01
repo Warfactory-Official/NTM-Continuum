@@ -4,7 +4,6 @@ import com.hbm.inventory.container.ContainerCompactLauncher;
 import com.hbm.items.weapon.ItemCustomMissilePart.PartSize;
 import com.hbm.tileentity.ModCustomMissileBlockEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,11 +29,6 @@ public class TileEntityCompactLauncher extends TileEntityCustomMissileLauncher i
     @Override protected int footprintRadius() { return 1; }
 
     public PortDef[] getPorts() { if (cachedPorts == null) cachedPorts = TilePortShapes.refinery(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()); return cachedPorts; }
-
-    @Override
-    public Component getDisplayName() {
-        return Component.translatable(getName());
-    }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
