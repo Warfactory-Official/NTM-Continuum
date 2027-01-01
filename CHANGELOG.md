@@ -3,6 +3,46 @@
 Each release has a `## <version>` section; the release workflow uploads only the section matching
 `mod.version` in gradle.properties.
 
+## 1.0.10
+
+Requires Golem Core 1.0.10. If you use GemRender, install 0.2.2 or later.
+
+### Added
+
+- Minecraft 1.21.11 support on NeoForge and Fabric, including special item models for machines and jetpacks and
+  the happy ghast interactions.
+- The world importer accepts HBM's Nuclear Tech Mod Modernized 0.3.0-beta.4 saves on 1.20.1 Forge and 1.21.1
+  NeoForge. It converts saved tank contents, pollution and the default chunk radiation. The optional Advanced
+  radiation files stay in the source world.
+- Pneumatic tubes can move items through sided item handlers such as Applied Energistics 2 interfaces and pattern
+  providers (GitHub issue 308).
+- Addon computer components registered through `ComputerComponents` also respond at a multiblock's power and
+  fluid cells through CC: Tweaked and OpenComputers.
+- Addons can use `ItemGunEgon.EXTERNAL` for the Gluon Gun's beam, backpack and sounds, customize burn counters
+  through `HbmLivingProps.FIRE_STORE`, and read the area of an `EntityFireLingering`.
+
+### Changed
+
+- Fluid ducts draw from other mods' tanks, including Mekanism tanks. HBM tanks in buffer mode balance their fill
+  with those tanks. Output mode still empties into them.
+- Harness scenarios declare their loader and mod requirements, share helpers, and run across targets with
+  Golem Core's `harness matrix`.
+
+### Fixed
+
+- A partly drained fluid barrel stays in the input until empty. A stack of full barrels waits until there is
+  room for one whole barrel (GitHub issue 307).
+- Mortar charges leave cracked slag in their craters (GitHub issue 309).
+- A poison bomb detonated on a Create Aeronautics ship poisons the surrounding world terrain (GitHub issue 310).
+- The thresher takes wood oil through its bottom port and ejects tall-crop harvests from the rear
+  (GitHub issue 311).
+- Cycling the mode of a modular jetpack fitted to a chestplate saves the new mode.
+- Gluon beams hit shootable non-living targets and detect a hit when the beam segment starts inside a hitbox.
+- The Hunter Chopper checks the path to its new waypoint after getting far off course.
+- On Fabric 1.21.11, smelting recipes keep their configured output counts.
+- On Fabric 1.21.1 and 1.20.1, Sneak works when JEI shares the same key, through Golem Core's shared key fix.
+- Repeated OBJ block model setup registers its hooks only once.
+
 ## 1.0.9
 
 Requires Golem Core 1.0.9. Use GemRender 0.2.1; older versions are refused, as 0.2.0 can crash at startup on 1.20.1 Forge
